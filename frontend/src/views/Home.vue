@@ -20,6 +20,7 @@
           >
             管理后台
           </el-button>
+          <el-button @click="openWelcomeDialog">平台介绍</el-button>
           <el-button @click="$router.push('/profile')">个人中心</el-button>
           <el-button @click="handleLogout">退出登录</el-button>
         </nav>
@@ -355,6 +356,12 @@
         </section>
       </div>
     </el-main>
+
+    <WelcomeIntroDialog
+      v-model="showWelcomeDialog"
+      :first-login="welcomeIsFirstLogin"
+      @acknowledge="handleWelcomeAcknowledge"
+    />
   </el-container>
 </template>
 
@@ -366,6 +373,7 @@ import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { resolveAssetUrl } from '../utils/apiBase'
 import CollectionBanner from '../components/CollectionBanner.vue'
+import WelcomeIntroDialog, { WELCOME_NOTICE_VERSION } from '../components/WelcomeIntroDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -394,6 +402,67 @@ const recentError = ref('')
 
 const pageSize = 20
 let resourceRequestId = 0
+
+const showWelcomeDialog = ref(false)
+const welcomeIsFirstLogin = ref(false)
+let checkedWelcomeUserId = null
+
+const getWelcomeStorageKey = (userId) => `edusimu_welcome_notice_${WELCOME_NOTICE_VERSION}_u_${userId}`
+
+const readWelcomeLocalAck = (userId) => {
+  try {
+    return localStorage.getItem(getWelcomeStorageKey(userId)) === '1'
+  } catch {
+    return false
+  }
+}
+
+const writeWelcomeLocalAck = (userId) => {
+  try {
+    localStorage.setItem(getWelcomeStorageKey(userId), '1')
+  } catch {
+    // Ignore storage quota / privacy mode errors; backend still records acknowledgement.
+  }
+}
+
+const openWelcomeDialog = () => {
+  welcomeIsFirstLogin.value = false
+  showWelcomeDialog.value = true
+}
+
+const handleWelcomeAcknowledge = () => {
+  const userId = userStore.user?.id
+  if (userId) {
+    writeWelcomeLocalAck(userId)
+  }
+  if (welcomeIsFirstLogin.value) {
+    welcomeIsFirstLogin.value = false
+    axios.post('/api/welcome/ack', { version: WELCOME_NOTICE_VERSION }).catch(() => {})
+  }
+}
+
+const checkWelcomeIntro = async (userId) => {
+  if (!userId || checkedWelcomeUserId === userId) return
+  checkedWelcomeUserId = userId
+
+  if (readWelcomeLocalAck(userId)) return
+
+  try {
+    const response = await axios.get('/api/welcome/status', {
+      params: { version: WELCOME_NOTICE_VERSION }
+    })
+    if (response.data?.acknowledged) {
+      writeWelcomeLocalAck(userId)
+      return
+    }
+    welcomeIsFirstLogin.value = true
+    showWelcomeDialog.value = true
+  } catch (error) {
+    if (error?.response?.status === 401) return
+    welcomeIsFirstLogin.value = true
+    showWelcomeDialog.value = true
+  }
+}
 
 const sourceOptions = [
   { label: 'PhET', value: 'phet' },
@@ -709,6 +778,16 @@ watch(
     applyRouteState()
     await Promise.all([loadTextbookTree(), loadAnimations()])
   }
+)
+
+watch(
+  () => userStore.user?.id,
+  (userId) => {
+    if (userId) {
+      checkWelcomeIntro(userId)
+    }
+  },
+  { immediate: true }
 )
 
 watch(

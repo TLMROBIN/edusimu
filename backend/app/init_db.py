@@ -5,6 +5,7 @@ from sqlalchemy.schema import CreateTable
 from .database import Base, SessionLocal, engine, settings
 from .models import AgentApiKey, AnimationFeedback, DanmakuMessage, Subject, TextbookNode, User
 from .physics_catalog import PHYSICS_CATALOG
+from .routers.welcome import UserWelcomeAck
 from .subject_catalogs import BIOLOGY_CATALOG, CHEMISTRY_CATALOG, MATH_CATALOG
 
 
