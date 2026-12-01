@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from ..auth import get_current_active_user, require_role
 from ..database import get_db, settings
 from ..models import (
-    Animation, AnimationInteraction, CoursewareQuizAttempt, DanmakuMessage, DanmakuSession, DanmakuUpvote,
+    Animation, AnimationFeedback, AnimationInteraction, CoursewareQuizAttempt, DanmakuMessage, DanmakuSession, DanmakuUpvote,
     Rating, Subject, TextbookNode, User, ViewHistory,
 )
 from ..physics_catalog import PHYSICS_CATALOG
@@ -2423,6 +2423,7 @@ async def delete_animation(
     db.execute(delete(DanmakuMessage).where(DanmakuMessage.animation_id == animation_id))
     db.execute(delete(DanmakuSession).where(DanmakuSession.animation_id == animation_id))
     db.execute(delete(CoursewareQuizAttempt).where(CoursewareQuizAttempt.animation_id == animation_id))
+    db.execute(delete(AnimationFeedback).where(AnimationFeedback.animation_id == animation_id))
     db.delete(animation)
     db.commit()
     try:

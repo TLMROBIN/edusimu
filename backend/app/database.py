@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     oidc_client_secret: str | None = None
     oidc_redirect_uri: str = "http://10.50.159.62/edusimu/api/auth/oidc/callback"
     oidc_scope: str = "openid profile email"
+    agent_api_key: str | None = None
     admin_username: str = "admin"
     admin_password: str = "admin123"
     upload_dir: str = str(DEFAULT_UPLOAD_DIR)

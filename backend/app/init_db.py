@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateTable
 
 from .database import Base, SessionLocal, engine, settings
-from .models import DanmakuMessage, Subject, TextbookNode, User
+from .models import AgentApiKey, AnimationFeedback, DanmakuMessage, Subject, TextbookNode, User
 from .physics_catalog import PHYSICS_CATALOG
 from .subject_catalogs import BIOLOGY_CATALOG, CHEMISTRY_CATALOG, MATH_CATALOG
 

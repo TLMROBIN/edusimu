@@ -332,3 +332,40 @@ class GameClassSetting(Base):
     data = Column(Text, nullable=False, default="{}")
     updated_by = Column(Integer, ForeignKey("users.id"))
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+class AnimationFeedback(Base):
+    """学生或教师提交的课件意见反馈与处理记录。"""
+    __tablename__ = "animation_feedback"
+    __table_args__ = (
+        Index("ix_animation_feedback_anim_created", "animation_id", "created_at"),
+        Index("ix_animation_feedback_status_created", "status", "created_at"),
+        Index("ix_animation_feedback_user_anim", "user_id", "animation_id"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    animation_id = Column(Integer, ForeignKey("animations.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    category = Column(String(30), nullable=False, default="bug", index=True)
+    content = Column(Text, nullable=False)
+    device_info = Column(String(200))
+    status = Column(String(20), nullable=False, default="open", index=True)
+    reply = Column(Text)
+    replied_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    replied_at = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+
+
+class AgentApiKey(Base):
+    """供外部 AI Agent 读取课件反馈意见的访问密钥。"""
+    __tablename__ = "agent_api_keys"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    key_prefix = Column(String(24), nullable=False, index=True)
+    key_hash = Column(String(64), unique=True, nullable=False, index=True)
+    scope = Column(String(30), nullable=False, default="feedback:read")
+    is_active = Column(Boolean, nullable=False, default=True, index=True)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    last_used_at = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())

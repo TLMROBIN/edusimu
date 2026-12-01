@@ -48,6 +48,12 @@ const routes = [
     meta: { requiresAuth: true, requiresRole: ['teacher', 'admin'] }
   },
   {
+    path: '/admin/feedback',
+    name: 'FeedbackManage',
+    component: () => import('../views/FeedbackManage.vue'),
+    meta: { requiresAuth: true, requiresRole: ['teacher', 'admin'] }
+  },
+  {
     path: '/admin/collections',
     name: 'CollectionManage',
     component: () => import('../views/CollectionManage.vue'),

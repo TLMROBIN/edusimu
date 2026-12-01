@@ -36,6 +36,7 @@
           </el-button>
           <el-button v-if="isTeacher" size="small" @click="questionDrawerVisible = true">课堂讨论</el-button>
           <el-button v-else size="small" @click="discussionSection?.scrollIntoView()">课堂讨论</el-button>
+          <el-button size="small" @click="feedbackSection?.scrollIntoView({ behavior: 'smooth' })">意见反馈</el-button>
           <el-button v-if="isTeacher && animation?.has_quiz" size="small" @click="quizStatsDrawerVisible = true">
             作答统计
           </el-button>
@@ -151,6 +152,12 @@
               @load="onFrameLoad"
             ></iframe>
           </el-card>
+          <section v-if="!isPresentationMode" ref="feedbackSection" class="feedback-section">
+            <CoursewareFeedbackPanel
+              :animation-id="animationId"
+              :animation-title="animation?.title || ''"
+            />
+          </section>
         </el-col>
         
         <el-col v-if="!isPresentationMode" :xs="24" :sm="24" :lg="6">
@@ -227,6 +234,7 @@ import { getClassroomClassLabel } from '../utils/classroomClassLabel'
 import { hasIsolatedCoursewareMarker, readCoursewareMessage } from '../utils/coursewareBridge'
 import ClassroomDanmakuOverlay from '../components/ClassroomDanmakuOverlay.vue'
 import ClassroomQuestionPanel from '../components/ClassroomQuestionPanel.vue'
+import CoursewareFeedbackPanel from '../components/CoursewareFeedbackPanel.vue'
 import CoursewareQuizStatsPanel from '../components/CoursewareQuizStatsPanel.vue'
 
 const route = useRoute()
@@ -353,6 +361,7 @@ const danmakuVisible = ref(true)
 const remainingSeconds = ref(0)
 const classroomRefreshKey = ref(0)
 const discussionSection = ref(null)
+const feedbackSection = ref(null)
 const questionDrawerVisible = ref(false)
 const quizStatsDrawerVisible = ref(false)
 const sessionActionLoading = ref(false)
@@ -863,10 +872,15 @@ onBeforeUnmount(() => {
 }
 
 .player-card {
-  height: 100%;
+  height: auto;
+}
+
+.feedback-section {
+  scroll-margin-top: 16px;
 }
 
 .player-shell.presentation .player-card {
+  height: 100%;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;

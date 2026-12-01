@@ -422,5 +422,163 @@ class StatsUser(BaseModel):
     total_favorites: int
 
 
+FeedbackCategory = Literal["bug", "content", "suggestion", "other"]
+FeedbackStatus = Literal["open", "in_progress", "resolved", "closed"]
+AgentKeyScope = Literal["feedback:read", "feedback:write"]
+
+
+class AnimationFeedbackCreate(BaseModel):
+    category: FeedbackCategory = "bug"
+    content: str = Field(..., min_length=2, max_length=2000)
+    device_info: Optional[str] = Field(None, max_length=200)
+
+    @field_validator("content")
+    @classmethod
+    def validate_content(cls, value: str) -> str:
+        stripped = value.strip()
+        if len(stripped) < 2:
+            raise ValueError("反馈内容至少需要 2 个字符")
+        return stripped
+
+    @field_validator("device_info")
+    @classmethod
+    def normalize_device_info(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        stripped = value.strip()
+        return stripped or None
+
+
+class AnimationFeedbackUpdate(BaseModel):
+    status: Optional[FeedbackStatus] = None
+    reply: Optional[str] = Field(None, max_length=2000)
+
+
+class FeedbackAnimationMeta(BaseModel):
+    id: int
+    title: str
+    subject_id: int
+    subject_name: Optional[str] = None
+    subject_slug: Optional[str] = None
+    textbook_path: Optional[str] = None
+    author: Optional[str] = None
+    created_by: Optional[int] = None
+    file_path: str
+    file_url: str
+    source_type: str = "original"
+    is_published: bool = False
+
+
+class FeedbackSubmitterMeta(BaseModel):
+    id: int
+    role: str
+    display_name: str
+    username: str
+    grade_level: Optional[str] = None
+    class_name: Optional[str] = None
+
+
+class AnimationFeedbackItem(BaseModel):
+    id: int
+    animation_id: int
+    category: FeedbackCategory
+    category_label: str
+    status: FeedbackStatus
+    status_label: str
+    content: str
+    device_info: Optional[str] = None
+    reply: Optional[str] = None
+    replied_by: Optional[int] = None
+    replied_by_name: Optional[str] = None
+    replied_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: datetime
+    animation: FeedbackAnimationMeta
+    submitter: FeedbackSubmitterMeta
+
+
+class FeedbackStatusSummary(BaseModel):
+    total: int = 0
+    open: int = 0
+    in_progress: int = 0
+    resolved: int = 0
+    closed: int = 0
+
+
+class AnimationFeedbackListResponse(BaseModel):
+    items: List[AnimationFeedbackItem] = Field(default_factory=list)
+    total: int
+    page: int
+    page_size: int
+    has_more: bool
+    can_manage: bool = False
+    summary: FeedbackStatusSummary
+
+
+class AgentFeedbackCoursewareSummaryItem(BaseModel):
+    animation: FeedbackAnimationMeta
+    total_count: int
+    open_count: int
+    in_progress_count: int
+    resolved_count: int
+    closed_count: int
+    bug_count: int
+    content_count: int
+    suggestion_count: int
+    other_count: int
+    latest_feedback_at: datetime
+
+
+class AgentFeedbackSummaryResponse(BaseModel):
+    total_animations: int
+    summary: FeedbackStatusSummary
+    items: List[AgentFeedbackCoursewareSummaryItem] = Field(default_factory=list)
+
+
+class AgentApiKeyCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100)
+    scope: AgentKeyScope = "feedback:read"
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("密钥名称不能为空")
+        return stripped
+
+
+class AgentApiKeyUpdate(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=100)
+    scope: Optional[AgentKeyScope] = None
+    is_active: Optional[bool] = None
+
+    @field_validator("name")
+    @classmethod
+    def strip_optional_name(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("密钥名称不能为空")
+        return stripped
+
+
+class AgentApiKeyResponse(BaseModel):
+    id: int
+    name: str
+    key_prefix: str
+    scope: AgentKeyScope
+    is_active: bool
+    created_by: Optional[int] = None
+    created_by_name: Optional[str] = None
+    last_used_at: Optional[datetime] = None
+    created_at: datetime
+
+
+class AgentApiKeyCreatedResponse(AgentApiKeyResponse):
+    api_key: str
+
+
 TextbookNodeResponse.model_rebuild()
 TextbookImportNode.model_rebuild()

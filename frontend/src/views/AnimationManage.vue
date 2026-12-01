@@ -27,6 +27,9 @@
           <el-menu-item index="/admin/animations">
             <span>动画管理</span>
           </el-menu-item>
+          <el-menu-item index="/admin/feedback">
+            <span>意见反馈</span>
+          </el-menu-item>
           <el-menu-item v-if="isAdmin" index="/admin/collections">
             <span>合集与 Banner</span>
           </el-menu-item>
@@ -235,6 +238,7 @@
                 <el-button size="small" @click="openEditDialog(scope.row)">编辑信息</el-button>
                 <el-button size="small" type="primary" plain @click="openReplaceDialog(scope.row)">更新文件</el-button>
                 <el-button size="small" @click="showReview(scope.row)">查看校验</el-button>
+                <el-button size="small" @click="$router.push({ path: '/admin/feedback', query: { animation_id: scope.row.id } })">查看反馈</el-button>
                 <el-button v-if="scope.row.has_quiz" size="small" @click="openQuizStats(scope.row)">作答统计</el-button>
                 <el-button size="small" type="danger" @click="deleteAnimation(scope.row.id)">删除</el-button>
               </div>

@@ -21,6 +21,7 @@
         <el-menu :default-active="$route.path" router>
           <el-menu-item index="/admin"><span>数据统计</span></el-menu-item>
           <el-menu-item index="/admin/animations"><span>动画管理</span></el-menu-item>
+          <el-menu-item index="/admin/feedback"><span>意见反馈</span></el-menu-item>
           <el-menu-item index="/admin/collections"><span>合集与 Banner</span></el-menu-item>
           <el-menu-item index="/admin/geogebra"><span>GeoGebra 制作</span></el-menu-item>
           <el-menu-item index="/admin/users"><span>用户管理</span></el-menu-item>
