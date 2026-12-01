@@ -60,6 +60,12 @@ const routes = [
     meta: { requiresAuth: true, requiresRole: ['admin'] }
   },
   {
+    path: '/admin/announcements',
+    name: 'AnnouncementManage',
+    component: () => import('../views/AnnouncementManage.vue'),
+    meta: { requiresAuth: true, requiresRole: ['admin'] }
+  },
+  {
     path: '/admin/geogebra',
     name: 'GeoGebraCreator',
     component: () => import('../views/GeoGebraCreator.vue'),

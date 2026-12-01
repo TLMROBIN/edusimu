@@ -10,6 +10,7 @@
           </div>
         </div>
         <div class="page-header-actions">
+          <AnnouncementNavButton />
           <el-button v-if="userStore.user?.role === 'admin'" @click="$router.push('/admin/collections')">
             管理合集
           </el-button>

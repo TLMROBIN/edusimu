@@ -10,6 +10,7 @@
           </div>
         </div>
         <div class="page-header-actions">
+          <AnnouncementNavButton />
           <el-button @click="$router.push('/home')">返回首页</el-button>
           <el-button @click="handleLogout" type="danger">退出</el-button>
         </div>

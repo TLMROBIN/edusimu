@@ -13,6 +13,7 @@
           <span v-if="userStore.user" class="user-summary">
             当前用户：{{ userStore.user.real_name || userStore.user.username }}
           </span>
+          <AnnouncementNavButton />
           <el-button
             v-if="['teacher', 'admin'].includes(userStore.user?.role)"
             type="primary"

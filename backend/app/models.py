@@ -369,3 +369,47 @@ class AgentApiKey(Base):
     created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True)
     last_used_at = Column(DateTime(timezone=True))
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+class Announcement(Base):
+    """平台更新公告（系统功能更新与新课件上新通知）。"""
+    __tablename__ = "announcements"
+    __table_args__ = (
+        Index("ix_announcements_pub_pin_time", "is_published", "is_pinned", "published_at"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(200), nullable=False)
+    category = Column(String(30), nullable=False, default="feature", index=True)
+    version = Column(String(40))
+    summary = Column(String(300))
+    content = Column(Text, nullable=False)
+    is_pinned = Column(Boolean, nullable=False, default=False, index=True)
+    is_published = Column(Boolean, nullable=False, default=True, index=True)
+    published_at = Column(DateTime(timezone=True), index=True)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    created_by_name = Column(String(100))
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())
+
+    related_items = relationship(
+        "AnnouncementAnimation",
+        back_populates="announcement",
+        cascade="all, delete-orphan",
+        order_by="AnnouncementAnimation.sort_order",
+    )
+
+
+class AnnouncementAnimation(Base):
+    """更新公告关联的上新课件列表。"""
+    __tablename__ = "announcement_animations"
+    __table_args__ = (
+        UniqueConstraint("announcement_id", "animation_id", name="uq_announcement_animation"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    announcement_id = Column(Integer, ForeignKey("announcements.id", ondelete="CASCADE"), nullable=False, index=True)
+    animation_id = Column(Integer, ForeignKey("animations.id", ondelete="CASCADE"), nullable=False, index=True)
+    sort_order = Column(Integer, nullable=False, default=0)
+
+    announcement = relationship("Announcement", back_populates="related_items")
+    animation = relationship("Animation")

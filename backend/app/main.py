@@ -6,7 +6,20 @@ from fastapi.staticfiles import StaticFiles
 
 from .database import SessionLocal, settings
 from .init_db import init_database
-from .routers import admin, animations, auth, classroom, collections, favorites_ratings, feedback, game, stats, users, welcome
+from .routers import (
+    admin,
+    animations,
+    announcements,
+    auth,
+    classroom,
+    collections,
+    favorites_ratings,
+    feedback,
+    game,
+    stats,
+    users,
+    welcome,
+)
 
 app = FastAPI(
     title="教育动画展示系统",
@@ -36,6 +49,8 @@ app.include_router(game.router)
 app.include_router(classroom.router)
 app.include_router(feedback.router)
 app.include_router(feedback.agent_router)
+app.include_router(announcements.router)
+app.include_router(announcements.agent_router)
 app.include_router(welcome.router)
 
 @app.on_event("startup")

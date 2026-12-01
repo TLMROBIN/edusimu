@@ -23,6 +23,7 @@
           <el-menu-item index="/admin/animations"><span>动画管理</span></el-menu-item>
           <el-menu-item index="/admin/feedback"><span>意见反馈</span></el-menu-item>
           <el-menu-item index="/admin/collections"><span>合集与 Banner</span></el-menu-item>
+          <el-menu-item index="/admin/announcements"><span>更新公告</span></el-menu-item>
           <el-menu-item index="/admin/geogebra"><span>GeoGebra 制作</span></el-menu-item>
           <el-menu-item index="/admin/users"><span>用户管理</span></el-menu-item>
           <el-menu-item index="/admin/textbooks"><span>教材目录</span></el-menu-item>

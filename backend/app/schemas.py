@@ -580,5 +580,126 @@ class AgentApiKeyCreatedResponse(AgentApiKeyResponse):
     api_key: str
 
 
+AnnouncementCategory = Literal["feature", "courseware", "mixed", "maintenance"]
+
+
+class AnnouncementCreate(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    category: AnnouncementCategory = "feature"
+    version: Optional[str] = Field(None, max_length=40)
+    summary: Optional[str] = Field(None, max_length=300)
+    content: str = Field(..., min_length=1, max_length=5000)
+    is_pinned: bool = False
+    is_published: bool = True
+    published_at: Optional[datetime] = None
+    created_by_name: Optional[str] = Field(None, max_length=100)
+    animation_ids: List[int] = Field(default_factory=list, max_length=50)
+
+    @field_validator("title", "content")
+    @classmethod
+    def strip_required_text(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("内容不能为空")
+        return stripped
+
+    @field_validator("version", "summary", "created_by_name")
+    @classmethod
+    def strip_optional_text(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        stripped = value.strip()
+        return stripped or None
+
+
+class AnnouncementUpdate(BaseModel):
+    title: Optional[str] = Field(None, min_length=1, max_length=200)
+    category: Optional[AnnouncementCategory] = None
+    version: Optional[str] = Field(None, max_length=40)
+    summary: Optional[str] = Field(None, max_length=300)
+    content: Optional[str] = Field(None, min_length=1, max_length=5000)
+    is_pinned: Optional[bool] = None
+    is_published: Optional[bool] = None
+    published_at: Optional[datetime] = None
+    created_by_name: Optional[str] = Field(None, max_length=100)
+    animation_ids: Optional[List[int]] = Field(None, max_length=50)
+
+    @field_validator("title", "content")
+    @classmethod
+    def strip_optional_required_text(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("内容不能为空")
+        return stripped
+
+    @field_validator("version", "summary", "created_by_name")
+    @classmethod
+    def strip_optional_update_text(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        stripped = value.strip()
+        return stripped or None
+
+
+class AnnouncementAnimationMeta(BaseModel):
+    id: int
+    title: str
+    subject_id: int
+    subject_name: Optional[str] = None
+    textbook_path: Optional[str] = None
+    thumbnail: Optional[str] = None
+    has_quiz: bool = False
+    is_published: bool = True
+
+
+class AnnouncementItem(BaseModel):
+    id: int
+    title: str
+    category: AnnouncementCategory
+    category_label: str
+    version: Optional[str] = None
+    summary: Optional[str] = None
+    content: str
+    is_pinned: bool
+    is_published: bool
+    published_at: Optional[datetime] = None
+    created_by: Optional[int] = None
+    created_by_name: str
+    created_at: datetime
+    updated_at: datetime
+    related_animations: List[AnnouncementAnimationMeta] = Field(default_factory=list)
+
+
+class AnnouncementSummaryStats(BaseModel):
+    total: int = 0
+    published: int = 0
+    draft: int = 0
+    pinned: int = 0
+    feature: int = 0
+    courseware: int = 0
+    mixed: int = 0
+    maintenance: int = 0
+
+
+class AnnouncementListResponse(BaseModel):
+    items: List[AnnouncementItem] = Field(default_factory=list)
+    total: int
+    page: int
+    page_size: int
+    has_more: bool
+    summary: Optional[AnnouncementSummaryStats] = None
+
+
+class AnnouncementUnreadSummary(BaseModel):
+    total: int = 0
+    unread_count: int = 0
+    latest_id: Optional[int] = None
+    latest_title: Optional[str] = None
+    latest_category: Optional[AnnouncementCategory] = None
+    latest_published_at: Optional[datetime] = None
+
+
 TextbookNodeResponse.model_rebuild()
 TextbookImportNode.model_rebuild()
