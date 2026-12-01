@@ -38,7 +38,7 @@
           <div>
             <div class="section-title">全站更新公告中枢</div>
             <div class="manage-hero-copy">
-              已发布公告会立即同步到导航栏「更新公告」抽屉；也可直接在服务器后端通过脚本或 API 写入。
+              已发布公告会立即同步到导航栏「更新公告」小窗；每当有新课件上传并发布时，系统也会自动记录一条「课件上新」公告。
             </div>
           </div>
           <div class="manage-hero-actions">

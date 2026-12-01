@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from ..auth import get_current_active_user, require_role
 from ..database import get_db
-from ..models import Animation, Announcement, AnnouncementAnimation, User
+from ..models import Animation, Announcement, AnnouncementAnimation, Subject, TextbookNode, User
 from ..schemas import (
     AnnouncementAnimationMeta,
     AnnouncementCategory,
@@ -268,6 +268,80 @@ def update_announcement_record(
         row.published_at = normalize_db_datetime(db, utc_now())
     row.updated_at = normalize_db_datetime(db, utc_now())
 
+    db.commit()
+    return get_announcement_or_404(db, row.id)
+
+
+BEIJING_TZ = timezone(timedelta(hours=8))
+
+
+def record_courseware_upload_announcement(
+    db: Session,
+    animation: Animation,
+    *,
+    uploader: Optional[User] = None,
+) -> Optional[Announcement]:
+    """当新课件上传并发布时，自动生成一条课件上新更新记录（同一课件不重复生成）。"""
+    if not animation or not animation.is_published:
+        return None
+
+    existing = (
+        db.query(AnnouncementAnimation.id)
+        .filter(AnnouncementAnimation.animation_id == animation.id)
+        .first()
+    )
+    if existing:
+        return None
+
+    uploader_name = None
+    if uploader is not None:
+        uploader_name = uploader.real_name or uploader.username
+    elif animation.created_by:
+        creator = db.query(User).filter(User.id == animation.created_by).first()
+        if creator:
+            uploader_name = creator.real_name or creator.username
+    uploader_name = uploader_name or animation.author or "系统管理员"
+
+    subject_name = None
+    if animation.subject_id:
+        subject = db.query(Subject).filter(Subject.id == animation.subject_id).first()
+        if subject:
+            subject_name = subject.display_name
+
+    textbook_path = None
+    if animation.textbook_node_id:
+        node = db.query(TextbookNode).filter(TextbookNode.id == animation.textbook_node_id).first()
+        if node:
+            textbook_path = build_textbook_path(node)
+
+    now = utc_now()
+    event_time = as_utc(animation.created_at) or now
+    time_str = event_time.astimezone(BEIJING_TZ).strftime("%Y-%m-%d %H:%M")
+
+    if subject_name and textbook_path:
+        content = f"{uploader_name} 于 {time_str} 上传了{subject_name}新课件《{animation.title}》（{textbook_path}）。"
+    elif subject_name:
+        content = f"{uploader_name} 于 {time_str} 上传了{subject_name}新课件《{animation.title}》。"
+    else:
+        content = f"{uploader_name} 于 {time_str} 上传了新课件《{animation.title}》。"
+
+    title = f"新课件上线：{animation.title}"[:200]
+    row = Announcement(
+        title=title,
+        category="courseware",
+        version=None,
+        summary=None,
+        content=content,
+        is_pinned=False,
+        is_published=True,
+        published_at=normalize_db_datetime(db, now),
+        created_by=animation.created_by,
+        created_by_name=uploader_name,
+        created_at=normalize_db_datetime(db, now),
+        updated_at=normalize_db_datetime(db, now),
+    )
+    row.related_items = [AnnouncementAnimation(animation_id=animation.id, sort_order=0)]
+    db.add(row)
     db.commit()
     return get_announcement_or_404(db, row.id)
 

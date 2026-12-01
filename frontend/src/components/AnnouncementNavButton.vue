@@ -1,35 +1,41 @@
 <template>
-  <el-button
-    class="announcement-nav-btn"
-    :aria-label="buttonAriaLabel"
-    @click="openDrawer"
-  >
-    <span class="announcement-nav-btn__content">
-      <svg class="announcement-nav-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-      </svg>
-      <span>更新公告</span>
-      <span v-if="unreadCount > 0" class="announcement-nav-btn__badge">
-        {{ unreadCount > 99 ? '99+' : unreadCount }}
+  <span ref="triggerRef" class="announcement-nav-anchor">
+    <el-button
+      class="announcement-nav-btn"
+      :class="{ 'is-open': isOpen }"
+      :aria-expanded="String(isOpen)"
+      aria-haspopup="dialog"
+      :aria-label="buttonAriaLabel"
+      @click="togglePanel"
+    >
+      <span class="announcement-nav-btn__content">
+        <span class="announcement-nav-btn__icon-wrap">
+          <svg class="announcement-nav-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span v-if="unreadCount > 0" class="announcement-nav-btn__dot" aria-hidden="true"></span>
+        </span>
+        <span>更新公告</span>
       </span>
-    </span>
-  </el-button>
+    </el-button>
+  </span>
 
-  <el-drawer
-    v-model="drawerVisible"
-    class="announcement-drawer"
-    size="min(560px, 100vw)"
-    append-to-body
-    :with-header="false"
-  >
-    <div class="announcement-drawer__shell">
-      <header class="announcement-drawer__header">
-        <div class="announcement-drawer__title-group">
+  <Teleport to="body">
+    <section
+      v-if="isOpen"
+      ref="panelRef"
+      class="announcement-popover"
+      role="dialog"
+      aria-label="更新公告"
+      :style="popoverStyle"
+    >
+      <header class="announcement-popover__header">
+        <div class="announcement-popover__title-group">
           <h2>更新公告</h2>
-          <p>平台功能迭代、新上线课件与维护通知</p>
+          <span class="announcement-popover__subtitle">系统更新与新课件上线动态</span>
         </div>
-        <div class="announcement-drawer__header-actions">
+        <div class="announcement-popover__header-actions">
           <el-button
             v-if="userStore.user?.role === 'admin'"
             size="small"
@@ -37,22 +43,20 @@
             plain
             @click="goToManage"
           >
-            管理公告
+            管理
           </el-button>
           <button
             type="button"
-            class="announcement-drawer__close"
-            aria-label="关闭更新公告"
-            @click="drawerVisible = false"
+            class="announcement-popover__collapse"
+            aria-label="收起更新公告"
+            @click="closePanel"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
+            收起
           </button>
         </div>
       </header>
 
-      <div class="announcement-drawer__filters" role="group" aria-label="按公告类型筛选">
+      <div class="announcement-popover__filters" role="group" aria-label="按公告类型筛选">
         <button
           type="button"
           class="announcement-filter-chip"
@@ -75,7 +79,7 @@
         </button>
       </div>
 
-      <div class="announcement-drawer__body">
+      <div class="announcement-popover__body">
         <div v-if="status === 'loading'" class="announcement-state" role="status" aria-live="polite">
           正在加载最新更新公告…
         </div>
@@ -83,18 +87,19 @@
         <div v-else-if="status === 'error'" class="announcement-state announcement-state--error" role="alert">
           <strong>更新公告加载失败</strong>
           <p>{{ errorMessage }}</p>
-          <el-button type="primary" @click="loadAnnouncements(1)">重新加载</el-button>
+          <el-button size="small" type="primary" @click="loadAnnouncements(1)">重新加载</el-button>
         </div>
 
         <div v-else-if="!items.length" class="announcement-state">
-          <strong>暂无{{ activeCategory ? getAnnouncementCategoryMeta(activeCategory).label : '' }}更新公告</strong>
-          <p>平台发布新功能或新课件时，会第一时间在这里同步。</p>
+          <strong>暂无{{ activeCategory ? getAnnouncementCategoryMeta(activeCategory).label : '' }}更新记录</strong>
+          <p>有新功能上线或新课件上传时，这里会自动记录并提醒。</p>
           <el-button
             v-if="userStore.user?.role === 'admin'"
+            size="small"
             type="primary"
             @click="goToManage"
           >
-            前往发布公告
+            去发布公告
           </el-button>
         </div>
 
@@ -125,45 +130,29 @@
             <p v-if="item.summary" class="announcement-card__summary">{{ item.summary }}</p>
             <div class="announcement-card__content">{{ item.content }}</div>
 
-            <section
+            <div
               v-if="item.related_animations?.length"
               class="announcement-courseware"
               :aria-label="`关联上新课件（${item.related_animations.length} 个）`"
             >
-              <div class="announcement-courseware__heading">
-                上新课件（{{ item.related_animations.length }}）
-              </div>
-              <div class="announcement-courseware__list">
-                <button
-                  v-for="anim in item.related_animations"
-                  :key="anim.id"
-                  type="button"
-                  class="announcement-courseware__item"
-                  @click="openAnimation(anim.id)"
-                >
-                  <span class="announcement-courseware__thumb">
-                    <img
-                      v-if="anim.thumbnail"
-                      :src="resolveAssetUrl(anim.thumbnail)"
-                      :alt="`${anim.title}缩略图`"
-                      loading="lazy"
-                    />
-                    <span v-else class="announcement-courseware__thumb-fallback">
-                      {{ anim.subject_name || '课件' }}
-                    </span>
+              <button
+                v-for="anim in item.related_animations"
+                :key="anim.id"
+                type="button"
+                class="announcement-courseware__item"
+                @click="openAnimation(anim.id)"
+              >
+                <span class="announcement-courseware__info">
+                  <strong>{{ anim.title }}</strong>
+                  <span class="announcement-courseware__path">
+                    {{ anim.subject_name || '未分类' }}
+                    <template v-if="anim.textbook_path"> · {{ anim.textbook_path }}</template>
                   </span>
-                  <span class="announcement-courseware__info">
-                    <strong>{{ anim.title }}</strong>
-                    <span class="announcement-courseware__path">
-                      {{ anim.subject_name || '未分类' }}
-                      <template v-if="anim.textbook_path"> · {{ anim.textbook_path }}</template>
-                    </span>
-                  </span>
-                  <span v-if="anim.has_quiz" class="announcement-courseware__quiz">随堂练</span>
-                  <span class="announcement-courseware__open">打开</span>
-                </button>
-              </div>
-            </section>
+                </span>
+                <span v-if="anim.has_quiz" class="announcement-courseware__quiz">随堂练</span>
+                <span class="announcement-courseware__open">打开</span>
+              </button>
+            </div>
 
             <footer class="announcement-card__footer">
               <span>发布人：{{ item.created_by_name }}</span>
@@ -171,22 +160,21 @@
           </article>
 
           <div v-if="hasMore" class="announcement-load-more">
-            <el-button :loading="loadingMore" @click="loadAnnouncements(page + 1)">
-              加载更多公告
+            <el-button size="small" :loading="loadingMore" @click="loadAnnouncements(page + 1)">
+              加载更多
             </el-button>
           </div>
         </div>
       </div>
-    </div>
-  </el-drawer>
+    </section>
+  </Teleport>
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { useUserStore } from '../stores/user'
-import { resolveAssetUrl } from '../utils/apiBase'
 import {
   ANNOUNCEMENT_CATEGORY_OPTIONS,
   formatAnnouncementTime,
@@ -199,7 +187,9 @@ import {
 const router = useRouter()
 const userStore = useUserStore()
 
-const drawerVisible = ref(false)
+const triggerRef = ref(null)
+const panelRef = ref(null)
+const isOpen = ref(false)
 const unreadCount = ref(0)
 const activeCategory = ref('')
 const items = ref([])
@@ -209,6 +199,7 @@ const page = ref(1)
 const hasMore = ref(false)
 const loadingMore = ref(false)
 const seenSnapshot = ref(null)
+const popoverStyle = ref({})
 
 const currentUserId = computed(() => userStore.user?.id || 'anon')
 const buttonAriaLabel = computed(() =>
@@ -218,6 +209,22 @@ const buttonAriaLabel = computed(() =>
 )
 
 const isItemNew = (item) => isAnnouncementUnread(item, seenSnapshot.value)
+
+const updatePopoverPosition = () => {
+  const triggerEl = triggerRef.value
+  if (!triggerEl) return
+  const rect = triggerEl.getBoundingClientRect()
+  const width = Math.min(420, window.innerWidth - 24)
+  const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12))
+  const top = Math.min(rect.bottom + 8, window.innerHeight - 240)
+  const maxHeight = Math.max(260, Math.min(540, window.innerHeight - top - 16))
+  popoverStyle.value = {
+    width: `${width}px`,
+    left: `${left}px`,
+    top: `${top}px`,
+    maxHeight: `${maxHeight}px`,
+  }
+}
 
 const loadSummary = async () => {
   if (!userStore.isLoggedIn) {
@@ -258,7 +265,7 @@ const loadAnnouncements = async (targetPage = 1) => {
   try {
     const params = {
       page: targetPage,
-      page_size: 12,
+      page_size: 10,
     }
     if (activeCategory.value) {
       params.category = activeCategory.value
@@ -285,10 +292,24 @@ const loadAnnouncements = async (targetPage = 1) => {
   }
 }
 
-const openDrawer = () => {
+const closePanel = () => {
+  isOpen.value = false
+}
+
+const openPanel = async () => {
   seenSnapshot.value = readSeenTimestamp(currentUserId.value)
-  drawerVisible.value = true
+  isOpen.value = true
+  await nextTick()
+  updatePopoverPosition()
   loadAnnouncements(1)
+}
+
+const togglePanel = () => {
+  if (isOpen.value) {
+    closePanel()
+  } else {
+    openPanel()
+  }
 }
 
 const selectCategory = (category) => {
@@ -298,13 +319,34 @@ const selectCategory = (category) => {
 }
 
 const openAnimation = (animationId) => {
-  drawerVisible.value = false
+  closePanel()
   router.push(`/animations/${animationId}`)
 }
 
 const goToManage = () => {
-  drawerVisible.value = false
+  closePanel()
   router.push('/admin/announcements')
+}
+
+const handleDocumentPointerDown = (event) => {
+  if (!isOpen.value) return
+  const target = event.target
+  if (triggerRef.value?.contains(target) || panelRef.value?.contains(target)) {
+    return
+  }
+  closePanel()
+}
+
+const handleDocumentKeyDown = (event) => {
+  if (isOpen.value && event.key === 'Escape') {
+    closePanel()
+  }
+}
+
+const handleWindowResize = () => {
+  if (isOpen.value) {
+    updatePopoverPosition()
+  }
 }
 
 watch(
@@ -316,18 +358,45 @@ watch(
 
 onMounted(() => {
   loadSummary()
+  document.addEventListener('pointerdown', handleDocumentPointerDown)
+  document.addEventListener('keydown', handleDocumentKeyDown)
+  window.addEventListener('resize', handleWindowResize)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', handleDocumentPointerDown)
+  document.removeEventListener('keydown', handleDocumentKeyDown)
+  window.removeEventListener('resize', handleWindowResize)
 })
 </script>
 
 <style scoped>
+.announcement-nav-anchor {
+  display: inline-flex;
+  align-items: center;
+}
+
 .announcement-nav-btn {
   min-height: 36px;
+}
+
+.announcement-nav-btn.is-open {
+  border-color: #1661ff !important;
+  color: #1661ff !important;
+  background: #e6f0fb !important;
 }
 
 .announcement-nav-btn__content {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.announcement-nav-btn__icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .announcement-nav-btn__icon {
@@ -341,342 +410,298 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
-.announcement-nav-btn__badge {
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
+.announcement-nav-btn__dot {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
-  background: #12a9c4;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 18px;
-  text-align: center;
+  background: #ef4444;
+  box-shadow: 0 0 0 1.5px #ffffff;
 }
 </style>
 
 <style>
-.announcement-drawer .el-drawer__body {
-  padding: 0;
-  background: #f3f8fd;
-  color: #10233f;
-}
-
-.announcement-drawer__shell {
-  min-height: 100%;
+.announcement-popover {
+  position: fixed;
+  z-index: 2600;
   display: flex;
   flex-direction: column;
-}
-
-.announcement-drawer__header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding: 18px 20px 14px;
-  background: #10233f;
-  color: #f5fbff;
-  border-bottom: 1px solid rgba(245, 251, 255, 0.16);
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.announcement-drawer__title-group h2 {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.announcement-drawer__title-group p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: rgba(245, 251, 255, 0.8);
-}
-
-.announcement-drawer__header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.announcement-drawer__close {
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(245, 251, 255, 0.24);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5fbff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.announcement-drawer__close:hover {
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.announcement-drawer__close:focus-visible {
-  outline: 2px solid #12a9c4;
-  outline-offset: 2px;
-}
-
-.announcement-drawer__close svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.announcement-drawer__filters {
-  padding: 12px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(16, 35, 63, 0.14);
   background: #ffffff;
+  color: #10233f;
+  box-shadow: 0 16px 40px rgba(16, 35, 63, 0.16);
+  overflow: hidden;
+}
+
+.announcement-popover__header {
+  padding: 14px 16px 12px;
+  background: #f3f8fd;
   border-bottom: 1px solid rgba(16, 35, 63, 0.09);
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.announcement-filter-chip {
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(16, 35, 63, 0.12);
-  background: #ffffff;
-  color: #10233f;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-
-.announcement-filter-chip:hover {
-  border-color: rgba(22, 97, 255, 0.4);
-  background: #f3f8fd;
-}
-
-.announcement-filter-chip.active {
-  border-color: #1661ff;
-  background: #e6f0fb;
-  color: #1661ff;
-}
-
-.announcement-drawer__body {
-  flex: 1 1 auto;
-  padding: 16px 20px 28px;
-}
-
-.announcement-state {
-  padding: 28px 20px;
-  border: 1px solid rgba(16, 35, 63, 0.09);
-  border-radius: 18px;
-  background: #ffffff;
-  text-align: center;
-  display: grid;
-  gap: 10px;
-  justify-items: center;
-}
-
-.announcement-state p {
-  margin: 0;
-  color: #52647c;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.announcement-state--error {
-  border-color: rgba(199, 55, 75, 0.28);
-}
-
-.announcement-list {
-  display: grid;
-  gap: 14px;
-}
-
-.announcement-card {
-  padding: 18px;
-  border: 1px solid rgba(16, 35, 63, 0.09);
-  border-radius: 18px;
-  background: #ffffff;
-  display: grid;
-  gap: 10px;
-}
-
-.announcement-card.is-pinned {
-  border-color: rgba(22, 97, 255, 0.36);
-  background: #f9fcff;
-}
-
-.announcement-card__meta {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
 }
 
-.announcement-card__tags {
+.announcement-popover__title-group {
+  min-width: 0;
+}
+
+.announcement-popover__title-group h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #10233f;
+}
+
+.announcement-popover__subtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #5f7694;
+}
+
+.announcement-popover__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.announcement-popover__collapse {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid rgba(16, 35, 63, 0.14);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #40536b;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.announcement-popover__collapse:hover {
+  background: #eef4fc;
+  color: #10233f;
+}
+
+.announcement-popover__collapse:focus-visible {
+  outline: 2px solid #1661ff;
+  outline-offset: 2px;
+}
+
+.announcement-popover__filters {
+  padding: 10px 14px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(16, 35, 63, 0.08);
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
 }
 
-.announcement-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
+.announcement-popover .announcement-filter-chip {
+  min-height: 30px;
+  padding: 4px 10px;
   border-radius: 999px;
+  border: 1px solid rgba(16, 35, 63, 0.12);
+  background: #ffffff;
+  color: #10233f;
+  font-family: inherit;
   font-size: 12px;
-  font-weight: 700;
-  line-height: 1.5;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
-.announcement-chip--pin {
+.announcement-popover .announcement-filter-chip:hover {
+  border-color: rgba(22, 97, 255, 0.4);
+  background: #f3f8fd;
+}
+
+.announcement-popover .announcement-filter-chip.active {
+  border-color: #1661ff;
   background: #e6f0fb;
   color: #1661ff;
 }
 
-.announcement-chip--new {
-  background: rgba(18, 169, 196, 0.14);
-  color: #0b7a8e;
+.announcement-popover__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+  background: #f8fbff;
 }
 
-.announcement-chip--version {
+.announcement-popover .announcement-state {
+  padding: 22px 16px;
+  border: 1px solid rgba(16, 35, 63, 0.08);
+  border-radius: 14px;
+  background: #ffffff;
+  text-align: center;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.announcement-popover .announcement-state p {
+  margin: 0;
+  color: #52647c;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.announcement-popover .announcement-state--error {
+  border-color: rgba(199, 55, 75, 0.28);
+}
+
+.announcement-popover .announcement-list {
+  display: grid;
+  gap: 10px;
+}
+
+.announcement-popover .announcement-card {
+  padding: 13px 14px;
+  border: 1px solid rgba(16, 35, 63, 0.09);
+  border-radius: 14px;
+  background: #ffffff;
+  display: grid;
+  gap: 7px;
+}
+
+.announcement-popover .announcement-card.is-pinned {
+  border-color: rgba(22, 97, 255, 0.36);
+  background: #f9fcff;
+}
+
+.announcement-popover .announcement-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.announcement-popover .announcement-card__tags {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.announcement-popover .announcement-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.announcement-popover .announcement-chip--pin {
+  background: #e6f0fb;
+  color: #1661ff;
+}
+
+.announcement-popover .announcement-chip--new {
+  background: rgba(239, 68, 68, 0.12);
+  color: #c7374b;
+}
+
+.announcement-popover .announcement-chip--version {
   font-family: SFMono-Regular, Consolas, Monaco, monospace;
   background: #f1f5fa;
   color: #40536b;
   font-weight: 600;
 }
 
-.announcement-card__time {
-  font-size: 12px;
+.announcement-popover .announcement-card__time {
+  font-size: 11px;
   color: #5f7694;
 }
 
-.announcement-card__title {
+.announcement-popover .announcement-card__title {
   margin: 0;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
   color: #10233f;
 }
 
-.announcement-card__summary {
+.announcement-popover .announcement-card__summary {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.6;
+  line-height: 1.5;
   color: #274469;
 }
 
-.announcement-card__content {
-  font-size: 14px;
-  line-height: 1.75;
+.announcement-popover .announcement-card__content {
+  font-size: 13px;
+  line-height: 1.65;
   color: #364963;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.announcement-courseware {
-  margin-top: 4px;
-  padding: 12px;
-  border-radius: 14px;
-  background: #f3f8fd;
-  border: 1px solid rgba(16, 35, 63, 0.08);
+.announcement-popover .announcement-courseware {
+  margin-top: 2px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
-.announcement-courseware__heading {
-  font-size: 12px;
-  font-weight: 700;
-  color: #1661ff;
-}
-
-.announcement-courseware__list {
-  display: grid;
-  gap: 8px;
-}
-
-.announcement-courseware__item {
+.announcement-popover .announcement-courseware__item {
   width: 100%;
-  min-height: 48px;
-  padding: 8px 10px;
-  border: 1px solid rgba(16, 35, 63, 0.09);
-  border-radius: 12px;
-  background: #ffffff;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid rgba(16, 35, 63, 0.1);
+  border-radius: 10px;
+  background: #f3f8fd;
   color: #10233f;
   font-family: inherit;
   text-align: left;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-.announcement-courseware__item:hover {
-  border-color: rgba(22, 97, 255, 0.4);
-  background: #f9fcff;
+.announcement-popover .announcement-courseware__item:hover {
+  border-color: rgba(22, 97, 255, 0.42);
+  background: #e9f2fe;
 }
 
-.announcement-courseware__thumb {
-  width: 52px;
-  height: 36px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #e6f0fb;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.announcement-courseware__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.announcement-courseware__thumb-fallback {
-  font-size: 11px;
-  font-weight: 600;
-  color: #1661ff;
-}
-
-.announcement-courseware__info {
+.announcement-popover .announcement-courseware__info {
   min-width: 0;
   flex: 1 1 auto;
   display: grid;
-  gap: 2px;
+  gap: 1px;
 }
 
-.announcement-courseware__info strong {
-  font-size: 14px;
-  line-height: 1.4;
+.announcement-popover .announcement-courseware__info strong {
+  font-size: 13px;
+  line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.announcement-courseware__path {
-  font-size: 12px;
+.announcement-popover .announcement-courseware__path {
+  font-size: 11px;
   color: #5f7694;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.announcement-courseware__quiz {
-  padding: 2px 7px;
+.announcement-popover .announcement-courseware__quiz {
+  padding: 1px 6px;
   border-radius: 999px;
   background: rgba(18, 169, 196, 0.14);
   color: #0b7a8e;
@@ -685,29 +710,29 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
-.announcement-courseware__open {
-  font-size: 13px;
+.announcement-popover .announcement-courseware__open {
+  font-size: 12px;
   font-weight: 600;
   color: #1661ff;
   flex-shrink: 0;
 }
 
-.announcement-card__footer {
-  padding-top: 8px;
-  border-top: 1px solid rgba(16, 35, 63, 0.07);
-  font-size: 12px;
+.announcement-popover .announcement-card__footer {
+  padding-top: 6px;
+  border-top: 1px solid rgba(16, 35, 63, 0.06);
+  font-size: 11px;
   color: #5f7694;
 }
 
-.announcement-load-more {
+.announcement-popover .announcement-load-more {
   display: flex;
   justify-content: center;
   padding-top: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .announcement-filter-chip,
-  .announcement-courseware__item {
+  .announcement-popover .announcement-filter-chip,
+  .announcement-popover .announcement-courseware__item {
     transition: none;
   }
 }

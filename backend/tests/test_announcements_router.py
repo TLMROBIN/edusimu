@@ -19,10 +19,13 @@ from backend.app.models import (
     Subject,
     User,
 )
+from backend.app.routers import admin as admin_router
+from backend.app.routers import animations as animations_router
 from backend.app.routers import announcements as announcements_router
 from backend.app.routers import feedback as feedback_router
 from backend.app.schemas import (
     AgentApiKeyCreate,
+    AnimationUpdate,
     AnnouncementCreate,
     AnnouncementUpdate,
 )
@@ -423,3 +426,70 @@ class AnnouncementsRouterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(rc_del, 0)
         self.assertEqual(self.db.query(Announcement).count(), 1)
+
+    async def test_courseware_upload_and_publish_auto_records_announcement_once(self):
+        # 1. Unpublished teacher courseware does not auto-record yet
+        self.assertEqual(self.db.query(Announcement).count(), 0)
+        first = announcements_router.record_courseware_upload_announcement(
+            self.db,
+            self.anim_draft,
+            uploader=self.teacher,
+        )
+        self.assertIsNone(first)
+        self.assertEqual(self.db.query(Announcement).count(), 0)
+
+        # 2. Approving via admin router publishes and auto-records once
+        await admin_router.approve_animation(
+            self.anim_draft.id,
+            current_user=self.admin,
+            db=self.db,
+        )
+        rows = self.db.query(Announcement).all()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].category, "courseware")
+        self.assertEqual(rows[0].created_by_name, "王老师")
+        self.assertIn("未发布内部测试课件", rows[0].title)
+        self.assertIn("王老师", rows[0].content)
+        self.assertIn("物理", rows[0].content)
+
+        # 3. Unpublishing and re-publishing via animations router does not duplicate
+        await animations_router.update_animation(
+            self.anim_draft.id,
+            AnimationUpdate(is_published=False),
+            current_user=self.admin,
+            db=self.db,
+        )
+        await animations_router.update_animation(
+            self.anim_draft.id,
+            AnimationUpdate(is_published=True),
+            current_user=self.admin,
+            db=self.db,
+        )
+        self.assertEqual(self.db.query(Announcement).count(), 1)
+
+        # 4. Publishing an existing unpublished animation via update_animation auto-records
+        pending_anim = Animation(
+            title="电磁感应现象演示",
+            subject_id=self.physics.id,
+            author="王老师",
+            file_path="/tmp/emi.html",
+            source_type="original",
+            is_published=False,
+            review_status="pending_review",
+            validation_status="passed",
+            created_by=self.teacher.id,
+        )
+        self.db.add(pending_anim)
+        self.db.commit()
+        self.db.refresh(pending_anim)
+
+        await animations_router.update_animation(
+            pending_anim.id,
+            AnimationUpdate(is_published=True),
+            current_user=self.admin,
+            db=self.db,
+        )
+        self.assertEqual(self.db.query(Announcement).count(), 2)
+        latest = self.db.query(Announcement).order_by(Announcement.id.desc()).first()
+        self.assertIn("电磁感应现象演示", latest.title)
+        self.assertEqual(latest.created_by_name, "王老师")

@@ -1730,6 +1730,19 @@ def serialize_animation(animation: Animation, db: Session) -> AnimationResponse:
     return AnimationResponse(**anim_dict)
 
 
+def maybe_record_courseware_announcement(
+    db: Session,
+    animation: Animation,
+    *,
+    uploader: Optional[User] = None,
+) -> None:
+    if not animation.is_published:
+        return
+    from .announcements import record_courseware_upload_announcement
+
+    record_courseware_upload_announcement(db, animation, uploader=uploader)
+
+
 def compute_review_state(current_user: User, wants_publish: bool, validation_status: str, force_publish: bool = False) -> tuple[bool, str]:
     if force_publish and current_user.role == "admin":
         should_publish = wants_publish
@@ -2129,6 +2142,7 @@ async def import_geogebra_link(
     db.add(animation)
     db.commit()
     db.refresh(animation)
+    maybe_record_courseware_announcement(db, animation, uploader=current_user)
     return serialize_animation(animation, db)
 
 
@@ -2239,6 +2253,7 @@ async def create_animation(
     db.add(animation)
     db.commit()
     db.refresh(animation)
+    maybe_record_courseware_announcement(db, animation, uploader=current_user)
     return serialize_animation(animation, db)
 
 
@@ -2337,12 +2352,15 @@ async def replace_animation_file(
     if new_thumbnail_path:
         animation.thumbnail = new_thumbnail_path
 
+    was_published = bool(animation.is_published)
     should_publish, review_status_value = compute_review_state(current_user, is_published, validation_status)
     animation.is_published = should_publish
     animation.review_status = review_status_value
 
     db.commit()
     db.refresh(animation)
+    if not was_published and animation.is_published:
+        maybe_record_courseware_announcement(db, animation)
 
     if old_file_path != new_file_path:
         remove_courseware_path(old_file_path)
@@ -2370,6 +2388,7 @@ async def update_animation(
     if current_user.role == "teacher" and animation_data.review_notes is not None:
         raise HTTPException(status_code=403, detail="教师不能修改审核意见")
 
+    was_published = bool(animation.is_published)
     update_data = animation_data.model_dump(exclude_unset=True)
     review_notes = update_data.pop("review_notes", None)
     if "keywords" in update_data and has_isolation_keyword(animation.keywords):
@@ -2401,6 +2420,8 @@ async def update_animation(
 
     db.commit()
     db.refresh(animation)
+    if not was_published and animation.is_published:
+        maybe_record_courseware_announcement(db, animation)
     return serialize_animation(animation, db)
 
 

@@ -28,10 +28,15 @@ async def approve_animation(
     if animation.validation_status != "passed":
         raise HTTPException(status_code=400, detail="课件校验未通过，不能发布")
 
+    was_published = bool(animation.is_published)
     animation.is_published = True
     animation.review_status = "approved"
     db.commit()
-    
+    if not was_published:
+        from .announcements import record_courseware_upload_announcement
+
+        record_courseware_upload_announcement(db, animation)
+
     return {"message": "动画已发布"}
 
 @router.get("/logs")
