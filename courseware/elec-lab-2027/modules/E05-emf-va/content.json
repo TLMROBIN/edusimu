@@ -1,0 +1,216 @@
+{
+  "slug": "elec-lab-e05",
+  "title": "实验：测量电源的电动势和内阻",
+  "sub": "人教版 必修三 第十二章 · 伏安法与系统误差对比",
+  "chapter": "必修三 第十二章 电能 能量守恒定律",
+  "methods": ["伏安法", "等效电源法", "U-I 图像法", "系统误差修正"],
+  "learn": [
+    {
+      "id": "L1",
+      "title": "实验原理与 U-I 图像法",
+      "html": "<p>由闭合电路欧姆定律 <b>U = E − I r</b>，改变外电路滑动变阻器阻值，测得多组路端电压 U 和干路电流 I，作出 <b>U-I 图像</b>。</p><svg class=\"fig\" viewBox=\"0 0 560 116\" width=\"560\" role=\"img\" aria-label=\"U-I图像原理图\"><line x1=\"55\" y1=\"94\" x2=\"230\" y2=\"94\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"55\" y1=\"94\" x2=\"55\" y2=\"16\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"55\" y1=\"28\" x2=\"200\" y2=\"94\" stroke=\"#1661FF\" stroke-width=\"2.4\"/><circle cx=\"55\" cy=\"28\" r=\"4\" fill=\"#C7374B\"/><circle cx=\"200\" cy=\"94\" r=\"4\" fill=\"#25A870\"/><text x=\"46\" y=\"32\" font-size=\"12\" text-anchor=\"end\" fill=\"#C7374B\" font-weight=\"700\">E</text><text x=\"200\" y=\"109\" font-size=\"11\" text-anchor=\"middle\" fill=\"#25A870\" font-weight=\"700\">I短 = E/r</text><text x=\"236\" y=\"98\" font-size=\"12\" fill=\"#10233F\" font-weight=\"700\">I</text><text x=\"55\" y=\"12\" font-size=\"12\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"700\">U</text><text x=\"290\" y=\"36\" font-size=\"13\" fill=\"#10233F\" font-weight=\"600\">纵轴截距（I = 0）：U₀ = <b>E</b></text><text x=\"290\" y=\"62\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"600\">斜率绝对值：|k| = {{frac|ΔU|ΔI}} = <b>r</b></text><text x=\"290\" y=\"88\" font-size=\"12\" fill=\"#4A5B73\">横轴截距仅在纵轴从 0 起步时才等于 E/r</text></svg>",
+      "steps": [
+        "<b>截距求 E</b>：图像与纵轴（U 轴）交点对应外电路断路（I = 0），因此纵轴截距直接等于电源电动势 <b>E</b>。",
+        "<b>斜率求 r</b>：斜率 k = −r，故内阻 <b>r = |{{frac|ΔU|ΔI}}|</b>。多组数据作图可有效减小偶然误差。"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "图甲（相对电源外接法）与系统误差",
+      "html": "<p>电压表直接并联在电源（及保护电阻）两端，称为<b>相对电源外接法（图甲）</b>，误差源于<b>电压表分流</b>。</p><svg class=\"fig\" viewBox=\"0 0 560 118\" width=\"560\" role=\"img\" aria-label=\"图甲相对电源外接法\"><text x=\"28\" y=\"20\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"700\">图甲</text><path d=\"M70 42 H115 M115 28 V56 M125 34 V50 M125 42 H175\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><text x=\"120\" y=\"22\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"700\">E, r</text><circle cx=\"210\" cy=\"42\" r=\"14\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"210\" y=\"47\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"130\" y=\"80\" width=\"64\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"162\" y=\"94\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R滑</text><path d=\"M175 42 H196 M224 42 H255 V90 H194 M130 90 H70 V42\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"175\" cy=\"80\" r=\"13\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\" opacity=\"0\"/><circle cx=\"92\" cy=\"66\" r=\"13\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"92\" y=\"71\" font-size=\"13\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M92 42 V53 M92 79 V90\" stroke=\"#C7374B\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"92\" cy=\"42\" r=\"3\" fill=\"#C7374B\"/><circle cx=\"92\" cy=\"90\" r=\"3\" fill=\"#C7374B\"/><text x=\"300\" y=\"36\" font-size=\"13\" fill=\"#10233F\" font-weight=\"600\">等效电源（电源与 V 并联）：</text><text x=\"300\" y=\"62\" font-size=\"13\" fill=\"#C7374B\" font-weight=\"700\">E测 = {{frac|RV|RV + r}} E真 &lt; E真</text><text x=\"300\" y=\"88\" font-size=\"13\" fill=\"#C7374B\" font-weight=\"700\">r测 = {{frac|r · RV|r + RV}} &lt; r真</text></svg>",
+      "steps": [
+        "<b>误差来源</b>：电压表测得的是真实路端电压 U，但电流表读数 I &lt; I<sub>总</sub> = I + {{frac|U|R<sub>V</sub>}}（漏记了电压表分流 I<sub>V</sub>）。",
+        "<b>结论</b>：把电源与电压表视为等效电源，<b>E<sub>测</sub> &lt; E<sub>真</sub>，r<sub>测</sub> &lt; r<sub>真</sub></b>（<b>均偏小</b>）。当 r ≪ R<sub>V</sub> 时误差很小，适合测内阻较小的干电池。"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "图丙（相对电源内接法）与已知 Rₐ 修正",
+      "html": "<p>电流表直接串联在干路与电源之间，称为<b>相对电源内接法（图丙）</b>，误差源于<b>电流表分压</b>。</p><svg class=\"fig\" viewBox=\"0 0 560 118\" width=\"560\" role=\"img\" aria-label=\"图丙相对电源内接法\"><text x=\"28\" y=\"20\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"700\">图丙</text><path d=\"M70 42 H105 M105 28 V56 M115 34 V50 M115 42 H148\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><text x=\"110\" y=\"22\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"700\">E, r</text><circle cx=\"162\" cy=\"42\" r=\"14\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"162\" y=\"47\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"140\" y=\"80\" width=\"64\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"172\" y=\"94\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R滑</text><path d=\"M176 42 H255 V90 H204 M140 90 H70 V42\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"222\" cy=\"66\" r=\"13\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"222\" y=\"71\" font-size=\"13\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M222 42 V53 M222 79 V90\" stroke=\"#C7374B\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"222\" cy=\"42\" r=\"3\" fill=\"#C7374B\"/><circle cx=\"222\" cy=\"90\" r=\"3\" fill=\"#C7374B\"/><text x=\"300\" y=\"36\" font-size=\"13\" fill=\"#10233F\" font-weight=\"600\">等效电源（电源与 A 串联）：</text><text x=\"300\" y=\"62\" font-size=\"13\" fill=\"#25A870\" font-weight=\"700\">E测 = E真（断路无分压）</text><text x=\"300\" y=\"88\" font-size=\"13\" fill=\"#C7374B\" font-weight=\"700\">r测 = r真 + RA &gt; r真</text></svg>",
+      "steps": [
+        "<b>误差来源</b>：电流表测出真实干路电流 I，但电压表少测了电流表分压 I R<sub>A</sub>，即 U = E − I(r + R<sub>A</sub>)。",
+        "<b>结论与修正</b>：<b>E<sub>测</sub> = E<sub>真</sub>，r<sub>测</sub> = r<sub>真</sub> + R<sub>A</sub> &gt; r<sub>真</sub></b>。若电流表内阻 R<sub>A</sub> 已知，则 <b>r<sub>真</sub> = r<sub>测</sub> − R<sub>A</sub></b>，可<b>彻底消除系统误差</b>！"
+      ]
+    },
+    {
+      "id": "L4",
+      "title": "保护电阻 R₀ 与电池选型",
+      "html": "<p>全新干电池内阻极小（r ≈ 0.15 Ω），滑变调节时路端电压变化微弱（ΔU &lt; 0.06 V），导致作图斜率误差极大。</p>",
+      "steps": [
+        "<b>串联保护电阻 R<sub>0</sub></b>：在电源支路（电压表内侧）串联已知定值电阻 R<sub>0</sub>（如 2.0 Ω），既防止滑变调至零时电源短路，又将等效内阻放大为 <b>r<sub>等效</sub> = r + R<sub>0</sub></b>。",
+        "<b>电池选型与放电控制</b>：若不接 R<sub>0</sub>，教学实验常选用内阻较大的<b>旧干电池</b>（r ≈ 1.5 Ω）；测量时读数要迅速并及时断开开关，防止大电流长时间放电引起电池<b>极化</b>（E 下降、r 增大）。"
+      ]
+    },
+    {
+      "id": "L5",
+      "title": "纵轴不从零起步的图像规范与陷阱",
+      "html": "<p>干电池路端电压通常集中在 1.1 V ~ 1.5 V，若纵轴从 0 起步，数据点会挤在图上方一小条内。工程与高考中常将<b>纵轴起点设为 1.0 V</b> 以放大斜率。</p>",
+      "steps": [
+        "<b>纵轴截距仍为 E</b>：在 I = 0 处读取的纵轴交点数值依然是电源电动势 <b>E</b>。",
+        "<b>严禁用横截距算 r</b>：纵轴起点为 U<sub>min</sub> ≠ 0 时，图线与横轴交点 I<sub>0</sub> 对应的是 U = U<sub>min</sub> 而非短路（U = 0），<b>绝对不能用 E / I<sub>0</sub> 算内阻</b>，必须用 <b>r = |{{frac|ΔU|ΔI}}| = {{frac|E − U<sub>min</sub>|I<sub>0</sub>}}</b>！"
+      ]
+    }
+  ],
+  "equipment": [
+    { "id": "batt", "name": "待测干电池", "html": "提供<b>新电池（E=1.50 V, r=0.15 Ω）</b>与<b>旧电池（E=1.50 V, r=1.50 Ω）</b>切换，并可模拟长时间大电流放电后的<b>极化老化</b>状态。" },
+    { "id": "r0", "name": "保护电阻 R₀", "html": "阻值 <b>2.0 Ω</b>，串联在电源支路（电压表内侧），等效内阻 r<sub>等效</sub> = r + R<sub>0</sub>，既保护电路又放大斜率。" },
+    { "id": "volt", "name": "电压表 V", "html": "内阻 R<sub>V</sub> = <b>3000 Ω</b>，量程 0~3 V（最小分度 0.1 V，估读到 0.01 V）。按住表盘可呼出 3× 放大镜。" },
+    { "id": "amp", "name": "电流表 A", "html": "内阻 R<sub>A</sub> = <b>0.50 Ω</b>，量程 0~0.6 A（最小分度 0.02 A，2 分度估读到 0.01 A）。" },
+    { "id": "rheo", "name": "滑动变阻器", "html": "最大阻值 <b>20 Ω</b>（0.5 Ω ~ 20.0 Ω 连续可调），x = 0 为最大阻值保护端。" },
+    { "id": "sw", "name": "单刀开关 S", "html": "闭合前滑片置于保护端 x = 0；读数完毕应及时断开开关，避免电池极化。" }
+  ],
+  "procedure": [
+    { "id": "P1", "title": "分清图甲与图丙的偏差方向", "how": "图甲（外接法）因电压表分流使 E<sub>测</sub> &lt; E<sub>真</sub>、r<sub>测</sub> &lt; r<sub>真</sub>；图丙（内接法）因电流表分压使 E<sub>测</sub> = E<sub>真</sub>、r<sub>测</sub> = r<sub>真</sub> + R<sub>A</sub>。", "why": "只有记住等效电源模型，才能准确判断系统误差偏向并选择合适电路。", "errorId": "E1" },
+    { "id": "P2", "title": "图丙必须减去电流表内阻 Rₐ", "how": "采用图丙测量时，由斜率求得 r<sub>测</sub> 后，务必执行 r = r<sub>测</sub> − R<sub>A</sub>。", "why": "干电池内阻与 R<sub>A</sub>（0.50 Ω）同量级甚至更小，不减 R<sub>A</sub> 会导致内阻误差超 100%。", "errorId": "E2" },
+    { "id": "P3", "title": "测新电池需串联保护电阻 R₀", "how": "测量低内阻新电池（r = 0.15 Ω）时，接入定值电阻 R<sub>0</sub> = 2.0 Ω，再从等效内阻中减去 R<sub>0</sub>。", "why": "直接测新电池时路端电压变化仅约 0.06 V，作图斜率误差极易淹没真实值。", "errorId": "E3" },
+    { "id": "P4", "title": "纵轴非零起步时用斜率算内阻", "how": "纵轴从 1.0 V 起步作图时，通过取直线上较远两点计算 |ΔU / ΔI| 求内阻。", "why": "此时横轴交点对应 U = 1.0 V 而非短路电流，误用 E / I<sub>0</sub> 会把内阻算大数倍。", "errorId": "E4" },
+    { "id": "P5", "title": "避免大电流长时间放电", "how": "调节滑片读数要迅速，记录完毕及时断开开关，避免长期处于大电流区。", "why": "大电流长时间放电会使干电池极化，导致电动势下降、内阻增大且 U-I 线弯曲。", "errorId": "E5" },
+    { "id": "P6", "title": "多点采集与叠画对比", "how": "拖动滑片在不同位置采集至少 5 组 (I, U) 数据，观察测量线与真实线的偏差。", "why": "多组数据拟合可减小偶然误差，直观验证等效电源误差规律。" }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "name": "图甲误差方向混淆（误认测值偏大）",
+      "noteId": "P1",
+      "trigger": "图甲（外接法），旧电池 r = 1.50 Ω（Rᵥ = 3000 Ω）",
+      "config": { "mode": "outer", "batt": "old", "r0On": false, "polarized": false, "x": 0.65 },
+      "observe": "观察图甲测值 U-I 线与真实 U-I 线的位置关系（截距与斜率谁大谁小）。",
+      "consequence": "由于电压表分流，测值线整体在真值线<b>下方且更平缓</b>：<b>E<sub>测</sub> &lt; E<sub>真</sub>，r<sub>测</sub> &lt; r<sub>真</sub></b>（两者均偏小，而非偏大！）。",
+      "ask": {
+        "stem": "采用图甲（电压表直接并联在电源两端）测电源电动势和内阻时，测量值与真实值的关系是？",
+        "options": ["E测 > E真，r测 > r真", "E测 < E真，r测 < r真", "E测 = E真，r测 > r真", "E测 < E真，r测 > r真"],
+        "answer": 1,
+        "quizId": "E05_TRY_E1"
+      },
+      "why": "电压表与电源并联构成等效电源，E测 = RV/(RV+r)·E < E，r测 = r·RV/(r+RV) < r，电动势与内阻测量值均系统性偏小。"
+    },
+    {
+      "id": "E2",
+      "name": "图丙未减去电流表内阻 Rₐ",
+      "noteId": "P2",
+      "trigger": "图丙（内接法），新电池 r = 0.15 Ω，Rₐ = 0.50 Ω",
+      "config": { "mode": "inner", "batt": "new", "r0On": false, "polarized": false, "x": 0.65 },
+      "observe": "观察图丙测值线与真值线的斜率差异，比较 r测 与真实内阻 r = 0.15 Ω。",
+      "consequence": "图丙纵轴截距准确（<b>E<sub>测</sub> = 1.500 V</b>），但未减 R<sub>A</sub> 时测得斜率 <b>r<sub>测</sub> = 0.650 Ω</b>，相对真实值 0.15 Ω 偏差高达 <b>+333%</b>！",
+      "ask": {
+        "stem": "用图丙（电流表内接）测内阻为 0.15 Ω 的新电池，已知 Rₐ = 0.50 Ω，若直接把 U-I 图线斜率绝对值当内阻，结果将？",
+        "options": ["偏小约 0.50 Ω", "与真实值相等", "偏大 0.50 Ω（相对误差 +333%）", "电动势也偏大"],
+        "answer": 2,
+        "quizId": "E05_TRY_E2"
+      },
+      "why": "图丙中 U = E − I(r + RA)，断路时无分压故 E测 = E真，但斜率绝对值为 r + RA；若不减去 RA，测小内阻电池会产生极严重的偏大误差。"
+    },
+    {
+      "id": "E3",
+      "name": "选用全新低内阻电池且不接 R₀",
+      "noteId": "P3",
+      "trigger": "图甲，新电池 r = 0.15 Ω，未接保护电阻 R₀",
+      "config": { "mode": "outer", "batt": "new", "r0On": false, "polarized": false, "x": 0.50 },
+      "observe": "观察电流从 0.07 A 变到 0.50 A 时，电压表示数 U 的变化幅度。",
+      "consequence": "全量程调节下路端电压仅从 <b>1.49 V 降到 1.42 V</b>（变化仅 0.07 V），U-I 图线几乎水平，微小读数误差就会让内阻算错 50% 以上！",
+      "ask": {
+        "stem": "用全新干电池（r ≈ 0.15 Ω）做实验时电压表示数变化极不明显，最有效的改进方法是？",
+        "options": ["换用更大量程的电压表", "在电源支路串联一个几欧姆的定值保护电阻 R₀", "改用分压式接法", "减小滑动变阻器阻值"],
+        "answer": 1,
+        "quizId": "E05_TRY_E3"
+      },
+      "why": "串联定值电阻 R0（如 2.0 Ω）后等效内阻变为 r + R0 = 2.15 Ω，电压变化幅度扩大 10 倍以上，既防短路又大幅提高斜率测量精度。"
+    },
+    {
+      "id": "E4",
+      "name": "纵轴非零起步误用横截距算内阻",
+      "noteId": "P4",
+      "trigger": "图甲，旧电池 r = 1.50 Ω，U 轴起点设为 1.00 V",
+      "config": { "mode": "outer", "batt": "old", "r0On": false, "polarized": false, "x": 0.70, "yMin": 1.0 },
+      "observe": "对比纵轴从 1.00 V 起步时横轴交点 I₀ 与真实短路电流 E/r。",
+      "consequence": "图线与 U = 1.00 V 横轴交于 <b>I₀ ≈ 0.333 A</b>。若误算 r = 1.50 / 0.333 = <b>4.50 Ω</b>，将比真实值 1.50 Ω 整整大出 <b>3 倍</b>！",
+      "ask": {
+        "stem": "作 U-I 图像时若纵轴从 1.00 V 起步，图线与纵轴交于 1.50 V、与横轴交于 0.25 A，则电源内阻 r 应为？",
+        "options": ["6.0 Ω", "4.0 Ω", "2.0 Ω", "1.0 Ω"],
+        "answer": 2,
+        "quizId": "E05_TRY_E4"
+      },
+      "why": "横轴交点 (0.25 A, 1.00 V) 不是短路点！内阻 r = |ΔU/ΔI| = (1.50 − 1.00) / 0.25 = 2.0 Ω。"
+    },
+    {
+      "id": "E5",
+      "name": "大电流长时间放电导致电池极化",
+      "noteId": "P5",
+      "trigger": "图甲，旧电池长时间大电流放电发生极化",
+      "config": { "mode": "outer", "batt": "old", "r0On": false, "polarized": true, "x": 0.90 },
+      "observe": "观察大电流区测量点与理想直线（未极化）的偏离趋势。",
+      "consequence": "极化导致电池实际电动势下降、内阻升高，大电流区 U-I 图线<b>明显向下弯曲</b>，线性拟合结果严重失真！",
+      "ask": {
+        "stem": "实验中为何要求读数迅速并及时断开开关，避免长时间大电流放电？",
+        "options": ["防止电压表烧坏", "防止电池极化导致电动势下降、内阻变化", "防止滑动变阻器断路", "减小电压表分流"],
+        "answer": 1,
+        "quizId": "E05_TRY_E5"
+      },
+      "why": "干电池在大电流下长时间工作会发生化学极化，使电动势 E 减小、内阻 r 增大，破坏 U = E − Ir 的线性关系。"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "R1",
+      "stem": "某同学用伏安法测一节旧干电池（真实值 E = 1.500 V，r = 1.500 Ω），测得结果显示电动势和内阻同时略微偏小（E测 < E真，r测 < r真），该同学采用的是哪种电路？",
+      "options": ["图甲（相对电源外接法，电压表直接并接电源两端）", "图丙（相对电源内接法，电流表串联在干路）", "串联了保护电阻 R₀ 且未减去", "纵轴不从零起步直接用横截距算内阻"],
+      "answer": [0],
+      "replay": "E1",
+      "quizId": "E05_REV_R1",
+      "why": "只有图甲（外接法）因电压表分流，会使等效电动势与等效内阻同时小于真实值。"
+    },
+    {
+      "id": "R2",
+      "stem": "某同学测量一节全新干电池（标称内阻约 0.15 Ω）时，直接用 U-I 图线斜率算得内阻为 0.65 Ω（偏大 0.50 Ω），但电动势测得非常准确（1.50 V），最可能的原因是？",
+      "options": ["使用了图甲但电压表内阻太小", "使用了图丙（电流表内接）且计算内阻时忘记减去 Rₐ = 0.50 Ω", "电池发生严重极化", "电流表量程选错"],
+      "answer": [1],
+      "replay": "E2",
+      "quizId": "E05_REV_R2",
+      "why": "图丙下 E测 = E真，而 r测 = r + RA = 0.15 + 0.50 = 0.65 Ω，忘记减去 RA 会导致小内阻测量结果严重偏大。"
+    },
+    {
+      "id": "R3",
+      "stem": "某同学在方格纸上以 U = 1.00 V 为纵轴起点绘制旧电池 U-I 图，得到纵轴截距 1.50 V、横轴交点 0.333 A，于是直接用 1.50 / 0.333 ≈ 4.50 Ω 作为电池内阻（真实值仅 1.50 Ω），错误根源在于？",
+      "options": ["电压表分流太大", "纵轴未从零起步，把 U = 1.00 V 时的电流当成了短路电流", "电流表接反了", "电源电动势标错了"],
+      "answer": [1],
+      "replay": "E4",
+      "quizId": "E05_REV_R3",
+      "why": "正确内阻应为 r = (1.50 − 1.00) / 0.333 = 1.50 Ω，不能直接用 E / I₀。"
+    },
+    {
+      "id": "R4",
+      "stem": "用全新干电池做实验且未接保护电阻，电流从 0.08 A 调到 0.50 A 时电压表示数仅从 1.49 V 变为 1.42 V，数据点几乎排成水平线，应如何改进？",
+      "options": ["在电源支路串联已知定值电阻 R₀ 增大等效内阻", "把滑动变阻器换成 2000 Ω", "改用图丙且不减 Rₐ", "长时间闭合开关等待电压下降"],
+      "answer": [0],
+      "replay": "E3",
+      "quizId": "E05_REV_R4",
+      "why": "串联保护电阻 R₀ 后等效内阻为 r + R₀，电压随电流变化显著，作图斜率精度大幅提升。"
+    }
+  ],
+  "summary": {
+    "principle": "闭合电路欧姆定律 <b>U = E − I r</b>。U-I 图线纵轴截距等于电动势 E，斜率绝对值等于内阻 r = |{{frac|ΔU|ΔI}}|。",
+    "steps": [
+      "按选定电路（图甲外接或图丙内接）连接器材，新电池宜串联保护电阻 R<sub>0</sub>",
+      "闭合开关前将滑动变阻器滑片置于最大阻值保护端（x = 0）",
+      "闭合开关，快速调节滑片读取 5 组以上 (I, U) 数据，及时断开开关",
+      "合理选取纵轴起点（如 1.0 V）作 U-I 图线，由纵截距与斜率求 E 和 r（图丙需减 R<sub>A</sub>，有保护电阻需减 R<sub>0</sub>）"
+    ],
+    "notes": [
+      { "do": "分清图甲与图丙误差", "why": "图甲测 E、r 均偏小；图丙 E 准、r 偏大（r测 = r + Rₐ）" },
+      { "do": "已知 Rₐ 优先用图丙", "why": "图丙下 r = r测 − Rₐ，可彻底消除系统误差" },
+      { "do": "新电池串联保护电阻 R₀", "why": "等效内阻 r + R₀ 增大电压变化幅度，同时防止电源短路" },
+      { "do": "非零纵轴必用 ΔU/ΔI", "why": "横轴交点不是短路电流，严禁用 E/I₀ 算内阻" }
+    ],
+    "errors": [
+      "图甲误差方向记反 → 误以为 E测、r测 偏大（实际均偏小）",
+      "图丙未减 Rₐ → 测小内阻电池相对误差超 100%",
+      "纵轴从 1.0 V 起步却用 E/I₀ 算内阻 → 内阻算大数倍",
+      "长时间大电流放电 → 电池极化致 E 下降、图线向下弯曲"
+    ],
+    "conclusions": [
+      "图甲（外接）：E<sub>测</sub> = {{frac|R<sub>V</sub>|R<sub>V</sub>+r}}E &lt; E，r<sub>测</sub> = {{frac|r R<sub>V</sub>|r+R<sub>V</sub>}} &lt; r",
+      "图丙（内接）：E<sub>测</sub> = E，r<sub>测</sub> = r + R<sub>A</sub> &gt; r",
+      "串联已知 R<sub>0</sub> 时，由斜率求得 r<sub>等效</sub> = r + R<sub>0</sub>（图丙则为 r + R<sub>0</sub> + R<sub>A</sub>）"
+    ]
+  }
+}

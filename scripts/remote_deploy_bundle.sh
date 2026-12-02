@@ -40,6 +40,7 @@ TABLET_DIAGNOSTIC_UNPUBLISH_MARKER="${PROJECT_ROOT}/.unpublish-tablet-diagnostic
 TABLET_MAINTENANCE_MARKER="${PROJECT_ROOT}/.tablet-maintenance-action"
 MECHANICS_LAB_MARKER="${PROJECT_ROOT}/.import-mechanics-lab"
 MECHANICS_LAB_THUMBNAILS_MARKER="${PROJECT_ROOT}/.update-mechanics-lab-thumbnails"
+ELECTRICITY_LAB_MARKER="${PROJECT_ROOT}/.import-electricity-lab"
 
 if [[ -f "${MECHANICS_LAB_MARKER}" || -f "${MECHANICS_LAB_THUMBNAILS_MARKER}" ]]; then
   MECHANICS_LAB_ACTION="apply"
@@ -55,6 +56,26 @@ if [[ -f "${MECHANICS_LAB_MARKER}" || -f "${MECHANICS_LAB_THUMBNAILS_MARKER}" ]]
   EDUSIMU_BACKEND_DIR="/var/www/edusimu/backend" \
     /var/www/edusimu/backend/venv/bin/python \
     "${PROJECT_ROOT}/scripts/import_mechanics_lab.py" "${MECHANICS_LAB_ACTION}"
+  exit $?
+fi
+
+if [[ -f "${ELECTRICITY_LAB_MARKER}" ]]; then
+  ELECTRICITY_LAB_ACTION="$(cat "${ELECTRICITY_LAB_MARKER}")"
+  rm -f "${ELECTRICITY_LAB_MARKER}"
+  if [[ "${ELECTRICITY_LAB_ACTION}" == "apply" ]]; then
+    ELEC_STATIC_DEST="/var/www/edusimu/frontend/dist/elec-lab-2027"
+    ELEC_THUMB_DEST="${ELEC_STATIC_DEST}/thumbnails"
+    install -d -o www-data -g www-data -m 0755 "${ELEC_STATIC_DEST}" "${ELEC_THUMB_DEST}"
+    install -o www-data -g www-data -m 0644 -t "${ELEC_STATIC_DEST}" \
+      "${PROJECT_ROOT}"/frontend/public/elec-lab-2027/E*.html \
+      "${PROJECT_ROOT}/frontend/public/elec-lab-2027/collection-banner.jpg"
+    install -o www-data -g www-data -m 0644 -t "${ELEC_THUMB_DEST}" \
+      "${PROJECT_ROOT}"/frontend/public/elec-lab-2027/thumbnails/E*.jpg
+  fi
+  cd "${PROJECT_ROOT}"
+  EDUSIMU_BACKEND_DIR="/var/www/edusimu/backend" \
+    /var/www/edusimu/backend/venv/bin/python \
+    "${PROJECT_ROOT}/scripts/import_electricity_lab.py" "${ELECTRICITY_LAB_ACTION}"
   exit $?
 fi
 

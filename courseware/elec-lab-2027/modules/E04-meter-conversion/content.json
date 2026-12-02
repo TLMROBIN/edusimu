@@ -1,0 +1,225 @@
+{
+  "slug": "elec-lab-e04",
+  "title": "电表的改装与校准",
+  "sub": "人教版 必修三 第十一章 · 含分压/分流改装与逐格校准",
+  "chapter": "必修三 第十一章 电路及其应用",
+  "methods": ["串联分压法", "并联分流法", "表盘刻度换算", "分压式逐格校准", "微调电阻修正"],
+  "learn": [
+    {
+      "id": "L1",
+      "title": "表头 G 的三个核心参数",
+      "html": "<p>实验室常用的小量程电流表（表头 <b>G</b>）有两个关键固有参数，由它们可以唯一确定第三个参数——<b>满偏电压</b>。</p><svg class=\"fig\" viewBox=\"0 0 560 96\" width=\"560\" role=\"img\" aria-label=\"表头G参数示意\"><circle cx=\"110\" cy=\"48\" r=\"24\" fill=\"#FFF\" stroke=\"#12A9C4\" stroke-width=\"2.2\"/><text x=\"110\" y=\"54\" font-size=\"18\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">G</text><path d=\"M40 48 H86 M134 48 H180\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"230\" y=\"32\" font-size=\"13\" fill=\"#10233F\" font-weight=\"700\">1. 满偏电流 I₉：指针偏转到最大刻度时的电流</text><text x=\"230\" y=\"54\" font-size=\"13\" fill=\"#10233F\" font-weight=\"700\">2. 表头内阻 R₉：表头线圈的直流电阻</text><text x=\"230\" y=\"76\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"700\">3. 满偏电压 U₉ = I₉ R₉（如 1 mA × 180 Ω = 0.18 V）</text></svg>",
+      "steps": [
+        "<b>满偏电流 I<sub>g</sub></b>：表头允许通过的最大安全电流，通常为几百微安到几毫安（如 100 μA、1 mA）。",
+        "<b>表头内阻 R<sub>g</sub></b>：表头线圈自身的电阻（几十到几千欧），改装计算时<b>绝对不能忽略</b>。",
+        "<b>满偏电压 U<sub>g</sub></b>：指针满偏时表头两端的电压 U<sub>g</sub> = I<sub>g</sub> R<sub>g</sub>。由于 U<sub>g</sub> 和 I<sub>g</sub> 都很小，直接测量大电压或大电流会立即打表烧毁，因此必须进行改装。"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "改装成大量程电压表（串联分压）",
+      "html": "<p>要把表头 G 改装成量程为 <b>U</b>（U &gt; U<sub>g</sub>）的电压表，需给表头<b>串联</b>一个大阻值分压电阻 <b>R</b>，分担多余电压。</p><svg class=\"fig\" viewBox=\"0 0 560 96\" width=\"560\" role=\"img\" aria-label=\"改装电压表原理图\"><circle cx=\"120\" cy=\"48\" r=\"18\" fill=\"#FFF\" stroke=\"#12A9C4\" stroke-width=\"2\"/><text x=\"120\" y=\"54\" font-size=\"15\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">G</text><rect x=\"180\" y=\"36\" width=\"76\" height=\"24\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"218\" y=\"53\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">R (串联)</text><path d=\"M55 48 H102 M138 48 H180 M256 48 H305\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"55\" cy=\"48\" r=\"3.5\" fill=\"#D9383A\"/><circle cx=\"305\" cy=\"48\" r=\"3.5\" fill=\"#233044\"/><text x=\"180\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">总电压 U = I₉(R₉ + R)</text><text x=\"435\" y=\"42\" font-size=\"13\" fill=\"#10233F\" font-weight=\"700\">串联分压公式：</text><text x=\"435\" y=\"66\" font-size=\"14\" fill=\"#1661FF\" font-weight=\"700\">R = U / I₉ − R₉</text></svg>",
+      "steps": [
+        "<b>公式推导</b>：满偏时流过表头和串联电阻的电流均为 I<sub>g</sub>，由欧姆定律 U = I<sub>g</sub>(R<sub>g</sub> + R)，解得 <b>R = {{frac|U|I<sub>g</sub>}} − R<sub>g</sub></b>。",
+        "<b>等效内阻</b>：改装后电压表内阻 <b>R<sub>V</sub> = R<sub>g</sub> + R = {{frac|U|I<sub>g</sub>}}</b>。量程越大，串联的电阻 R 越大。",
+        "<b>易错提醒</b>：千万不能忘记减去 R<sub>g</sub>！若直接取 R = U / I<sub>g</sub>，总电阻变为 U / I<sub>g</sub> + R<sub>g</sub>，导致输入标准电压 U 时表头<b>无法满偏</b>，示数系统性偏小。"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "改装成大量程电流表（并联分流）",
+      "html": "<p>要把表头 G 改装成量程为 <b>I</b>（I &gt; I<sub>g</sub>）的电流表，需给表头<b>并联</b>一个小阻值分流电阻 <b>R</b>，分走多余电流。</p><svg class=\"fig\" viewBox=\"0 0 560 110\" width=\"560\" role=\"img\" aria-label=\"改装电流表原理图\"><circle cx=\"160\" cy=\"34\" r=\"16\" fill=\"#FFF\" stroke=\"#12A9C4\" stroke-width=\"2\"/><text x=\"160\" y=\"39\" font-size=\"14\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">G</text><rect x=\"126\" y=\"68\" width=\"68\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"160\" y=\"83\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R (并联)</text><path d=\"M55 56 H95 M95 34 H144 M176 34 H225 M95 79 H126 M194 79 H225 M95 34 V79 M225 34 V79 M225 56 H270\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"95\" cy=\"56\" r=\"3.5\" fill=\"#10233F\"/><circle cx=\"225\" cy=\"56\" r=\"3.5\" fill=\"#10233F\"/><text x=\"420\" y=\"44\" font-size=\"13\" fill=\"#10233F\" font-weight=\"700\">并联分流公式：</text><text x=\"420\" y=\"70\" font-size=\"14\" fill=\"#1661FF\" font-weight=\"700\">R = I₉R₉ / (I − I₉)</text></svg>",
+      "steps": [
+        "<b>公式推导</b>：满偏时表头电流为 I<sub>g</sub>，分流电阻电流为 I − I<sub>g</sub>，两者并联电压相等：I<sub>g</sub> R<sub>g</sub> = (I − I<sub>g</sub>) R，故 <b>R = {{frac|I<sub>g</sub> R<sub>g</sub>|I − I<sub>g</sub>}}</b>。",
+        "<b>等效内阻</b>：改装后电流表内阻 <b>R<sub>A</sub> = {{frac|R<sub>g</sub> R|R<sub>g</sub> + R}} = {{frac|I<sub>g</sub> R<sub>g</sub>|I}}</b>。量程越大，所需分流电阻 R <b>越小</b>。",
+        "<b>刻度换算</b>：表盘刻度依然均匀，若量程扩大为原来的 n = {{frac|I|I<sub>g</sub>}} 倍，表盘每一小格代表的电流值也同步扩大为原来的 <b>n 倍</b>。"
+      ]
+    },
+    {
+      "id": "L4",
+      "title": "分压式逐格校准电路",
+      "html": "<p>改装完成后，必须把改装表与<b>标准表</b>（V<sub>0</sub> 或 A<sub>0</sub>）并排接入校准电路，从 <b>0 刻度到满偏</b>逐格核对示数。</p><svg class=\"fig\" viewBox=\"0 0 560 112\" width=\"560\" role=\"img\" aria-label=\"分压逐格校准电路\"><rect x=\"85\" y=\"72\" width=\"120\" height=\"16\" fill=\"#D9B98C\" stroke=\"#10233F\" stroke-width=\"1.6\"/><path d=\"M40 80 H85 M205 80 H245 V24 H40 V80\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"145\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">电源 E + 开关 S</text><path d=\"M145 50 V72\" stroke=\"#12A9C4\" stroke-width=\"2\"/><polygon points=\"145,72 140,64 150,64\" fill=\"#12A9C4\"/><path d=\"M85 80 V104 H340 V50 H145\" stroke=\"#C7374B\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"250\" cy=\"104\" r=\"11\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"250\" y=\"108\" font-size=\"10\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">改装</text><circle cx=\"295\" cy=\"104\" r=\"11\" fill=\"#FFF\" stroke=\"#25A870\" stroke-width=\"1.8\"/><text x=\"295\" y=\"108\" font-size=\"10\" text-anchor=\"middle\" fill=\"#25A870\" font-weight=\"700\">标准</text><text x=\"455\" y=\"48\" font-size=\"13\" fill=\"#10233F\" font-weight=\"700\">必须用分压式：</text><text x=\"455\" y=\"72\" font-size=\"12\" fill=\"#1661FF\" font-weight=\"700\">电压/电流从 0 起调</text></svg>",
+      "steps": [
+        "<b>为什么必须用分压式接法？</b>逐格校准要求被测电压或电流能从 <b>0 开始连续变化</b>到满偏，因此滑动变阻器必须采用<b>分压式</b>，且优先选用阻值较小的滑变。",
+        "<b>标准表的接法</b>：校准<b>电压表</b>时，改装电压表与标准电压表 V<sub>0</sub> <b>并联</b>（同电压）；校准<b>电流表</b>时，改装电流表与标准电流表 A<sub>0</sub> <b>串联</b>（同电流）。",
+        "<b>读数原则</b>：按 1/2/5 估读规则读出标准表示数，并与改装表按新量程换算后的示数对比，判断偏大还是偏小。"
+      ]
+    },
+    {
+      "id": "L5",
+      "title": "校准误差判断与微调方向",
+      "html": "<p>校准发现改装表示数与标准表不一致时，需判断流过表头 G 的电流是偏大还是偏小，再决定如何微调电阻。</p>",
+      "steps": [
+        "<b>改装电压表校准</b>：① 若改装表读数<b>偏大</b>，说明流过 G 的电流偏大（串联分压电阻 R 偏小），应<b>调大 R</b>（或再串联一个小电阻）；② 若改装表读数<b>偏小</b>，说明 R 偏大，应<b>调小 R</b>（或给 R 并联一个大电阻）。",
+        "<b>改装电流表校准</b>：① 若改装表读数<b>偏大</b>，说明流过 G 的电流偏大（并联分流电阻 R 偏大、分流不足），应<b>调小 R</b>（或给 R 并联一个大电阻）；② 若改装表读数<b>偏小</b>，说明 R 偏小、分流过多，应<b>调大 R</b>（或给 R 串联一个小电阻）。",
+        "<b>记忆口诀</b>：“<b>示数偏大，说明 G 吃多了电流</b>”——电压表要拦住它（增大串联阻值），电流表要分走它（减小并联阻值）。"
+      ]
+    }
+  ],
+  "equipment": [
+    { "id": "galvo", "name": "灵敏表头 G", "html": "提供 <b>I<sub>g</sub> = 1 mA, R<sub>g</sub> = 180 Ω</b>（济南模拟）与 <b>I<sub>g</sub> = 100 μA, R<sub>g</sub> = 2000 Ω</b>（海南高考）两种表头，满偏电压分别为 0.18 V 与 0.20 V。" },
+    { "id": "rbox", "name": "分压/分流电阻箱 R", "html": "阻值连续可调，用于充当串联分压电阻或并联分流电阻；支持微调电阻串联/并联修正。" },
+    { "id": "std", "name": "标准表 V₀ / A₀", "html": "高精度标准电压表 V<sub>0</sub>（0~3 V）与标准电流表 A<sub>0</sub>（0~10 mA / 0~100 mA），在校准台与改装表并排对比。" },
+    { "id": "rheo", "name": "分压滑动变阻器", "html": "最大阻值 R<sub>max</sub> = <b>20 Ω</b>，采用分压式接法实现 0 到满偏逐格校准；滑片 x = 0 为安全零输出端。" },
+    { "id": "src", "name": "直流电源与开关", "html": "校准电源 E = 4.5 V（压）/ 3.0 V（流），内阻 r = 0.5 Ω；改接电路或调节电阻箱前应断开开关。" }
+  ],
+  "procedure": [
+    { "id": "P1", "title": "选对串/并联改装方式", "how": "改电压表时将分压电阻与表头 G 串联；改电流表时将分流电阻与表头 G 并联。", "why": "串联电阻分压可扩大量程测高电压；并联电阻分流可扩大量程测大电流。若接反会导致表头严重过载烧毁。", "errorId": "E1" },
+    { "id": "P2", "title": "精确代入表头内阻 R₉", "how": "计算电压表串联电阻时务必减去 R<sub>g</sub>：R = U/I<sub>g</sub> − R<sub>g</sub>；计算电流表并联电阻时用 R = I<sub>g</sub>R<sub>g</sub>/(I−I<sub>g</sub>)。", "why": "忘记减去 R<sub>g</sub> 会使电压表总内阻偏大 R<sub>g</sub>，导致输入标准满偏电压时表头达不到满偏。", "errorId": "E2" },
+    { "id": "P3", "title": "接入分压式逐格校准电路", "how": "滑动变阻器接成分压式，滑片置于零输出端 x = 0 后闭合开关，从 0 开始逐点升高电压/电流。", "why": "限流接法无法使输出从零开始，且滑变阻值较小时电流/电压直接超过表头承受范围。", "errorId": "E4" },
+    { "id": "P4", "title": "按新量程比例换算刻度", "how": "根据改装后满偏量程与表头满偏格数的比值，正确读取改装表示数。", "why": "若仍按原表头刻度或错误倍率读数，会导致读数与标准表成倍错位。", "errorId": "E5" },
+    { "id": "P5", "title": "根据偏大/偏小正确微调", "how": "改装表偏大时增大串联阻值（压）或减小并联阻值（流）；偏小时相反。", "why": "微调方向搞反会使流过表头的电流进一步偏离理论值，校准误差成倍放大。", "errorId": "E3" }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "name": "改电压表误用并联（或接反）",
+      "noteId": "P1",
+      "trigger": "目标改装 3.0 V 电压表（I₉ = 1 mA, R₉ = 180 Ω），却将 2820 Ω 电阻误并联在表头两端",
+      "config": { "stage": "convert", "header": "mA1", "targetType": "volt", "range": 3, "conn": "parallel", "R": 2820, "testV": 3.0 },
+      "observe": "观察表头 G 实际流过的电流是否严重超过满偏电流 I₉ = 1 mA。",
+      "consequence": "3.0 V 电压直接加在 180 Ω 表头两端，实时算出流过表头电流达 <b>16.67 mA</b>（满偏的 <b>16.7 倍</b>），指针瞬间打弯烧表！",
+      "ask": {
+        "stem": "将表头 G 改装成电压表时，若误将电阻 R 并联在表头两端，接入待测电压后会发生什么？",
+        "options": ["表头两端直接承受全部待测电压，电流远超满偏电流而烧毁", "量程正常扩大，但示数偏小", "指针反向偏转", "测量结果偏大 5%"],
+        "answer": 0,
+        "quizId": "E04_TRY_E1"
+      },
+      "why": "改装电压表必须串联分压电阻来分担大部分电压。若误用并联，待测电压全部加在内阻很小的表头 G 上，I = U/R₉ 远超 I₉。"
+    },
+    {
+      "id": "E2",
+      "name": "忘记减去表头内阻 R₉",
+      "noteId": "P2",
+      "trigger": "将 I₉ = 1 mA, R₉ = 180 Ω 改装成 3.0 V 电压表时，误取 R = U/I₉ = 3000 Ω（未减 180 Ω）",
+      "config": { "stage": "calibrate", "header": "mA1", "targetType": "volt", "range": 3, "conn": "series", "R": 3000, "rhType": "divider", "x": 0.67, "trimMode": "none", "trimR": 10000, "scaleFactor": 1 },
+      "observe": "对比标准表 V₀ 与改装表的实时读数，观察改装表是否偏小。",
+      "consequence": "实际总内阻变成 3180 Ω（理论应为 3000 Ω）。当标准电压表 V₀ 读数为 <b>3.00 V</b> 时，改装表只读出 <b>2.83 V</b>（系统性偏小 <b>−5.66%</b>）！",
+      "ask": {
+        "stem": "改装 3 V 电压表时忘记减去表头内阻 R₉，校准时改装表示数会？",
+        "options": ["系统性偏大", "系统性偏小，且满偏电压输入时指针达不到满偏", "零刻度不准但满偏准确", "完全不受影响"],
+        "answer": 1,
+        "quizId": "E04_TRY_E2"
+      },
+      "why": "未减去 R₉ 导致串联总电阻偏大（R₉ + U/I₉ > U/I₉），在相同电压下流过表头的电流偏小，故改装表读数始终偏小。"
+    },
+    {
+      "id": "E3",
+      "name": "偏大时微调方向搞反",
+      "noteId": "P5",
+      "trigger": "改装 3 V 电压表串联电阻偏小（2620 Ω，示数偏大），校准时却误给分压电阻并联 10 kΩ 电阻",
+      "config": { "stage": "calibrate", "header": "mA1", "targetType": "volt", "range": 3, "conn": "series", "R": 2620, "rhType": "divider", "x": 0.56, "trimMode": "parallel_R", "trimR": 10000, "scaleFactor": 1 },
+      "observe": "观察微调后改装表示数与标准表 V₀ 的偏差是缩小了还是进一步扩大了。",
+      "consequence": "并联电阻拉低了分压电阻等效阻值（2620 Ω → 2076 Ω），导致流过表头的电流不降反升！标准表 2.50 V 时，改装表从 2.68 V 飙升至 <b>3.32 V</b>（误差从 +7.1% 恶化到 <b>+32.8%</b>）！",
+      "ask": {
+        "stem": "校准电压表时发现改装表读数偏大，正确的微调措施是？",
+        "options": ["给分压电阻并联一个大电阻", "减小电源电动势", "调大分压电阻（或串联一个小电阻）", "把滑动变阻器改成限流式"],
+        "answer": 2,
+        "quizId": "E04_TRY_E3"
+      },
+      "why": "电压表读数偏大说明流过表头的电流偏大、总内阻偏小，必须增大串联总阻值（调大 R 或再串联小电阻），若并联电阻只会使总阻更小、偏大更严重。"
+    },
+    {
+      "id": "E4",
+      "name": "校表误用限流接法（无法归零）",
+      "noteId": "P3",
+      "trigger": "校准 3 V 电压表（E = 4.5 V, Rₘₐₓ = 20 Ω），滑动变阻器误接成限流式，滑片置于 x = 0",
+      "config": { "stage": "calibrate", "header": "mA1", "targetType": "volt", "range": 3, "conn": "series", "R": 2820, "rhType": "limiter", "x": 0, "trimMode": "none", "trimR": 10000, "scaleFactor": 1 },
+      "observe": "观察滑片在最左端 x = 0 时，电压能否从 0 刻度开始校准。",
+      "consequence": "限流接法下即使滑片调到最大阻值端 x = 0，输出电压仍高达 <b>4.47 V</b>，不仅无法从 0 刻度逐点校准，而且直接超过 3 V 量程！",
+      "ask": {
+        "stem": "电表校准实验必须采用滑动变阻器分压式接法的原因是？",
+        "options": ["分压式更省电", "限流式会导致表头内阻变化", "分压式能消除表头内阻", "分压式能使电压/电流从 0 开始连续调节，实现从零刻度到满偏的逐格校准"],
+        "answer": 3,
+        "quizId": "E04_TRY_E4"
+      },
+      "why": "校准电表必须覆盖从 0 到满偏的全部刻度。限流式最小输出为 E·R表/(R表+Rmax)，无法从零起调。"
+    },
+    {
+      "id": "E5",
+      "name": "改装后刻度换算比例错位",
+      "noteId": "P4",
+      "trigger": "已正确改装 10 mA 电流表（R = 20 Ω），但读数时误按 5 mA 刻度比例（倍率错位 0.5×）",
+      "config": { "stage": "calibrate", "header": "mA1", "targetType": "amp", "range": 10, "conn": "parallel", "R": 20, "rhType": "divider", "x": 0.6, "trimMode": "none", "trimR": 10000, "scaleFactor": 0.5 },
+      "observe": "观察表头指针实际偏角与错误换算示数之间的差异。",
+      "consequence": "表头实际处于 60% 满偏（对应真实电流 <b>6.00 mA</b>），但错误按 5 mA 量程读取后，读数变成了 <b>3.00 mA</b>（人为读数偏差 −50%）！",
+      "ask": {
+        "stem": "将满偏电流 1 mA 的表头改装成 10 mA 电流表后，指针指在原 0.64 mA 刻度处，真实电流应为？",
+        "options": ["0.64 mA", "3.20 mA", "6.4 mA", "64 mA"],
+        "answer": 2,
+        "quizId": "E04_TRY_E5"
+      },
+      "why": "表盘均匀刻度，原 1 mA 满偏对应新量程 10 mA（放大 10 倍），因此原 0.64 mA 处对应 0.64 × 10 = 6.4 mA。"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "R1",
+      "stem": "校准自制 3 V 电压表时，标准表 V₀ 读数为 2.50 V，改装表读数为 2.68 V（偏大）。某同学为修正误差给分压电阻并联了一个 10 kΩ 电阻，结果发现改装表示数飙升至 3.32 V，原因是？",
+      "options": [
+        "并联电阻导致电源短路",
+        "改装表偏大说明串联阻值偏小，误并联电阻使分压阻值更小、电流更大（微调方向搞反）",
+        "表头内阻突然减小",
+        "标准电压表 V₀ 内阻太小"
+      ],
+      "answer": [1],
+      "replay": "E3",
+      "quizId": "E04_REV_R1",
+      "why": "改装电压表读数偏大是因为总内阻偏小，应串联小电阻或调大 R；误并联电阻反而减小了分压电阻，使误差进一步恶化。"
+    },
+    {
+      "id": "R2",
+      "stem": "将 I₉ = 1 mA、R₉ = 180 Ω 的表头改装成 3.0 V 电压表，校准接入标准电压 3.00 V 时，改装表指针始终只指在 0.943 mA（读数 2.83 V，偏小 5.7%），最可能的原因是？",
+      "options": [
+        "将分压电阻误并联在表头两端",
+        "校准电路误用了分压式接法",
+        "计算串联分压电阻时忘记减去 R₉，直接串联了 3000 Ω 电阻",
+        "表盘刻度倍率放大了 10 倍"
+      ],
+      "answer": [2],
+      "replay": "E2",
+      "quizId": "E04_REV_R2",
+      "why": "若忘记减去 R₉ = 180 Ω 而直接串联 3000 Ω，总内阻为 3180 Ω。3.00 V / 3180 Ω ≈ 0.943 mA，对应读数 2.83 V。"
+    },
+    {
+      "id": "R3",
+      "stem": "校准电压表时，将滑动变阻器滑片移到最左端（x = 0），标准表和改装表示数不仅没有归零，反而直接超过 3 V 满偏，无法从零逐点校准，原因是？",
+      "options": [
+        "改装表串联电阻忘记减去 R₉",
+        "标准表与改装表串联在了一起",
+        "电源电动势太小",
+        "校表电路误用了限流式接法，且 Rₘₐₓ 远小于电表内阻"
+      ],
+      "answer": [3],
+      "replay": "E4",
+      "quizId": "E04_REV_R3",
+      "why": "限流式接法下最小输出电压为 E·R<sub>V</sub>/(R<sub>V</sub> + R<sub>max</sub>) ≈ 4.47 V，既不能从 0 起调，又会直接打表。"
+    }
+  ],
+  "summary": {
+    "principle": "电表改装本质是串并联分压与分流：<b>电压表</b>串联分压电阻 R = {{frac|U|I<sub>g</sub>}} − R<sub>g</sub>；<b>电流表</b>并联分流电阻 R = {{frac|I<sub>g</sub> R<sub>g</sub>|I − I<sub>g</sub>}}。表盘均匀刻度按新旧量程比值等比例换算。",
+    "steps": [
+      "明确表头参数（I<sub>g</sub>、R<sub>g</sub>）与目标量程，按公式计算串联/并联电阻 R（切勿忘减 R<sub>g</sub>）",
+      "按要求连接改装表与标准表（测压并联、测流串联），滑动变阻器采用<b>分压式接法</b>",
+      "滑片置零输出端后闭合开关，从 0 刻度开始逐格对照标准表示数",
+      "若改装表偏大，增大串联阻值（压）或减小并联阻值（流）；若偏小则反向微调"
+    ],
+    "notes": [
+      { "do": "改压串联、改流并联", "why": "串联电阻分压扩大量程，并联电阻分流扩大量程；接反会烧毁表头" },
+      { "do": "算分压电阻必减 R₉", "why": "总阻应为 U/I₉，不减 R₉ 会使总阻偏大，示数系统性偏小" },
+      { "do": "校表必用分压式接法", "why": "逐格校准要求电压/电流从 0 开始连续调节" },
+      { "do": "偏大压增串、流减并", "why": "示数偏大说明流过表头电流偏大，需抑制表头电流" }
+    ],
+    "errors": [
+      "改电压表误并联 → 表头承受全电压，严重过载打表",
+      "忘记减去 R₉ → 串联总阻偏大，改装表满偏不足、示数偏小",
+      "偏大时微调方向搞反 → 误差不但不减小反而成倍扩大",
+      "校表误用限流接法 → 无法从 0 刻度逐点校准"
+    ],
+    "conclusions": [
+      "改装电压表等效内阻 R<sub>V</sub> = {{frac|U|I<sub>g</sub>}}；改装电流表等效内阻 R<sub>A</sub> = {{frac|I<sub>g</sub> R<sub>g</sub>|I}}",
+      "微调校准技巧：电压表偏小可给分压电阻<b>并联大电阻</b>；电流表偏大可给分流电阻<b>并联大电阻</b>",
+      "改装后的表盘最小分度需按新量程遵循 1/2/5 估读规则"
+    ]
+  }
+}

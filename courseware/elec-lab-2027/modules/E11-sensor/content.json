@@ -1,0 +1,211 @@
+{
+  "slug": "elec-lab-e11",
+  "title": "实验：利用传感器制作简单的自动控制装置",
+  "sub": "人教版 选择性必修第二册 第五章 · 热敏温控、光控路灯与等效替代标定",
+  "chapter": "选择性必修第二册 第五章 传感器",
+  "methods": ["传感器分压法", "阈值调节法", "等效替代标定法", "图像分析法"],
+  "learn": [
+    {
+      "id": "L1",
+      "title": "热敏电阻与光敏电阻的特性",
+      "html": "<p>自动控制装置的核心是把温度、光照等非电学量转化为电阻、电压等电学量的<b>敏感元件</b>。本实验重点使用 <b>NTC 负温度系数热敏电阻</b>与<b>光敏电阻（LDR）</b>。</p><svg class=\"fig\" viewBox=\"0 0 560 118\" width=\"560\" role=\"img\" aria-label=\"NTC热敏电阻与光敏电阻特性曲线\"><text x=\"135\" y=\"18\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">NTC 热敏电阻 Rₜ-T 曲线</text><path d=\"M45 96 H235 M45 96 V26\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M58 32 Q95 78 220 91\" stroke=\"#C7374B\" stroke-width=\"2.4\" fill=\"none\"/><text x=\"228\" y=\"108\" font-size=\"11\" fill=\"#455A75\">T / ℃</text><text x=\"36\" y=\"34\" font-size=\"11\" fill=\"#455A75\">Rₜ</text><text x=\"155\" y=\"52\" font-size=\"11.5\" fill=\"#C7374B\" font-weight=\"700\">T↑ → Rₜ↓（非线性）</text><text x=\"415\" y=\"18\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">光敏电阻 R<tspan dy=\"3\" font-size=\"9\">LDR</tspan><tspan dy=\"-3\">-Eᵥ 曲线</tspan></text><path d=\"M315 96 H515 M315 96 V26\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M326 30 Q360 80 500 91\" stroke=\"#1661FF\" stroke-width=\"2.4\" fill=\"none\"/><text x=\"505\" y=\"108\" font-size=\"11\" fill=\"#455A75\">照度 Eᵥ</text><text x=\"306\" y=\"34\" font-size=\"11\" fill=\"#455A75\">R</text><text x=\"420\" y=\"52\" font-size=\"11.5\" fill=\"#1661FF\" font-weight=\"700\">Eᵥ↑ → R↓（天黑阻值大）</text></svg>",
+      "steps": [
+        "<b>NTC 热敏电阻（负温度系数）</b>：半导体材料制成，温度 T 升高时载流子浓度激增，电阻 R<sub>T</sub> <b>随温度升高而显著减小</b>（非线性指数规律，25 ℃ 时约 5000 Ω）。",
+        "<b>光敏电阻（LDR）</b>：无光照时阻值很大（数十千欧以上）；光照越强（照度 E<sub>v</sub> 越大），电阻<b>越小</b>；天黑（E<sub>v</sub> 减小）时电阻<b>急剧增大</b>。",
+        "<b>常见误区提醒</b>：千万不要把 NTC 热敏电阻当成金属导体的“正温度系数（PTC）”，金属电阻升温变大，而 NTC 升温变小。"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "串联分压电路与上/下臂控制逻辑",
+      "html": "<p>将传感器 R<sub>s</sub> 与门槛电阻箱 R<sub>0</sub> 串联接在直流电源 E 两端，当输出端电压 <b>U<sub>out</sub> ≥ U<sub>th</sub></b>（如 3.0 V）时，控制开关/继电器吸合触发。传感器接在<b>上臂</b>还是<b>下臂</b>，决定了完全相反的控制逻辑。</p><svg class=\"fig\" viewBox=\"0 0 560 120\" width=\"560\" role=\"img\" aria-label=\"传感器上臂与下臂分压电路对比\"><text x=\"135\" y=\"16\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#1661FF\">接法 A：传感器在上臂</text><path d=\"M65 28 H145 V40 M145 64 V76 M145 100 V110 H65\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><rect x=\"126\" y=\"40\" width=\"38\" height=\"24\" fill=\"#FFF8EC\" stroke=\"#C7374B\" stroke-width=\"1.8\"/><text x=\"145\" y=\"56\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\">Rₛ</text><rect x=\"126\" y=\"76\" width=\"38\" height=\"24\" fill=\"#EEF4FF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"145\" y=\"92\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\">R₀</text><path d=\"M145 70 H210 M145 108 H210\" stroke=\"#12A9C4\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"210\" cy=\"70\" r=\"3\" fill=\"#12A9C4\"/><circle cx=\"210\" cy=\"108\" r=\"3\" fill=\"#12A9C4\"/><text x=\"220\" y=\"93\" font-size=\"12\" fill=\"#12A9C4\" font-weight=\"700\">Uout</text><text x=\"60\" y=\"72\" font-size=\"11\" fill=\"#10233F\" font-weight=\"700\">+E−</text><text x=\"415\" y=\"16\" font-size=\"12.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#25A870\">接法 B：传感器在下臂</text><path d=\"M345 28 H425 V40 M425 64 V76 M425 100 V110 H345\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><rect x=\"406\" y=\"40\" width=\"38\" height=\"24\" fill=\"#EEF4FF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"425\" y=\"56\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\">R₀</text><rect x=\"406\" y=\"76\" width=\"38\" height=\"24\" fill=\"#FFF8EC\" stroke=\"#C7374B\" stroke-width=\"1.8\"/><text x=\"425\" y=\"92\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\">Rₛ</text><path d=\"M425 70 H490 M425 108 H490\" stroke=\"#12A9C4\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"490\" cy=\"70\" r=\"3\" fill=\"#12A9C4\"/><circle cx=\"490\" cy=\"108\" r=\"3\" fill=\"#12A9C4\"/><text x=\"500\" y=\"93\" font-size=\"12\" fill=\"#12A9C4\" font-weight=\"700\">Uout</text><text x=\"340\" y=\"72\" font-size=\"11\" fill=\"#10233F\" font-weight=\"700\">+E−</text></svg>",
+      "steps": [
+        "<b>传感器在上臂（U<sub>out</sub> 取自定值电阻 R<sub>0</sub> 两端）</b>：U<sub>out</sub> = {{frac|R<sub>0</sub>|R<sub>s</sub> + R<sub>0</sub>}} E。当 T 升高（或光照增强）使 R<sub>s</sub> <b>减小</b>时，U<sub>out</sub> <b>增大</b> → 适合<b>高温报警</b>。",
+        "<b>传感器在下臂（U<sub>out</sub> 取自传感器 R<sub>s</sub> 两端）</b>：U<sub>out</sub> = {{frac|R<sub>s</sub>|R<sub>s</sub> + R<sub>0</sub>}} E。当 T 降低（或天黑）使 R<sub>s</sub> <b>增大</b>时，U<sub>out</sub> <b>增大</b> → 适合<b>低温自动加热</b>与<b>天黑自动亮灯</b>。",
+        "<b>口诀（串联分压大阻分大压）</b>：若想在环境量变化使 R<sub>s</sub> <b>变大</b>时触发，就把 R<sub>s</sub> 放在<b>下臂</b>直接取其两端电压；反之放<b>上臂</b>。"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "门槛电阻 R₀ 的阈值调节方向",
+      "html": "<p>确定上/下臂接法后，通过调节串联的门槛电阻箱 <b>R<sub>0</sub></b>，可以改变装置触发的环境临界点（如报警温度或亮灯照度）。</p>",
+      "steps": [
+        "<b>光控路灯（LDR 在下臂）</b>：触发条件 U<sub>out</sub> = {{frac|R<sub>LDR</sub>|R<sub>LDR</sub> + R<sub>0</sub>}} E ≥ U<sub>th</sub>。当 E = 6 V、U<sub>th</sub> = 3 V 时，触发临界点为 <b>R<sub>LDR</sub> = R<sub>0</sub></b>。",
+        "<b>想“天更黑时才亮灯”怎么办？</b>天更黑意味着照度 E<sub>v</sub> 更低、触发所需的 R<sub>LDR</sub> <b>更大</b>；由 R<sub>LDR,th</sub> = R<sub>0</sub> 可知，必须把分压门槛电阻 R<sub>0</sub> <b>调大</b>！（若误调小，天还亮就提前亮灯。）",
+        "<b>高温报警（NTC 在上臂）</b>：触发临界点同样满足 R<sub>T</sub> = R<sub>0</sub>（E = 6 V, U<sub>th</sub> = 3 V）。若想<b>更高温度才报警</b>（对应更小的 R<sub>T</sub>），应把 R<sub>0</sub> <b>调小</b>。"
+      ]
+    },
+    {
+      "id": "L4",
+      "title": "继电器线圈并联内阻的负载效应",
+      "html": "<p>理想情况下控制电路输入端视为断路（内阻无穷大），但实际接入电磁继电器线圈时，线圈内阻 <b>R<sub>coil</sub></b> 与下臂电阻<b>并联</b>，会直接影响分压结果。</p>",
+      "steps": [
+        "<b>等效下臂阻值变小</b>：R<sub>下,eff</sub> = {{frac|R<sub>下</sub> R<sub>coil</sub>|R<sub>下</sub> + R<sub>coil</sub>}} &lt; R<sub>下</sub>。",
+        "<b>输出电压被拉低</b>：由于下臂等效电阻变小，分得的电压 U<sub>out</sub> <b>小于</b>理想空载时的计算值，导致原本刚好的温度/暗度下继电器<b>吸合不上（迟触发或不触发）</b>。",
+        "<b>工程修正思路</b>：若已知 R<sub>coil</sub>，标定时应直接带载测量，或适当减小上臂分压电阻（或增大电源电压）补偿压降。"
+      ]
+    },
+    {
+      "id": "L5",
+      "title": "等效替代法标定触发点",
+      "html": "<p>在没有恒温水浴或标准照度计时，如何预先把触发温度（或触发照度）标定准确？可用<b>电阻箱等效替代传感器</b>。</p>",
+      "steps": [
+        "<b>第一步：先断开传感器</b>，把旋钮式电阻箱 R<sub>cal</sub> 接入原传感器所在位置（严禁带传感器并联，否则总阻值偏小导致标定失效）。",
+        "<b>第二步：设目标阻值并调 R<sub>0</sub></b>：查传感器的 R-T（或 R-E<sub>v</sub>）特性曲线，将 R<sub>cal</sub> 调至目标温度/照度对应的阻值，调节门槛电阻 R<sub>0</sub> 直至继电器<b>恰好吸合</b>（U<sub>out</sub> = U<sub>th</sub>）。",
+        "<b>第三步：切回传感器投入工作</b>：保持 R<sub>0</sub> 不变，拆下电阻箱并重新接回传感器，自动控制装置即标定完成。"
+      ]
+    }
+  ],
+  "equipment": [
+    { "id": "ntc", "name": "NTC 热敏电阻", "html": "负温度系数半导体热敏电阻，25 ℃ 时 R<sub>25</sub> = <b>5000 Ω</b>，B = 3450 K，温度升高阻值指数减小（10 ℃ 约 9.2 kΩ，60 ℃ 约 1.5 kΩ）。" },
+    { "id": "ldr", "name": "光敏电阻 LDR", "html": "硫化镉光敏元件，阻值随照度增大而幂律减小（5 lx 约 29.9 kΩ，10 lx 约 17.8 kΩ，100 lx 约 3.2 kΩ）。" },
+    { "id": "resbox", "name": "旋钮电阻箱 R₀（兼标定）", "html": "可调门槛电阻 R<sub>0</sub>（控制触发阈值），并在等效替代标定模式下作为替代电阻箱 R<sub>cal</sub> 模拟目标阻值。" },
+    { "id": "volt", "name": "输出电压表 V", "html": "量程 0~6 V（或 0~10 V 档），实时监测分压输出端 U<sub>out</sub>，触发阈值 U<sub>th</sub> = <b>3.00 V</b>。长按表盘可出 3× 放大镜。" },
+    { "id": "relay", "name": "电磁继电器与执行器", "html": "当 U<sub>out</sub> ≥ 3.00 V 时吸合，驱动高温报警器/低温加热器或路灯点亮。支持切换理想高阻输入与真实线圈内阻 R<sub>coil</sub> = 2000 Ω。" },
+    { "id": "src", "name": "直流稳压电源", "html": "电动势 E = <b>6.0 V</b>，内阻忽略不计，为传感器分压控制回路供电。" }
+  ],
+  "procedure": [
+    { "id": "P1", "title": "依据控制目标选择上/下臂", "how": "高温报警将 NTC 接上臂；低温加热或天黑亮灯将传感器接下臂。", "why": "只有让目标变化方向对应下臂等效电阻增大，输出电压 U<sub>out</sub> 才会随目标趋近而升高至触发阈值。", "errorId": "E1" },
+    { "id": "P2", "title": "正确方向调节门槛电阻 R₀", "how": "光控路灯（下臂 LDR）欲“天更黑才亮灯”，应调大 R<sub>0</sub>；高温报警（上臂 NTC）欲“更高温度才报警”，应调小 R<sub>0</sub>。", "why": "临界条件满足 R<sub>下</sub> = R<sub>上</sub>（U<sub>th</sub> = E/2 时），R<sub>0</sub> 决定触发对应的传感器临界阻值。", "errorId": "E2" },
+    { "id": "P3", "title": "考虑继电器线圈并联内阻", "how": "接入真实电磁继电器后，需核对带载时的 U<sub>out</sub> 是否仍能达到 U<sub>th</sub>。", "why": "线圈内阻 R<sub>coil</sub> 与下臂并联会拉低有效下臂阻值，使实际输出电压低于理想空载计算值。", "errorId": "E3" },
+    { "id": "P4", "title": "等效替代前先断开传感器", "how": "用电阻箱 R<sub>cal</sub> 标定触发点时，必须先将原传感器从电路中断开。", "why": "若忘记断开传感器而直接并联电阻箱，并联总阻值小于二者任一阻值，标定出的阈值严重偏离。", "errorId": "E4" },
+    { "id": "P5", "title": "区分 NTC 与 PTC 温度特性", "how": "确认实验所用为 NTC 负温度系数热敏电阻（升温阻值减小）。", "why": "若误以为升温阻值增大而按 PTC 接线，将导致实际控制逻辑完全失效。", "errorId": "E5" }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "name": "传感器上/下臂位置接反",
+      "noteId": "P1",
+      "trigger": "光控路灯场景下，误将 LDR 接在上臂（Eᵥ = 100 lx 白天强光，R₀ = 5000 Ω）",
+      "config": { "scene": "ldr", "pos": "top", "lux": 100, "R0": 5000, "Rcoil": null, "calMode": "sensor", "forgotDisconnect": false },
+      "observe": "观察白天强光（100 lx）与黑夜弱光（10 lx）下路灯的亮灭状态是否颠倒。",
+      "consequence": "LDR 接在上臂时 U<sub>out</sub> = {{frac|R<sub>0</sub>|R<sub>LDR</sub> + R<sub>0</sub>}} E。白天 100 lx 时 R<sub>LDR</sub> ≈ 3162 Ω，算出 <b>U<sub>out</sub> = 3.68 V ≥ 3.0 V</b>，路灯<b>白天亮、黑夜灭</b>，控制逻辑完全颠倒！",
+      "ask": {
+        "stem": "光控路灯出现“白天强光下亮灯、天黑反而熄灯”的现象，最可能的原因是？",
+        "options": ["电源电动势过高", "门槛电阻 R₀ 选得太大", "光敏电阻与定值电阻的上、下臂分压位置接反", "继电器线圈烧毁"],
+        "answer": 2,
+        "quizId": "E11_TRY_E1"
+      },
+      "why": "天黑时 R<sub>LDR</sub> 增大，只有将 LDR 接在下臂（取 LDR 两端电压作输出），天黑时 U<sub>out</sub> 才会升高并触发亮灯。"
+    },
+    {
+      "id": "E2",
+      "name": "门槛电阻 R₀ 调节方向搞反",
+      "noteId": "P2",
+      "trigger": "光控路灯（下臂 LDR），想“天更黑才亮”，却将 R₀ 从 15000 Ω 误调小为 3000 Ω",
+      "config": { "scene": "ldr", "pos": "bottom", "lux": 50, "R0": 3000, "Rcoil": null, "calMode": "sensor", "forgotDisconnect": false },
+      "observe": "观察傍晚较亮时（Eᵥ = 50 lx）输出电压 Uout 与路灯状态。",
+      "consequence": "50 lx 时 R<sub>LDR</sub> ≈ 5318 Ω。因 R<sub>0</sub> 被调小至 3000 Ω，算出 <b>U<sub>out</sub> = 3.84 V ≥ 3.0 V</b>，结果天还没黑（50 lx）路灯就<b>提前点亮</b>，浪费电能！",
+      "ask": {
+        "stem": "下臂接光敏电阻的光控路灯，为了做到“天更黑时才亮灯”，应如何调节上臂门槛电阻 R₀？",
+        "options": ["调大 R₀", "调小 R₀", "将 R₀ 短路", "保持 R₀ 不变，减小电源电动势"],
+        "answer": 0,
+        "quizId": "E11_TRY_E2"
+      },
+      "why": "天更黑时 R<sub>LDR</sub> 更大；由 U<sub>out</sub> = E·R<sub>LDR</sub>/(R<sub>LDR</sub> + R₀) ≥ E/2 得临界条件 R<sub>LDR</sub> = R₀，因此必须调大 R₀。"
+    },
+    {
+      "id": "E3",
+      "name": "忽略继电器线圈并联内阻",
+      "noteId": "P3",
+      "trigger": "温控高温报警（上臂 NTC，T = 65 ℃，R₀ = 1500 Ω），接入真实线圈 R<sub>coil</sub> = 2000 Ω",
+      "config": { "scene": "ntc", "pos": "top", "temp": 65, "R0": 1500, "Rcoil": 2000, "calMode": "sensor", "forgotDisconnect": false },
+      "observe": "对比空载理想情况与并联 2000 Ω 继电器线圈后的输出电压 U<sub>out</sub>。",
+      "consequence": "65 ℃ 时 R<sub>T</sub> ≈ 1272 Ω。理想空载时 U<sub>out</sub> = <b>3.25 V</b>（已报警）；接入 R<sub>coil</sub> = 2000 Ω 后下臂并联等效仅 857 Ω，实际 <b>U<sub>out</sub> = 2.42 V &lt; 3.0 V</b>，报警器<b>失灵不响</b>！",
+      "ask": {
+        "stem": "把高输入阻抗电路换成内阻不可忽略的电磁继电器线圈并联在输出端后，输出电压会？",
+        "options": ["升高，更容易触发", "保持不变", "变为交流电", "降低，可能达不到触发阈值"],
+        "answer": 3,
+        "quizId": "E11_TRY_E3"
+      },
+      "why": "线圈内阻 R<sub>coil</sub> 与下臂电阻并联，减小了等效下臂阻值，从而拉低分压输出 U<sub>out</sub>。"
+    },
+    {
+      "id": "E4",
+      "name": "等效替代标定忘记断开传感器",
+      "noteId": "P4",
+      "trigger": "在室温 25 ℃（Rₜ = 5000 Ω）下直接并联替代电阻箱 R<sub>cal</sub> = 1500 Ω 标定 60 ℃ 触发点",
+      "config": { "scene": "ntc", "pos": "top", "temp": 25, "R0": 1154, "Rcoil": null, "calMode": "cal", "forgotDisconnect": true },
+      "observe": "对比断开传感器与未断开传感器并联电阻箱时的等效阻值与标定出的 R₀。",
+      "consequence": "由于未断开 5000 Ω 的热敏电阻，并联总阻值 R<sub>eff</sub> = 5000 // 1500 = <b>1154 Ω</b>（远小于 1500 Ω），标定出的 R<sub>0</sub> ≈ 1154 Ω，切回传感器后要到 <b>68 ℃</b> 才报警！",
+      "ask": {
+        "stem": "用电阻箱等效替代传感器标定阈值时，若忘记先断开原传感器，会导致替代支路总阻值？",
+        "options": ["比电阻箱示数偏大", "比电阻箱示数偏小（并联更小）", "等于两者之和", "完全不受影响"],
+        "answer": 1,
+        "quizId": "E11_TRY_E4"
+      },
+      "why": "两个电阻并联总阻值一定小于其中任意一个电阻，因此等效替代必须先彻底断开原传感器。"
+    },
+    {
+      "id": "E5",
+      "name": "误将 NTC 当成升温阻值增大",
+      "noteId": "P5",
+      "trigger": "想制作高温报警器，却误认为热敏电阻升温变大而把 NTC 接在下臂（T = 80 ℃）",
+      "config": { "scene": "ntc", "pos": "bottom", "temp": 80, "R0": 2000, "Rcoil": null, "calMode": "sensor", "forgotDisconnect": false },
+      "observe": "将温度从 20 ℃ 升到 80 ℃，观察接在下臂的 NTC 两端输出电压 Uout 的变化趋势。",
+      "consequence": "NTC 阻值随温度升高急剧减小（80 ℃ 时仅 848 Ω），接在下臂时输出电压反而跌至 <b>1.79 V</b>，温度越高离 3.0 V 阈值越远！",
+      "ask": {
+        "stem": "某同学想制作高温报警器，误以为所用 NTC 热敏电阻随温度升高阻值增大而将其接在下臂，结果温度升高时输出电压？",
+        "options": ["升高，正常报警", "保持 3.0 V 不变", "降低，越热越不报警", "先升高后降低"],
+        "answer": 2,
+        "quizId": "E11_TRY_E5"
+      },
+      "why": "NTC 为负温度系数，温度升高时阻值减小，接在下臂时分得电压越来越小，无法实现高温触发。"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "R1",
+      "stem": "某小组安装的光控路灯在白天阳光充足（100 lx）时始终亮着，到了夜晚（10 lx）反而自动熄灭，最可能的接线错误是？",
+      "options": ["光敏电阻接在下臂、定值电阻接在上臂", "门槛电阻 R₀ 阻值过大", "光敏电阻接在上臂、定值电阻接在下臂（取 R₀ 两端电压）", "等效替代标定前忘记断开传感器"],
+      "answer": [2],
+      "replay": "E1",
+      "quizId": "E11_REV_R1",
+      "why": "白天照度大时 R<sub>LDR</sub> 小，若误把 LDR 接在上臂、从下臂 R₀ 取电压，白天 U<sub>out</sub> 反而更大，导致白天亮、黑夜灭。"
+    },
+    {
+      "id": "R2",
+      "stem": "光敏电阻接在下臂的光控路灯原本在 10 lx（较黑）时点亮。为了“天更黑时才亮灯”，某同学调节了上臂门槛电阻 R₀，结果傍晚 50 lx（还很亮）路灯就亮了，原因是？",
+      "options": ["他把 R₀ 调小了（调节方向搞反）", "他把 R₀ 调大了", "继电器线圈内阻太小", "光敏电阻变成了正光敏特性"],
+      "answer": [0],
+      "replay": "E2",
+      "quizId": "E11_REV_R2",
+      "why": "下臂 LDR 在临界点满足 R<sub>LDR</sub> = R₀。把 R₀ 调小后，较小的 R<sub>LDR</sub>（即较亮的傍晚）就能达到 3.0 V 阈值而提前亮灯。"
+    },
+    {
+      "id": "R3",
+      "stem": "高温报警电路按空载分压公式算出 65 ℃ 时 U<sub>out</sub> = 3.25 V（大于 3.0 V 阈值），但实际接入电磁继电器后，升到 65 ℃ 蜂鸣器依然不响，主要原因是？",
+      "options": ["NTC 阻值随温度升高增大", "电源电动势大于 6 V", "传感器与电阻箱串联", "继电器线圈内阻与下臂电阻并联，拉低了实际输出电压 U<sub>out</sub>"],
+      "answer": [3],
+      "replay": "E3",
+      "quizId": "E11_REV_R3",
+      "why": "真实继电器线圈内阻 R<sub>coil</sub> 并联在下臂输出端，使下臂等效电阻变小，输出电压从 3.25 V 跌落到 2.42 V（低于 3.0 V），导致不动作。"
+    }
+  ],
+  "summary": {
+    "principle": "串联分压控制：上臂接传感器时 U<sub>out</sub> = {{frac|R<sub>0</sub>|R<sub>s</sub> + R<sub>0</sub>}} E（R<sub>s</sub>↓ 则 U<sub>out</sub>↑）；下臂接传感器时 U<sub>out</sub> = {{frac|R<sub>s</sub>|R<sub>s</sub> + R<sub>0</sub>}} E（R<sub>s</sub>↑ 则 U<sub>out</sub>↑）。",
+    "steps": [
+      "明确控制逻辑（升温/变暗触发），根据 R<sub>s</sub> 变化趋势确定传感器接上臂还是下臂",
+      "调节门槛电阻 R<sub>0</sub>（或先断开传感器用电阻箱等效替代标定临界点）",
+      "接入继电器/负载，核对带载情况下 U<sub>out</sub> 是否越过阈值 U<sub>th</sub>",
+      "改变环境温度 T 或照度 E<sub>v</sub>，验证装置能否在设定阈值附近准确动作"
+    ],
+    "notes": [
+      { "do": "高温报警放上臂，天黑亮灯/低温加热放下臂", "why": "NTC 升温阻值↓、LDR 变暗阻值↑，必须让目标趋势使 U<sub>out</sub> 增大" },
+      { "do": "天更黑才亮灯 → 调大下臂分压电路的 R₀", "why": "临界条件 R<sub>LDR</sub> = R₀，天更黑对应更大 R<sub>LDR</sub>，故 R₀ 需调大" },
+      { "do": "带载核对继电器线圈并联影响", "why": "R<sub>coil</sub> 与下臂并联会拉低 U<sub>out</sub>，可能导致临界点迟触发" },
+      { "do": "等效替代标定前先断开传感器", "why": "避免传感器与电阻箱并联导致等效阻值偏小" }
+    ],
+    "errors": [
+      "传感器上/下臂接反 → 控制逻辑颠倒（白天亮灯/越热越加热）",
+      "门槛电阻 R₀ 调反 → 提前或过晚触发",
+      "忽略继电器线圈内阻并联 → U<sub>out</sub> 被拉低而不动作",
+      "等效替代未断开传感器 → 并联阻值偏小、标定偏移"
+    ],
+    "conclusions": [
+      "NTC 与 LDR 阻值均随温度/照度升高而非线性减小",
+      "分压法中“大电阻分大压”，改变传感器所在臂即可反转控制逻辑",
+      "等效替代法是标定非电学量控制阈值的常用精确方法"
+    ]
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "slug": "elec-lab-e01",
+  "title": "伏安法测电阻与滑动变阻器接法",
+  "sub": "人教版 必修三 第十一章 · 含阻值比较法与试触法",
+  "chapter": "必修三 第十一章 电路及其应用",
+  "methods": ["伏安法", "阻值比较法", "试触法", "分压/限流接法", "控制变量与图像法"],
+  "learn": [
+    {
+      "id": "L1",
+      "title": "电流表内接法与系统误差",
+      "html": "<p>用电压表测电压、电流表测电流，根据欧姆定律 R = {{frac|U|I}} 求电阻的方法叫<b>伏安法</b>。将电流表接在电压表两接线柱<b>内部</b>，称为<b>电流表内接法</b>。</p><svg class=\"fig\" viewBox=\"0 0 560 120\" width=\"560\" role=\"img\" aria-label=\"电流表内接法电路图\"><circle cx=\"134\" cy=\"64\" r=\"15\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"134\" y=\"69\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"230\" y=\"52\" width=\"76\" height=\"24\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"268\" y=\"69\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><circle cx=\"205\" cy=\"22\" r=\"15\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"205\" y=\"27\" font-size=\"14\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M60 64 H119 M149 64 H230 M306 64 H370\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><path d=\"M86 64 V22 H190 M220 22 H338 V64\" stroke=\"#C7374B\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"86\" cy=\"64\" r=\"3.5\" fill=\"#10233F\"/><circle cx=\"338\" cy=\"64\" r=\"3.5\" fill=\"#10233F\"/><text x=\"460\" y=\"46\" font-size=\"13\" fill=\"#10233F\" font-weight=\"600\">U测 = Ux + UA</text><text x=\"460\" y=\"70\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"600\">I测 = Ix</text><text x=\"460\" y=\"96\" font-size=\"13\" fill=\"#C7374B\" font-weight=\"700\">R测 = Rx + RA &gt; Rx</text></svg>",
+      "steps": [
+        "<b>误差来源（电流表分压）</b>：电压表并联在“电流表 + R<sub>x</sub>”两端，所以 U<sub>测</sub> = U<sub>x</sub> + U<sub>A</sub>，而电流表示数恰好等于通过 R<sub>x</sub> 的真实电流 I<sub>测</sub> = I<sub>x</sub>。",
+        "<b>测量值与真实值</b>：R<sub>测</sub> = {{frac|U<sub>测</sub>|I<sub>测</sub>}} = {{frac|U<sub>x</sub> + U<sub>A</sub>|I<sub>x</sub>}} = <b>R<sub>x</sub> + R<sub>A</sub></b>，测量值<b>系统性偏大</b>（测大偏大）。",
+        "<b>相对误差与适用条件</b>：{{frac|ΔR|R<sub>x</sub>}} = {{frac|R<sub>A</sub>|R<sub>x</sub>}}。当 <b>R<sub>x</sub> ≫ R<sub>A</sub></b>（测量<b>大电阻</b>）时，电流表分压可忽略，宜用内接法。"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "电流表外接法与系统误差",
+      "html": "<p>将电流表接在电压表两接线柱<b>外部</b>（电压表直接并联在待测电阻 R<sub>x</sub> 两端），称为<b>电流表外接法</b>。</p><svg class=\"fig\" viewBox=\"0 0 560 120\" width=\"560\" role=\"img\" aria-label=\"电流表外接法电路图\"><circle cx=\"115\" cy=\"64\" r=\"15\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"115\" y=\"69\" font-size=\"14\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"210\" y=\"52\" width=\"76\" height=\"24\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"248\" y=\"69\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><circle cx=\"248\" cy=\"22\" r=\"15\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"248\" y=\"27\" font-size=\"14\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M60 64 H100 M130 64 H210 M286 64 H360\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><path d=\"M175 64 V22 H233 M263 22 H320 V64\" stroke=\"#C7374B\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"175\" cy=\"64\" r=\"3.5\" fill=\"#10233F\"/><circle cx=\"320\" cy=\"64\" r=\"3.5\" fill=\"#10233F\"/><text x=\"455\" y=\"46\" font-size=\"13\" fill=\"#10233F\" font-weight=\"600\">U测 = Ux</text><text x=\"455\" y=\"70\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"600\">I测 = Ix + IV</text><text x=\"455\" y=\"96\" font-size=\"13\" fill=\"#C7374B\" font-weight=\"700\">R测 = Rx // RV &lt; Rx</text></svg>",
+      "steps": [
+        "<b>误差来源（电压表分流）</b>：电压表直接测 R<sub>x</sub> 两端电压，U<sub>测</sub> = U<sub>x</sub>；但电流表测的是干路总电流 I<sub>测</sub> = I<sub>x</sub> + I<sub>V</sub>。",
+        "<b>测量值与真实值</b>：R<sub>测</sub> = {{frac|U<sub>x</sub>|I<sub>x</sub> + I<sub>V</sub>}} = <b>{{frac|R<sub>x</sub> R<sub>V</sub>|R<sub>x</sub> + R<sub>V</sub>}}</b>（即 R<sub>x</sub> 与 R<sub>V</sub> 的并联值），测量值<b>系统性偏小</b>（测小偏小）。",
+        "<b>相对误差与适用条件</b>：|{{frac|ΔR|R<sub>x</sub>}}| = {{frac|R<sub>x</sub>|R<sub>x</sub> + R<sub>V</sub>}} ≈ {{frac|R<sub>x</sub>|R<sub>V</sub>}}。当 <b>R<sub>x</sub> ≪ R<sub>V</sub></b>（测量<b>小电阻</b>）时，电压表分流可忽略，宜用外接法。"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "阻值比较法（临界阻值 √RₐRᵥ）",
+      "html": "<p>若已知待测电阻估计值 R<sub>x</sub> 及电表内阻 R<sub>A</sub>、R<sub>V</sub>，可直接比较两种接法的<b>相对误差</b>大小来选电路。</p>",
+      "steps": [
+        "内接法相对误差 δ<sub>内</sub> = {{frac|R<sub>A</sub>|R<sub>x</sub>}}；外接法相对误差 δ<sub>外</sub> ≈ {{frac|R<sub>x</sub>|R<sub>V</sub>}}。",
+        "令 δ<sub>内</sub> &lt; δ<sub>外</sub>，即 {{frac|R<sub>A</sub>|R<sub>x</sub>}} &lt; {{frac|R<sub>x</sub>|R<sub>V</sub>}}，得 R<sub>x</sub>² &gt; R<sub>A</sub>R<sub>V</sub>，临界阻值为 <b>R<sub>0</sub> = {{sqrt|R<sub>A</sub> R<sub>V</sub>}}</b>。",
+        "<b>结论</b>：① <b>R<sub>x</sub> &gt; {{sqrt|R<sub>A</sub> R<sub>V</sub>}}</b>（大电阻）→ 选<b>内接法</b>；② <b>R<sub>x</sub> &lt; {{sqrt|R<sub>A</sub> R<sub>V</sub>}}</b>（小电阻）→ 选<b>外接法</b>；③ 若已知某一电表内阻精确值，则直接将其接入对应误差支路即可消除系统误差。"
+      ]
+    },
+    {
+      "id": "L4",
+      "title": "试触法（未知 Rₓ 与电表内阻时）",
+      "html": "<p>当 R<sub>x</sub>、R<sub>A</sub>、R<sub>V</sub> 都未知时，可用<b>试触法</b>：将电压表的一根接线柱 P 先后试触电流表左端 a（内接）和右端 b（外接），观察两表相对变化量。</p><svg class=\"fig\" viewBox=\"0 0 560 110\" width=\"560\" role=\"img\" aria-label=\"试触法电路图\"><circle cx=\"140\" cy=\"62\" r=\"14\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"140\" y=\"67\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"210\" y=\"50\" width=\"72\" height=\"24\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"246\" y=\"67\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><circle cx=\"246\" cy=\"22\" r=\"14\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"246\" y=\"27\" font-size=\"13\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M70 62 H126 M154 62 H210 M282 62 H340\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><path d=\"M260 22 H312 V62\" stroke=\"#C7374B\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M232 22 H175 L108 56\" stroke=\"#C7374B\" stroke-width=\"1.8\" stroke-dasharray=\"5 3\" fill=\"none\"/><circle cx=\"108\" cy=\"62\" r=\"4\" fill=\"#12A9C4\"/><text x=\"108\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">a(内接)</text><circle cx=\"178\" cy=\"62\" r=\"4\" fill=\"#12A9C4\"/><text x=\"178\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">b(外接)</text><text x=\"195\" y=\"20\" font-size=\"12\" fill=\"#C7374B\" font-weight=\"700\">P</text><text x=\"450\" y=\"48\" font-size=\"13\" fill=\"#10233F\" font-weight=\"600\">比变化率，不比绝对值：</text><text x=\"450\" y=\"72\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"700\">ΔI/I 与 ΔU/U</text></svg>",
+      "steps": [
+        "<b>为什么比相对变化率？</b>两表量程和单位不同，不能直接比 ΔI 和 ΔU 的数值，必须比相对变化率 <b>{{frac|ΔI|I}}</b> 与 <b>{{frac|ΔU|U}}</b>。",
+        "若 <b>{{frac|ΔI|I}} &gt; {{frac|ΔU|U}}</b>（电流表示数变化更明显），说明电压表分流很大（R<sub>x</sub> 偏大），应选用<b>内接法</b>。",
+        "若 <b>{{frac|ΔU|U}} &gt; {{frac|ΔI|I}}</b>（电压表示数变化更明显），说明电流表分压很大（R<sub>x</sub> 偏小），应选用<b>外接法</b>。"
+      ]
+    },
+    {
+      "id": "L5",
+      "title": "滑动变阻器限流与分压接法",
+      "html": "<p>滑动变阻器有两种基本接法：<b>限流式</b>（串联分压）和<b>分压式</b>（并联分压），两者的调节范围与选型原则完全不同。</p><table class=\"dt\"><tr><th>比较项目</th><th>限流式接法</th><th>分压式接法</th></tr><tr><td>R<sub>x</sub> 电压范围</td><td>{{frac|R<sub>x</sub>|R<sub>x</sub> + R<sub>max</sub>}}E ≤ U ≤ E</td><td><b>0 ≤ U ≤ E</b></td></tr><tr><td>滑变功率与接线</td><td>“一上一下”，结构简单更节能</td><td>下端全接，上端接一，起始调零</td></tr><tr><td>典型死区</td><td>R<sub>max</sub> ≪ R<sub>x</sub> 时几乎调不动</td><td>R<sub>max</sub> ≫ R<sub>x</sub> 时前段几乎为 0</td></tr></table>",
+      "steps": [
+        "<b>必须采用分压接法的 3 种情况</b>：① 要求电压或电流从 0 开始连续调节（如测绘伏安特性曲线）；② 滑动变阻器最大阻值远小于待测电阻（R<sub>max</sub> ≪ R<sub>x</sub>），限流调不动；③ 限流接法中最小电流仍超过电表量程或元件允许最大电流。",
+        "<b>优先采用限流接法的 3 种情况</b>：① 待测电阻与滑变阻值相近或略小（R<sub>x</sub> ≈ R<sub>max</sub>）；② 电源放电电流或滑变额定电流较小，不能满足分压要求；③ 精确度要求不高且希望接线简捷、节能。",
+        "<b>匹配原则（防死区）</b>：分压接法中应选用阻值<b>较小</b>的滑动变阻器（R<sub>max</sub> ≈ 0.1~1 R<sub>x</sub>），否则会出现非线性死区。"
+      ]
+    },
+    {
+      "id": "L6",
+      "title": "闭合开关前的安全保护端",
+      "html": "<p>连接好电路后、闭合开关 S 前，必须把滑动变阻器的滑片 P 移到<b>安全保护端</b>，防止闭合瞬间电流或电压过大损坏电表。</p>",
+      "steps": [
+        "<b>限流式接法</b>：滑片置于使变阻器<b>接入电路阻值最大</b>的一端，使初始电流最小、负载电压最小。",
+        "<b>分压式接法</b>：滑片置于使待测电阻两端<b>并联部分阻值为零</b>的一端（即与 R<sub>x</sub> 共用的下接线柱一端），使初始输出电压 <b>U = 0</b>。",
+        "在实验台操作中，无论限流还是分压，归一化位置 <b>x = 0.00</b> 均对应安全保护端；若在 x = 1.00 时直接闭合开关，极易造成电流表过载。"
+      ]
+    }
+  ],
+  "equipment": [
+    { "id": "rx", "name": "待测电阻 Rx", "html": "实验台提供 <b>5.0 Ω（小电阻）</b> 与 <b>2000 Ω（大电阻）</b> 两档切换，用于对比不同阻值量级下内接/外接法的系统误差方向与大小。" },
+    { "id": "volt", "name": "电压表 V", "html": "内阻 R<sub>V</sub> = <b>3000 Ω</b>，量程 0~3 V（最小分度 0.1 V，1 分度估读到 0.01 V）。按住表盘可呼出 3× 放大镜精确读数。" },
+    { "id": "amp", "name": "电流表 A", "html": "内阻 R<sub>A</sub> = <b>0.5 Ω</b>，自动匹配量程 0~0.6 A（最小分度 0.02 A，2 分度估读到本位 0.01 A）或 0~5 mA 毫安档（测量大电阻时）。" },
+    { "id": "rheo", "name": "滑动变阻器 Rₘₐₓ", "html": "提供 <b>10 Ω</b> 与 <b>500 Ω</b> 两种规格，支持<b>限流式</b>（一上一下）与<b>分压式</b>（下端全接）切换，滑片位置 x ∈ [0, 1]，x = 0 为安全保护端。" },
+    { "id": "batt", "name": "直流电源", "html": "电动势 E = <b>3.0 V</b>，内阻 r = <b>0.5 Ω</b>。注意开关断开状态下再改接电路。" },
+    { "id": "sw", "name": "单刀开关 S", "html": "连接或改接电路时开关须保持断开；确认接线正确且滑片处于保护端 x = 0 后再闭合。" }
+  ],
+  "procedure": [
+    { "id": "P1", "title": "大电阻选电流表内接法", "how": "当 R<sub>x</sub> &gt; {{sqrt|R<sub>A</sub> R<sub>V</sub>}}（如 R<sub>x</sub> = 2000 Ω）时，将电流表接在电压表两接线柱内部。", "why": "大电阻条件下电压表分流显著，内接法可避免电压表分流误差，电流表分压相对误差仅 R<sub>A</sub>/R<sub>x</sub> ≈ 0.025%。", "errorId": "E1" },
+    { "id": "P2", "title": "小电阻选电流表外接法", "how": "当 R<sub>x</sub> &lt; {{sqrt|R<sub>A</sub> R<sub>V</sub>}}（如 R<sub>x</sub> = 5 Ω）时，将电流表接在电压表两接线柱外部。", "why": "小电阻条件下电流表分压显著，外接法可避免电流表分压误差，电压表分流相对误差仅 R<sub>x</sub>/R<sub>V</sub> ≈ 0.17%。", "errorId": "E2" },
+    { "id": "P3", "title": "小阻值滑变用分压接法", "how": "当 R<sub>max</sub> ≪ R<sub>x</sub>（如用 10 Ω 滑变测 2000 Ω 电阻）或要求电压从零调时，接成分压式。", "why": "若误接成限流式，10 Ω 滑变相对 2000 Ω 几乎不起分压作用，负载电压被锁死在接近电源电动势的极窄范围内。", "errorId": "E3" },
+    { "id": "P4", "title": "分压式选用阻值较小滑变", "how": "采用分压接法测小电阻（如 5 Ω）时，选用 10 Ω 滑动变阻器而非 500 Ω。", "why": "若 R<sub>max</sub> ≫ R<sub>x</sub>，并联支路分流导致滑片在前 80% 行程电压几乎为 0，出现严重非线性死区，难以精确调节。", "errorId": "E4" },
+    { "id": "P5", "title": "闭合开关前滑片置安全端", "how": "闭合开关 S 前，将滑片移至安全保护端 x = 0.00。", "why": "使闭合瞬间待测支路电压/电流最小，防止电表指针打表或元件过载烧毁。", "errorId": "E5" },
+    { "id": "P6", "title": "多组测量与试触验证", "how": "闭合开关，调节滑片读取多组 (I, U) 数据或使用“试触法对比”核对变化率。", "why": "多组测量作 U-I 图线可减小偶然误差；试触法可在未知 R<sub>x</sub> 时直接判断内/外接法。" }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "name": "大电阻误用电流表外接法",
+      "noteId": "P1",
+      "trigger": "Rₓ = 2000 Ω，电流表接为外接法（分压 10 Ω，x = 0.60）",
+      "config": { "Rx": 2000, "mode": "outer", "rheostat": { "type": "divider", "Rmax": 10, "x": 0.6 }, "switchClosed": true },
+      "observe": "观察电压表分流对测量值 R测 的影响，并与内接法对比。",
+      "consequence": "由于 R<sub>V</sub> = 3000 Ω 与 R<sub>x</sub> = 2000 Ω 可比，电压表分走大量电流，实时算出 <b>R<sub>测</sub> = 1200 Ω</b>，相对误差高达 <b>−40.0%</b>（严重偏小）！",
+      "ask": {
+        "stem": "测 2000 Ω 大电阻误用外接法时，测得阻值明显偏小的根本原因是？",
+        "options": ["电压表分流使电流表读数 I测 大于 Rx 真实电流", "电流表分压使 U测 偏大", "电源内阻分压", "滑变阻值太小"],
+        "answer": 0,
+        "quizId": "E01_TRY_E1"
+      },
+      "why": "外接法中 I测 = Ix + IV。当 Rx 较大时，IV 与 Ix 接近，I测 显著大于 Ix，导致 R测 = U/(Ix + IV) = Rx // RV 远小于真实值。"
+    },
+    {
+      "id": "E2",
+      "name": "小电阻误用电流表内接法",
+      "noteId": "P2",
+      "trigger": "Rₓ = 5 Ω，电流表接为内接法（限流 10 Ω，x = 0.60）",
+      "config": { "Rx": 5, "mode": "inner", "rheostat": { "type": "limiter", "Rmax": 10, "x": 0.6 }, "switchClosed": true },
+      "observe": "观察电流表分压对测量值 R测 的影响，并与外接法对比。",
+      "consequence": "由于 R<sub>A</sub> = 0.5 Ω 不可忽略，电压表多测了电流表两端电压，实时算出 <b>R<sub>测</sub> = 5.50 Ω</b>，相对误差为 <b>+10.0%</b>（偏大）。",
+      "ask": {
+        "stem": "测 5 Ω 小电阻误用内接法时，测得阻值偏大的原因是？",
+        "options": ["电压表分流使 I测 偏大", "开关接触电阻过大", "电流表分压使电压表读数 U测 = Ux + UA 大于 Ux", "电压表内阻不够大"],
+        "answer": 2,
+        "quizId": "E01_TRY_E2"
+      },
+      "why": "内接法中 U测 = Ux + UA。当 Rx 较小时，RA/Rx 不可忽略，导致 R测 = Rx + RA 系统性偏大。"
+    },
+    {
+      "id": "E3",
+      "name": "小阻值滑变误用限流接法",
+      "noteId": "P3",
+      "trigger": "Rₓ = 2000 Ω，Rₘₐₓ = 10 Ω，滑动变阻器接为限流式",
+      "config": { "Rx": 2000, "mode": "inner", "rheostat": { "type": "limiter", "Rmax": 10, "x": 0.5 }, "switchClosed": true },
+      "observe": "从 x = 0 拖到 x = 1，观察待测电阻两端电压 U 的变化范围。",
+      "consequence": "整个滑片行程中，电压 U 仅在 <b>2.97 V ~ 3.00 V</b> 之间微弱变化（调节比不足 1%），根本无法测出低电压区数据！",
+      "ask": {
+        "stem": "用 10 Ω 滑动变阻器以限流式测 2000 Ω 电阻时调不动电压的原因是？",
+        "options": ["电源电动势太高", "电流表内阻太大", "电压表被短路", "Rmax 远小于 Rx，限流下限 Umin 接近 E"],
+        "answer": 3,
+        "quizId": "E01_TRY_E3"
+      },
+      "why": "限流式最小电压 Umin ≈ E·Rx/(Rx + Rmax)。当 Rmax ≪ Rx 时，Rx 分走绝大部分电压，滑变几乎不起调节作用，必须改用分压式。"
+    },
+    {
+      "id": "E4",
+      "name": "大阻值滑变误用分压接法（死区）",
+      "noteId": "P4",
+      "trigger": "Rₓ = 5 Ω，Rₘₐₓ = 500 Ω，滑动变阻器接为分压式",
+      "config": { "Rx": 5, "mode": "outer", "rheostat": { "type": "divider", "Rmax": 500, "x": 0.5 }, "switchClosed": true },
+      "observe": "观察 U-x 调节曲线，看滑片在前半段和后半段的变化规律。",
+      "consequence": "出现严重非线性“死区”：当 x 从 0 滑到 0.80 时，U 仅从 0 缓慢升至 <b>0.14 V</b>；在 x &gt; 0.90 后电压骤然飙升至 3.0 V，无法平滑取点。",
+      "ask": {
+        "stem": "分压电路中若 Rmax 远大于 Rx，调节曲线会出现什么问题？",
+        "options": ["电压无法从零开始", "在大部分行程内电压几乎贴近 0，末端突然陡升（死区）", "电压表会反偏", "测量结果 Rx 偏大"],
+        "answer": 1,
+        "quizId": "E01_TRY_E4"
+      },
+      "why": "Rx 与滑变下半部分并联，由于 Rx ≪ Rmax，并联总阻近似等于 Rx，而上半部分电阻 (1−x)Rmax 很大，分走了几乎全部电压，直到 x 接近 1。"
+    },
+    {
+      "id": "E5",
+      "name": "闭合开关前滑片未置保护端",
+      "noteId": "P5",
+      "trigger": "Rₓ = 5 Ω，分压 10 Ω，滑片留在 x = 1.00 直接闭合开关",
+      "config": { "Rx": 5, "mode": "outer", "rheostat": { "type": "divider", "Rmax": 10, "x": 1.0 }, "switchClosed": true },
+      "observe": "观察闭合瞬间电流表示数是否接近或超过量程。",
+      "consequence": "闭合瞬间 U ≈ 2.66 V，电流表电流瞬间达到 <b>0.48 A</b>（若电源电动势更高或 Rx 更小将直接超 0.6 A 量程打表损坏）！",
+      "ask": {
+        "stem": "闭合开关前将滑片置于保护端（x = 0）的目的是？",
+        "options": ["减小系统误差", "加快实验速度", "使闭合瞬间负载电压和电流最小，保护电表和电源", "提高电压表内阻"],
+        "answer": 2,
+        "quizId": "E01_TRY_E5"
+      },
+      "why": "闭合瞬间电路电流可能很大，预先把滑片放到安全保护端（分压输出 0 V、限流最大阻值）可确保电表安全。"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "R1",
+      "stem": "某同学用伏安法测量标称值为 2000 Ω 的定值电阻，实验台测得结果只有约 1200 Ω（相对误差 −40%），最可能的原因是？",
+      "options": ["大电阻误用了电流表外接法，电压表分流显著", "大电阻误用了电流表内接法，电流表分压显著", "滑动变阻器接成了分压式", "闭合开关前滑片在 x = 0"],
+      "answer": [0],
+      "replay": "E1",
+      "quizId": "E01_REV_R1",
+      "why": "R测 = 1200 Ω 恰好等于 2000 Ω 与 RV = 3000 Ω 的并联值（{{frac|2000×3000|2000+3000}} = 1200 Ω），说明大电阻误用了电流表外接法。"
+    },
+    {
+      "id": "R2",
+      "stem": "测 2000 Ω 电阻时选用 10 Ω 滑动变阻器，实验中把滑片从一端滑到另一端，电压表示数始终在 2.97 V ~ 3.00 V 之间几乎不动，原因是？",
+      "options": ["10 Ω 滑变误接成了分压式", "10 Ω 滑变误接成了限流式，Rmax ≪ Rx 导致调节范围极窄", "电流表内阻过大", "电源短路"],
+      "answer": [1],
+      "replay": "E3",
+      "quizId": "E01_REV_R2",
+      "why": "限流式下电压表与 Rₓ 并联后再与滑变串联，最小电压 Umin ≈ 2.97 V，小阻值滑变限流根本调不动大电阻电压，必须改接分压式。"
+    },
+    {
+      "id": "R3",
+      "stem": "测 5 Ω 小电阻时选用 500 Ω 滑动变阻器并接成分压式，滑片从零端滑过 80% 行程时电压表仍不到 0.2 V，最后一小段却突然飙升，原因是？",
+      "options": ["电流表内接法误差", "电源电动势太小", "分压式选用了阻值远大于待测电阻的滑变（Rmax ≫ Rx），出现非线性死区", "开关接触不良"],
+      "answer": [2],
+      "replay": "E4",
+      "quizId": "E01_REV_R3",
+      "why": "分压电路中 Rmax = 500 Ω 远大于 Rx = 5 Ω，导致大部分行程电压贴近 0，应换用阻值较小的 10 Ω 滑动变阻器。"
+    }
+  ],
+  "summary": {
+    "principle": "伏安法 R = {{frac|U|I}}。<b>内接法</b>误差源于电流表分压，R<sub>测</sub> = R<sub>x</sub> + R<sub>A</sub>（偏大，测大电阻）；<b>外接法</b>误差源于电压表分流，R<sub>测</sub> = {{frac|R<sub>x</sub> R<sub>V</sub>|R<sub>x</sub> + R<sub>V</sub>}}（偏小，测小电阻）。",
+    "steps": [
+      "估算 R<sub>x</sub> 与 {{sqrt|R<sub>A</sub> R<sub>V</sub>}}（或试触法比 {{frac|ΔI|I}} 与 {{frac|ΔU|U}}）确定内/外接法",
+      "根据电压调节范围与 R<sub>max</sub>/R<sub>x</sub> 匹配关系选择分压式或限流式",
+      "断开开关连接电路，将滑片置于安全保护端 x = 0",
+      "闭合开关，调节滑片读取多组 (I, U)，作 U-I 图线求斜率"
+    ],
+    "notes": [
+      { "do": "大电阻内接、小电阻外接", "why": "Rₓ > √(RₐRᵥ) 时内接误差小；Rₓ < √(RₐRᵥ) 时外接误差小" },
+      { "do": "试触法比较相对变化率", "why": "ΔI/I > ΔU/U 说明电压表分流大 → 选内接；反之选外接" },
+      { "do": "分压式选小阻值滑变", "why": "Rₘₐₓ ≫ Rₓ 会出现非线性死区，难以平滑调压" },
+      { "do": "闭开关前滑片置安全端", "why": "分压置并联零端，限流置最大阻值端，防止打表" }
+    ],
+    "errors": [
+      "大电阻外接 → 电压表分流，R<sub>测</sub> 严重偏小",
+      "小电阻内接 → 电流表分压，R<sub>测</sub> 偏大",
+      "小滑变限流测大电阻 → 电压几乎调不动",
+      "大滑变分压测小电阻 → 前段死区、末端陡升"
+    ],
+    "conclusions": [
+      "内接测大偏大，外接测小偏小；临界值 R<sub>0</sub> = {{sqrt|R<sub>A</sub> R<sub>V</sub>}}",
+      "分压从零起调且全程平滑需 R<sub>max</sub> 与 R<sub>x</sub> 匹配（不宜过大）",
+      "若已知电表内阻精确值，可将其接入对应误差支路彻底消除系统误差"
+    ]
+  }
+}

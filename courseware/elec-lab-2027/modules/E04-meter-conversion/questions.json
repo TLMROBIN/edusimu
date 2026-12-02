@@ -1,0 +1,156 @@
+[
+  {
+    "id": "Q1",
+    "source": "2025·济南模拟（备课 PPT Slide 87–90）",
+    "verified": true,
+    "score": 10,
+    "stem": "某同学利用实验室的器材改装一个电流表并制成一个电阻表，所用器材有：A. 电流表 G（满偏电流 I<sub>g</sub> = 1 mA，内阻 R<sub>g</sub> = 180 Ω）；B. 电阻箱 R₁（最大阻值 100.0 Ω）；C. 滑动变阻器 R₂（最大阻值 200 Ω）；D. 电源（E = 1.5 V，内阻忽略不计）；E. 开关、表笔及导线若干。<svg class=\"fig\" viewBox=\"0 0 460 130\" width=\"460\" role=\"img\" aria-label=\"改装电流表与欧姆表电路图\"><circle cx=\"150\" cy=\"36\" r=\"15\" fill=\"#FFF\" stroke=\"#12A9C4\" stroke-width=\"2\"/><text x=\"150\" y=\"41\" font-size=\"13\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">G</text><rect x=\"122\" y=\"68\" width=\"56\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"150\" y=\"82\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R₁</text><path d=\"M95 56 H110 M110 36 H135 M165 36 H190 M110 78 H122 M178 78 H190 M110 36 V78 M190 36 V78 M190 56 H225\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><rect x=\"225\" y=\"46\" width=\"60\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"255\" y=\"60\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R₂</text><path d=\"M285 56 H325 V106 H245\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"215\" y1=\"96\" x2=\"215\" y2=\"116\" stroke=\"#10233F\" stroke-width=\"2.5\"/><line x1=\"223\" y1=\"101\" x2=\"223\" y2=\"111\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"219\" y=\"92\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">E=1.5V</text><path d=\"M95 56 V106 H215 M223 106 H245\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M325 56 H375\" stroke=\"#233044\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M245 106 H375\" stroke=\"#D9383A\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"375\" cy=\"56\" r=\"4\" fill=\"#233044\"/><text x=\"390\" y=\"60\" font-size=\"13\" font-weight=\"700\" fill=\"#233044\">A</text><circle cx=\"375\" cy=\"106\" r=\"4\" fill=\"#D9383A\"/><text x=\"390\" y=\"110\" font-size=\"13\" font-weight=\"700\" fill=\"#D9383A\">B</text><text x=\"420\" y=\"85\" font-size=\"12\" fill=\"#8E99A6\" font-weight=\"700\">Rx</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "quizId": "E04_Q1_1",
+        "prompt": "要把电流表 G 改装成 10 mA 电流表，应把电阻箱 R₁ 的阻值调为",
+        "unit": "Ω",
+        "answer": 20.0,
+        "tol": 0.2,
+        "sig": 3,
+        "replay": "E1",
+        "explain": "并联分流电阻 R₁ = {{frac|I<sub>g</sub> R<sub>g</sub>|I − I<sub>g</sub>}} = {{frac|1 mA × 180 Ω|10 mA − 1 mA}} = <b>20.0 Ω</b>。"
+      },
+      {
+        "label": "(2)",
+        "type": "choice",
+        "quizId": "E04_Q1_2",
+        "prompt": "红表笔应接在哪个接线柱上？",
+        "options": ["A", "B"],
+        "answer": 1,
+        "explain": "多用电表遵循“红进黑出”，红表笔接内部电源负极侧的接线柱 <b>B</b>。"
+      },
+      {
+        "label": "(3)①",
+        "type": "numeric",
+        "quizId": "E04_Q1_3",
+        "prompt": "把两表笔短接进行欧姆调零使电流表达到满偏，此时滑动变阻器 R₂ 的阻值为",
+        "unit": "Ω",
+        "answer": 132,
+        "tol": 1,
+        "explain": "改装后电流表内阻 R<sub>A</sub> = {{frac|180 × 20|180 + 20}} = 18 Ω。欧姆表满偏总内阻 R<sub>内</sub> = {{frac|E|I<sub>满</sub>}} = {{frac|1.5 V|10 mA}} = 150 Ω，故 R₂ = 150 − 18 = <b>132 Ω</b>。"
+      },
+      {
+        "label": "(3)②",
+        "type": "numeric",
+        "quizId": "E04_Q1_4",
+        "prompt": "调零后将待测电阻 R<sub>x</sub> 接在 A、B 间，电流表 G 指针指在 0.6 mA 处，则电阻 R<sub>x</sub> =",
+        "unit": "Ω",
+        "answer": 100,
+        "tol": 1,
+        "explain": "当 I<sub>g</sub>' = 0.6 mA 时，总电流 I = 10 × 0.6 mA = 6 mA，电路总电阻 R<sub>总</sub> = {{frac|1.5 V|6 mA}} = 250 Ω，故 R<sub>x</sub> = 250 − 150 = <b>100 Ω</b>。"
+      }
+    ]
+  },
+  {
+    "id": "Q2",
+    "source": "2023·海南高考 第 15(5) 题（结合前问参数）",
+    "verified": true,
+    "score": 8,
+    "stem": "已知微安表头满偏电流 I<sub>g</sub> = 100 μA，前问测得其内阻 R<sub>g</sub> = 1998.0 Ω。现将该微安表改装成量程为 2 V 的电压表。<svg class=\"fig\" viewBox=\"0 0 360 150\" width=\"360\" role=\"img\" aria-label=\"0至100微安表盘，指针指在64格处\"><rect x=\"40\" y=\"8\" width=\"280\" height=\"134\" rx=\"12\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\" stroke-width=\"1.8\"/><path d=\"M 86 112 A 110 110 0 0 1 274 112\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"180\" y=\"128\" font-size=\"13\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">μA（每小格 2 μA）</text><text x=\"80\" y=\"96\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">0</text><text x=\"108\" y=\"60\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">20</text><text x=\"152\" y=\"39\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">40</text><text x=\"208\" y=\"39\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">60</text><text x=\"252\" y=\"60\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">80</text><text x=\"280\" y=\"96\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">100</text><line x1=\"180\" y1=\"136\" x2=\"216\" y2=\"38\" stroke=\"#D9383A\" stroke-width=\"2.4\"/><circle cx=\"180\" cy=\"136\" r=\"5\" fill=\"#10233F\"/><text x=\"226\" y=\"34\" font-size=\"11\" fill=\"#D9383A\" font-weight=\"700\">64.0 μA</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "quizId": "E04_Q2_1",
+        "prompt": "某次测量时指针指在如图所示位置（64.0 μA 处），则待测电压为（保留 3 位有效数字）",
+        "unit": "V",
+        "answer": 1.28,
+        "tol": 0.01,
+        "sig": 3,
+        "replay": "E5",
+        "explain": "改装后表盘 100 μA 满偏对应 2.00 V，指针指在 64.0 μA 处时电压 U = 2.00 × {{frac|64.0|100}} = <b>1.28 V</b>。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "quizId": "E04_Q2_2",
+        "prompt": "【补充设问】改装该 2 V 电压表需串联的定值电阻阻值为（保留 1 位小数）",
+        "unit": "Ω",
+        "answer": 18002.0,
+        "tol": 2,
+        "replay": "E2",
+        "explain": "串联分压电阻 R = {{frac|U|I<sub>g</sub>}} − R<sub>g</sub> = {{frac|2 V|100 × 10<sup>−6</sup> A}} − 1998.0 Ω = 20000 − 1998.0 = <b>18002.0 Ω</b>。"
+      }
+    ]
+  },
+  {
+    "id": "Q3",
+    "source": "备课 PPT 专题训练（sensor.pptx 第 4 题）",
+    "verified": true,
+    "score": 8,
+    "stem": "某同学设计酒精检测仪，器材有：蓄电池（E = 2 V, r = 0.6 Ω）、表头 G（满偏电流 6.0 mA，内阻未知）、标准电流表 A、电阻箱 R₁、R₂ 及开关 S₁、S₂、S₃。先合上 S₁、将 S₃ 拨到 2 处调 R₂ 使 G 满偏，此时 A 示数为 6.0 mA；再合上 S₂ 使 G 与 R₁ 并联，保持 A 示数仍为 6.0 mA 时测得表头内阻 R<sub>g</sub> = 9.0 Ω，此时电阻箱 R₁ = 13.5 Ω。<svg class=\"fig\" viewBox=\"0 0 460 120\" width=\"460\" role=\"img\" aria-label=\"酒精检测仪改装电流表电路图\"><circle cx=\"100\" cy=\"58\" r=\"14\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"100\" y=\"63\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><circle cx=\"210\" cy=\"36\" r=\"14\" fill=\"#FFF\" stroke=\"#12A9C4\" stroke-width=\"2\"/><text x=\"210\" y=\"41\" font-size=\"13\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">G</text><rect x=\"182\" y=\"72\" width=\"56\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"210\" y=\"86\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R₁</text><path d=\"M45 58 H86 M114 58 H160 M160 36 H196 M224 36 H260 M160 82 H182 M238 82 H260 M160 36 V82 M260 36 V82 M260 58 H310\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"170\" y=\"96\" font-size=\"11\" fill=\"#C7374B\" font-weight=\"700\">S₂</text><rect x=\"310\" y=\"48\" width=\"54\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"337\" y=\"62\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R₂</text><path d=\"M364 58 H400 V105 H45 V58\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"220\" y=\"114\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">电源 E = 2 V, r = 0.6 Ω, S₁, S₃</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "quizId": "E04_Q3_1",
+        "prompt": "改装后电流表的等效内阻 R<sub>g</sub>' =",
+        "unit": "Ω",
+        "answer": 5.4,
+        "tol": 0.1,
+        "explain": "G 与 R₁ 并联，等效内阻 R<sub>g</sub>' = {{frac|R<sub>g</sub> R₁|R<sub>g</sub> + R₁}} = {{frac|9.0 × 13.5|9.0 + 13.5}} = <b>5.4 Ω</b>。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "quizId": "E04_Q3_2",
+        "prompt": "改装后电流表的量程为",
+        "unit": "mA",
+        "answer": 10.0,
+        "tol": 0.1,
+        "explain": "表头满偏时两端电压 U<sub>g</sub> = I<sub>g</sub> R<sub>g</sub> = 6.0 mA × 9.0 Ω = 54 mV，分流电阻支路电流 I₁ = {{frac|54 mV|13.5 Ω}} = 4.0 mA，故改装表量程 I<sub>满</sub> = 6.0 + 4.0 = <b>10.0 mA</b>。"
+      }
+    ]
+  },
+  {
+    "id": "Q4",
+    "source": "备课 PPT 专题归纳（elec_comprehensive.pptx Slide 34–37）",
+    "verified": true,
+    "score": 8,
+    "stem": "某同学将表头 G 并联分流电阻 R 改装成大量程电流表后，接入如图所示电路与标准电流表 A₀ 进行逐格校准（要求电流能从零开始连续调节）。<svg class=\"fig\" viewBox=\"0 0 460 124\" width=\"460\" role=\"img\" aria-label=\"分压式逐格校准电流表电路图\"><rect x=\"80\" y=\"76\" width=\"130\" height=\"16\" fill=\"#D9B98C\" stroke=\"#10233F\" stroke-width=\"1.6\"/><path d=\"M35 84 H80 M210 84 H250 V24 H35 V84\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"142\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">电源 E + 开关 S</text><path d=\"M145 50 V76\" stroke=\"#12A9C4\" stroke-width=\"2\"/><polygon points=\"145,76 140,68 150,68\" fill=\"#12A9C4\"/><path d=\"M80 84 V110 H390 V50 H145\" stroke=\"#C7374B\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"235\" cy=\"110\" r=\"12\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"235\" y=\"114\" font-size=\"10\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">改装</text><circle cx=\"310\" cy=\"110\" r=\"12\" fill=\"#FFF\" stroke=\"#25A870\" stroke-width=\"1.8\"/><text x=\"310\" y=\"114\" font-size=\"10\" text-anchor=\"middle\" fill=\"#25A870\" font-weight=\"700\">A₀</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E04_Q4_1",
+        "prompt": "关于该逐格校准电路的接法，正确的是",
+        "options": [
+          "滑动变阻器采用分压式接法，改装表与标准电流表 A₀ 串联",
+          "滑动变阻器采用限流式接法，改装表与标准电流表 A₀ 串联",
+          "滑动变阻器采用分压式接法，改装表与标准电流表 A₀ 并联",
+          "滑动变阻器采用限流式接法，改装表与标准电流表 A₀ 并联"
+        ],
+        "answer": 0,
+        "replay": "E4",
+        "explain": "逐格校准要求电流从 0 开始连续可调，滑动变阻器必须用分压式接法；测量电流时两表必须串联以保证流过总电流相等。"
+      },
+      {
+        "label": "(2)",
+        "type": "text-choice",
+        "quizId": "E04_Q4_2",
+        "prompt": "若校准时发现，标准电流表 A₀ 读数始终略大于改装电流表的读数，说明并联的分流电阻 R 阻值",
+        "options": ["偏大", "偏小"],
+        "answer": 1,
+        "explain": "改装电流表读数小于标准表，说明流过表头 G 的电流偏小、分流电阻 R 分走过多电流，即 R 阻值<b>偏小</b>。"
+      },
+      {
+        "label": "(3)",
+        "type": "text-choice",
+        "quizId": "E04_Q4_3",
+        "prompt": "为完成校准，应将分流电阻 R 适当调大，或者给分流电阻 R",
+        "options": ["串联一个小电阻", "并联一个大电阻", "再并联一个小电阻"],
+        "answer": 0,
+        "replay": "E3",
+        "explain": "需增大分流电阻的阻值以减小其分流，使更多电流流过表头 G，因此应调大 R 或给 R <b>串联一个小电阻</b>。"
+      }
+    ]
+  }
+]

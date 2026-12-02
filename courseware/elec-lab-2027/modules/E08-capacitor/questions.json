@@ -1,0 +1,278 @@
+[
+  {
+    "id": "Q1",
+    "source": "2024·甘肃高考 第 7 题",
+    "verified": true,
+    "score": 6,
+    "stem": "一平行板电容器充放电电路如图所示。开关 S 接 1，电源 E 给电容器 C 充电；开关 S 接 2，电容器 C 对电阻 R 放电。下列说法正确的是（　　）<svg class=\"fig\" viewBox=\"0 0 460 120\" width=\"460\" role=\"img\" aria-label=\"2024甘肃高考充放电电路图\"><path d=\"M65 54 V28 H145\" stroke=\"#233044\" stroke-width=\"2\" fill=\"none\"/><path d=\"M65 64 V92\" stroke=\"#D9383A\" stroke-width=\"2\" fill=\"none\"/><line x1=\"57\" y1=\"54\" x2=\"73\" y2=\"54\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"51\" y1=\"64\" x2=\"79\" y2=\"64\" stroke=\"#10233F\" stroke-width=\"2.6\"/><text x=\"38\" y=\"63\" font-size=\"13\" font-weight=\"700\" fill=\"#D9383A\">E</text><circle cx=\"145\" cy=\"28\" r=\"4\" fill=\"#1661FF\"/><text x=\"145\" y=\"18\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">1</text><circle cx=\"145\" cy=\"92\" r=\"4\" fill=\"#12A9C4\"/><text x=\"145\" y=\"110\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">2</text><circle cx=\"195\" cy=\"60\" r=\"4\" fill=\"#10233F\"/><line x1=\"195\" y1=\"60\" x2=\"149\" y2=\"31\" stroke=\"#10233F\" stroke-width=\"2.4\"/><text x=\"176\" y=\"38\" font-size=\"12\" font-weight=\"700\">S</text><path d=\"M195 60 H238\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"238\" cy=\"60\" r=\"3.5\" fill=\"#10233F\"/><text x=\"238\" y=\"48\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">M</text><rect x=\"246\" y=\"49\" width=\"58\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"275\" y=\"64\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R</text><circle cx=\"312\" cy=\"60\" r=\"3.5\" fill=\"#10233F\"/><text x=\"312\" y=\"48\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">N</text><path d=\"M312 60 H375 V50 M375 92 V70\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><line x1=\"356\" y1=\"50\" x2=\"394\" y2=\"50\" stroke=\"#10233F\" stroke-width=\"3\"/><line x1=\"356\" y1=\"70\" x2=\"394\" y2=\"70\" stroke=\"#10233F\" stroke-width=\"3\"/><text x=\"406\" y=\"64\" font-size=\"13\" font-weight=\"700\">C</text><path d=\"M65 92 H375\" stroke=\"#233044\" stroke-width=\"2\" fill=\"none\"/></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E08_Q1_1",
+        "prompt": "请选择正确选项：",
+        "options": [
+          "A. 充电过程中，电容器两极板间电势差增加，充电电流增加",
+          "B. 充电过程中，电容器的上极板带正电荷，流过电阻 R 的电流由 M 点流向 N 点",
+          "C. 放电过程中，电容器两极板间电势差减小，放电电流减小",
+          "D. 放电过程中，电容器的上极板带负电荷，流过电阻 R 的电流由 N 点流向 M 点"
+        ],
+        "answer": 2,
+        "replay": "E5",
+        "explain": "充电过程中电荷量增加、电势差增加，但电源与电容电压差减小，故充电电流逐渐减小（A 错）；图中电源 E 正极（长线）在下方，充电时电流从电源正极流出经下极板、N → R → M → S(1) 回到负极，电容器上极板带负电、流过 R 的电流由 N 流向 M（B 错）；放电过程中电荷量减小，两极板间电势差减小，放电电流减小（C 正确）；放电时电流由带正电的下极板经 S(2) → M → R → N 流向上极板，流过 R 的电流由 M 流向 N（D 错）。"
+      }
+    ]
+  },
+  {
+    "id": "Q2",
+    "source": "2024·重庆高考 第 12 题",
+    "verified": true,
+    "score": 10,
+    "stem": "探究电容器充放电规律，实验装置如图甲所示，有电源 E，定值电阻 R₀，电容器 C，单刀双掷开关 S。<svg class=\"fig\" viewBox=\"0 0 540 128\" width=\"540\" role=\"img\" aria-label=\"2024重庆高考充放电电路及U-I与U-t图\"><text x=\"92\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图甲</text><path d=\"M28 96 V30 H64\" stroke=\"#D9383A\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"18\" y1=\"56\" x2=\"38\" y2=\"56\" stroke=\"#10233F\" stroke-width=\"2.4\"/><line x1=\"22\" y1=\"64\" x2=\"34\" y2=\"64\" stroke=\"#10233F\" stroke-width=\"1.5\"/><circle cx=\"64\" cy=\"30\" r=\"3\" fill=\"#1661FF\"/><circle cx=\"64\" cy=\"96\" r=\"3\" fill=\"#12A9C4\"/><circle cx=\"92\" cy=\"62\" r=\"3\" fill=\"#10233F\"/><line x1=\"92\" y1=\"62\" x2=\"66\" y2=\"33\" stroke=\"#10233F\" stroke-width=\"2\"/><rect x=\"102\" y=\"53\" width=\"24\" height=\"18\" fill=\"#EEF4FF\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><text x=\"114\" y=\"66\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">①</text><path d=\"M126 62 H144 V54 M144 96 V70\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"132\" y1=\"54\" x2=\"156\" y2=\"54\" stroke=\"#10233F\" stroke-width=\"2.5\"/><line x1=\"132\" y1=\"70\" x2=\"156\" y2=\"70\" stroke=\"#10233F\" stroke-width=\"2.5\"/><path d=\"M144 40 H174 V86 H144\" stroke=\"#C7374B\" stroke-width=\"1.5\" fill=\"none\"/><rect x=\"162\" y=\"54\" width=\"24\" height=\"18\" fill=\"#FFF4F5\" stroke=\"#C7374B\" stroke-width=\"1.5\"/><text x=\"174\" y=\"67\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">②</text><path d=\"M28 96 H144\" stroke=\"#233044\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"285\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图乙 (U-I)</text><line x1=\"224\" y1=\"100\" x2=\"344\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"224\" y1=\"24\" x2=\"224\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"224\" y1=\"100\" x2=\"328\" y2=\"32\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><line x1=\"224\" y1=\"53\" x2=\"296\" y2=\"53\" stroke=\"#C7374B\" stroke-dasharray=\"3 3\"/><line x1=\"296\" y1=\"53\" x2=\"296\" y2=\"100\" stroke=\"#C7374B\" stroke-dasharray=\"3 3\"/><text x=\"218\" y=\"57\" font-size=\"10\" text-anchor=\"end\">8</text><text x=\"296\" y=\"113\" font-size=\"10\" text-anchor=\"middle\">40</text><text x=\"344\" y=\"113\" font-size=\"10\" text-anchor=\"end\">I/mA</text><text x=\"218\" y=\"32\" font-size=\"10\" text-anchor=\"end\">U/V</text><text x=\"460\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图丙 (U-t)</text><line x1=\"395\" y1=\"100\" x2=\"522\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"395\" y1=\"24\" x2=\"395\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.5\"/><path d=\"M395 28 Q430 68 516 94\" stroke=\"#12A9C4\" stroke-width=\"2.2\" fill=\"none\"/><line x1=\"395\" y1=\"53\" x2=\"433\" y2=\"53\" stroke=\"#C7374B\" stroke-dasharray=\"3 3\"/><line x1=\"433\" y1=\"53\" x2=\"433\" y2=\"100\" stroke=\"#C7374B\" stroke-dasharray=\"3 3\"/><text x=\"390\" y=\"57\" font-size=\"10\" text-anchor=\"end\">8</text><text x=\"433\" y=\"113\" font-size=\"10\" text-anchor=\"middle\">0.2</text><text x=\"522\" y=\"113\" font-size=\"10\" text-anchor=\"end\">t/s</text><text x=\"390\" y=\"32\" font-size=\"10\" text-anchor=\"end\">U/V</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "text-choice",
+        "quizId": "E08_Q2_1",
+        "prompt": "为测量电容器充放电过程电压 U 和电流 I 变化，位置②应该接入测（　）的仪器",
+        "options": ["电压", "电流"],
+        "answer": 0,
+        "explain": "位置②并联在电容器 C 两端，应接入测电压的仪器（电压传感器/电压表）；位置①串联在干路中，测电流。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "quizId": "E08_Q2_2",
+        "prompt": "接通开关使电容器充电，当电压表示数最大时，电流表示数为",
+        "unit": "A",
+        "answer": 0,
+        "tol": 0.001,
+        "show": "0",
+        "explain": "电压表示数最大时说明电容器已充满，充电结束，回路中电流为 0。"
+      },
+      {
+        "label": "(3)",
+        "type": "text-choice",
+        "quizId": "E08_Q2_3a",
+        "prompt": "根据图乙中 U 与 I 的关系，该过程为",
+        "options": ["充电", "放电"],
+        "answer": 1,
+        "explain": "图乙为过原点的倾斜直线，电压 U 与电流 I 成正比（U = I R₀），即电流随电压减小而减小，对应放电过程。"
+      },
+      {
+        "label": "(3)续",
+        "type": "numeric",
+        "quizId": "E08_Q2_3b",
+        "prompt": "由图乙、图丙可知，t = 0.2 s 时电阻 R₀ 消耗的功率为",
+        "unit": "W",
+        "answer": 0.32,
+        "tol": 0.01,
+        "sig": 2,
+        "show": "0.32",
+        "explain": "由图丙知 t = 0.2 s 时 U = 8 V；由图乙知此时 I = 40 mA = 0.04 A，故功率 P = UI = 8 × 0.04 = 0.32 W。"
+      }
+    ]
+  },
+  {
+    "id": "Q3",
+    "source": "2024·海南高考 第 16 题",
+    "verified": true,
+    "score": 10,
+    "stem": "用如图（a）所示电路观察电容器充放电现象，器材有电源 E、电容器 C、电压表、电流表、电流传感器、定值电阻 R、单刀双掷开关 S₁、开关 S₂。<svg class=\"fig\" viewBox=\"0 0 520 124\" width=\"520\" role=\"img\" aria-label=\"2024海南高考充放电电路及面积比I-t图\"><text x=\"120\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图 (a)</text><path d=\"M42 56 V30 H96\" stroke=\"#233044\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M42 64 V96\" stroke=\"#D9383A\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"36\" y1=\"56\" x2=\"48\" y2=\"56\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"30\" y1=\"64\" x2=\"54\" y2=\"64\" stroke=\"#10233F\" stroke-width=\"2.5\"/><text x=\"20\" y=\"64\" font-size=\"11\" font-weight=\"700\" fill=\"#D9383A\">E</text><circle cx=\"96\" cy=\"30\" r=\"3.5\" fill=\"#1661FF\"/><text x=\"96\" y=\"20\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">1</text><circle cx=\"96\" cy=\"96\" r=\"3.5\" fill=\"#12A9C4\"/><text x=\"96\" y=\"112\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">2</text><circle cx=\"136\" cy=\"62\" r=\"3.5\" fill=\"#10233F\"/><line x1=\"136\" y1=\"62\" x2=\"99\" y2=\"32\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"122\" y=\"40\" font-size=\"11\" font-weight=\"700\">S₁</text><rect x=\"154\" y=\"52\" width=\"46\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"177\" y=\"66\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R</text><text x=\"150\" y=\"47\" font-size=\"11\" font-weight=\"700\">a</text><text x=\"204\" y=\"47\" font-size=\"11\" font-weight=\"700\">b</text><path d=\"M136 62 H154 M200 62 H234 V52 M234 96 V70\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"218\" y1=\"52\" x2=\"250\" y2=\"52\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"218\" y1=\"70\" x2=\"250\" y2=\"70\" stroke=\"#10233F\" stroke-width=\"2.6\"/><text x=\"258\" y=\"66\" font-size=\"12\" font-weight=\"700\">C</text><path d=\"M42 96 H234\" stroke=\"#233044\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"390\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图 (b)</text><line x1=\"305\" y1=\"100\" x2=\"490\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"305\" y1=\"22\" x2=\"305\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.6\"/><path d=\"M305 26 Q350 70 480 96 L480 100 L305 100 Z\" fill=\"rgba(22,97,255,0.14)\"/><path d=\"M372 68 Q415 88 480 96 L480 100 L372 100 Z\" fill=\"rgba(18,169,196,0.22)\"/><path d=\"M305 26 Q350 70 480 96\" stroke=\"#1661FF\" stroke-width=\"2.2\" fill=\"none\"/><line x1=\"372\" y1=\"68\" x2=\"372\" y2=\"100\" stroke=\"#C7374B\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><text x=\"340\" y=\"88\" font-size=\"12\" font-weight=\"700\" fill=\"#1661FF\">M</text><text x=\"418\" y=\"92\" font-size=\"12\" font-weight=\"700\" fill=\"#12A9C4\">N</text><text x=\"372\" y=\"114\" font-size=\"10.5\" text-anchor=\"middle\">2 s</text><text x=\"300\" y=\"71\" font-size=\"10\" text-anchor=\"end\">1.10</text><text x=\"490\" y=\"114\" font-size=\"10.5\" text-anchor=\"end\">t/s</text><text x=\"300\" y=\"30\" font-size=\"10\" text-anchor=\"end\">I/mA</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E08_Q3_1",
+        "prompt": "闭合开关 S₂，将 S₁ 接 1，电压表示数增大最后稳定在 12.3 V。在此过程中，电流表的示数",
+        "options": [
+          "A. 一直稳定在某一数值",
+          "B. 先增大，后逐渐减小为零",
+          "C. 先增大，后稳定在某一非零数值"
+        ],
+        "answer": 1,
+        "explain": "开关 S₁ 接 1 瞬间，电流由 0 迅速达到最大峰值，随后随电容电压升高，充电电流逐渐减小至 0（B 正确）。"
+      },
+      {
+        "label": "(2)",
+        "type": "text-choice",
+        "quizId": "E08_Q3_2a",
+        "prompt": "断开后将 S₁ 接 2 放电，此时通过定值电阻 R 的电流方向为",
+        "options": ["a→b", "b→a"],
+        "answer": 0,
+        "explain": "图中电源 E 正极（长线）在下方，S₁ 接 1 充电时电容器下极板带正电；S₁ 接 2 放电时电流从下极板流出，经 S₁(2) → a → R → b 流向上极板，故通过定值电阻 R 的电流方向为 a→b。"
+      },
+      {
+        "label": "(2)续",
+        "type": "numeric",
+        "quizId": "E08_Q3_2b",
+        "prompt": "由图（b）知 t = 2 s 时 I = 1.10 mA，区域 M 与 N 面积比为 8:7，则定值电阻 R =（保留 2 位有效数字）",
+        "unit": "kΩ",
+        "answer": 5.2,
+        "tol": 0.2,
+        "sig": 2,
+        "show": "5.2",
+        "explain": "t = 2 s 时电容电压 U₂ = IR。前 2 s 放出电荷量 Q<sub>M</sub> = C(12.3 − IR)，2 s 后放出 Q<sub>N</sub> = C·IR。由 {{frac|Q<sub>M</sub>|Q<sub>N</sub>}} = {{frac|12.3 − IR|IR}} = {{frac|8|7}}，解得 IR = 5.74 V，代入 I = 1.10×10⁻³ A 得 R ≈ 5.2 kΩ。"
+      }
+    ]
+  },
+  {
+    "id": "Q4",
+    "source": "2024·广西高考 第 12 题",
+    "verified": true,
+    "score": 12,
+    "stem": "某同学设计了图甲所示电路，器材有电容器 C，电源 E（电动势 6 V，内阻不计），电阻 R₁ = 400.0 Ω，R₂ = 200.0 Ω，电流传感器，开关 S₁、S₂。<svg class=\"fig\" viewBox=\"0 0 540 120\" width=\"540\" role=\"img\" aria-label=\"2024广西高考充放电电路及I-t图\"><text x=\"110\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图甲</text><path d=\"M30 96 V30 H80\" stroke=\"#D9383A\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"18\" y1=\"56\" x2=\"42\" y2=\"56\" stroke=\"#10233F\" stroke-width=\"2.5\"/><line x1=\"24\" y1=\"64\" x2=\"36\" y2=\"64\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"12\" y=\"64\" font-size=\"11\" font-weight=\"700\">E</text><rect x=\"80\" y=\"21\" width=\"42\" height=\"18\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"101\" y=\"34\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R₁</text><path d=\"M122 30 H148 V96 M30 96 H196 V30 H148\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><rect x=\"134\" y=\"52\" width=\"28\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"148\" y=\"66\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R₂</text><line x1=\"180\" y1=\"54\" x2=\"212\" y2=\"54\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"180\" y1=\"68\" x2=\"212\" y2=\"68\" stroke=\"#10233F\" stroke-width=\"2.6\"/><text x=\"218\" y=\"65\" font-size=\"11\" font-weight=\"700\">C</text><text x=\"62\" y=\"24\" font-size=\"10.5\" fill=\"#1661FF\">S₁</text><text x=\"148\" y=\"90\" font-size=\"10.5\" fill=\"#12A9C4\">S₂</text><text x=\"315\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图乙（充电）</text><line x1=\"255\" y1=\"96\" x2=\"372\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"255\" y1=\"24\" x2=\"255\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.5\"/><path d=\"M255 28 Q290 70 366 93\" stroke=\"#1661FF\" stroke-width=\"2.2\" fill=\"none\"/><text x=\"250\" y=\"34\" font-size=\"10\" text-anchor=\"end\">15.0</text><text x=\"372\" y=\"110\" font-size=\"10\" text-anchor=\"end\">t/s</text><text x=\"458\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图丙（放电）</text><line x1=\"398\" y1=\"96\" x2=\"518\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"398\" y1=\"24\" x2=\"398\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.5\"/><path d=\"M445 66.75 Q473.5 82.5 512 93 L512 96 L445 96 Z\" fill=\"rgba(18,169,196,0.22)\"/><path d=\"M398 30 Q435 72 512 93\" stroke=\"#12A9C4\" stroke-width=\"2.2\" fill=\"none\"/><line x1=\"445\" y1=\"66.75\" x2=\"445\" y2=\"96\" stroke=\"#C7374B\" stroke-dasharray=\"3 3\"/><text x=\"445\" y=\"110\" font-size=\"10\" text-anchor=\"middle\">1 s</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "quizId": "E08_Q4_1",
+        "prompt": "电流传感器采样频率为 5000 Hz，则其采样周期为",
+        "unit": "s",
+        "answer": 0.0002,
+        "tol": 0.00001,
+        "show": "2×10⁻⁴（或 0.0002）",
+        "explain": "采样周期 T = {{frac|1|f}} = {{frac|1|5000}} = 2×10⁻⁴ s。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "quizId": "E08_Q4_2",
+        "prompt": "闭合 S₁ 开始充电瞬间，流经电阻 R₁ 的电流为（保留 3 位有效数字）",
+        "unit": "mA",
+        "answer": 15.0,
+        "tol": 0.2,
+        "sig": 3,
+        "show": "15.0",
+        "explain": "闭合瞬间电容电压为 0，I₀ = {{frac|E|R₁}} = {{frac|6|400.0}} = 0.0150 A = 15.0 mA。"
+      },
+      {
+        "label": "(3)",
+        "type": "numeric",
+        "quizId": "E08_Q4_3",
+        "prompt": "保持 S₁ 闭合，再闭合 S₂ 放电直至稳定，结束后电容器两极板间电压为",
+        "unit": "V",
+        "answer": 2,
+        "tol": 0.1,
+        "show": "2",
+        "explain": "稳定后电容与 R₂ 并联，U<sub>C</sub>′ = {{frac|R₂|R₁ + R₂}} E = {{frac|200|600}} × 6 = 2 V。"
+      },
+      {
+        "label": "(4)a",
+        "type": "numeric",
+        "quizId": "E08_Q4_4a",
+        "prompt": "图丙放电过程总释放电荷量为 0.0188 C，则电容器的电容 C 为",
+        "unit": "μF",
+        "answer": 4700,
+        "tol": 100,
+        "show": "4700（即 4.7×10³）",
+        "explain": "总释放电荷量 ΔQ = C(6 − 2) = 0.0188 C，解得 C = 4.7×10⁻³ F = 4700 μF。"
+      },
+      {
+        "label": "(4)b",
+        "type": "numeric",
+        "quizId": "E08_Q4_4b",
+        "prompt": "图丙中 t = 1 s 之后（直线 t = 1 s 右侧）I-t 曲线与横轴所围面积对应释放的电荷量为 0.0038 C，则 t = 1 s 时电容器电压为（保留 2 位有效数字）",
+        "unit": "V",
+        "answer": 2.8,
+        "tol": 0.1,
+        "sig": 2,
+        "show": "2.8",
+        "explain": "t = 1 s 之后释放的电荷量 ΔQ′ = 0.0038 C，稳定后电容电压为 2 V，故 t = 1 s 时电容器电压与终态电压的差值 ΔU = {{frac|ΔQ′|C}} = {{frac|0.0038|0.0047}} ≈ 0.81 V，因此 U<sub>C</sub>″ = 2 + 0.81 ≈ 2.8 V。"
+      }
+    ]
+  },
+  {
+    "id": "Q5",
+    "source": "2025·泰州一模（U-Q 作图题）",
+    "verified": true,
+    "score": 12,
+    "stem": "某同学设计了图甲所示分压充放电电路测量电容 C（额定电压 10 V），电源 E = 12 V，滑动变阻器 R₁（0~20 Ω），电阻箱 R₂。<table class=\"dt\"><tr><th>U / V</th><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr><tr><th>Q / (×10⁻³ C)</th><td>0.14</td><td>0.19</td><td>0.24</td><td>0.30</td><td>0.33</td><td>0.38</td></tr></table><svg class=\"fig\" viewBox=\"0 0 460 118\" width=\"460\" role=\"img\" aria-label=\"2025泰州一模分压充放电电路\"><rect x=\"85\" y=\"76\" width=\"120\" height=\"14\" fill=\"#D9B98C\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"75\" y=\"88\" font-size=\"12\" font-weight=\"700\">a</text><text x=\"211\" y=\"88\" font-size=\"12\" font-weight=\"700\">b</text><path d=\"M35 83 H85 M205 83 H255 V24 H35 V83\" stroke=\"#10233F\" stroke-width=\"1.7\" fill=\"none\"/><text x=\"145\" y=\"20\" font-size=\"11.5\" text-anchor=\"middle\" fill=\"#D9383A\" font-weight=\"700\">E = 12 V，S₁</text><path d=\"M145 50 V76\" stroke=\"#12A9C4\" stroke-width=\"2\"/><path d=\"M85 83 V106 H340 V50 H290\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"218\" y=\"42\" width=\"44\" height=\"18\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"240\" y=\"55\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R₂</text><path d=\"M145 50 H218 M262 50 H290\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><line x1=\"324\" y1=\"72\" x2=\"356\" y2=\"72\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"324\" y1=\"86\" x2=\"356\" y2=\"86\" stroke=\"#10233F\" stroke-width=\"2.6\"/><text x=\"364\" y=\"82\" font-size=\"12\" font-weight=\"700\">C</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "text-choice",
+        "quizId": "E08_Q5_1",
+        "prompt": "闭合 S₁、断开 S₂，若要升高电容器充电电压，滑动变阻器 R₁ 的滑片应向哪一端滑动",
+        "options": ["a", "b"],
+        "answer": 1,
+        "explain": "分压电路输出取自滑片与 a 端之间，滑片向 b 端滑动时并联部分电阻增大，分得电压升高。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "quizId": "E08_Q5_2",
+        "prompt": "当电压表示数 U₁ = 3 V 时闭合 S₂，测得充电最大电流 I₁ = 6 mA，则 R₂ =",
+        "unit": "Ω",
+        "answer": 500,
+        "tol": 5,
+        "show": "500",
+        "explain": "充电瞬间电容电压为 0，R₂ = {{frac|U₁|I₁}} = {{frac|3|0.006}} = 500 Ω。"
+      },
+      {
+        "label": "(3)",
+        "type": "plot",
+        "quizId": "E08_Q5_3",
+        "prompt": "在坐标纸上描出全部 6 组 (Q, U) 数据点，并作拟合直线：",
+        "x": [0, 0.45],
+        "y": [0, 10],
+        "xLabel": "Q / (×10⁻³ C)",
+        "yLabel": "U / V",
+        "slopeUnit": "V/mC",
+        "points": [[0.14, 3], [0.19, 4], [0.24, 5], [0.30, 6], [0.33, 7], [0.38, 8]],
+        "slope": 20.5,
+        "tol": 1.5,
+        "fitTol": 0.45,
+        "snap": [0.01, 0.2],
+        "explain": "由 U = {{frac|1|C}} Q 知图线应为过原点的直线，拟合斜率 k ≈ 20.7 V/mC，由此求得电容 C = {{frac|1|k}} ≈ 4.8×10⁻⁵ ~ 5.0×10⁻⁵ F。"
+      },
+      {
+        "label": "(4)",
+        "type": "numeric",
+        "quizId": "E08_Q5_4",
+        "prompt": "由所作 U-Q 图像求得电容器的电容 C =（保留两位有效数字，填写 ×10⁻⁵ F 前的数值）",
+        "unit": "×10⁻⁵ F",
+        "answer": 5.0,
+        "tol": 0.3,
+        "sig": 2,
+        "show": "5.0（4.8~5.2 均可）",
+        "explain": "C = {{frac|ΔQ|ΔU}} ≈ {{frac|0.40×10⁻³|8.0}} = 5.0×10⁻⁵ F。"
+      },
+      {
+        "label": "(5)",
+        "type": "choice",
+        "quizId": "E08_Q5_5",
+        "prompt": "实验发现相同电压下充电最大电流 I₁ 总是略大于放电最大电流 I₂，其主要原因是",
+        "options": [
+          "充电时电源直接经 R₂ 充电，断开 S₁ 放电时还串联了滑动变阻器右侧部分电阻，总电阻略大",
+          "电容器漏电导致放电电流变小",
+          "电阻箱 R₂ 阻值随温度升高而增大",
+          "电流传感器内阻在放电时变大"
+        ],
+        "answer": 0,
+        "explain": "断开 S₁ 后，电容器通过 R₂ 与滑动变阻器右侧部分电阻串联放电，放电回路总电阻大于充电时的 R₂，故最大放电电流 I₂ 略小于 I₁。"
+      }
+    ]
+  },
+  {
+    "id": "Q6",
+    "source": "经典规律推导（改编自 2024·广西卷回路）",
+    "verified": true,
+    "score": 6,
+    "stem": "如图所示分压充放电电路中，电源电动势为 E（内阻不计），定值电阻 R₁ 与 R₂ 串联，电容器 C 并联在 R₂ 两端。<svg class=\"fig\" viewBox=\"0 0 420 124\" width=\"420\" role=\"img\" aria-label=\"分压充放电电路图\"><path d=\"M52 54 V28 H92 M118 28 H152 M198 28 H320 V54 M52 64 V96 H320 V70\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"38\" y1=\"54\" x2=\"66\" y2=\"54\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"44\" y1=\"64\" x2=\"60\" y2=\"64\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"24\" y=\"63\" font-size=\"13\" font-weight=\"700\" fill=\"#D9383A\">E</text><circle cx=\"92\" cy=\"28\" r=\"3\" fill=\"#10233F\"/><circle cx=\"118\" cy=\"28\" r=\"3\" fill=\"#10233F\"/><line x1=\"92\" y1=\"28\" x2=\"114\" y2=\"16\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"105\" y=\"14\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">S₁</text><rect x=\"152\" y=\"19\" width=\"46\" height=\"18\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"175\" y=\"32\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R₁</text><path d=\"M236 28 V44 M236 80 V96\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><rect x=\"218\" y=\"44\" width=\"36\" height=\"36\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"236\" y=\"66\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R₂</text><circle cx=\"236\" cy=\"88\" r=\"2.5\" fill=\"#12A9C4\"/><text x=\"250\" y=\"91\" font-size=\"11\" fill=\"#12A9C4\" font-weight=\"700\">S₂</text><line x1=\"300\" y1=\"54\" x2=\"340\" y2=\"54\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"300\" y1=\"70\" x2=\"340\" y2=\"70\" stroke=\"#10233F\" stroke-width=\"2.6\"/><text x=\"352\" y=\"66\" font-size=\"12\" font-weight=\"700\">C</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "expr",
+        "quizId": "E08_Q6_1",
+        "prompt": "请拼出同时闭合开关稳定后，电容器两端电压 U<sub>C</sub> 的表达式（用 E、R₁、R₂ 表示）：",
+        "lhs": "U_C =",
+        "vars": { "E": "E", "R_1": "R₁", "R_2": "R₂" },
+        "extra": ["1"],
+        "answer": "E*R_2/(R_1+R_2)",
+        "show": "E × R₂ ÷ (R₁ + R₂)",
+        "explain": "电路稳定后电容器所在支路断路，R₁ 与 R₂ 串联分压，因此 U<sub>C</sub> = U<sub>R₂</sub> = {{frac|R₂|R₁ + R₂}} E。"
+      }
+    ]
+  }
+]

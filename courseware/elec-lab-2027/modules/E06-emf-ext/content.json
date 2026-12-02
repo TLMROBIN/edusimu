@@ -1,0 +1,211 @@
+{
+  "slug": "elec-lab-e06",
+  "title": "测电源电动势与内阻拓展方法",
+  "sub": "人教版 必修三 第十二章 · 含安阻法、伏阻法与等效电源误差分析",
+  "chapter": "必修三 第十二章 电能 能量守恒定律",
+  "methods": ["安阻法", "伏阻法", "图像线性化", "等效电源法", "保护电阻设计"],
+  "learn": [
+    {
+      "id": "L1",
+      "title": "安阻法原理与双线性图像",
+      "html": "<p>当缺少电压表时，可用一只<b>电流表 A</b>（内阻 R<sub>A</sub>）、<b>电阻箱 R</b> 和<b>保护电阻 R<sub>0</sub></b> 组成串联电路测电源电动势 E 和内阻 r，称为<b>安阻法</b>。</p><svg class=\"fig\" viewBox=\"0 0 560 112\" width=\"560\" role=\"img\" aria-label=\"安阻法原理图与线性图像\"><rect x=\"24\" y=\"40\" width=\"52\" height=\"26\" rx=\"4\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"50\" y=\"57\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">E, r</text><rect x=\"102\" y=\"43\" width=\"44\" height=\"20\" fill=\"#EEF9F4\" stroke=\"#2E9E5B\" stroke-width=\"1.8\"/><text x=\"124\" y=\"57\" font-size=\"12\" text-anchor=\"middle\" fill=\"#17784F\" font-weight=\"700\">R0</text><circle cx=\"184\" cy=\"53\" r=\"14\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"184\" y=\"58\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"226\" y=\"42\" width=\"56\" height=\"22\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"254\" y=\"57\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R (箱)</text><path d=\"M76 53 H102 M146 53 H170 M198 53 H226 M282 53 H302 V92 H50 V66\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"176\" cy=\"92\" r=\"3.5\" fill=\"#10233F\"/><circle cx=\"196\" cy=\"92\" r=\"3.5\" fill=\"#10233F\"/><path d=\"M176 92 L194 82\" stroke=\"#E69B2D\" stroke-width=\"2.2\"/><text x=\"186\" y=\"107\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\">S</text><line x1=\"338\" y1=\"92\" x2=\"428\" y2=\"92\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"338\" y1=\"16\" x2=\"338\" y2=\"92\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"338\" y1=\"66\" x2=\"420\" y2=\"24\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><text x=\"334\" y=\"18\" font-size=\"11\" text-anchor=\"end\" fill=\"#1661FF\" font-weight=\"700\">1/I</text><text x=\"432\" y=\"96\" font-size=\"11\" fill=\"#10233F\">R</text><text x=\"382\" y=\"78\" font-size=\"10.5\" fill=\"#1661FF\">k = 1/E</text><line x1=\"462\" y1=\"56\" x2=\"548\" y2=\"56\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"462\" y1=\"16\" x2=\"462\" y2=\"98\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"462\" y1=\"86\" x2=\"540\" y2=\"20\" stroke=\"#12A9C4\" stroke-width=\"2.2\"/><text x=\"458\" y=\"20\" font-size=\"11\" text-anchor=\"end\" fill=\"#12A9C4\" font-weight=\"700\">R</text><text x=\"550\" y=\"60\" font-size=\"11\" fill=\"#10233F\">1/I</text><text x=\"502\" y=\"90\" font-size=\"10.5\" fill=\"#C7374B\">b = −(r+RA+R0)</text></svg>",
+      "steps": [
+        "<b>闭合电路欧姆定律</b>：E = I(R + r + R<sub>A</sub> + R<sub>0</sub>)，由于 I 与 R 成反比例偏移关系，直接画 I-R 为曲线，必须通过坐标变换化为直线。",
+        "<b>图线一（{{frac|1|I}}-R 图）</b>：{{frac|1|I}} = {{frac|1|E}} R + {{frac|r + R<sub>A</sub> + R<sub>0</sub>|E}}。斜率 k = {{frac|1|E}}，纵轴截距 b = {{frac|r + R<sub>A</sub> + R<sub>0</sub>|E}}。",
+        "<b>图线二（R-{{frac|1|I}} 图）</b>：R = E · {{frac|1|I}} − (r + R<sub>A</sub> + R<sub>0</sub>)。斜率直接等于电动势 E，纵轴负截距的绝对值直接等于总内阻 (r + R<sub>A</sub> + R<sub>0</sub>)。"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "安阻法内阻修正与保护电阻 R₀",
+      "html": "<p>安阻法中电流表与保护电阻均和电源串联，构成总内阻 <b>r<sub>总</sub> = r + R<sub>A</sub> + R<sub>0</sub></b>，这是高频易错点与安全设计关键。</p>",
+      "steps": [
+        "<b>电动势无系统误差</b>：无论是 {{frac|1|I}}-R 还是 R-{{frac|1|I}} 直线，其斜率仅取决于电源电动势 E（E<sub>测</sub> = E<sub>真</sub>），电流表内阻 R<sub>A</sub> 不影响 E 的测量。",
+        "<b>内阻必须减去 R<sub>A</sub> + R<sub>0</sub></b>：从截距直接读出的是 r + R<sub>A</sub> + R<sub>0</sub>。若忘记减去 R<sub>A</sub> + R<sub>0</sub>，测得内阻会系统性偏大（r<sub>测</sub> = r<sub>真</sub> + R<sub>A</sub> + R<sub>0</sub>）。",
+        "<b>保护电阻 R<sub>0</sub> 的作用</b>：干电池内阻较小，若不接 R<sub>0</sub> 且误将电阻箱调至 0 Ω，干路电流 I = {{frac|E|r + R<sub>A</sub>}} 极易超出 0.6 A 量程造成短路打表。"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "伏阻法原理与 1/U - 1/R 线性图像",
+      "html": "<p>当缺少电流表时，可用一只<b>电压表 V</b>、<b>电阻箱 R</b> 和<b>保护电阻 R<sub>0</sub></b> 测量电源电动势 E 和内阻 r，称为<b>伏阻法</b>。</p><svg class=\"fig\" viewBox=\"0 0 560 112\" width=\"560\" role=\"img\" aria-label=\"伏阻法电路图与线性图像\"><rect x=\"30\" y=\"42\" width=\"52\" height=\"26\" rx=\"4\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"56\" y=\"59\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">E, r</text><rect x=\"108\" y=\"45\" width=\"44\" height=\"20\" fill=\"#EEF9F4\" stroke=\"#2E9E5B\" stroke-width=\"1.8\"/><text x=\"130\" y=\"59\" font-size=\"12\" text-anchor=\"middle\" fill=\"#17784F\" font-weight=\"700\">R0</text><rect x=\"190\" y=\"44\" width=\"58\" height=\"22\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"219\" y=\"59\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R (箱)</text><circle cx=\"219\" cy=\"18\" r=\"13\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"219\" y=\"23\" font-size=\"13\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M82 55 H108 M152 55 H190 M248 55 H280 V92 H56 V68\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M172 55 V18 H206 M232 18 H266 V55\" stroke=\"#C7374B\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"172\" cy=\"55\" r=\"3\" fill=\"#10233F\"/><circle cx=\"266\" cy=\"55\" r=\"3\" fill=\"#10233F\"/><line x1=\"346\" y1=\"92\" x2=\"510\" y2=\"92\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"346\" y1=\"16\" x2=\"346\" y2=\"92\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"346\" y1=\"72\" x2=\"495\" y2=\"24\" stroke=\"#25A870\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/><line x1=\"346\" y1=\"60\" x2=\"495\" y2=\"16\" stroke=\"#C7374B\" stroke-width=\"2.2\"/><text x=\"342\" y=\"20\" font-size=\"11\" text-anchor=\"end\" fill=\"#10233F\" font-weight=\"700\">1/U</text><text x=\"514\" y=\"96\" font-size=\"11\" fill=\"#10233F\">1/R</text><text x=\"435\" y=\"82\" font-size=\"10.5\" fill=\"#25A870\">虚线：理想电压表</text><text x=\"435\" y=\"48\" font-size=\"10.5\" fill=\"#C7374B\">实线：考虑 RV 分流</text></svg>",
+      "steps": [
+        "<b>理想关系式</b>：由 E = U + {{frac|U|R}}(r + R<sub>0</sub>)，两边同除以 UE 得 <b>{{frac|1|U}} = {{frac|r + R<sub>0</sub>|E}} · {{frac|1|R}} + {{frac|1|E}}</b>。",
+        "<b>求电动势 E</b>：{{frac|1|U}}-{{frac|1|R}} 直线的纵轴截距 b = {{frac|1|E}}，故 <b>E = {{frac|1|b}}</b>。",
+        "<b>求电源内阻 r</b>：直线斜率 k = {{frac|r + R<sub>0</sub>|E}}，故 r + R<sub>0</sub> = kE = {{frac|k|b}}，从而 <b>r = {{frac|k|b}} − R<sub>0</sub></b>。"
+      ]
+    },
+    {
+      "id": "L4",
+      "title": "等效电源法分析伏阻法系统误差",
+      "html": "<p>实际电压表内阻 R<sub>V</sub> 并非无穷大，并联在电阻箱两端会分走电流，把“电源 + R<sub>0</sub> + 电压表”视为<b>等效电源</b>即可秒判误差方向。</p>",
+      "steps": [
+        "<b>等效电动势 E<sub>测</sub> &lt; E<sub>真</sub></b>：外电路断开（R → ∞）时电压表仍有电流，其两端电压即等效电动势 <b>E<sub>测</sub> = {{frac|R<sub>V</sub>|R<sub>V</sub> + r + R<sub>0</sub>}} E<sub>真</sub> &lt; E<sub>真</sub></b>（偏小）。",
+        "<b>等效内阻 r<sub>测</sub> &lt; r<sub>真</sub></b>：等效总内阻为 (r + R<sub>0</sub>) 与 R<sub>V</sub> 的并联值 <b>(r + R<sub>0</sub>)<sub>测</sub> = {{frac|(r + R<sub>0</sub>)R<sub>V</sub>|r + R<sub>0</sub> + R<sub>V</sub>}} &lt; r + R<sub>0</sub></b>，减去 R<sub>0</sub> 后仍有 r<sub>测</sub> &lt; r<sub>真</sub>（偏小）。",
+        "<b>精确方程验证</b>：考虑 R<sub>V</sub> 分流时 {{frac|1|U}} = {{frac|r + R<sub>0</sub>|E}}·{{frac|1|R}} + {{frac|1|E}}(1 + {{frac|r + R<sub>0</sub>|R<sub>V</sub>}})，截距变大导致 E<sub>测</sub> 偏小、斜率与截距比变小导致 r<sub>测</sub> 偏小。"
+      ]
+    },
+    {
+      "id": "L5",
+      "title": "双定值电阻法与水果电池高内阻迁移",
+      "html": "<p>高考常将电阻箱替换为<b>双开关+定值电阻</b>，或将干电池替换为<b>水果电池</b>（E ≈ 1.0 V，内阻 r 可达数千欧）。</p>",
+      "steps": [
+        "<b>双开关定值电阻法</b>：先断开负载开关，用高内阻电压表直接测开路电压得 E；再闭合开关接入已知电阻 R<sub>1</sub> 测得路端电压 U，由 r = {{frac|E − U|U}} R<sub>1</sub> 求内阻。",
+        "<b>水果电池的陷阱</b>：水果电池内阻 r ≈ 3 kΩ，若仍用普通指针电压表（R<sub>V</sub> ≈ 3 kΩ），分流误差高达 50%！",
+        "<b>应对策略</b>：测量高内阻电源必须换用<b>数字电压表</b>（R<sub>V</sub> ≥ 10 MΩ），使 R<sub>V</sub> ≫ r，从而消除电压表分流误差。"
+      ]
+    }
+  ],
+  "equipment": [
+    { "id": "cell", "name": "待测电源 (E, r)", "html": "实验台提供<b>干电池</b>（E = 1.50 V，r = 1.20 Ω）与<b>水果电池</b>（E = 1.00 V，r = 3000 Ω）两种预设，可直观对比不同内阻量级下的表计选型。" },
+    { "id": "rbox", "name": "旋钮式电阻箱 R", "html": "可精确读出接入电阻值。干电池模式范围 0~20 Ω（含 0 Ω 用于检验保护电阻）；水果电池模式范围 500~10000 Ω。" },
+    { "id": "r0", "name": "定值保护电阻 R₀", "html": "阻值 2.0 Ω（可切换拆除为 0 Ω）。串联在干路中限制最大电流，同时在求电源内阻 r 时必须从总内阻中减去 R₀。" },
+    { "id": "amp", "name": "电流表 A", "html": "内阻 R<sub>A</sub> = 0.50 Ω，量程 0~0.6 A（最小分度 0.02 A，2 分度估读到本位 0.01 A）。按住表盘可呼出 3× 放大镜。" },
+    { "id": "volt", "name": "电压表 V", "html": "提供<b>普通指针表</b>（R<sub>V</sub> = 3000 Ω，0~3 V）与<b>数字高阻表</b>（R<sub>V</sub> = 10 MΩ）两档切换，用于演示高内阻电源的分流误差。" }
+  ],
+  "procedure": [
+    { "id": "P1", "title": "安阻法求内阻须减 Rₐ + R₀", "how": "根据 {{frac|1|I}}-R 或 R-{{frac|1|I}} 直线截距算出总内阻后，减去已知的 R<sub>A</sub> + R<sub>0</sub>。", "why": "安阻法中电流表与保护电阻和电源串联，直线截距反映的是等效总内阻 r + R<sub>A</sub> + R<sub>0</sub>。", "errorId": "E1" },
+    { "id": "P2", "title": "伏阻法留意电压表分流偏向", "how": "评估 R<sub>V</sub> 与 r + R<sub>0</sub> 的比值，明确测得的 E<sub>测</sub>、r<sub>测</sub> 均系统性偏小。", "why": "电压表与电阻箱并联构成等效电源，等效电动势与等效内阻均小于真实值。", "errorId": "E2" },
+    { "id": "P3", "title": "选用正确线性坐标轴", "how": "安阻法作 {{frac|1|I}}-R（或 R-{{frac|1|I}}）图，伏阻法作 {{frac|1|U}}-{{frac|1|R}} 图。", "why": "直接画 U-R 或 I-R 得到的是非线性双曲线，无法用直尺拟合直线读取斜率和截距。", "errorId": "E3" },
+    { "id": "P4", "title": "干电池实验接入保护电阻 R₀", "how": "测量低内阻干电池时保留 R<sub>0</sub> = 2.0 Ω，禁止在无保护时将电阻箱调至 0 Ω。", "why": "无 R<sub>0</sub> 且 R = 0 Ω 时干路电流超 0.6 A 量程，存在短路烧表风险。", "errorId": "E4" },
+    { "id": "P5", "title": "水果电池选用高内阻数字电压表", "how": "测水果电池（r ≈ 3 kΩ）时将电压表切换为数字高阻表（R<sub>V</sub> = 10 MΩ）。", "why": "普通指针表 R<sub>V</sub> = 3 kΩ 与水果电池内阻相当，分流会使 E<sub>测</sub> 偏小达 50%。", "errorId": "E5" },
+    { "id": "P6", "title": "多点采样并作线性拟合", "how": "闭合开关后调节电阻箱记录 ≥ 5 组数据点，在右侧实时图表中对比拟合直线与理论值。", "why": "多组采样作图可有效减小单次读数的偶然误差。" }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "name": "安阻法求内阻忘记减去 Rₐ + R₀",
+      "noteId": "P1",
+      "trigger": "安阻法测干电池（R₀ = 2.0 Ω，Rₐ = 0.50 Ω），直接把总内阻当成电源内阻 r",
+      "config": { "cellType": "dry", "mode": "AR", "R0": 2.0, "RV": 3000, "Rbox": 4.0, "chartKind": "ar_1i_r", "closed": true },
+      "observe": "观察 1/I-R 直线截距反算出的总内阻与电源真实内阻 r = 1.20 Ω 的差异。",
+      "consequence": "1/I-R 拟合得 E<sub>测</sub> = <b>1.50 V</b>（准确），但未减 R<sub>A</sub>+R<sub>0</sub> 时直接算出 r = <b>3.70 Ω</b>，相对误差高达 <b>+208%</b>（严重偏大）！",
+      "ask": {
+        "stem": "安阻法中若已知 Rₐ 和保护电阻 R₀，但计算 r 时忘记减去 (Rₐ + R₀)，会导致？",
+        "options": ["E测 偏大，r测 偏大", "E测 准确，r测 偏大（等于 r真 + Rₐ + R₀）", "E测 偏小，r测 偏小", "E测 和 r测 均准确"],
+        "answer": 1,
+        "quizId": "E06_TRY_E1"
+      },
+      "why": "E = I(R + r + Rₐ + R₀)，1/I-R 斜率 1/E 不受串联电阻影响（E测 准确），但截距对应 r + Rₐ + R₀，故必须减去 Rₐ + R₀。"
+    },
+    {
+      "id": "E2",
+      "name": "伏阻法忽略电压表分流致 E, r 偏小",
+      "noteId": "P2",
+      "trigger": "伏阻法用普通低阻电压表（模拟 Rᵥ = 50 Ω 放大效应对比）测量干电池",
+      "config": { "cellType": "dry", "mode": "VR", "R0": 2.0, "RV": 50, "Rbox": 5.0, "chartKind": "vr_1u_1r", "closed": true },
+      "observe": "对比图中实线（含 Rᵥ 分流）与虚线（理想电压表）的截距和斜率变化。",
+      "consequence": "实线纵截距明显上移、斜率与截距比变小，实时拟合得 E<sub>测</sub> = <b>1.41 V</b>（&lt; 1.50 V），r<sub>测</sub> = <b>1.01 Ω</b>（&lt; 1.20 Ω），两者<b>均系统性偏小</b>！",
+      "ask": {
+        "stem": "伏阻法中用等效电源法分析非理想电压表（内阻 Rᵥ）引起的系统误差，结论是？",
+        "options": ["E测 > E真，r测 > r真", "E测 = E真，r测 < r真", "E测 < E真，r测 < r真", "E测 < E真，r测 > r真"],
+        "answer": 2,
+        "quizId": "E06_TRY_E2"
+      },
+      "why": "等效电动势 E测 = E·Rᵥ/(Rᵥ+r+R₀) < E真，等效总内阻为 (r+R₀) 与 Rᵥ 并联值，减去 R₀ 后仍有 r测 < r真。"
+    },
+    {
+      "id": "E3",
+      "name": "坐标轴选错（直接画 U-R 曲线）",
+      "noteId": "P3",
+      "trigger": "伏阻法测量干电池时直接以 U 为纵轴、R 为横轴作图",
+      "config": { "cellType": "dry", "mode": "VR", "R0": 2.0, "RV": 3000, "Rbox": 5.0, "chartKind": "vr_u_r", "closed": true },
+      "observe": "观察 U-R 图像的形状，判断是否能用直尺连成一条直线。",
+      "consequence": "U = {{frac|E·R|R + r + R₀}} 为<b>非线性双曲线</b>，若强行直线拟合会产生极大残差，根本无法从斜率和截距读取 E 与 r！",
+      "ask": {
+        "stem": "伏阻法数据处理时，为了得到线性图像以便求 E 和 r，应该建立哪组坐标？",
+        "options": ["U-R 图像", "U-1/R 图像", "1/U-1/R 图像", "1/U-R 图像"],
+        "answer": 2,
+        "quizId": "E06_TRY_E3"
+      },
+      "why": "对 E = U + (U/R)(r + R₀) 两边同除以 UE，化为 1/U = [(r+R₀)/E]·(1/R) + 1/E，只有 1/U-1/R（或 U-(U/R)）才是线性关系。"
+    },
+    {
+      "id": "E4",
+      "name": "拆掉保护电阻 R₀ 后电阻箱调至 0 Ω 短路",
+      "noteId": "P4",
+      "trigger": "干电池安阻法拆除 R₀ = 0 Ω 且电阻箱旋至 R = 0 Ω",
+      "config": { "cellType": "dry", "mode": "AR", "R0": 0.0, "RV": 3000, "Rbox": 0.0, "chartKind": "ar_1i_r", "closed": true },
+      "observe": "观察电流表指针与电流数值是否超过 0.6 A 量程。",
+      "consequence": "干路电流瞬间飙升至 <b>I = 0.88 A &gt; 0.60 A</b>，电流表严重过载打表，存在烧毁电表与电池短路风险！",
+      "ask": {
+        "stem": "用安阻法测干电池电动势与内阻时，在电路中串联小阻值定值电阻 R₀ 的主要目的是？",
+        "options": ["增大电流表量程", "防止电阻箱阻值过小时电路发生短路烧坏电表", "消除电压表分流误差", "减小电源内阻"],
+        "answer": 1,
+        "quizId": "E06_TRY_E4"
+      },
+      "why": "干电池内阻很小，串联 R₀ 可限制最大短路电流 Imax = E/(r+Rₐ+R₀) < 0.6 A，保护电表安全；计算 r 时再减去 Rₐ + R₀ 即可。"
+    },
+    {
+      "id": "E5",
+      "name": "水果电池误用普通低阻电压表（Rᵥ 不够大）",
+      "noteId": "P5",
+      "trigger": "水果电池（r = 3000 Ω）伏阻法误用普通电压表（Rᵥ = 3000 Ω）",
+      "config": { "cellType": "fruit", "mode": "VR", "R0": 0.0, "RV": 3000, "Rbox": 3000, "chartKind": "vr_1u_1r", "closed": true },
+      "observe": "对比普通表（Rᵥ = 3 kΩ）与数字高阻表（Rᵥ = 10 MΩ）的 1/U-1/R 直线及测得 E、r。",
+      "consequence": "由于 Rᵥ = r = 3000 Ω，电压表分流一半电流，实时拟合得 E<sub>测</sub> = <b>0.50 V</b>（相对误差 <b>−50.0%</b>），r<sub>测</sub> = <b>1500 Ω</b>（相对误差 <b>−50.0%</b>）！",
+      "ask": {
+        "stem": "测量内阻约为 3 kΩ 的水果电池时，为什么必须用数字电压表而非普通实验室指针电压表？",
+        "options": ["数字表读数不用估读", "水果电池内阻与普通电压表内阻相当，普通表分流会导致 E、r 严重偏小", "普通电压表量程不够", "数字电压表可以测电流"],
+        "answer": 1,
+        "quizId": "E06_TRY_E5"
+      },
+      "why": "水果电池内阻高达数千欧，普通表 Rᵥ ≈ 3 kΩ 不满足 Rᵥ ≫ r，分流误差高达 50%；数字表 Rᵥ ≥ 10 MΩ ≫ r，可将分流误差降至 0.03% 以下。"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "R1",
+      "stem": "某同学用安阻法测一节干电池（已知 Rₐ = 0.50 Ω，保护电阻 R₀ = 2.0 Ω），作出 1/I-R 直线求得 E = 1.50 V、截距对应的阻值为 3.70 Ω，若直接报告电源内阻 r = 3.70 Ω，其失误在于？",
+      "options": ["坐标轴画反了", "忘记从总内阻中减去 Rₐ + R₀", "电源电动势算错了", "没有断开开关"],
+      "answer": [1],
+      "replay": "E1",
+      "quizId": "E06_REV_R1",
+      "why": "总内阻 3.70 Ω = r + Rₐ + R₀，减去 Rₐ + R₀ = 2.50 Ω 后，电源真实内阻应为 1.20 Ω。"
+    },
+    {
+      "id": "R2",
+      "stem": "某小组用铜片、锌片制作橘子水果电池，按伏阻法接好普通 0~3 V 指针电压表（内阻 3 kΩ），测得电动势仅约 0.50 V（远小于理论值 1.0 V），最可能的原因是？",
+      "options": ["电阻箱阻值太大", "保护电阻接反了", "水果电池内阻高达约 3 kΩ，普通电压表内阻不够大导致严重分流", "电源正负极接反"],
+      "answer": [2],
+      "replay": "E5",
+      "quizId": "E06_REV_R2",
+      "why": "E测 = E·Rᵥ/(Rᵥ+r)。当 Rᵥ ≈ r = 3 kΩ 时，E测 恰好只有真值的一半，换用 10 MΩ 数字电压表即可恢复 1.0 V。"
+    },
+    {
+      "id": "R3",
+      "stem": "在伏阻法实验中，某同学根据记录的多组 (R, U) 数据直接描出 U-R 图像，发现各点呈明显弯曲状无法用直尺连线，应如何改进数据处理？",
+      "options": ["改用更大阻值的电阻箱", "把开关断开再测", "只保留两个点强行连直线", "改作 1/U - 1/R 图像使其线性化"],
+      "answer": [3],
+      "replay": "E3",
+      "quizId": "E06_REV_R3",
+      "why": "U-R 为非线性曲线，将方程变形为 1/U = [(r+R₀)/E]·(1/R) + 1/E 后作 1/U-1/R 图即可得到直线。"
+    }
+  ],
+  "summary": {
+    "principle": "<b>安阻法</b>：E = I(R + r + R<sub>A</sub> + R<sub>0</sub>) → {{frac|1|I}} = {{frac|1|E}}R + {{frac|r+R<sub>A</sub>+R<sub>0</sub>|E}}（或 R = E·{{frac|1|I}} − (r+R<sub>A</sub>+R<sub>0</sub>)）；<b>伏阻法</b>：{{frac|1|U}} = {{frac|r+R<sub>0</sub>|E}}·{{frac|1|R}} + {{frac|1|E}}。",
+    "steps": [
+      "安阻法按串联接法接入 R<sub>0</sub>、电流表与电阻箱，读多组 (R, I) 作 {{frac|1|I}}-R 或 R-{{frac|1|I}} 直线",
+      "从安阻法斜率求 E，从截距算出总内阻后务必减去 R<sub>A</sub> + R<sub>0</sub> 得 r",
+      "伏阻法将电压表并联在电阻箱两端，读多组 (R, U) 作 {{frac|1|U}}-{{frac|1|R}} 直线求 E 与 r",
+      "测量高内阻电源（如水果电池）时必须换用高内阻数字电压表（R<sub>V</sub> ≫ r）"
+    ],
+    "notes": [
+      { "do": "安阻法求 r 减去 R<sub>A</sub> + R<sub>0</sub>", "why": "串联电阻均计入截距总内阻，不减则 r<sub>测</sub> = r<sub>真</sub> + R<sub>A</sub> + R<sub>0</sub> 偏大" },
+      { "do": "干电池串联保护电阻 R₀", "why": "防止电阻箱调至 0 Ω 时电流超量程烧坏电流表" },
+      { "do": "伏阻法用 1/U-1/R 线性化", "why": "直接画 U-R 为曲线，无法准确读斜率与截距" },
+      { "do": "高内阻电源配数字电压表", "why": "避免电压表分流导致 E<sub>测</sub>、r<sub>测</sub> 严重偏小" }
+    ],
+    "errors": [
+      "安阻法忘减 R<sub>A</sub> + R<sub>0</sub> → E<sub>测</sub> 准确，r<sub>测</sub> 偏大",
+      "伏阻法忽略 R<sub>V</sub> 分流 → E<sub>测</sub> &lt; E<sub>真</sub> 且 r<sub>测</sub> &lt; r<sub>真</sub>",
+      "直接作 U-R 曲线 → 非线性无法拟合求参",
+      "水果电池用低阻指针表 → E、r 偏小达 50%"
+    ],
+    "conclusions": [
+      "安阻法（已知 R<sub>A</sub>）：E<sub>测</sub> = E<sub>真</sub>，r<sub>真</sub> = r<sub>总</sub> − R<sub>A</sub> − R<sub>0</sub>",
+      "伏阻法（等效电源）：E<sub>测</sub> = {{frac|R<sub>V</sub>|R<sub>V</sub>+r+R<sub>0</sub>}}E<sub>真</sub> &lt; E<sub>真</sub>，(r+R<sub>0</sub>)<sub>测</sub> = (r+R<sub>0</sub>)//R<sub>V</sub> &lt; r+R<sub>0</sub>",
+      "双定值电阻伏阻法：r = {{frac|E − U|U}}R<sub>1</sub>（须保证电压表 R<sub>V</sub> ≫ r）"
+    ]
+  }
+}

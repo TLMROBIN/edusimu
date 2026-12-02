@@ -1,0 +1,190 @@
+[
+  {
+    "id": "Q1",
+    "source": "经典高考题型·伏安法电路选择（改编自人教版必修三）",
+    "verified": true,
+    "score": 8,
+    "stem": "某同学欲用伏安法测量一个阻值约为 100 Ω 的定值电阻 R<sub>x</sub>。实验室提供的电压表内阻 R<sub>V</sub> ≈ 3000 Ω，电流表内阻 R<sub>A</sub> ≈ 0.5 Ω，测量电路有图甲、图乙两种接法。<svg class=\"fig\" viewBox=\"0 0 540 110\" width=\"540\" role=\"img\" aria-label=\"内接法与外接法对比图\"><text x=\"125\" y=\"16\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">图甲</text><circle cx=\"80\" cy=\"62\" r=\"13\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"80\" y=\"67\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"135\" y=\"51\" width=\"56\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"163\" y=\"66\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><circle cx=\"122\" cy=\"28\" r=\"13\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"122\" y=\"33\" font-size=\"13\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M35 62 H67 M93 62 H135 M191 62 H225\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M52 62 V28 H109 M135 28 H208 V62\" stroke=\"#C7374B\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"52\" cy=\"62\" r=\"3\" fill=\"#10233F\"/><circle cx=\"208\" cy=\"62\" r=\"3\" fill=\"#10233F\"/><text x=\"395\" y=\"16\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">图乙</text><circle cx=\"335\" cy=\"62\" r=\"13\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"335\" y=\"67\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"400\" y=\"51\" width=\"56\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"428\" y=\"66\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><circle cx=\"428\" cy=\"28\" r=\"13\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"428\" y=\"33\" font-size=\"13\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M295 62 H322 M348 62 H400 M456 62 H495\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M375 62 V28 H415 M441 28 H476 V62\" stroke=\"#C7374B\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"375\" cy=\"62\" r=\"3\" fill=\"#10233F\"/><circle cx=\"476\" cy=\"62\" r=\"3\" fill=\"#10233F\"/></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E01_Q1_1",
+        "prompt": "为使系统误差较小，本实验应选用",
+        "options": ["图乙（电流表外接法）", "图甲（电流表内接法）"],
+        "answer": 1,
+        "replay": "E1",
+        "explain": "临界阻值 R₀ = {{sqrt|R<sub>A</sub>R<sub>V</sub>}} = {{sqrt|0.5 × 3000}} ≈ 38.7 Ω。因为 R<sub>x</sub> = 100 Ω &gt; R₀，属于大电阻，应采用图甲（电流表内接法）。"
+      },
+      {
+        "label": "(2)",
+        "type": "text-choice",
+        "quizId": "E01_Q1_2",
+        "prompt": "按上述所选电路测量时，电阻的测量值与真实值相比",
+        "options": ["偏小", "偏大", "相等"],
+        "answer": 1,
+        "explain": "电流表内接法中，电流表分压使 U<sub>测</sub> = U<sub>x</sub> + U<sub>A</sub>，因此 R<sub>测</sub> = R<sub>x</sub> + R<sub>A</sub> &gt; R<sub>x</sub>，测量值偏大。"
+      }
+    ]
+  },
+  {
+    "id": "Q2",
+    "source": "经典高考题型·试触法判断接法（原创）",
+    "verified": true,
+    "score": 8,
+    "stem": "某同学在未知待测电阻 R<sub>x</sub> 阻值及电表内阻时，采用如图所示的试触法电路：将电压表接在接线柱 P 的导线先后试触 a 点和 b 点，测得接 a 点时电流表和电压表示数分别为 0.20 A、2.80 V；接 b 点时示数分别为 0.25 A、2.75 V。<svg class=\"fig\" viewBox=\"0 0 420 98\" width=\"420\" role=\"img\" aria-label=\"试触法电路图\"><circle cx=\"115\" cy=\"58\" r=\"13\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"115\" y=\"63\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"190\" y=\"47\" width=\"68\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"224\" y=\"62\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><circle cx=\"224\" cy=\"22\" r=\"13\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"224\" y=\"27\" font-size=\"13\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M45 58 H102 M128 58 H190 M258 58 H320\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M237 22 H290 V58\" stroke=\"#C7374B\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M211 22 H155 L85 52\" stroke=\"#C7374B\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\" fill=\"none\"/><circle cx=\"85\" cy=\"58\" r=\"3.5\" fill=\"#12A9C4\"/><text x=\"85\" y=\"80\" font-size=\"12\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">a</text><circle cx=\"158\" cy=\"58\" r=\"3.5\" fill=\"#12A9C4\"/><text x=\"158\" y=\"80\" font-size=\"12\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">b</text><text x=\"175\" y=\"18\" font-size=\"12\" fill=\"#C7374B\" font-weight=\"700\">P</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E01_Q2_1",
+        "prompt": "为了减小测量误差，接线柱 P 应接在",
+        "options": ["a 点（内接法）", "b 点（外接法）"],
+        "answer": 0,
+        "explain": "电流表相对变化量 {{frac|ΔI|I}} = {{frac|0.25 − 0.20|0.20}} = 25%，电压表相对变化量 {{frac|ΔU|U}} = {{frac|2.80 − 2.75|2.80}} ≈ 1.8%。由于 {{frac|ΔI|I}} ≫ {{frac|ΔU|U}}，说明电压表分流显著，应把 P 接在 a 点采用内接法。"
+      },
+      {
+        "label": "(2)",
+        "type": "multi",
+        "quizId": "E01_Q2_2",
+        "prompt": "关于本次试触过程，下列说法正确的有",
+        "options": [
+          "P 接 b 点时，电压表分流导致电流表示数明显增大",
+          "P 接 a 点时，电流表分压很小，对电压表影响不明显",
+          "若改测极小电阻，试触时电压表变化率会大于电流表变化率",
+          "试触时应直接比较 ΔI 与 ΔU 的绝对大小"
+        ],
+        "answer": [0, 1, 2],
+        "explain": "试触法必须比较相对变化率 ΔI/I 与 ΔU/U（D 错）。接 b 点（外接）时电流表示数从 0.20 A 增至 0.25 A，说明电压表分流大；接 a 点（内接）时电压仅增 0.05 V，分压很小（A、B 对）；若测极小电阻，电流表分压显著，ΔU/U &gt; ΔI/I（C 对）。"
+      }
+    ]
+  },
+  {
+    "id": "Q3",
+    "source": "经典高考题型·滑动变阻器接法与安全保护（改编自2023·新课标卷）",
+    "verified": true,
+    "score": 8,
+    "stem": "某实验小组要测绘标有“2.5 V  0.5 A”的小灯泡伏安特性曲线（要求电压从 0 开始连续可调），现有电动势为 3.0 V 的直流电源、开关、导线以及两种规格的滑动变阻器：R₁（0~10 Ω，额定电流 2 A）、R₂（0~500 Ω，额定电流 0.5 A）。<svg class=\"fig\" viewBox=\"0 0 420 115\" width=\"420\" role=\"img\" aria-label=\"分压电路图\"><rect x=\"110\" y=\"68\" width=\"140\" height=\"16\" fill=\"#D9B98C\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"102\" y=\"96\" font-size=\"12\" fill=\"#10233F\" font-weight=\"700\">a</text><text x=\"256\" y=\"96\" font-size=\"12\" fill=\"#10233F\" font-weight=\"700\">b</text><path d=\"M45 76 H110 M250 76 H315 V26 H250\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M45 76 V26 H110\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"180\" y=\"30\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">电源 E = 3.0 V</text><path d=\"M180 48 V68\" stroke=\"#12A9C4\" stroke-width=\"2\"/><polygon points=\"180,68 175,60 185,60\" fill=\"#12A9C4\"/><text x=\"180\" y=\"44\" font-size=\"12\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">P</text><path d=\"M110 76 V105 H280 V48 H180\" stroke=\"#C7374B\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"205\" y=\"95\" width=\"54\" height=\"18\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"232\" y=\"108\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">负载</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E01_Q3_1",
+        "prompt": "本实验滑动变阻器应选用的规格及接法是",
+        "options": [
+          "R₂（0~500 Ω），分压式接法",
+          "R₁（0~10 Ω），限流式接法",
+          "R₁（0~10 Ω），分压式接法",
+          "R₂（0~500 Ω），限流式接法"
+        ],
+        "answer": 2,
+        "replay": "E4",
+        "explain": "要求电压从 0 开始连续可调，必须采用分压式接法；分压式应选用最大阻值较小的 R₁（0~10 Ω），若用 R₂（500 Ω）会出现严重非线性死区且额定电流偏小。"
+      },
+      {
+        "label": "(2)",
+        "type": "choice",
+        "quizId": "E01_Q3_2",
+        "prompt": "闭合开关 S 前，图中的滑片 P 应滑到哪一端",
+        "options": ["b 端（负载并联部分阻值最大）", "a 端（负载并联部分阻值为零）", "中间位置"],
+        "answer": 1,
+        "replay": "E5",
+        "explain": "分压式闭合开关前，应使与负载并联部分的电阻为零（图中 a 端），保证闭合瞬间负载电压为 0，起到安全保护作用。"
+      }
+    ]
+  },
+  {
+    "id": "Q4",
+    "source": "经典误差修正模型（改编）",
+    "verified": true,
+    "score": 6,
+    "stem": "某同学采用<b>电流表外接法</b>精确测量定值电阻 R<sub>x</sub> 的阻值。已知电压表的内阻精确值为 R<sub>V</sub>，某次测量中电压表示数为 U，电流表示数为 I。",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "expr",
+        "quizId": "E01_Q4_1",
+        "prompt": "请拼出待测电阻真实值 R<sub>x</sub> 的表达式（用 U、I、R<sub>V</sub> 表示）：",
+        "lhs": "R<sub>x</sub> =",
+        "vars": { "U": "U", "I": "I", "R_V": "Rᵥ" },
+        "extra": ["1", "2"],
+        "answer": "U/(I-U/R_V)",
+        "show": "U ÷ (I − U ÷ Rᵥ) 或 I × U ÷ (I × Rᵥ − U)",
+        "explain": "外接法中通过电压表的电流 I<sub>V</sub> = {{frac|U|R<sub>V</sub>}}，因此通过 R<sub>x</sub> 的真实电流 I<sub>x</sub> = I − {{frac|U|R<sub>V</sub>}}，故 R<sub>x</sub> = {{frac|U|I<sub>x</sub>}} = {{frac|U|I − {{frac|U|R<sub>V</sub>}}}} = {{frac|I U|I R<sub>V</sub> − U}}。"
+      }
+    ]
+  },
+  {
+    "id": "Q5",
+    "source": "电表 1/2/5 估读与计算训练（原创）",
+    "verified": true,
+    "score": 8,
+    "stem": "某次伏安法测电阻实验中，电压表选用 0~3 V 量程，电流表选用 0~0.6 A 量程，两表指针位置如图所示。<svg class=\"fig\" viewBox=\"0 0 520 118\" width=\"520\" role=\"img\" aria-label=\"电压表和电流表刻度读数图\"><rect x=\"10\" y=\"8\" width=\"235\" height=\"102\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"128\" y=\"25\" font-size=\"12\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">电压表（0~3 V）</text><line x1=\"32\" y1=\"66\" x2=\"224\" y2=\"66\" stroke=\"#10233F\" stroke-width=\"1.6\"/><g stroke=\"#10233F\"><line x1=\"32\" y1=\"50\" x2=\"32\" y2=\"66\" stroke-width=\"1.6\"/><line x1=\"96\" y1=\"50\" x2=\"96\" y2=\"66\" stroke-width=\"1.6\"/><line x1=\"160\" y1=\"50\" x2=\"160\" y2=\"66\" stroke-width=\"1.6\"/><line x1=\"224\" y1=\"50\" x2=\"224\" y2=\"66\" stroke-width=\"1.6\"/><line x1=\"64\" y1=\"54\" x2=\"64\" y2=\"66\"/><line x1=\"128\" y1=\"54\" x2=\"128\" y2=\"66\"/><line x1=\"192\" y1=\"54\" x2=\"192\" y2=\"66\"/><line x1=\"166.4\" y1=\"58\" x2=\"166.4\" y2=\"66\"/><line x1=\"172.8\" y1=\"58\" x2=\"172.8\" y2=\"66\"/><line x1=\"179.2\" y1=\"58\" x2=\"179.2\" y2=\"66\"/><line x1=\"185.6\" y1=\"58\" x2=\"185.6\" y2=\"66\"/><line x1=\"198.4\" y1=\"58\" x2=\"198.4\" y2=\"66\"/></g><g font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\"><text x=\"32\" y=\"82\">0</text><text x=\"96\" y=\"82\">1</text><text x=\"160\" y=\"82\">2</text><text x=\"224\" y=\"82\">3</text></g><line x1=\"185.6\" y1=\"36\" x2=\"185.6\" y2=\"66\" stroke=\"#D9383A\" stroke-width=\"2.4\"/><polygon points=\"185.6,32 181.6,40 189.6,40\" fill=\"#D9383A\"/><text x=\"128\" y=\"100\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">指针正对 2.4 V 刻度线</text><rect x=\"270\" y=\"8\" width=\"240\" height=\"102\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"390\" y=\"25\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">电流表（0~0.6 A）</text><line x1=\"294\" y1=\"66\" x2=\"486\" y2=\"66\" stroke=\"#10233F\" stroke-width=\"1.6\"/><g stroke=\"#10233F\"><line x1=\"294\" y1=\"50\" x2=\"294\" y2=\"66\" stroke-width=\"1.6\"/><line x1=\"358\" y1=\"50\" x2=\"358\" y2=\"66\" stroke-width=\"1.6\"/><line x1=\"422\" y1=\"50\" x2=\"422\" y2=\"66\" stroke-width=\"1.6\"/><line x1=\"486\" y1=\"50\" x2=\"486\" y2=\"66\" stroke-width=\"1.6\"/><line x1=\"326\" y1=\"54\" x2=\"326\" y2=\"66\"/><line x1=\"390\" y1=\"54\" x2=\"390\" y2=\"66\"/><line x1=\"454\" y1=\"54\" x2=\"454\" y2=\"66\"/><line x1=\"428.4\" y1=\"58\" x2=\"428.4\" y2=\"66\"/><line x1=\"434.8\" y1=\"58\" x2=\"434.8\" y2=\"66\"/><line x1=\"441.2\" y1=\"58\" x2=\"441.2\" y2=\"66\"/><line x1=\"447.6\" y1=\"58\" x2=\"447.6\" y2=\"66\"/></g><g font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\"><text x=\"294\" y=\"82\">0</text><text x=\"358\" y=\"82\">0.2</text><text x=\"422\" y=\"82\">0.4</text><text x=\"486\" y=\"82\">0.6</text></g><line x1=\"447.6\" y1=\"36\" x2=\"447.6\" y2=\"66\" stroke=\"#D9383A\" stroke-width=\"2.4\"/><polygon points=\"447.6,32 443.6,40 451.6,40\" fill=\"#D9383A\"/><text x=\"390\" y=\"100\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">指针正对 0.48 A 刻度线</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "quizId": "E01_Q5_1",
+        "prompt": "电压表的读数为（注意 1 分度估读规则）",
+        "unit": "V",
+        "answer": 2.40,
+        "tol": 0.01,
+        "sig": 3,
+        "show": "2.40",
+        "explain": "0~3 V 量程最小分度为 0.1 V（1 分度），需估读到下一位（0.01 V），正对 2.4 V 刻度线应记为 2.40 V（3 位有效数字）。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "quizId": "E01_Q5_2",
+        "prompt": "电流表的读数为（注意 2 分度估读规则）",
+        "unit": "A",
+        "answer": 0.48,
+        "tol": 0.01,
+        "sig": 2,
+        "show": "0.48",
+        "explain": "0~0.6 A 量程最小分度为 0.02 A（2 分度），只需估读到本位（0.01 A），正对第 4 小格处记为 0.48 A（2 位有效数字）。"
+      },
+      {
+        "label": "(3)",
+        "type": "numeric",
+        "quizId": "E01_Q5_3",
+        "prompt": "由此测得待测电阻的阻值 R<sub>x</sub> =（保留两位有效数字）",
+        "unit": "Ω",
+        "answer": 5.0,
+        "tol": 0.05,
+        "sig": 2,
+        "show": "5.0",
+        "explain": "R<sub>x</sub> = {{frac|U|I}} = {{frac|2.40|0.48}} = 5.0 Ω。"
+      }
+    ]
+  },
+  {
+    "id": "Q6",
+    "source": "经典图像法求电阻·坐标纸描点作图（原创）",
+    "verified": true,
+    "score": 8,
+    "stem": "某同学测得一组定值电阻的电流 I 与电压 U 数据如下表，请在坐标纸上描出全部 5 个数据点，并拖动直线手柄作出 U-I 图线以求得电阻 R<sub>x</sub>。<table class=\"dt\"><tr><th>I / A</th><td>0.10</td><td>0.20</td><td>0.30</td><td>0.40</td><td>0.50</td></tr><tr><th>U / V</th><td>0.50</td><td>1.00</td><td>1.50</td><td>2.00</td><td>2.50</td></tr></table>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "plot",
+        "quizId": "E01_Q6_1",
+        "prompt": "在坐标纸上描出 5 个数据点，并调整拟合直线使全部数据点落在线上：",
+        "x": [0, 0.6],
+        "y": [0, 3.0],
+        "xLabel": "I / A",
+        "yLabel": "U / V",
+        "slopeUnit": "Ω",
+        "points": [[0.10, 0.50], [0.20, 1.00], [0.30, 1.50], [0.40, 2.00], [0.50, 2.50]],
+        "slope": 5.0,
+        "tol": 0.3,
+        "snap": [0.02, 0.1],
+        "ptTol": [0.02, 0.1],
+        "fitTol": 0.12,
+        "lineInit": [[0, 0], [0.5, 2.0]],
+        "explain": "U-I 图像为过原点的倾斜直线，斜率 k = {{frac|ΔU|ΔI}} = {{frac|2.50 − 0|0.50 − 0}} = 5.0 Ω，即待测电阻 R<sub>x</sub> = 5.0 Ω。"
+      }
+    ]
+  }
+]

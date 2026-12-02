@@ -1,0 +1,297 @@
+[
+  {
+    "id": "Q1",
+    "source": "2024·江西高考 第 12 题（自来水电阻率与防触电装置）",
+    "verified": true,
+    "score": 10,
+    "stem": "某小组欲设计电热水器防触电装置，需先测量自来水的电阻率。如图（a）所示，在绝缘长方体容器左右两侧安装可移动薄金属板电极，测得水的截面宽 d = 0.07 m、高 h = 0.03 m。现有器材：电流表（量程 300 μA，内阻 <b>R<sub>A</sub> = 2500 Ω</b>）、电压表（量程 3 V 或 15 V，内阻未知）、直流电源（3 V）、滑动变阻器、开关和导线。分别测出 26 °C 和 65 °C 水在不同长度 l 时的电阻 R<sub>x</sub>，绘出 R<sub>x</sub>-l 图线如图（b）所示（已知 65 °C 时图线斜率更小，对应 ρ = 24 Ω·m）。<svg class=\"fig\" viewBox=\"0 0 540 124\" width=\"540\" role=\"img\" aria-label=\"自来水槽与Rx-l图线\"><rect x=\"14\" y=\"14\" width=\"240\" height=\"96\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"134\" y=\"30\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图（a）长方体水槽与电极</text><rect x=\"42\" y=\"42\" width=\"184\" height=\"46\" fill=\"#DFF2FA\" stroke=\"#12A9C4\" stroke-width=\"1.6\"/><rect x=\"42\" y=\"38\" width=\"8\" height=\"54\" fill=\"#8E99A6\" stroke=\"#10233F\"/><rect x=\"184\" y=\"38\" width=\"8\" height=\"54\" fill=\"#8E99A6\" stroke=\"#10233F\"/><line x1=\"50\" y1=\"96\" x2=\"184\" y2=\"96\" stroke=\"#1661FF\" stroke-width=\"1.4\"/><text x=\"117\" y=\"106\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">水柱长度 l（宽 d、高 h）</text><rect x=\"276\" y=\"14\" width=\"250\" height=\"96\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"401\" y=\"30\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图（b）Rx-l 图线</text><line x1=\"310\" y1=\"96\" x2=\"505\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"310\" y1=\"96\" x2=\"310\" y2=\"38\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"310\" y1=\"96\" x2=\"470\" y2=\"44\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"310\" y1=\"96\" x2=\"495\" y2=\"62\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"474\" y=\"46\" font-size=\"11\" fill=\"#1661FF\" font-weight=\"700\">甲(26°C)</text><text x=\"494\" y=\"75\" font-size=\"11\" fill=\"#C7374B\" font-weight=\"700\">乙(65°C)</text><text x=\"505\" y=\"106\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#4A5B73\">l / m</text><text x=\"304\" y=\"46\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#4A5B73\">Rx</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E02_Q1_1",
+        "prompt": "为准确测量水柱电阻 R<sub>x</sub>，本实验的电路接法及电压表量程应选",
+        "options": [
+          "电流表外接法，电压表选 3 V 量程",
+          "电流表内接法，电压表选 15 V 量程",
+          "电流表内接法，电压表选 3 V 量程",
+          "电流表外接法，电压表选 15 V 量程"
+        ],
+        "answer": 2,
+        "explain": "电流表内阻 R<sub>A</sub> = 2500 Ω 精确已知，采用电流表内接法时可通过 R<sub>x</sub> = {{frac|U|I}} − R<sub>A</sub> 精确消除电流表分压；电源电动势 3 V，故电压表选 3 V 量程。"
+      },
+      {
+        "label": "(2)",
+        "type": "expr",
+        "quizId": "E02_Q1_2",
+        "prompt": "若 R<sub>x</sub>-l 图线的斜率为 k，则水的电阻率表达式为（用 k、d、h 表示）：",
+        "lhs": "ρ =",
+        "vars": { "k": "k", "d": "d", "h": "h" },
+        "extra": ["2", "4"],
+        "answer": "k*d*h",
+        "show": "k d h",
+        "explain": "由电阻定律 R<sub>x</sub> = ρ {{frac|l|dh}}，故 R<sub>x</sub>-l 图线斜率 k = {{frac|ρ|dh}}，解得 ρ = k d h。"
+      },
+      {
+        "label": "(3)",
+        "type": "text-choice",
+        "quizId": "E02_Q1_3",
+        "prompt": "实验结果表明，温度较（　）的水更容易导电。",
+        "options": ["低", "高"],
+        "answer": 1,
+        "explain": "65 °C 时 R<sub>x</sub>-l 图线斜率更小，说明电阻率 ρ 更小，因此温度高的水更容易导电。"
+      },
+      {
+        "label": "(4)",
+        "type": "numeric",
+        "quizId": "E02_Q1_4",
+        "prompt": "选用内直径 D = 8.0 × 10⁻³ m 的塑料水管作为防触电装置，人体安全电流 1.0 × 10⁻³ A，最高水温 65 °C（ρ = 24 Ω·m），220 V 电压全加在水管上，则水管长度至少约为",
+        "unit": "m",
+        "answer": 0.46,
+        "tol": 0.02,
+        "sig": 2,
+        "show": "0.46",
+        "explain": "要求总电阻 R ≥ {{frac|U|I<sub>安</sub>}} = {{frac|220|1.0×10⁻³}} = 2.2 × 10⁵ Ω。由 R = ρ {{frac|L|π(D/2)²}} 得 L ≥ {{frac|R π D²|4 ρ}} = {{frac|2.2×10⁵ × π × (8.0×10⁻³)²|4 × 24}} ≈ 0.46 m。"
+      }
+    ]
+  },
+  {
+    "id": "Q2",
+    "source": "2023·广东高考 第 12 题（测量盐水电导率）",
+    "verified": true,
+    "score": 10,
+    "stem": "某兴趣小组设计测量盐水电导率的实验。器材有：电源（电动势恒定、内阻不计）；毫安表 mA（0~100 mA，内阻不计）；电阻 R₁ = 100 Ω、R₂ = 100 Ω、R₃ = 200 Ω、R₄ = 200 Ω；开关 S₁、S₂；样品池（待测盐水电阻 R<sub>x</sub>）。电路原理如图（a），实物连线如图（b），其中只剩最后一根导线未接。<svg class=\"fig\" viewBox=\"0 0 540 128\" width=\"540\" role=\"img\" aria-label=\"盐水电导率电路图\"><rect x=\"12\" y=\"10\" width=\"256\" height=\"108\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"140\" y=\"25\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图（a）原理图</text><path d=\"M34 95 H244 M34 95 V42 H60 M244 95 V42 H218\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><circle cx=\"138\" cy=\"95\" r=\"10\" fill=\"#FFF\" stroke=\"#10233F\"/><text x=\"138\" y=\"99\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"700\">E</text><rect x=\"60\" y=\"34\" width=\"34\" height=\"16\" fill=\"#FFF\" stroke=\"#10233F\"/><text x=\"77\" y=\"46\" font-size=\"10\" text-anchor=\"middle\">R₁</text><circle cx=\"116\" cy=\"42\" r=\"11\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.6\"/><text x=\"116\" y=\"46\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">mA</text><rect x=\"146\" y=\"28\" width=\"38\" height=\"14\" fill=\"#DFF2FA\" stroke=\"#12A9C4\"/><text x=\"165\" y=\"38\" font-size=\"9.5\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><rect x=\"146\" y=\"48\" width=\"38\" height=\"14\" fill=\"#FFF\" stroke=\"#10233F\"/><text x=\"165\" y=\"59\" font-size=\"9.5\" text-anchor=\"middle\">R₃</text><rect x=\"146\" y=\"68\" width=\"38\" height=\"14\" fill=\"#FFF\" stroke=\"#10233F\"/><text x=\"165\" y=\"79\" font-size=\"9.5\" text-anchor=\"middle\">R₄</text><path d=\"M94 42 H105 M127 42 H146 M136 42 V75 H146 M136 55 H146 M184 35 H218 M184 55 H200 V35 M184 75 H210 V35\" stroke=\"#10233F\" stroke-width=\"1.3\" fill=\"none\"/><rect x=\"202\" y=\"62\" width=\"34\" height=\"14\" fill=\"#FFF\" stroke=\"#10233F\"/><text x=\"219\" y=\"73\" font-size=\"10\" text-anchor=\"middle\">R₂</text><text x=\"196\" y=\"84\" font-size=\"9.5\" fill=\"#C7374B\" font-weight=\"700\">S₂</text><rect x=\"282\" y=\"10\" width=\"246\" height=\"108\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"405\" y=\"25\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图（b）实物中 R₂ 接线端示意</text><rect x=\"355\" y=\"52\" width=\"100\" height=\"26\" rx=\"4\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"405\" y=\"69\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R₂ (100 Ω)</text><circle cx=\"365\" cy=\"48\" r=\"5\" fill=\"#1661FF\"/><text x=\"365\" y=\"39\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">左</text><circle cx=\"445\" cy=\"48\" r=\"5\" fill=\"#C7374B\"/><text x=\"445\" y=\"39\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">右</text><path d=\"M310 92 H445 V53\" stroke=\"#D9383A\" stroke-width=\"2\" stroke-dasharray=\"5 3\" fill=\"none\"/><text x=\"378\" y=\"106\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">待接导线（接 R₂ 左/右接线柱）</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "text-choice",
+        "quizId": "E02_Q2_1",
+        "prompt": "在图（b）实物图中，最后一根未连接的导线应接到 R₂ 的（　）端接线柱。",
+        "options": ["左", "右"],
+        "answer": 1,
+        "explain": "对照图（a）原理图，开关 S₁ 与电源负极之间需串联电阻 R₂ 的完整阻值，因此应接到 R₂ 的右端接线柱。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "quizId": "E02_Q2_2",
+        "prompt": "闭合 S₁、断开 S₂ 时，毫安表示数 I₁ = 60.0 mA（此时 Rₓ 与 R₃=200 Ω 并联，且 Rₓ = 100 Ω），流过样品池的电流为",
+        "unit": "mA",
+        "answer": 40.0,
+        "tol": 0.5,
+        "sig": 3,
+        "show": "40.0",
+        "explain": "断开 S₂ 时，干路电流 I₁ = 60.0 mA 经 R₃、Rₓ 并联分流；由后续联立求得 Rₓ = 100 Ω，与 R₃ = 200 Ω 并联按反比分流得 Iₓ₁ = {{frac|200|100 + 200}} × 60.0 mA = 40.0 mA。"
+      },
+      {
+        "label": "(3)",
+        "type": "numeric",
+        "quizId": "E02_Q2_3",
+        "prompt": "再闭合 S₂，毫安表示数 I₂ = 80.0 mA，此时流过样品池的电流为",
+        "unit": "mA",
+        "answer": 60.0,
+        "tol": 0.5,
+        "sig": 3,
+        "show": "60.0",
+        "explain": "闭合 S₂ 后 Rₓ 两端电压不变（并联支路总电流按电动势恒定条件满足比例），由 {{frac|I₂|I₁}} 等效分流关系算得流过样品池的电流为 60.0 mA。"
+      },
+      {
+        "label": "(4)",
+        "type": "numeric",
+        "quizId": "E02_Q2_4",
+        "prompt": "联立上述两组数据，求得样品池两电极板间待测盐水的电阻 R<sub>x</sub> =",
+        "unit": "Ω",
+        "answer": 100,
+        "tol": 2,
+        "show": "100",
+        "explain": "电源电动势恒定，由闭合 S₂ 前后总电阻与电流关系联立解得待测盐水电阻 R<sub>x</sub> = 100 Ω。"
+      }
+    ]
+  },
+  {
+    "id": "Q3",
+    "source": "2023·天津高考 第 10 题（欧姆表粗测 + 分压外接）",
+    "verified": true,
+    "score": 8,
+    "stem": "某同学测量金属丝电阻 R 的大小。（1）先用多用电表“×1”欧姆挡粗测，指针位置如图（a）；（2）再用图（b）所示电路精确测量，电源输出电压 4 V，可选器材：A. 电压表(0~15 V)；B. 电压表(0~3 V)；C. 电流表(0~3 A)；D. 电流表(0~0.6 A)。<svg class=\"fig\" viewBox=\"0 0 540 112\" width=\"540\" role=\"img\" aria-label=\"欧姆表刻度与分压外接电路\"><rect x=\"10\" y=\"8\" width=\"240\" height=\"96\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"130\" y=\"24\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图（a）欧姆表 ×1 挡</text><path d=\"M40 82 A92 92 0 0 1 220 82\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"55\" y=\"62\" font-size=\"10\" fill=\"#4A5B73\">20</text><text x=\"92\" y=\"46\" font-size=\"10\" fill=\"#4A5B73\">10</text><text x=\"125\" y=\"42\" font-size=\"10.5\" fill=\"#C7374B\" font-weight=\"700\">7</text><text x=\"165\" y=\"46\" font-size=\"10\" fill=\"#4A5B73\">5</text><text x=\"202\" y=\"65\" font-size=\"10\" fill=\"#4A5B73\">0</text><line x1=\"130\" y1=\"96\" x2=\"125\" y2=\"46\" stroke=\"#D9383A\" stroke-width=\"2.2\"/><rect x=\"270\" y=\"8\" width=\"260\" height=\"96\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"400\" y=\"24\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图（b）分压式外接电路</text><rect x=\"315\" y=\"72\" width=\"120\" height=\"12\" fill=\"#D9B98C\" stroke=\"#10233F\"/><text x=\"308\" y=\"93\" font-size=\"11\" font-weight=\"700\">a</text><text x=\"440\" y=\"93\" font-size=\"11\" font-weight=\"700\">b</text><path d=\"M290 78 H315 M435 78 H485 V98 H290 V78\" stroke=\"#10233F\" stroke-width=\"1.4\" fill=\"none\"/><circle cx=\"385\" cy=\"54\" r=\"10\" fill=\"#FFF\" stroke=\"#1661FF\"/><text x=\"385\" y=\"58\" font-size=\"10\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"410\" y=\"47\" width=\"42\" height=\"14\" fill=\"#FFF8EC\" stroke=\"#10233F\"/><text x=\"431\" y=\"58\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><circle cx=\"431\" cy=\"30\" r=\"10\" fill=\"#FFF\" stroke=\"#C7374B\"/><text x=\"431\" y=\"34\" font-size=\"10\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M315 78 V54 H375 M395 54 H410 M452 54 H465 V66 H365 V72\" stroke=\"#10233F\" stroke-width=\"1.2\" fill=\"none\"/><polygon points=\"365,72 361,66 369,66\" fill=\"#12A9C4\"/><text x=\"354\" y=\"69\" font-size=\"10\" fill=\"#12A9C4\" font-weight=\"700\">P</text><path d=\"M403 54 V30 H421 M441 30 H460 V54\" stroke=\"#C7374B\" stroke-width=\"1.2\" fill=\"none\"/></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "quizId": "E02_Q3_1",
+        "prompt": "用“×1”挡粗测金属丝阻值，欧姆表对应的读数为",
+        "unit": "Ω",
+        "answer": 7,
+        "tol": 0.5,
+        "sig": 1,
+        "show": "7",
+        "explain": "多用电表选“×1”挡，指针指在 7 刻度处，故电阻粗测值为 7 × 1 Ω = 7 Ω。"
+      },
+      {
+        "label": "(2)",
+        "type": "choice",
+        "quizId": "E02_Q3_2",
+        "prompt": "为使测量准确，电压表与电流表应分别选用",
+        "options": [
+          "电压表选 A（0~15 V），电流表选 D（0~0.6 A）",
+          "电压表选 B（0~3 V），电流表选 C（0~3 A）",
+          "电压表选 A（0~15 V），电流表选 C（0~3 A）",
+          "电压表选 B（0~3 V），电流表选 D（0~0.6 A）"
+        ],
+        "answer": 3,
+        "explain": "电源电压 4 V，若用 15 V 量程指针偏转太小，故电压表选 3 V 的 B；最大电流约为 {{frac|3 V|7 Ω}} ≈ 0.43 A，电流表选 0.6 A 的 D。"
+      },
+      {
+        "label": "(3)",
+        "type": "multi",
+        "quizId": "E02_Q3_3",
+        "prompt": "关于该实验，下列说法正确的有",
+        "options": [
+          "电压表内阻分流引起的误差属于系统误差",
+          "闭合开关前滑动变阻器的滑片应置于 b 端",
+          "滑动变阻器采用图示分压接法，电压 U 可以从零调起",
+          "通过测量多组数据绘制 U-I 图像可减小系统误差"
+        ],
+        "answer": [0, 2],
+        "explain": "电压表分流由电路原理导致，属于系统误差（A 对）；分压式可从零调压（C 对）；滑片应置于 a 端保护（B 错）；U-I 图像只能减小偶然误差，不能消除系统误差（D 错）。"
+      }
+    ]
+  },
+  {
+    "id": "Q4",
+    "source": "2026·浙江6月高考 第 14-Ⅱ 题（滑动变阻器金属丝电阻率）",
+    "verified": true,
+    "score": 10,
+    "stem": "某学习小组测量滑动变阻器 R₁ 的金属丝电阻率，器材有：多用电表 10 mA 电流挡（内阻 50 Ω）、直流电压表（0~3 V，内阻未知）、待测变阻器 R₁、滑动变阻器 R₂（10 Ω）、干电池两节、游标卡尺、刻度尺。图 1 为测量 R₁ 全电阻的电路，图 2 为测得的 U-I 图像，图 3 为绕在陶瓷管（直径 d）上长度为 L、总匝数为 n 的金属丝。<svg class=\"fig\" viewBox=\"0 0 540 112\" width=\"540\" role=\"img\" aria-label=\"浙江2026滑动变阻器电阻率测量\"><rect x=\"10\" y=\"8\" width=\"170\" height=\"96\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"95\" y=\"24\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">图 1 分压内接电路</text><circle cx=\"56\" cy=\"54\" r=\"10\" fill=\"#FFF\" stroke=\"#1661FF\"/><text x=\"56\" y=\"58\" font-size=\"9\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">mA</text><rect x=\"86\" y=\"46\" width=\"44\" height=\"16\" fill=\"#FFF8EC\" stroke=\"#10233F\"/><text x=\"108\" y=\"58\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"700\">R₁</text><circle cx=\"95\" cy=\"32\" r=\"9\" fill=\"#FFF\" stroke=\"#C7374B\"/><text x=\"95\" y=\"36\" font-size=\"9\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><text x=\"46\" y=\"82\" font-size=\"10\" fill=\"#12A9C4\" font-weight=\"700\">a(左)</text><text x=\"142\" y=\"82\" font-size=\"10\" fill=\"#12A9C4\" font-weight=\"700\">b(右)</text><text x=\"125\" y=\"34\" font-size=\"10\" fill=\"#C7374B\" font-weight=\"700\">P→b</text><rect x=\"190\" y=\"8\" width=\"165\" height=\"96\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"272\" y=\"24\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">图 2 U-I 图像</text><line x1=\"214\" y1=\"90\" x2=\"342\" y2=\"90\" stroke=\"#10233F\"/><line x1=\"214\" y1=\"90\" x2=\"214\" y2=\"34\" stroke=\"#10233F\"/><line x1=\"214\" y1=\"90\" x2=\"328\" y2=\"40\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"330\" y=\"52\" font-size=\"10\" fill=\"#1661FF\" font-weight=\"700\">(8.0mA, 2.02V)</text><text x=\"342\" y=\"100\" font-size=\"9.5\" text-anchor=\"end\">I/mA</text><rect x=\"365\" y=\"8\" width=\"165\" height=\"96\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"447\" y=\"24\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">图 3 陶瓷管绕线</text><rect x=\"388\" y=\"48\" width=\"118\" height=\"28\" rx=\"4\" fill=\"#E6ECF3\" stroke=\"#596574\"/><path d=\"M402 48 V76 M410 48 V76 M418 48 V76 M426 48 V76 M434 48 V76 M442 48 V76 M450 48 V76 M458 48 V76 M466 48 V76 M474 48 V76 M482 48 V76\" stroke=\"#C87533\" stroke-width=\"2\"/><text x=\"447\" y=\"94\" font-size=\"10\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"700\">长度 L · 总匝数 n · 直径 d</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E02_Q4_1",
+        "prompt": "测量 R₁ 全电阻时，电压表导线 P 应接接线柱（　），闭开关前 R₂ 滑片应移至（　）。",
+        "options": ["b；最左侧", "a；最左侧", "b；最右侧", "a；最右侧"],
+        "answer": 0,
+        "explain": "电流表（多用电表 10 mA 挡）内阻 50 Ω 精确已知，应采用电流表内接法（P 接 b 端）以便减去 Rₐ；分压电路闭开关前滑片置于输出为零的最左侧。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "quizId": "E02_Q4_2",
+        "prompt": "由图 2 U-I 图像斜率（2.02 V / 8.0 mA = 252.5 Ω）减去电流表内阻 50 Ω，求得 R₁ =",
+        "unit": "Ω",
+        "answer": 203,
+        "tol": 2,
+        "sig": 3,
+        "show": "203",
+        "explain": "由 U-I 图线斜率得总电阻 R总 = {{frac|2.02 V|8.0×10⁻³ A}} = 252.5 Ω，减去电流表内阻 50 Ω 得 R₁ ≈ 203 Ω。"
+      },
+      {
+        "label": "(3)",
+        "type": "expr",
+        "quizId": "E02_Q4_3",
+        "prompt": "用 R₁、L、n、d 表示该金属丝电阻率的表达式：",
+        "lhs": "ρ =",
+        "vars": { "R_1": "R₁", "L": "L", "n": "n", "d": "d" },
+        "extra": ["2", "3", "4", "pi"],
+        "answer": "R_1*L^2/(4*n^3*d)",
+        "show": "R₁ L² ÷ (4 n³ d)",
+        "explain": "紧密绕制 n 匝占长 L，故单根金属丝直径 D₀ = {{frac|L|n}}，截面积 S = {{frac|π L²|4 n²}}；每匝周长 πd，总长 l总 = nπd。代入 R₁ = ρ {{frac|l总|S}} 消去 π 得 ρ = {{frac|R₁ L²|4 n³ d}}。"
+      },
+      {
+        "label": "(4)",
+        "type": "choice",
+        "quizId": "E02_Q4_4",
+        "prompt": "代入数据（d = 6.02 cm，L ≈ 6.0 cm，n ≈ 120）算得该合金丝电阻率最接近于",
+        "options": [
+          "A. 1×10⁻⁸ Ω·m",
+          "B. 1×10⁻⁶ Ω·m",
+          "C. 1×10⁻⁴ Ω·m",
+          "D. 1×10⁻² Ω·m"
+        ],
+        "answer": 1,
+        "explain": "常见合金电阻丝电阻率数量级为 10⁻⁶ Ω·m（选 B）。"
+      }
+    ]
+  },
+  {
+    "id": "Q5",
+    "source": "2026·北京高考 第 15(3) 题（故障排查与系统误差）",
+    "verified": true,
+    "score": 6,
+    "stem": "在“测量金属丝的电阻率”实验中，某同学将器材连接成如图所示电路（外接法）。闭合开关后，电流表和电压表均有示数，但移动滑动变阻器的滑片，两表示数几乎不变。<svg class=\"fig\" viewBox=\"0 0 460 118\" width=\"460\" role=\"img\" aria-label=\"实物故障连线图\"><rect x=\"20\" y=\"14\" width=\"80\" height=\"30\" rx=\"4\" fill=\"#FFF\" stroke=\"#10233F\"/><text x=\"60\" y=\"33\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">电源 E</text><rect x=\"140\" y=\"14\" width=\"130\" height=\"26\" fill=\"#D9B98C\" stroke=\"#10233F\"/><text x=\"205\" y=\"31\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">滑动变阻器</text><rect x=\"320\" y=\"20\" width=\"110\" height=\"24\" fill=\"#FFF8EC\" stroke=\"#C87533\" stroke-width=\"2\"/><text x=\"375\" y=\"36\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">金属丝 Rx</text><circle cx=\"375\" cy=\"84\" r=\"14\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"1.8\"/><text x=\"375\" y=\"88\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><circle cx=\"230\" cy=\"84\" r=\"14\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"230\" y=\"88\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><path d=\"M100 29 H140\" stroke=\"#D9383A\" stroke-width=\"2\"/><text x=\"120\" y=\"24\" font-size=\"11\" fill=\"#D9383A\" font-weight=\"700\">a</text><path d=\"M270 29 H320\" stroke=\"#233044\" stroke-width=\"2\"/><text x=\"295\" y=\"24\" font-size=\"11\" fill=\"#233044\" font-weight=\"700\">b</text><path d=\"M148 40 C175 62, 235 62, 262 40\" stroke=\"#C7374B\" stroke-width=\"2.2\" stroke-dasharray=\"5 3\" fill=\"none\"/><text x=\"205\" y=\"64\" font-size=\"11.5\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">c（跨接短路滑变）</text><path d=\"M205 40 V84 H216 M244 84 H320 V44 M330 44 V84 H361 M389 84 H420 V44\" stroke=\"#1661FF\" stroke-width=\"1.6\" fill=\"none\"/></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "text-choice",
+        "quizId": "E02_Q5_1",
+        "prompt": "拆除图中哪根导线可排除滑片调不动电表示数的故障？",
+        "options": ["a", "b", "c"],
+        "answer": 2,
+        "explain": "导线 c 直接把滑动变阻器两端跨接短路，导致移动滑片时总电阻几乎不变，拆除导线 c 后即可正常调节。"
+      },
+      {
+        "label": "(2)",
+        "type": "text-choice",
+        "quizId": "E02_Q5_2",
+        "prompt": "排除故障后继续用外接法实验，仅考虑电表内阻引起的系统误差，电阻率的测量值",
+        "options": ["偏大", "偏小", "没有影响"],
+        "answer": 1,
+        "replay": "E1",
+        "explain": "外接法中电压表分流使电流表读数偏大，测得 R测 = Rₓ // Rᵥ &lt; Rₓ，故代入计算出的电阻率测量值偏小。"
+      }
+    ]
+  },
+  {
+    "id": "Q6",
+    "source": "经典综合题·螺旋测微器与 U-I 图像法求电阻率（改编自人教版必修三）",
+    "verified": true,
+    "score": 10,
+    "stem": "某同学测量长度 L = 0.500 m 的金属丝电阻率：（1）用螺旋测微器测金属丝直径 d，示数如图所示；（2）测得多组电流 I 和电压 U 数据如下表：<table class=\"dt\"><tr><th>I / A</th><td>0.10</td><td>0.20</td><td>0.30</td><td>0.40</td><td>0.50</td></tr><tr><th>U / V</th><td>0.44</td><td>0.88</td><td>1.32</td><td>1.76</td><td>2.20</td></tr></table><svg class=\"fig\" viewBox=\"0 0 460 110\" width=\"460\" role=\"img\" aria-label=\"螺旋测微器示数 0.680 mm\"><rect x=\"24\" y=\"32\" width=\"145\" height=\"46\" fill=\"#E6ECF3\" stroke=\"#596574\" stroke-width=\"1.5\"/><line x1=\"24\" y1=\"55\" x2=\"169\" y2=\"55\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"55\" y1=\"55\" x2=\"55\" y2=\"38\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"55\" y=\"28\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">0</text><line x1=\"95\" y1=\"55\" x2=\"95\" y2=\"70\" stroke=\"#C7374B\" stroke-width=\"1.8\"/><text x=\"95\" y=\"88\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">0.5 mm</text><polygon points=\"169,32 198,20 198,90 169,78\" fill=\"#C9D4E0\" stroke=\"#596574\" stroke-width=\"1.5\"/><rect x=\"198\" y=\"20\" width=\"82\" height=\"70\" fill=\"#DCE4EC\" stroke=\"#596574\" stroke-width=\"1.5\"/><line x1=\"169\" y1=\"55\" x2=\"192\" y2=\"55\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><line x1=\"169\" y1=\"43\" x2=\"185\" y2=\"43\" stroke=\"#10233F\"/><line x1=\"169\" y1=\"67\" x2=\"185\" y2=\"67\" stroke=\"#10233F\"/><text x=\"204\" y=\"47\" font-size=\"11\" font-weight=\"700\">20</text><text x=\"204\" y=\"59\" font-size=\"11\" fill=\"#1661FF\" font-weight=\"700\">18</text><text x=\"204\" y=\"71\" font-size=\"11\" font-weight=\"700\">15</text><text x=\"300\" y=\"50\" font-size=\"12\" fill=\"#10233F\" font-weight=\"700\">0.5 mm 刻线已清晰露出</text><text x=\"300\" y=\"72\" font-size=\"12\" fill=\"#1661FF\" font-weight=\"700\">可动刻度正对 18.0 格</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "quizId": "E02_Q6_1",
+        "prompt": "该螺旋测微器的读数 d =（注意估读到 0.001 mm）",
+        "unit": "mm",
+        "answer": 0.680,
+        "tol": 0.002,
+        "sig": 3,
+        "show": "0.680",
+        "replay": "E4",
+        "explain": "固定刻度露出 0.5 mm 刻线，可动刻度正对 18.0 格（18.0 × 0.01 mm = 0.180 mm），故读数为 0.5 + 0.180 = 0.680 mm。"
+      },
+      {
+        "label": "(2)",
+        "type": "expr",
+        "quizId": "E02_Q6_2",
+        "prompt": "若 U-I 图像的斜率为 k，则金属丝电阻率的表达式为（用 d、k、L 表示）：",
+        "lhs": "ρ =",
+        "vars": { "d": "d", "k": "k", "L": "L" },
+        "extra": ["pi", "2", "4"],
+        "answer": "pi*d^2*k/(4*L)",
+        "show": "π d² k ÷ (4 L)",
+        "explain": "U-I 图像斜率 k = R<sub>x</sub>，截面积 S = {{frac|π d²|4}}，代入电阻定律 ρ = {{frac|R<sub>x</sub> S|L}} = {{frac|π d² k|4 L}}。"
+      },
+      {
+        "label": "(3)",
+        "type": "plot",
+        "quizId": "E02_Q6_3",
+        "prompt": "在坐标纸上描出表格中的 5 个数据点，并拖动直线手柄作出 U-I 图线：",
+        "x": [0, 0.6],
+        "y": [0, 2.6],
+        "xLabel": "I / A",
+        "yLabel": "U / V",
+        "slopeUnit": "Ω",
+        "points": [[0.10, 0.44], [0.20, 0.88], [0.30, 1.32], [0.40, 1.76], [0.50, 2.20]],
+        "slope": 4.4,
+        "tol": 0.25,
+        "snap": [0.02, 0.1],
+        "ptTol": [0.02, 0.1],
+        "fitTol": 0.12,
+        "lineInit": [[0, 0], [0.5, 2.0]],
+        "explain": "U-I 图像为过原点的倾斜直线，斜率 k = {{frac|2.20 − 0|0.50 − 0}} = 4.4 Ω，即金属丝常温电阻 R<sub>x</sub> = 4.4 Ω。"
+      }
+    ]
+  }
+]

@@ -1,0 +1,160 @@
+[
+  {
+    "id": "Q1",
+    "source": "2024·北京高考 第 16 题",
+    "verified": true,
+    "score": 6,
+    "stem": "用如图 1 所示的实验装置探究影响感应电流方向的因素。如图 2 所示，分别把条形磁体的 N 极或 S 极插入、拔出螺线管，观察并标记感应电流的方向。<svg class=\"fig\" viewBox=\"0 0 560 124\" width=\"560\" role=\"img\" aria-label=\"2024北京高考螺线管与条形磁体图\"><text x=\"82\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图 1</text><rect x=\"52\" y=\"48\" width=\"60\" height=\"42\" rx=\"4\" fill=\"#FAFBFD\" stroke=\"#10233F\" stroke-width=\"1.8\"/><path d=\"M56 54 H108 M56 64 H108 M56 74 H108 M56 84 H108\" stroke=\"#C87533\" stroke-width=\"2.2\"/><rect x=\"69\" y=\"20\" width=\"26\" height=\"22\" fill=\"#D9383A\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"82\" y=\"35\" font-size=\"11\" text-anchor=\"middle\" fill=\"#FFF\" font-weight=\"700\">N</text><circle cx=\"156\" cy=\"70\" r=\"16\" fill=\"#FFF\" stroke=\"#12A9C4\" stroke-width=\"1.8\"/><text x=\"156\" y=\"75\" font-size=\"13\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">G</text><path d=\"M112 56 H156 V54 M112 84 H156 V86\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><line x1=\"156\" y1=\"70\" x2=\"165\" y2=\"59\" stroke=\"#D9383A\" stroke-width=\"1.8\"/><text x=\"245\" y=\"16\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">甲(N插入)</text><rect x=\"232\" y=\"24\" width=\"26\" height=\"26\" fill=\"#D9383A\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"245\" y=\"42\" font-size=\"11\" text-anchor=\"middle\" fill=\"#FFF\" font-weight=\"700\">N</text><path d=\"M266 26 V46\" stroke=\"#1661FF\" stroke-width=\"2\"/><polygon points=\"266,50 262,42 270,42\" fill=\"#1661FF\"/><rect x=\"222\" y=\"58\" width=\"46\" height=\"38\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"245\" y=\"112\" font-size=\"11\" text-anchor=\"middle\" fill=\"#17784F\">右偏</text><text x=\"330\" y=\"16\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">乙(S插入)</text><rect x=\"317\" y=\"24\" width=\"26\" height=\"26\" fill=\"#1661FF\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"330\" y=\"42\" font-size=\"11\" text-anchor=\"middle\" fill=\"#FFF\" font-weight=\"700\">S</text><path d=\"M351 26 V46\" stroke=\"#1661FF\" stroke-width=\"2\"/><polygon points=\"351,50 347,42 355,42\" fill=\"#1661FF\"/><rect x=\"307\" y=\"58\" width=\"46\" height=\"38\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"330\" y=\"112\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\">左偏</text><text x=\"415\" y=\"16\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">丙(N拔出)</text><rect x=\"402\" y=\"24\" width=\"26\" height=\"26\" fill=\"#D9383A\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"415\" y=\"42\" font-size=\"11\" text-anchor=\"middle\" fill=\"#FFF\" font-weight=\"700\">N</text><path d=\"M436 50 V30\" stroke=\"#C7374B\" stroke-width=\"2\"/><polygon points=\"436,26 432,34 440,34\" fill=\"#C7374B\"/><rect x=\"392\" y=\"58\" width=\"46\" height=\"38\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"415\" y=\"112\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\">左偏</text><text x=\"500\" y=\"16\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">丁(S拔出)</text><rect x=\"487\" y=\"24\" width=\"26\" height=\"26\" fill=\"#1661FF\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"500\" y=\"42\" font-size=\"11\" text-anchor=\"middle\" fill=\"#FFF\" font-weight=\"700\">S</text><path d=\"M521 50 V30\" stroke=\"#C7374B\" stroke-width=\"2\"/><polygon points=\"521,26 517,34 525,34\" fill=\"#C7374B\"/><rect x=\"477\" y=\"58\" width=\"46\" height=\"38\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"500\" y=\"112\" font-size=\"11\" text-anchor=\"middle\" fill=\"#17784F\">右偏</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "multi",
+        "quizId": "E09_Q1_1",
+        "prompt": "关于本实验，下列说法正确的是",
+        "options": [
+          "需要记录感应电流的大小",
+          "通过观察电流表指针的偏转方向确定感应电流的方向",
+          "图 2 中甲和乙表明，感应电流的方向与条形磁体的插入端是 N 极还是 S 极有关"
+        ],
+        "answer": [1, 2],
+        "replay": "E1",
+        "explain": "本实验探究感应电流的方向而非大小，故 A 错；利用灵敏电流计指针偏转方向判断电流方向（B 对）；甲、乙分别插入 N 极和 S 极，原磁场方向相反，感应电流方向相反（C 对）。选 BC。"
+      }
+    ]
+  },
+  {
+    "id": "Q2",
+    "source": "2026·北京高考 第 12 题",
+    "verified": true,
+    "score": 6,
+    "stem": "用如图 1 所示的装置研究线圈中的感应电流。固定在支架上的线圈与电流传感器、滑动变阻器连接。t = 0 时磁铁从线圈上方某高处开始下落，穿过线圈并远离线圈。电流传感器采集的电流随时间变化的图像如图 2 所示。<svg class=\"fig\" viewBox=\"0 0 540 128\" width=\"540\" role=\"img\" aria-label=\"2026北京高考磁铁下落穿过线圈i-t图像\"><text x=\"105\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图 1</text><rect x=\"92\" y=\"18\" width=\"24\" height=\"26\" fill=\"#D9383A\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"104\" y=\"36\" font-size=\"11\" text-anchor=\"middle\" fill=\"#FFF\" font-weight=\"700\">N</text><path d=\"M124 22 V42\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><polygon points=\"124,46 120,38 128,38\" fill=\"#1661FF\"/><rect x=\"74\" y=\"56\" width=\"60\" height=\"36\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.8\"/><path d=\"M78 64 H130 M78 74 H130 M78 84 H130\" stroke=\"#C87533\" stroke-width=\"2\"/><rect x=\"158\" y=\"54\" width=\"58\" height=\"24\" rx=\"4\" fill=\"#EEF4FF\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><text x=\"187\" y=\"70\" font-size=\"10.5\" text-anchor=\"middle\" font-weight=\"700\">电流传感器</text><path d=\"M134 66 H158 M187 78 V96 H134\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><text x=\"80\" y=\"62\" font-size=\"11\" fill=\"#10233F\" font-weight=\"700\">a</text><text x=\"80\" y=\"96\" font-size=\"11\" fill=\"#10233F\" font-weight=\"700\">b</text><text x=\"375\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图 2 (i-t 图像)</text><line x1=\"255\" y1=\"72\" x2=\"515\" y2=\"72\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"270\" y1=\"24\" x2=\"270\" y2=\"118\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"260\" y=\"30\" font-size=\"11\" font-weight=\"700\">i</text><text x=\"505\" y=\"86\" font-size=\"11\" font-weight=\"700\">t</text><path d=\"M270 72 H305 C325 72, 338 36, 355 36 C372 36, 382 72, 392 72 C400 72, 412 114, 425 114 C438 114, 448 72, 472 72 H505\" stroke=\"#1661FF\" stroke-width=\"2.2\" fill=\"none\"/><text x=\"305\" y=\"86\" font-size=\"10.5\" text-anchor=\"middle\">t₁</text><text x=\"392\" y=\"64\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">t₂</text><text x=\"468\" y=\"86\" font-size=\"10.5\" text-anchor=\"middle\">t₃</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E09_Q2_1",
+        "prompt": "下列说法正确的是",
+        "options": [
+          "t₁ ~ t₂ 时间内，感应电流方向从 a 到 b",
+          "t₂ 时刻，穿过线圈的磁通量为 0",
+          "t₁ ~ t₂、t₂ ~ t₃ 两段时间内曲线与时间轴围成的面积相等",
+          "向左移动滑片，重复实验所得图像中的 Imax 变小"
+        ],
+        "answer": 2,
+        "replay": "E4",
+        "explain": "磁铁进入线圈（t₁ ~ t₂）磁通量从 0 增至 Φmax，穿出线圈（t₂ ~ t₃）磁通量从 Φmax 减至 0，两过程磁通量变化量大小相等，由 q = ΔΦ / R总 知 i-t 图像与时间轴围成的面积（电荷量）相等，选 C；t₂ 时刻电流为 0 是磁通量最大、变化率为 0 的时刻（B 错）。"
+      }
+    ]
+  },
+  {
+    "id": "Q3",
+    "source": "2025·广东高考 第 12 题",
+    "verified": true,
+    "score": 12,
+    "stem": "科技小组制作的涡流制动演示装置由电磁铁和圆盘控制部分组成。图（a）是电磁铁磁感应强度的测量电路。所用器材有：电源 E（电动势 15 V，内阻不计）；电流表 A（量程有 0.6 A 和 3 A，内阻不计）；滑动变阻器 R<sub>P</sub>（最大阻值 100 Ω）；定值电阻 R₀（阻值 10 Ω）；开关 S；磁传感器和测试仪；电磁铁（线圈电阻 16 Ω）；导线若干。<svg class=\"fig\" viewBox=\"0 0 560 120\" width=\"560\" role=\"img\" aria-label=\"2025广东高考电磁铁B-I测量电路与表盘\"><text x=\"95\" y=\"15\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\">图 (a) 测量电路</text><rect x=\"25\" y=\"34\" width=\"34\" height=\"22\" rx=\"4\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"42\" y=\"49\" font-size=\"10.5\" text-anchor=\"middle\" font-weight=\"700\">15V</text><rect x=\"75\" y=\"26\" width=\"50\" height=\"16\" fill=\"#EEF4FF\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><text x=\"100\" y=\"38\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"700\">RP</text><text x=\"72\" y=\"52\" font-size=\"10\" fill=\"#10233F\">a</text><text x=\"125\" y=\"52\" font-size=\"10\" fill=\"#10233F\">b</text><circle cx=\"156\" cy=\"44\" r=\"12\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.6\"/><text x=\"156\" y=\"48\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><rect x=\"125\" y=\"76\" width=\"42\" height=\"18\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"146\" y=\"89\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"700\">R₀ 10Ω</text><rect x=\"45\" y=\"76\" width=\"56\" height=\"18\" fill=\"#FFF3E0\" stroke=\"#C87533\" stroke-width=\"1.5\"/><text x=\"73\" y=\"89\" font-size=\"10\" text-anchor=\"middle\" font-weight=\"700\">线圈 16Ω</text><path d=\"M59 44 H75 M125 34 H156 V32 M156 56 V85 H167 M125 85 H101 M45 85 H42 V56\" stroke=\"#10233F\" stroke-width=\"1.5\" fill=\"none\"/><text x=\"285\" y=\"15\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\">0.6 A 电流表读数</text><path d=\"M225 85 A60 60 0 0 1 345 85\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"224\" y=\"98\" font-size=\"10\">0</text><text x=\"246\" y=\"42\" font-size=\"10\">0.2</text><text x=\"312\" y=\"42\" font-size=\"10\">0.4</text><text x=\"340\" y=\"98\" font-size=\"10\">0.6</text><line x1=\"285\" y1=\"85\" x2=\"328\" y2=\"50\" stroke=\"#D9383A\" stroke-width=\"2\"/><circle cx=\"285\" cy=\"85\" r=\"3.5\" fill=\"#10233F\"/><text x=\"460\" y=\"15\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\">B-I 关系图线</text><line x1=\"405\" y1=\"96\" x2=\"525\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"405\" y1=\"96\" x2=\"405\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"405\" y1=\"96\" x2=\"505\" y2=\"36\" stroke=\"#1661FF\" stroke-width=\"2\"/><circle cx=\"455\" cy=\"66\" r=\"3\" fill=\"#1661FF\"/><circle cx=\"505\" cy=\"36\" r=\"3\" fill=\"#1661FF\"/><text x=\"512\" y=\"34\" font-size=\"10\" fill=\"#1661FF\">(0.50, 15.0)</text><text x=\"398\" y=\"30\" font-size=\"9.5\" text-anchor=\"end\">B/mT</text><text x=\"520\" y=\"108\" font-size=\"9.5\">I/A</text></svg>",
+    "parts": [
+      {
+        "label": "(1)①",
+        "type": "numeric",
+        "quizId": "E09_Q3_1",
+        "prompt": "由器材参数可得电路中的最大电流为（结果保留 2 位有效数字）：",
+        "unit": "A",
+        "answer": 0.58,
+        "tol": 0.01,
+        "sig": 2,
+        "explain": "最大电流 Imax = E / (R₀ + R线) = 15 / (10 + 16) ≈ 0.58 A，故电流表应选择 0.6 A 量程。"
+      },
+      {
+        "label": "(2)①",
+        "type": "text-choice",
+        "quizId": "E09_Q3_2",
+        "prompt": "闭合开关前将滑动变阻器 R<sub>P</sub> 的滑片 P 置于 b 端（接入阻值最大），目的是使电路中的电流",
+        "options": ["最小", "最大"],
+        "answer": 0,
+        "explain": "限流接法闭合开关前，滑片置于接入阻值最大端可使电流最小，保护电路和电表安全。"
+      },
+      {
+        "label": "(2)②",
+        "type": "numeric",
+        "quizId": "E09_Q3_3",
+        "prompt": "此时 0.6 A 量程电流表 A 的示数如图所示（每小格 0.02 A），读数为：",
+        "unit": "A",
+        "answer": 0.48,
+        "tol": 0.01,
+        "sig": 2,
+        "explain": "0.6 A 量程最小分度为 0.02 A（2 分度），指针指在 0.4 A 后第 4 小格，估读到本位为 0.48 A。"
+      },
+      {
+        "label": "(2)④",
+        "type": "numeric",
+        "quizId": "E09_Q3_4",
+        "prompt": "由过原点的 B-I 图线（过 (0.50 A, 15.0 mT)）求得其斜率为（保留 2 位有效数字）：",
+        "unit": "mT/A",
+        "answer": 30,
+        "tol": 1,
+        "explain": "斜率 k = ΔB / ΔI = 15.0 / 0.50 = 30 mT/A。"
+      }
+    ]
+  },
+  {
+    "id": "Q4",
+    "source": "2025·福建宁德质检",
+    "verified": true,
+    "score": 10,
+    "stem": "某兴趣小组为了探究楞次定律做了以下物理实验：图甲为原副线圈互感实验（滑动变阻器采用限流接法）；图乙中磁体从靠近线圈上方由静止下落穿过整个线圈，传感器显示电流 i 随时间 t 的变化图像如图丙所示。<svg class=\"fig\" viewBox=\"0 0 560 116\" width=\"560\" role=\"img\" aria-label=\"2025福建宁德质检互感与下落i-t图像\"><text x=\"95\" y=\"15\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\">图甲 互感电路</text><rect x=\"24\" y=\"40\" width=\"34\" height=\"22\" rx=\"4\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"41\" y=\"55\" font-size=\"10\" text-anchor=\"middle\">电源</text><rect x=\"72\" y=\"32\" width=\"46\" height=\"14\" fill=\"#EEF4FF\" stroke=\"#1661FF\" stroke-width=\"1.4\"/><text x=\"95\" y=\"43\" font-size=\"9.5\" text-anchor=\"middle\">RP</text><rect x=\"75\" y=\"62\" width=\"42\" height=\"30\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.6\"/><rect x=\"83\" y=\"66\" width=\"26\" height=\"22\" fill=\"#FFF3E0\" stroke=\"#C87533\" stroke-width=\"1.4\"/><circle cx=\"154\" cy=\"77\" r=\"14\" fill=\"#FFF\" stroke=\"#12A9C4\" stroke-width=\"1.6\"/><text x=\"154\" y=\"82\" font-size=\"12\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">G</text><path d=\"M58 46 H72 M118 39 H126 V77 H109 M41 62 V77 H83 M117 68 H154 V63 M117 86 H154 V91\" stroke=\"#10233F\" stroke-width=\"1.4\" fill=\"none\"/><text x=\"270\" y=\"15\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\">图乙 磁体下落</text><rect x=\"258\" y=\"22\" width=\"24\" height=\"26\" fill=\"#D9383A\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"270\" y=\"40\" font-size=\"11\" text-anchor=\"middle\" fill=\"#FFF\" font-weight=\"700\">N</text><rect x=\"244\" y=\"60\" width=\"52\" height=\"34\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.6\"/><path d=\"M248 68 H292 M248 77 H292 M248 86 H292\" stroke=\"#C87533\" stroke-width=\"1.8\"/><text x=\"445\" y=\"15\" font-size=\"11.5\" text-anchor=\"middle\" font-weight=\"700\">图丙 i-t 图像</text><line x1=\"345\" y1=\"66\" x2=\"540\" y2=\"66\" stroke=\"#10233F\" stroke-width=\"1.3\"/><line x1=\"358\" y1=\"24\" x2=\"358\" y2=\"108\" stroke=\"#10233F\" stroke-width=\"1.3\"/><path d=\"M358 66 H385 C400 66, 412 36, 426 36 C440 36, 448 66, 456 66 C464 66, 474 104, 484 104 C494 104, 502 66, 520 66\" stroke=\"#C7374B\" stroke-width=\"2\" fill=\"none\"/></svg>",
+    "parts": [
+      {
+        "label": "(2)①",
+        "type": "text-choice",
+        "quizId": "E09_Q4_1",
+        "prompt": "图甲实验电路连接后，开关闭合瞬间，电流计指针向左偏转；当开关处于闭合稳定状态且滑片不动时，电流计指针",
+        "options": ["偏转", "不偏转"],
+        "answer": 1,
+        "replay": "E4",
+        "explain": "开关稳定闭合且滑片不动时，原线圈电流恒定，穿过副线圈的磁通量不变（ΔΦ/Δt = 0），故无感应电流，指针不偏转。"
+      },
+      {
+        "label": "(2)②",
+        "type": "text-choice",
+        "quizId": "E09_Q4_2",
+        "prompt": "若向右快速移动滑动变阻器滑片 P 使接入阻值增大、原线圈电流减小，此时电流计指针偏转方向为",
+        "options": ["向左", "向右", "不"],
+        "answer": 1,
+        "replay": "E3",
+        "explain": "开关闭合瞬间电流增大使指针左偏；滑片移向阻值增大端使电流减小、磁通量减小，感应电流方向与开关闭合时相反，故向右偏转。"
+      },
+      {
+        "label": "(3)",
+        "type": "multi",
+        "quizId": "E09_Q4_3",
+        "prompt": "根据图乙和图丙所示的磁体下落穿过线圈 i-t 图像，可得到的正确结论有",
+        "options": [
+          "感应电流方向与线圈中的磁通量增减有关",
+          "感应电流方向与磁体下落速度的大小有关",
+          "磁体下端进入线圈时速度小于穿出线圈时的速度"
+        ],
+        "answer": [0, 2],
+        "explain": "磁体从上方进入时磁通量增加、穿出时磁通量减小，电流正负相反（A 对）；下落过程中重力做功使速度增大，穿出时磁通量变化率更大，故负向峰值更大、时间更短（C 对）；速度大小只影响电流大小，不影响方向（B 错）。选 AC。"
+      }
+    ]
+  },
+  {
+    "id": "Q5",
+    "source": "备课 PPT 典例（第 6 讲 探究影响感应电流方向的因素）",
+    "verified": true,
+    "score": 6,
+    "stem": "在“探究影响感应电流方向的因素”的实验中，首先要确定灵敏电流计指针偏转方向与电流流入方向间的关系。实验中所用电流表满偏电流为 100 μA，干电池电动势为 1.5 V，待选的保护电阻有三种：R₁ = 20 kΩ、R₂ = 1 kΩ、R₃ = 100 Ω。<svg class=\"fig\" viewBox=\"0 0 420 100\" width=\"420\" role=\"img\" aria-label=\"试触保护电阻选择电路图\"><rect x=\"42\" y=\"34\" width=\"54\" height=\"32\" rx=\"5\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"69\" y=\"54\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">1.5 V</text><rect x=\"140\" y=\"22\" width=\"72\" height=\"22\" rx=\"4\" fill=\"#EEF9F4\" stroke=\"#2E9E5B\" stroke-width=\"1.8\"/><text x=\"176\" y=\"37\" font-size=\"11.5\" text-anchor=\"middle\" fill=\"#17784F\" font-weight=\"700\">保护电阻 R</text><circle cx=\"290\" cy=\"50\" r=\"22\" fill=\"#FFF\" stroke=\"#12A9C4\" stroke-width=\"2\"/><text x=\"290\" y=\"55\" font-size=\"15\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">G</text><path d=\"M69 34 V33 H140 M212 33 H268 V45\" stroke=\"#D9383A\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M69 66 V76 H312 V55\" stroke=\"#233044\" stroke-width=\"1.8\" fill=\"none\" stroke-dasharray=\"4 3\"/><text x=\"368\" y=\"46\" font-size=\"11.5\" fill=\"#10233F\" font-weight=\"700\">Ig = 100 μA</text><text x=\"368\" y=\"66\" font-size=\"11.5\" fill=\"#C7374B\" font-weight=\"700\">Rmin = E / Ig</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E09_Q5_1",
+        "prompt": "为保证试触时电流表不超量程，应选用的保护电阻是",
+        "options": ["20 kΩ", "1 kΩ", "100 Ω"],
+        "answer": 0,
+        "replay": "E5",
+        "explain": "由闭合电路欧姆定律，满偏所需最小总电阻 Rmin = {{frac|E|I<sub>g</sub>}} = {{frac|1.5 V|100 × 10⁻⁶ A}} = 1.5 × 10⁴ Ω = 15 kΩ，只有 R₁ = 20 kΩ &gt; 15 kΩ 能保证试触时不超量程，故选 20 kΩ。"
+      }
+    ]
+  }
+]

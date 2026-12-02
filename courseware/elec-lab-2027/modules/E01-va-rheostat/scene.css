@@ -1,0 +1,83 @@
+/* E01 scene.css — 伏安法测电阻与滑动变阻器接法 */
+
+/* 学·原理：确保 1016×563 视口下全部步骤展开后页脚导航恒定可见 */
+.learn-card { max-height: calc(100vh - 82px); }
+.learn-viewport { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.learn-bar { flex: 0 0 auto; }
+.learn-step svg.fig, .learn-body svg.fig { background: #F8FBFF; border: 1px solid var(--line); border-radius: var(--rs); padding: 4px 6px; }
+
+/* 做·实验 */
+.bench { max-width: 1360px; margin: 0 auto; padding: 8px 14px 14px; }
+.bench-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.bench-top .spacer { flex: 1; }
+.seg { display: flex; gap: 4px; background: #fff; padding: 3px; border-radius: 999px; border: 1px solid var(--line); }
+.seg .chip { border: 0; min-height: 44px; min-width: 44px; }
+.chip { min-height: 44px; min-width: 44px; }
+.btn { min-height: 44px; min-width: 44px; }
+
+.bench-banner { background: #FFF8EC; border: 1px solid #F3D3A1; border-radius: var(--rs); padding: 8px 14px; margin-bottom: 8px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bench-banner.ok { background: #EEF9F4; border-color: #BCE6D2; color: #17784F; }
+.bench-banner.err { background: #FFF4F5; border-color: #F2BFC8; color: var(--err); }
+
+.bench-row { display: grid; grid-template-columns: 1fr 346px; gap: 10px; align-items: start; }
+.bench-left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bench-stage { position: relative; height: 280px; background: #EAF1F8; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); }
+.bench-chart-wrap { background: #fff; border-radius: var(--r); border: 1px solid var(--line); padding: 6px 10px; }
+.bench-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+
+.bench-side { background: #fff; border-radius: var(--r); padding: 10px 12px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 460px; }
+.side-k { font-weight: 700; font-size: 13px; color: var(--cyan); margin: 4px 0 2px; }
+.side-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.side-l { font-size: 13px; color: var(--ink2); min-width: 60px; font-weight: 600; }
+.side-v { font-weight: 700; font-size: 14px; min-width: 58px; text-align: center; color: var(--blue); }
+
+.readout-box { background: #F6F9FD; border: 1px solid var(--line); border-radius: var(--rs); padding: 8px 10px; font-size: 13px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+.readout-item b { color: var(--ink); }
+.readout-err { grid-column: span 2; font-weight: 700; }
+.readout-err.good { color: #17784F; }
+.readout-err.bad { color: var(--err); }
+
+.steps { padding-left: 18px; margin: 4px 0 0; font-size: 13px; }
+.steps li { margin-bottom: 6px; padding: 4px 6px; border-radius: 8px; border-left: 3px solid transparent; }
+.steps li.ok .st-t { color: #17784F; }
+.steps li.cur { background: #EEF4FF; border-left-color: var(--blue); }
+.steps li.cur .st-t { color: var(--blue); }
+.st-t { font-weight: 700; }
+.st-how { color: var(--ink2); font-size: 12.5px; }
+
+.free-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.free-tags .tag { cursor: pointer; min-height: 44px; padding: 0 12px; font-size: 13px; }
+
+/* 诊·误差 */
+.diag { max-width: 1180px; margin: 0 auto; padding: 14px; }
+.diag-h { font-size: 19px; margin: 12px 0 6px; }
+.err-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.err-card { background: #fff; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; border: 1.5px solid var(--line); }
+.err-card.done { border-color: #BCE6D2; }
+.err-name { font-weight: 700; }
+.err-note { font-size: 13px; color: var(--ink2); flex: 1; }
+.err-card .btn { align-self: flex-start; }
+
+.cmp-wrap { display: flex; flex-direction: column; gap: 10px; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cmp-table th, .cmp-table td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; }
+.cmp-table th { background: #F3F7FC; }
+.cmp-table tr.hl td { background: #FFF4F5; color: var(--err); font-weight: 700; }
+.cmp-chart { height: 210px; }
+
+@media (max-width: 900px), (orientation: portrait) {
+  .bench-row { grid-template-columns: 1fr; }
+  .bench-side { max-height: none; overflow: visible; }
+}
+
+@media (max-height: 640px) and (orientation: landscape) and (min-width: 901px) {
+  .learn-card { max-height: calc(100vh - 70px); }
+  .bench { padding: 5px 10px 6px; }
+  .bench-top { margin-bottom: 4px; gap: 6px; }
+  .bench-row { grid-template-columns: 1fr 334px; gap: 8px; }
+  .bench-stage { height: calc(100vh - 252px); min-height: 205px; }
+  .bench-banner:not([hidden]) + .bench-row .bench-stage { height: calc(100vh - 294px); min-height: 175px; }
+  .bench-side { height: calc(100vh - 108px); max-height: none; padding: 8px 10px; }
+  .bench-banner:not([hidden]) + .bench-row .bench-side { height: calc(100vh - 150px); }
+  .chip, .btn, .seg .chip { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 13px; }
+}

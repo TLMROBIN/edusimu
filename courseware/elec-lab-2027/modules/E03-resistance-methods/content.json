@@ -1,0 +1,219 @@
+{
+  "slug": "elec-lab-e03",
+  "title": "测量电阻的拓展方法",
+  "sub": "人教版 必修三 第十一章 · 半偏 / 等效替代 / 电桥 / 伏伏 / 安安",
+  "chapter": "必修三 第十一章 电路及其应用",
+  "methods": ["电流表半偏法", "电压表半偏法", "等效替代法", "惠斯通电桥法", "伏伏法与安安法"],
+  "learn": [
+    {
+      "id": "L1",
+      "title": "电流表半偏法测内阻",
+      "html": "<p>测量电流表（或微安表头）内阻 R<sub>g</sub> 的常用电路如图所示：先断开 S<sub>2</sub>、闭合 S<sub>1</sub>，调 R<sub>1</sub> 使表头<b>满偏</b>（I<sub>g</sub>）；保持 R<sub>1</sub> 不变，闭合 S<sub>2</sub>，调电阻箱 R<sub>2</sub> 使表头<b>半偏</b>（{{frac|1|2}}I<sub>g</sub>），近似认为 R<sub>g</sub> ≈ R<sub>2</sub>。</p><svg class=\"fig\" viewBox=\"0 0 560 120\" width=\"560\" role=\"img\" aria-label=\"电流表半偏法电路图\"><rect x=\"36\" y=\"48\" width=\"42\" height=\"24\" rx=\"4\" fill=\"#3B4B62\"/><text x=\"57\" y=\"64\" font-size=\"12\" text-anchor=\"middle\" fill=\"#FFF\" font-weight=\"700\">E</text><rect x=\"120\" y=\"20\" width=\"68\" height=\"22\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"154\" y=\"35\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R1</text><circle cx=\"255\" cy=\"31\" r=\"14\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"255\" y=\"36\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">G</text><rect x=\"222\" y=\"76\" width=\"66\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"255\" y=\"91\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R2</text><path d=\"M78 60 H98 V31 H120 M188 31 H241 M269 31 H330 V87 H36 M36 87 V60\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M205 31 V87 H222 M288 87 H330\" stroke=\"#12A9C4\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"104\" cy=\"87\" r=\"10\" fill=\"#FFF\" stroke=\"#25A870\" stroke-width=\"1.8\"/><text x=\"104\" y=\"107\" font-size=\"11\" text-anchor=\"middle\" fill=\"#25A870\" font-weight=\"700\">S1</text><circle cx=\"308\" cy=\"87\" r=\"10\" fill=\"#FFF\" stroke=\"#E69B2D\" stroke-width=\"1.8\"/><text x=\"308\" y=\"107\" font-size=\"11\" text-anchor=\"middle\" fill=\"#E69B2D\" font-weight=\"700\">S2</text><text x=\"448\" y=\"42\" font-size=\"13\" fill=\"#10233F\" font-weight=\"600\">闭合 S2 后 R总 减小</text><text x=\"448\" y=\"66\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"600\">I总 &gt; Ig，IR2 &gt; 0.5Ig</text><text x=\"448\" y=\"92\" font-size=\"13\" fill=\"#C7374B\" font-weight=\"700\">R测 = R2 &lt; Rg（偏小）</text></svg>",
+      "steps": [
+        "<b>操作关键</b>：闭合 S<sub>2</sub> 调 R<sub>2</sub> 半偏时，<b>严禁再调节 R<sub>1</sub></b>，否则干路电流不再近似恒定。",
+        "<b>系统误差方向（偏小）</b>：闭合 S<sub>2</sub> 后，G 与 R<sub>2</sub> 并联使总电阻减小，干路电流 I<sub>总</sub> &gt; I<sub>g</sub>，流过 R<sub>2</sub> 的电流大于 {{frac|1|2}}I<sub>g</sub>，故 <b>R<sub>测</sub> = R<sub>2</sub> &lt; R<sub>g</sub></b>。",
+        "<b>减小误差条件</b>：必须满足 <b>R<sub>1</sub> ≫ R<sub>g</sub></b>（选电动势较大的电源与大阻值电位器），使并联变化对干路电流影响可忽略。"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "电压表半偏法测内阻",
+      "html": "<p>测量量程较小的电压表内阻 R<sub>V</sub> 时，采用<b>分压供电 + 串联电阻箱 R<sub>2</sub></b>：先闭合 S<sub>1</sub>、S<sub>2</sub>（短路 R<sub>2</sub>），调分压滑片使电压表<b>满偏</b>；再保持滑片不变，断开 S<sub>2</sub>，调 R<sub>2</sub> 使电压表<b>半偏</b>，近似认为 R<sub>V</sub> ≈ R<sub>2</sub>。</p><svg class=\"fig\" viewBox=\"0 0 560 120\" width=\"560\" role=\"img\" aria-label=\"电压表半偏法电路图\"><rect x=\"35\" y=\"20\" width=\"130\" height=\"16\" fill=\"#D9B98C\" stroke=\"#10233F\" stroke-width=\"1.6\"/><path d=\"M35 28 V86 H165 V28\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"100\" y=\"104\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">分压供电 E</text><path d=\"M100 10 V20\" stroke=\"#12A9C4\" stroke-width=\"2\"/><rect x=\"205\" y=\"48\" width=\"62\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"236\" y=\"63\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R2</text><circle cx=\"320\" cy=\"59\" r=\"14\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"320\" y=\"64\" font-size=\"13\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M100 10 H185 V59 H205 M267 59 H306 M334 59 H365 V86 H165\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M192 59 V26 H282 V59\" stroke=\"#E69B2D\" stroke-width=\"1.6\" fill=\"none\"/><text x=\"236\" y=\"21\" font-size=\"11\" text-anchor=\"middle\" fill=\"#E69B2D\" font-weight=\"700\">S2（并联短路）</text><text x=\"460\" y=\"42\" font-size=\"13\" fill=\"#10233F\" font-weight=\"600\">断开 S2 后支路电阻增大</text><text x=\"460\" y=\"66\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"600\">分压输出 Udiv 略升高</text><text x=\"460\" y=\"92\" font-size=\"13\" fill=\"#C7374B\" font-weight=\"700\">R测 = R2 &gt; RV（偏大）</text></svg>",
+      "steps": [
+        "<b>串联分压</b>：电压表内阻大，需用<b>电阻箱与电压表串联</b>分走一半电压，而不能像电流表那样并联。",
+        "<b>系统误差方向（偏大）</b>：断开 S<sub>2</sub> 后，电压表支路总电阻从 R<sub>V</sub> 增至 R<sub>V</sub> + R<sub>2</sub>，分压器并联负载变轻，导致分压输出电压 U<sub>div</sub> <b>略微升高</b>；因此 R<sub>2</sub> 分得的电压大于 {{frac|1|2}}U<sub>满</sub>，故 <b>R<sub>测</sub> = R<sub>2</sub> &gt; R<sub>V</sub></b>。",
+        "<b>减小误差条件</b>：滑动变阻器总阻值应尽量<b>小</b>（R<sub>slide</sub> ≪ R<sub>V</sub>），以稳定分压输出。"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "等效替代法（零系统误差）",
+      "html": "<p>用已知精确阻值的<b>电阻箱 R<sub>box</sub></b> 替代待测电阻 R<sub>x</sub>，在电源与保护电阻不变的条件下复现<b>完全相同的电表示数</b>，从而直接读出 R<sub>x</sub> = R<sub>box</sub>。</p><svg class=\"fig\" viewBox=\"0 0 560 116\" width=\"560\" role=\"img\" aria-label=\"等效替代法电路图\"><rect x=\"35\" y=\"44\" width=\"42\" height=\"24\" rx=\"4\" fill=\"#3B4B62\"/><text x=\"56\" y=\"60\" font-size=\"12\" text-anchor=\"middle\" fill=\"#FFF\" font-weight=\"700\">E</text><circle cx=\"125\" cy=\"56\" r=\"14\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"125\" y=\"61\" font-size=\"13\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><circle cx=\"190\" cy=\"56\" r=\"4\" fill=\"#10233F\"/><path d=\"M190 56 L225 36\" stroke=\"#25A870\" stroke-width=\"2.6\"/><text x=\"188\" y=\"38\" font-size=\"12\" fill=\"#25A870\" font-weight=\"700\">S</text><circle cx=\"230\" cy=\"32\" r=\"4\" fill=\"#12A9C4\"/><text x=\"232\" y=\"22\" font-size=\"11\" fill=\"#12A9C4\" font-weight=\"700\">1</text><circle cx=\"230\" cy=\"82\" r=\"4\" fill=\"#E69B2D\"/><text x=\"232\" y=\"100\" font-size=\"11\" fill=\"#E69B2D\" font-weight=\"700\">2</text><rect x=\"260\" y=\"20\" width=\"68\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"294\" y=\"35\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><rect x=\"260\" y=\"70\" width=\"68\" height=\"22\" fill=\"#EEF4FF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"294\" y=\"85\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">Rbox</text><path d=\"M77 56 H111 M139 56 H190 M230 32 H260 M230 82 H260 M328 32 H360 V82 H328 M360 56 H380 V106 H56 V68\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"468\" y=\"42\" font-size=\"13\" fill=\"#10233F\" font-weight=\"600\">S 接 1：记下示数 I1</text><text x=\"468\" y=\"66\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"600\">S 接 2：调 Rbox 使 I2 = I1</text><text x=\"468\" y=\"92\" font-size=\"13\" fill=\"#25A870\" font-weight=\"700\">Rx = Rbox（零系统误差）</text></svg>",
+      "steps": [
+        "<b>两种典型接法</b>：① 单刀双掷并联切换（S 接 1 接 R<sub>x</sub>，接 2 接 R<sub>box</sub>，调 R<sub>box</sub> 复现同一电流）；② 串联短路切换（如 2026 广东卷：闭合 S<sub>2</sub> 短路 R<sub>x</sub> 记 R<sub>1</sub>，断开 S<sub>2</sub> 调小至 R<sub>2</sub> 复现电流，则 R<sub>x</sub> = R<sub>1</sub> − R<sub>2</sub>）。",
+        "<b>无系统误差原因</b>：电流表仅作“示数复现指示器”，不参与欧姆定律除法运算，电表内阻 R<sub>A</sub> 与电源内阻 r 在两次电路中完全相同，被彻底抵消。"
+      ]
+    },
+    {
+      "id": "L4",
+      "title": "惠斯通电桥法",
+      "html": "<p>四个电阻组成菱形四臂电路：上臂 R<sub>1</sub>、R<sub>2</sub>，下臂 R<sub>3</sub>（电阻箱）、R<sub>x</sub>，中间跨接灵敏电流计 G。调节 R<sub>3</sub> 使 <b>I<sub>G</sub> = 0</b>，称电桥达到<b>平衡</b>。</p><svg class=\"fig\" viewBox=\"0 0 560 120\" width=\"560\" role=\"img\" aria-label=\"惠斯通电桥电路图\"><path d=\"M75 60 L195 22 L315 60 L195 98 Z\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"1.8\"/><rect x=\"112\" y=\"28\" width=\"42\" height=\"18\" rx=\"3\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"133\" y=\"41\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R1</text><rect x=\"236\" y=\"28\" width=\"42\" height=\"18\" rx=\"3\" fill=\"#FFF\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"257\" y=\"41\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R2</text><rect x=\"112\" y=\"72\" width=\"42\" height=\"18\" rx=\"3\" fill=\"#EEF4FF\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><text x=\"133\" y=\"85\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">R3</text><rect x=\"236\" y=\"72\" width=\"42\" height=\"18\" rx=\"3\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"257\" y=\"85\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><line x1=\"195\" y1=\"22\" x2=\"195\" y2=\"98\" stroke=\"#12A9C4\" stroke-width=\"1.8\"/><circle cx=\"195\" cy=\"60\" r=\"13\" fill=\"#FFF\" stroke=\"#12A9C4\" stroke-width=\"2\"/><text x=\"195\" y=\"65\" font-size=\"12\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">G</text><text x=\"195\" y=\"14\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"700\">A</text><text x=\"195\" y=\"114\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"700\">B</text><text x=\"455\" y=\"42\" font-size=\"13\" fill=\"#10233F\" font-weight=\"600\">平衡条件：IG = 0 (φA = φB)</text><text x=\"455\" y=\"68\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"700\">R1·Rx = R2·R3</text><text x=\"455\" y=\"94\" font-size=\"13\" fill=\"#25A870\" font-weight=\"700\">Rx = (R2/R1)·R3（零误差）</text></svg>",
+      "steps": [
+        "<b>平衡推导</b>：I<sub>G</sub> = 0 时，A、B 两点等电势（φ<sub>A</sub> = φ<sub>B</sub>），故 {{frac|R<sub>1</sub>|R<sub>2</sub>}} = {{frac|R<sub>3</sub>|R<sub>x</sub>}}，即对臂乘积相等 <b>R<sub>1</sub> R<sub>x</sub> = R<sub>2</sub> R<sub>3</sub></b>，得 <b>R<sub>x</sub> = {{frac|R<sub>2</sub>|R<sub>1</sub>}} R<sub>3</sub></b>。",
+        "<b>误差特性</b>：属于零示法，测量结果与电源电动势 E、电源内阻 r 及灵敏电流计内阻 R<sub>g</sub> 均无关，<b>无系统误差</b>；但电流计未指零即读数会产生较大误差。"
+      ]
+    },
+    {
+      "id": "L5",
+      "title": "伏伏法与安安法",
+      "html": "<p>当缺少电流表（或电压表）时，可利用<b>已知内阻</b>的另一块同类电表充当“电流表”（或“电压表”），通过差值反推实现无系统误差测量。</p><svg class=\"fig\" viewBox=\"0 0 560 116\" width=\"560\" role=\"img\" aria-label=\"伏伏法与安安法原理图\"><text x=\"125\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#C7374B\">伏伏法（双V串联）</text><circle cx=\"75\" cy=\"62\" r=\"13\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"75\" y=\"67\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V1</text><rect x=\"130\" y=\"51\" width=\"56\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"158\" y=\"66\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><circle cx=\"125\" cy=\"28\" r=\"13\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"2\"/><text x=\"125\" y=\"33\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V2</text><path d=\"M30 62 H62 M88 62 H130 M186 62 H215 M45 62 V28 H112 M138 28 H200 V62\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><text x=\"125\" y=\"104\" font-size=\"12\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"700\">Rx = (U2 − U1)/U1 · r1</text><text x=\"410\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#1661FF\">安安法（双A并联）</text><circle cx=\"335\" cy=\"62\" r=\"13\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"335\" y=\"67\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A2</text><circle cx=\"430\" cy=\"36\" r=\"13\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"2\"/><text x=\"430\" y=\"41\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A1</text><rect x=\"402\" y=\"68\" width=\"56\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"430\" y=\"82\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">Rx</text><path d=\"M295 62 H322 M348 62 H380 V36 H417 M443 36 H480 V62 H510 M380 62 V78 H402 M458 78 H480 V62\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><text x=\"410\" y=\"104\" font-size=\"12\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"700\">Rx = I1·r1 / (I2 − I1)</text></svg>",
+      "steps": [
+        "<b>伏伏法</b>：已知 V<sub>1</sub> 内阻 r<sub>1</sub>，将其与 R<sub>x</sub> 串联、V<sub>2</sub> 测总电压。流过 R<sub>x</sub> 的电流 I = {{frac|U<sub>1</sub>|r<sub>1</sub>}}，R<sub>x</sub> 两端电压 U<sub>x</sub> = U<sub>2</sub> − U<sub>1</sub>，故 <b>R<sub>x</sub> = {{frac|U<sub>2</sub> − U<sub>1</sub>|U<sub>1</sub>}} r<sub>1</sub></b>。",
+        "<b>安安法</b>：已知 A<sub>1</sub> 内阻 r<sub>1</sub>，将其与 R<sub>x</sub> 并联、A<sub>2</sub> 测干路电流。R<sub>x</sub> 两端电压 U = I<sub>1</sub> r<sub>1</sub>，流过 R<sub>x</sub> 的电流 I<sub>x</sub> = I<sub>2</sub> − I<sub>1</sub>，故 <b>R<sub>x</sub> = {{frac|I<sub>1</sub> r<sub>1</sub>|I<sub>2</sub> − I<sub>1</sub>}}</b>。",
+        "<b>量程搭配</b>：两表偏角都应大于满偏的 {{frac|1|3}}（且保证差值 U<sub>2</sub> − U<sub>1</sub> 或 I<sub>2</sub> − I<sub>1</sub> 不太小），必要时可串/并联定值电阻 R<sub>0</sub> 扩程或分流。"
+      ]
+    },
+    {
+      "id": "L6",
+      "title": "拓展方法选型与误差对照",
+      "html": "<p>高考实验题常考查“如何消除系统误差”或“缺表时如何测量”。掌握下表可快速定位最优方案。</p><table class=\"dt\"><tr><th>方法</th><th>核心原理</th><th>系统误差方向</th><th>消除误差关键</th></tr><tr><td>电流表半偏法</td><td>并联分流</td><td><b>偏小</b>（R<sub>测</sub> &lt; R<sub>g</sub>）</td><td>R<sub>1</sub> ≫ R<sub>g</sub></td></tr><tr><td>电压表半偏法</td><td>串联分压</td><td><b>偏大</b>（R<sub>测</sub> &gt; R<sub>V</sub>）</td><td>分压滑变 R<sub>slide</sub> ≪ R<sub>V</sub></td></tr><tr><td>等效替代法</td><td>电阻箱复现示数</td><td><b>无系统误差</b></td><td>保持其余电路参数不变</td></tr><tr><td>惠斯通电桥</td><td>零示法（φ<sub>A</sub>=φ<sub>B</sub>）</td><td><b>无系统误差</b></td><td>准确调至 I<sub>G</sub> = 0</td></tr><tr><td>伏伏 / 安安法</td><td>已知内阻反推</td><td><b>无系统误差</b></td><td>电表量程搭配合理</td></tr></table>",
+      "steps": [
+        "<b>记忆口诀</b>：“<b>流半偏小、压半偏大</b>；<b>替代、电桥、已知内阻表</b>均可实现理论零系统误差。”",
+        "前往“做·实验”分区，在同一实验台上切换全部 5 种方法并观察实时求解数据！"
+      ]
+    }
+  ],
+  "equipment": [
+    { "id": "galvo", "name": "灵敏电流计 / 表头 G", "html": "电流表半偏法中作待测表头（R<sub>g</sub> = 120 Ω，I<sub>g</sub> = 1.0 mA）；惠斯通电桥中作指零检流计（零刻度居中，I<sub>G</sub> = 0 时电桥平衡）。" },
+    { "id": "resbox", "name": "旋钮式电阻箱 R₂ / R₃", "html": "可精确读出接入电阻值（0~9999 Ω），在半偏法、等效替代法与惠斯通电桥中作可调已知标准电阻。" },
+    { "id": "meters", "name": "双电压表 / 双电流表", "html": "在伏伏法与安安法中，其中一只电表内阻精确已知（如 V<sub>1</sub> 内阻 r<sub>1</sub> = 3000 Ω 或 A<sub>1</sub> 内阻 r<sub>1</sub> = 20 Ω），用于精确反推电流或电压。" },
+    { "id": "bridge", "name": "电桥桥臂电阻 R₁、R₂", "html": "固定已知桥臂电阻（R<sub>1</sub> = 100 Ω，R<sub>2</sub> = 200 Ω），与电阻箱 R<sub>3</sub>、待测电阻 R<sub>x</sub> 共同构成四臂惠斯通电桥。" },
+    { "id": "rheo", "name": "电位器 R₁ / 分压滑变", "html": "电流表半偏法中 R<sub>1</sub> 用于限流调满偏（需满足 R<sub>1</sub> ≫ R<sub>g</sub>）；电压表半偏法中滑变接成分压式以稳定输出电压。" },
+    { "id": "sw", "name": "开关 S₁、S₂（或单刀双掷 S）", "html": "控制支路通断或切换待测电阻与电阻箱。注意：半偏法闭合 S<sub>2</sub> 后不得再调节主调电阻 R<sub>1</sub>。" }
+  ],
+  "procedure": [
+    { "id": "P1", "title": "电流表半偏法选用大限流电阻 R₁", "how": "选用电动势较大的电源与远大于 R<sub>g</sub> 的限流电阻 R<sub>1</sub>（如 R<sub>1</sub> = 2880 Ω ≫ R<sub>g</sub> = 120 Ω）。", "why": "只有 R<sub>1</sub> ≫ R<sub>g</sub> 时，闭合 S<sub>2</sub> 后并联电阻的变化对干路总电流影响才足够小，系统误差才小。", "errorId": "E1" },
+    { "id": "P2", "title": "半偏法闭合 S₂ 后保持 R₁ 不变", "how": "S<sub>2</sub> 闭合后，只能调节电阻箱 R<sub>2</sub> 使表头半偏，严禁再动 R<sub>1</sub>。", "why": "若再调 R<sub>1</sub>，干路总电流就不再等于满偏电流 I<sub>g</sub>，半偏时 R<sub>2</sub> = R<sub>g</sub> 的推导前提被彻底破坏。", "errorId": "E2" },
+    { "id": "P3", "title": "区分电流表与电压表半偏法误差方向", "how": "电流表半偏法测值偏小（R<sub>测</sub> &lt; R<sub>g</sub>）；电压表半偏法测值偏大（R<sub>测</sub> &gt; R<sub>V</sub>）。", "why": "前者因并联降阻致干路电流增大；后者因串联升阻致分压输出电压略升高，故 R<sub>2</sub> 分得电压偏多。", "errorId": "E3" },
+    { "id": "P4", "title": "电桥法必须调至灵敏电流计指零", "how": "精细调节电阻箱 R<sub>3</sub>，确认灵敏电流计 G 示数 I<sub>G</sub> = 0 后再读数计算。", "why": "只有在 I<sub>G</sub> = 0 时才有 φ<sub>A</sub> = φ<sub>B</sub> 与 R<sub>1</sub> R<sub>x</sub> = R<sub>2</sub> R<sub>3</sub>；未指零时直接代入公式会引入显著误差。", "errorId": "E4" },
+    { "id": "P5", "title": "伏伏/安安法合理搭配电表量程与阻值", "how": "使两表指针偏角均较大（&gt; 1/3 满偏），且被测差值 U<sub>2</sub> − U<sub>1</sub> 或 I<sub>2</sub> − I<sub>1</sub> 清晰可读。", "why": "若 R<sub>x</sub> 远小于 V<sub>1</sub> 内阻 r<sub>1</sub>，则 U<sub>2</sub> 与 U<sub>1</sub> 极为接近，微小的读数误差将被差值放大。", "errorId": "E5" },
+    { "id": "P6", "title": "等效替代法保持辅助电路不变", "how": "开关从 1 切到 2 后，除调节电阻箱 R<sub>box</sub> 外不得改动电源或保护电阻。", "why": "唯有两次电路其余部分完全一致，复现同一示数才能保证 R<sub>box</sub> = R<sub>x</sub>（零系统误差）。" }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "name": "电流表半偏法 R₁ 阻值选太小",
+      "noteId": "P1",
+      "trigger": "电流表半偏法中，电源电压偏低导致 R₁ = 180 Ω（与 Rg = 120 Ω 可比）",
+      "config": { "method": "halfA", "E": 0.30, "Rg": 120, "R1": 180, "R2": 72.1, "S1": true, "S2": true },
+      "observe": "对比 R₁ = 2880 Ω 与 R₁ = 180 Ω 时，闭合 S₂ 后的干路总电流变化与 R测 偏差。",
+      "consequence": "当 R₁ = 180 Ω 时，闭合 S₂ 后干路总电流从 1.00 mA 飙升至 <b>1.25 mA</b>，半偏时 R₂ 仅 <b>72.1 Ω</b>（相对误差高达 <b>−39.9%</b>）！",
+      "ask": {
+        "stem": "电流表半偏法中，若 R₁ 阻值不够大（未能满足 R₁ ≫ Rg），会导致什么后果？",
+        "options": ["干路总电流显著增大，测量值 R测 严重偏小", "干路总电流减小，测量值偏大", "无任何系统误差", "表头会反向偏转"],
+        "answer": 0,
+        "quizId": "E03_TRY_E1"
+      },
+      "why": "闭合 S₂ 后总电阻 R总 = R₁ + (Rg // R₂)。R₁ 越小，并联引起的总电阻降幅占比越大，干路电流增幅越剧烈，导致 R₂ 远小于 Rg。"
+    },
+    {
+      "id": "E2",
+      "name": "闭合 S₂ 后误再调节 R₁",
+      "noteId": "P2",
+      "trigger": "闭合 S₂ 后未调 R₂（固定 R₂ = 100 Ω），误将 R₁ 从 2880 Ω 调小至 2000 Ω 凑半偏",
+      "config": { "method": "halfA", "E": 3.0, "Rg": 120, "R1": 2000, "R2": 100, "S1": true, "S2": true },
+      "observe": "观察干路总电流 I总 与表头电流 Ig 的关系是否还满足半偏法前提。",
+      "consequence": "误调 R₁ 后干路总电流暴增至 <b>1.46 mA</b>（不再等于满偏电流 1.00 mA），此时即使 R₂ = 100 Ω 也完全不等于 Rg = 120 Ω，实验原理失效！",
+      "ask": {
+        "stem": "在电流表半偏法中，闭合 S₂ 后若误再调节 R₁，为什么结果不可信？",
+        "options": ["改变了表头内阻 Rg", "电阻箱会烧毁", "破坏了“干路总电流保持满偏电流 Ig 不变”的假设", "电源电动势会变化"],
+        "answer": 2,
+        "quizId": "E03_TRY_E2"
+      },
+      "why": "半偏法公式 R₂ ≈ Rg 成立的前提是闭合 S₂ 前后干路总电流近似等于 Ig，因此调好满偏后 R₁ 必须锁定不动。"
+    },
+    {
+      "id": "E3",
+      "name": "电压表半偏法误认为测值偏小",
+      "noteId": "P3",
+      "trigger": "电压表半偏法（RV = 3000 Ω，Rslide = 200 Ω），断开 S₂ 串联 R₂ 调至半偏",
+      "config": { "method": "halfV", "E": 6.0, "Rg": 3000, "Rslide": 200, "x": 0.51, "R2": 3050, "S1": true, "S2": false },
+      "observe": "对比断开 S₂ 前后分压输出电压 Udiv 与半偏时 R₂ 的真实数值。",
+      "consequence": "断开 S₂ 并增大串联电阻后，负载电流减小，分压器输出电压略升。使电压表回到原示数的一半时，R₂ 约为 <b>3050 Ω &gt; RV (3000 Ω)</b>，测量值<b>偏大</b>而非偏小！",
+      "ask": {
+        "stem": "电压表半偏法测得 R测 = R₂ 与真实内阻 RV 相比及原因是？",
+        "options": ["偏小，因为串联后总电流减小", "偏大，因为断开 S₂ 后分压输出电压 Udiv 略升高，R₂ 分走超过一半的电压", "相等，无系统误差", "无法判断"],
+        "answer": 1,
+        "quizId": "E03_TRY_E3"
+      },
+      "why": "断开 S₂ 接入 R₂ 后，电压表支路总电阻增大，对分压器下半部分的分流减小，Udiv 升高，故 R₂ 两端电压大于半偏电压 0.5U满，R₂ > RV。"
+    },
+    {
+      "id": "E4",
+      "name": "惠斯通电桥未指零即读数",
+      "noteId": "P4",
+      "trigger": "R₁ = 100 Ω，R₂ = 200 Ω，Rx = 150 Ω，未等 G 指零在 R₃ = 90 Ω 时直接读数",
+      "config": { "method": "bridge", "E": 3.0, "R1": 100, "R2": 200, "R3": 90, "Rx": 150 },
+      "observe": "观察灵敏电流计 G 的指针偏转与按平衡公式算出 R测 的偏差。",
+      "consequence": "此时灵敏电流计仍有 <b>IG = −0.64 mA</b> 电流通过（φA ≠ φB），若直接套用平衡公式算出 <b>R测 = 180.0 Ω</b>，相对误差高达 <b>+20.0%</b>！",
+      "ask": {
+        "stem": "使用惠斯通电桥测电阻时，若灵敏电流计尚未指零就读数计算，会怎样？",
+        "options": ["对结果没有影响", "只影响灵敏度，不影响准确度", "测量值一定偏小", "φA ≠ φB，平衡公式 R₁Rx = R₂R₃ 不成立，引入显著误差"],
+        "answer": 3,
+        "quizId": "E03_TRY_E4"
+      },
+      "why": "电桥法消除系统误差的唯一条件是 IG = 0（φA = φB），一旦 IG ≠ 0，两臂电压不再相等，比例关系失效。"
+    },
+    {
+      "id": "E5",
+      "name": "伏伏法量程/阻值搭配不当致差值过小",
+      "noteId": "P5",
+      "trigger": "伏伏法中 V₁ 内阻 r₁ = 3000 Ω 测 Rx = 150 Ω 小电阻（E = 3.0 V）",
+      "config": { "method": "vaext", "sub": "VV", "E": 3.0, "r1": 3000, "r2": 15000, "Rx": 150 },
+      "observe": "观察 V₁ 与 V₂ 的读数差值 ΔU = U₂ − U₁，思考读数估读误差的放大效应。",
+      "consequence": "此时 U₁ = 2.86 V，U₂ = 3.00 V，两表差值 <b>U₂ − U₁ 仅 0.14 V</b>（不到量程的 5%），极易被电压表估读误差淹没！",
+      "ask": {
+        "stem": "伏伏法测量时，若待测电阻 Rx 远小于 V₁ 内阻 r₁，会出现什么问题？",
+        "options": ["V₁ 会被烧毁", "公式不再成立", "Rx 分压过小，U₂ − U₁ 极小，读数相对误差极大", "V₂ 示数小于 V₁"],
+        "answer": 2,
+        "quizId": "E03_TRY_E5"
+      },
+      "why": "串联电路中电阻越大分压越多。当 Rx ≪ r₁ 时，U₂ − U₁ 极小，两表读数相近，作差后有效数字大幅损失，应改用并联分流或安安法。"
+    }
+  ],
+  "reverse": [
+    {
+      "id": "R1",
+      "stem": "某同学用电流表半偏法测内阻为 120 Ω 的表头，实验时发现测量结果只有约 72 Ω（偏小近 40%），最可能的原因是？",
+      "options": ["限流电阻 R₁ 阻值选得太小，闭合 S₂ 后干路总电流显著增大", "限流电阻 R₁ 选得太大", "误用了电压表半偏法", "开关 S₁ 未闭合"],
+      "answer": [0],
+      "replay": "E1",
+      "quizId": "E03_REV_R1",
+      "why": "当 R₁ 与 Rg 可比（如 R₁ = 180 Ω）时，闭合 S₂ 使总电阻明显减小、干路总电流大幅上升，导致半偏时 R₂ 远小于 Rg。"
+    },
+    {
+      "id": "R2",
+      "stem": "用惠斯通电桥测 150 Ω 电阻（R₁ = 100 Ω，R₂ = 200 Ω），某同学记录 R₃ = 90 Ω 并算出 R测 = 180 Ω，同时实验记录显示当时检流计指针明显偏左（IG ≠ 0），原因是？",
+      "options": ["电源电动势选得不对", "检流计尚未调至指零平衡（φA ≠ φB）即读数套用平衡公式", "电桥臂接反了", "电源内阻太大"],
+      "answer": [1],
+      "replay": "E4",
+      "quizId": "E03_REV_R2",
+      "why": "电桥必须调至 IG = 0 才能使用 Rx = (R₂/R₁)R₃；R₃ = 90 Ω 时未平衡，代入公式必然出错（平衡点应为 R₃ = 75 Ω）。"
+    },
+    {
+      "id": "R3",
+      "stem": "用伏伏法测某未知电阻，发现 V₂ 示数为 3.00 V 而 V₁ 示数为 2.86 V，差值仅 0.14 V，计算出的 Rx 误差很大，原因是？",
+      "options": ["V₁ 与 V₂ 接反了", "电压表半偏法未调满偏", "Rx 远小于 V₁ 内阻 r₁，导致 Rx 分压过小、差值误差被放大", "电流表内阻过大"],
+      "answer": [2],
+      "replay": "E5",
+      "quizId": "E03_REV_R3",
+      "why": "V₁ 内阻 3000 Ω 而 Rx 仅 150 Ω，串联时绝大部分电压落在 V₁ 上，导致 U₂ − U₁ 过小。"
+    }
+  ],
+  "summary": {
+    "principle": "拓展测电阻的核心思路：<b>① 半偏法</b>（利用满偏→半偏等分电流或电压）；<b>② 等效替代法与惠斯通电桥</b>（零示/复现法消除系统误差）；<b>③ 伏伏/安安法</b>（利用已知内阻电表作反推测量）。",
+    "steps": [
+      "半偏法：先调满偏并锁定主调电阻，再接入/断开电阻箱调半偏",
+      "等效替代法：S 接 1 记下电表示数，接 2 调电阻箱复现完全相同的示数",
+      "惠斯通电桥：调电阻箱 R<sub>3</sub> 至灵敏电流计 I<sub>G</sub> = 0，按 R<sub>x</sub> = (R<sub>2</sub>/R<sub>1</sub>)R<sub>3</sub> 计算",
+      "伏伏/安安法：合理搭配量程，用已知内阻表算出真实电流或电压"
+    ],
+    "notes": [
+      { "do": "流半偏法 R₁ ≫ Rg 且闭合 S₂ 后不动 R₁", "why": "保证闭合 S₂ 后干路总电流近似不变，减小偏小误差" },
+      { "do": "压半偏法分压滑变 Rslide ≪ RV", "why": "减小断开 S₂ 后分压输出升高引起的偏大误差" },
+      { "do": "电桥法务必调到 IG = 0 再读数", "why": "只有 φA = φB 时 R₁Rx = R₂R₃ 才成立" },
+      { "do": "伏伏/安安法使两表偏角均 > 1/3 满偏", "why": "避免 U₂ − U₁ 或 I₂ − I₁ 差值过小被估读误差淹没" }
+    ],
+    "errors": [
+      "电流表半偏法 R₁ 过小或误再调 R₁ → R测 严重偏小",
+      "电压表半偏法误认为测值偏小（实际 R测 &gt; RV，偏大）",
+      "惠斯通电桥未指零即读数 → 套用平衡公式产生大误差",
+      "伏伏法 Rx ≪ r₁ → 差值 U₂ − U₁ 过小，误差显著放大"
+    ],
+    "conclusions": [
+      "电流表半偏法系统误差<b>偏小</b>（R测 &lt; Rg）；电压表半偏法系统误差<b>偏大</b>（R测 &gt; RV）",
+      "等效替代法、惠斯通电桥法、已知内阻的伏伏/安安法均可实现<b>零系统误差</b>",
+      "电桥平衡条件：I<sub>G</sub> = 0 ⇔ φ<sub>A</sub> = φ<sub>B</sub> ⇔ R<sub>1</sub> R<sub>x</sub> = R<sub>2</sub> R<sub>3</sub>"
+    ]
+  }
+}

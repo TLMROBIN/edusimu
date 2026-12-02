@@ -1,0 +1,2956 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>实验：观察电容器的充放电现象</title>
+<style>
+/* core/base.css — 四区一卡外壳 + 公共控件。色板见 SERIES §6 */
+:root{--blue:#1661FF;--cyan:#12A9C4;--ink:#10233F;--ink2:#4A5B73;--bg:#F3F8FD;--card:#fff;--line:#DCE5F0;--ok:#25A870;--warn:#E69B2D;--err:#C7374B;--paper:#FBFAF5;--r:22px;--rs:12px;
+  --font:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--serif:"Songti SC","SimSun","Noto Serif SC",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+.ml-app{display:flex;flex-direction:column;height:100%}
+.ml-head{display:flex;align-items:center;gap:14px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);flex:0 0 auto}
+.ml-brand{min-width:0;flex:0 1 auto}
+.ml-title{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.ml-sub{font-size:12px;color:var(--ink2);white-space:nowrap}
+.ml-tabs{display:flex;gap:4px;flex:1 1 auto;justify-content:center}
+.ml-tab{border:0;background:transparent;min-height:44px;padding:0 14px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--ink2);font-weight:600}
+.ml-tab.on{background:var(--blue);color:#fff}
+.ml-tab-no{font-size:14px}
+.ml-tools{display:flex;gap:8px;align-items:center}
+.ml-icon{border:1px solid var(--line);background:#fff;min-height:40px;padding:0 10px;border-radius:var(--rs);font-size:13px;color:var(--ink2);cursor:pointer}
+.ml-icon.on{border-color:var(--cyan);color:var(--cyan)}
+.ml-main{flex:1 1 auto;overflow:auto;position:relative}
+.ml-panel{min-height:100%}
+.btn{border:1px solid var(--line);background:#fff;min-height:44px;padding:0 16px;border-radius:var(--rs);cursor:pointer;font-weight:600;transition:background .15s,border-color .15s}
+.btn:hover{border-color:#B9C8DA}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.cyan{background:var(--cyan);border-color:var(--cyan);color:#fff}
+.btn.big{min-height:52px;padding:0 28px;font-size:17px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.sm{min-height:36px;padding:0 10px;font-size:13px}
+.link{border:0;background:none;color:var(--blue);cursor:pointer;font-weight:600;padding:6px 0;min-height:36px}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font-size:14px}
+.chip.on{border-color:var(--blue);background:#EAF1FF;color:var(--blue);font-weight:700}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:999px;background:#FFF4E3;color:#9A5A00;border:1px solid #F3D3A1}
+.tag.err{background:#FDECEF;color:var(--err);border-color:#F2BFC8}
+.tag.ok{background:#E8F7F0;color:#17784F;border-color:#BCE6D2}
+.ml-toast{position:fixed;left:50%;bottom:20px;top:auto;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;display:flex;gap:8px;align-items:center;transition:all .2s;z-index:100;max-width:90vw}
+.ml-toast.show{opacity:1;transform:translate(-50%,0)}
+.ml-toast b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--ink);font-size:12px}
+.ml-toast.ok b{background:var(--ok);color:#fff}.ml-toast.warn b{background:var(--warn);color:#fff}.ml-toast.err b{background:var(--err);color:#fff}
+/* 画布 */
+.ml-stage{position:relative;width:100%;height:100%;touch-action:none}
+.ml-gauge{position:relative;width:100%;background:#F6F9FD;border-radius:var(--rs);overflow:hidden;border:1px solid var(--line)}
+.ml-layer{position:absolute;left:0;top:0;width:100%;height:100%}
+.ml-mag{position:fixed;display:none;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 18px rgba(16,35,63,.28);pointer-events:none;z-index:80}
+.ml-chart{position:relative;width:100%;background:#fff;border-radius:var(--rs)}
+.ml-chart.paper{background:#fff}
+/* 公式 */
+.mf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.25}
+.mf-n{border-bottom:1.2px solid currentColor;padding:0 3px}
+.mf-d{padding:0 3px}
+.msq{display:inline-flex;align-items:stretch;vertical-align:middle}
+.msq-svg{width:0.72em;height:auto;align-self:stretch;flex:0 0 auto;display:block}
+.msq-in{display:inline-flex;align-items:center;border-top:1.4px solid currentColor;padding:1px 3px 0}
+.mbar{display:inline-block;border-top:1.4px solid currentColor;line-height:1.05;padding:1px 1px 0;margin:0 1px}
+/* 学·原理 */
+.learn{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:16px;max-width:1280px;margin:0 auto}
+.learn-nav{display:flex;flex-direction:column;gap:6px}
+.learn-dot{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:transparent;min-height:44px;border-radius:var(--rs);padding:4px 10px;cursor:pointer;color:var(--ink2)}
+.learn-dot span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-size:13px;flex:0 0 auto}
+.learn-dot em{font-style:normal;font-size:14px}
+.learn-dot.on{background:#fff;color:var(--blue);font-weight:700}
+.learn-card{background:#fff;border-radius:var(--r);padding:22px 26px;min-height:420px;display:flex;flex-direction:column}
+.learn-k{font-size:12px;color:var(--ink2)}
+.learn-card h2{margin:2px 0 12px;font-size:22px}
+.learn-body{font-size:16px}
+.learn-steps{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.learn-step{border-left:3px solid var(--cyan);background:#F4FBFD;padding:10px 14px;border-radius:0 var(--rs) var(--rs) 0;font-size:16px;animation:mlIn .2s ease}
+.learn-bar{margin-top:auto;padding-top:18px;display:flex;gap:10px;justify-content:flex-end}
+.learn-methods{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border-radius:var(--rs);padding:10px 14px;border:1px solid var(--line)}
+.method-title{font-weight:700;font-size:13px;color:var(--ink2);margin-right:2px}
+.method-list{display:flex;flex-wrap:wrap;gap:6px}
+.method-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:#EEF4FF;color:var(--blue);font-size:13px;font-weight:600}
+.learn-eq{margin-top:14px}
+.eq-title{font-weight:700;font-size:14px;margin-bottom:8px}
+.eq-list{display:flex;flex-wrap:wrap;gap:8px}
+.eq-chip{border:1px solid var(--line);background:#fff;min-height:40px;padding:0 12px;border-radius:999px;cursor:pointer}
+.eq-card{margin-top:10px;background:#fff;border-radius:var(--rs);padding:12px 16px;border:1px solid var(--line)}
+.eq-card b{display:block;margin-bottom:4px}
+.fig{display:block;max-width:100%;height:auto;margin:8px 0}
+table.dt{border-collapse:collapse;font-size:14px;margin:6px 0}
+table.dt th,table.dt td{border:1px solid var(--line);padding:5px 9px;text-align:center}
+table.dt th{background:#F3F7FC;font-weight:600}
+@keyframes mlIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* 模态 + 试一试 */
+.ml-modal,.ml-sum{position:fixed;inset:0;background:rgba(16,35,63,.42);display:flex;align-items:center;justify-content:center;z-index:95;padding:16px}
+.ml-sum[hidden]{display:none}
+.ml-modal-card,.ml-sum-card{background:#fff;border-radius:var(--r);width:min(1080px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;padding:18px 22px}
+.try-head,.ml-sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex:0 0 auto;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.try-body,.ml-sum-grid{flex:1 1 auto;min-height:0;overflow-y:auto}
+.try-head h2,.ml-sum-head h2{margin:0;font-size:20px}
+.try-k{font-size:12px;color:var(--cyan);font-weight:700}
+.try-beats{display:flex;gap:6px;list-style:none;padding:0;margin:12px 0}
+.try-beats li{flex:1;text-align:center;font-size:13px;padding:6px;border-radius:999px;background:#F0F4F9;color:var(--ink2)}
+.try-beats li.on{background:var(--blue);color:#fff;font-weight:700}
+.try-beats li.done{background:#E2ECFF;color:var(--blue)}
+.try-msg{background:#FFF8EC;border:1px solid #F3D3A1;border-radius:var(--rs);padding:10px 14px}
+.try-trigger{font-size:13px;color:var(--ink2);margin-top:4px}
+.try-area{margin:12px 0;min-height:120px}
+.try-ready{display:grid;place-items:center;min-height:140px}
+.try-q{font-weight:700;margin:6px 0}
+.try-reveal{margin-top:10px;border-radius:var(--rs);padding:12px 16px;background:#FFF4F5;border:1px solid #F2BFC8}
+.try-reveal.ok{background:#EEF9F4;border-color:#BCE6D2}
+.try-reveal p{margin:6px 0}
+.try-note{color:var(--ink2)}
+.try-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.cmp-row{display:flex;align-items:center;gap:10px;margin:4px 0}
+.cmp-k{flex:0 0 120px;font-size:13px;font-weight:700}
+.cmp-k.bad{color:var(--err)}.cmp-k.good{color:#17784F}
+.cmp-row .tape-strip{flex:1}
+.cmp-table{width:100%}
+/* 小结卡 */
+.ml-sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.sum-box{border-radius:16px;padding:12px 16px;background:#F6F9FD;font-size:15px}
+.sum-box h3{margin:0 0 6px;font-size:15px;color:var(--blue)}
+.sum-box ul,.sum-box ol{margin:0;padding-left:20px}
+.sum-box.c3{grid-row:span 2}
+.sum-notes li{margin-bottom:6px}
+.sum-notes li b{display:block;font-weight:700}
+.sum-notes li span{color:var(--ink2)}
+/* 反推 */
+.rev-card{background:#fff;border-radius:var(--r);padding:16px 20px;margin-bottom:14px}
+.rev-k{font-size:12px;font-weight:700;color:var(--cyan)}
+.rev-stem{font-weight:600;margin:4px 0 8px}
+.rev-vis{margin:8px 0}
+/* 选项（试一试/反推/题目共用） */
+.pp-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.pp-opts.inline{display:flex;flex-wrap:wrap}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:var(--rs);min-height:44px;padding:8px 12px;cursor:pointer}
+.opt.on{border-color:var(--blue);background:#EEF4FF}
+.opt.right{border-color:var(--ok);background:#EEF9F4}
+.opt.wrong{border-color:var(--err);background:#FFF4F5}
+.ml-low *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:900px),(orientation:portrait){
+  .ml-head{flex-wrap:wrap}.ml-title{max-width:62vw}.ml-tabs{order:3;width:100%;justify-content:space-between}.ml-tab{padding:0 8px;font-size:14px}
+  .learn{grid-template-columns:1fr}.learn-nav{flex-direction:row;overflow:auto}.learn-dot em{display:none}
+  .ml-sum-grid{grid-template-columns:1fr}.sum-box.c3{grid-row:auto}.pp-opts{grid-template-columns:1fr}
+}
+
+/* 实测基线：联想 M9 WebView 窗口 1016×563（docs/平板性能测试结果-20261118.md） */
+@media (max-height:640px) and (orientation:landscape){
+  .ml-head{padding:3px 10px;gap:10px}.ml-sub{display:none}.ml-title{font-size:15px}
+  .ml-tab{min-height:40px;padding:0 12px}.ml-icon,.ml-head .btn{min-height:38px}
+  .learn{padding:10px;gap:10px}.learn-card{min-height:0;padding:14px 18px}.learn-card h2{font-size:19px;margin-bottom:6px}
+  .learn-methods{margin-top:8px;padding:7px 12px}.learn-eq{margin-top:10px}
+  .chip{min-height:44px;padding:0 12px}
+  .btn,.opt{min-height:44px}
+}
+
+/* core/paper.css — 仿纸质真题区 */
+.paper-sheet{max-width:920px;margin:16px auto 260px;background:var(--paper);border-radius:6px;box-shadow:0 1px 0 #E6E1D2,0 6px 24px rgba(16,35,63,.06);padding:28px 40px;font-family:var(--serif);color:#1C1C1C}
+.paper-head{text-align:center;border-bottom:1.5px solid #1C1C1C;padding-bottom:10px;margin-bottom:18px}
+.paper-title{font-size:22px;font-weight:700;letter-spacing:2px}
+.paper-sub{font-family:var(--font);font-size:13px;color:#6B6B6B}
+.pq{padding:6px 0 18px;border-bottom:1px dashed #D6D0BE;margin-bottom:18px}
+.pq-head{font-family:var(--font);font-size:14px;margin-bottom:4px}
+.pq-no{font-weight:700;margin-right:4px}
+.pq-src{color:#555}
+.pq-score{margin-left:8px;color:#8A6D1E}
+.pq-stem{font-size:16.5px;line-height:1.9}
+.pq-stem svg,.pp-prompt svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.pp{margin:12px 0 4px;padding:8px 10px;border-radius:10px;border:1.5px solid transparent}
+.pp-prompt{font-size:16.5px;line-height:1.9}
+.pp-label{font-weight:700;margin-right:4px}
+.pp-body{font-family:var(--font)}
+.pp-fill{display:flex;align-items:center;gap:6px;margin:6px 0}
+.blank{display:inline-block;min-width:140px;min-height:40px;line-height:40px;border-bottom:1.6px solid #1C1C1C;padding:0 8px;font-size:18px;font-family:var(--font);cursor:text;white-space:pre}
+.blank.focus{background:#EEF4FF;border-bottom-color:var(--blue);outline:none}
+.blank:focus-visible{outline:2px solid var(--blue)}
+.unit{font-size:16px}
+.pp-expr{display:flex;align-items:center;gap:8px;margin:6px 0}
+.expr-lhs{font-size:18px;font-style:italic}
+.expr-disp{flex:1;min-height:44px;border-bottom:1.6px solid #1C1C1C;font-size:19px;padding:6px 8px;letter-spacing:.5px}
+.expr-disp.empty{color:#999;font-size:14px}
+.expr-pal{display:flex;flex-wrap:wrap;gap:6px}
+.tok{min-width:44px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:17px;cursor:pointer}
+.tok.fn{font-size:13px;color:var(--ink2)}
+.pp-plot-status{font-size:13.5px;font-weight:600;color:var(--blue);background:#EEF4FF;border-radius:8px;padding:6px 10px;margin-top:6px}
+.pp-tip{font-size:13px;color:#666;margin-top:4px}
+.pp-fb{font-family:var(--font);font-size:14px;font-weight:600;margin-top:4px}
+.pp.ok{border-color:#BCE6D2;background:#F3FBF7}.pp.ok .pp-fb{color:#17784F}
+.pp.bad{border-color:#F2BFC8;background:#FFF7F8}.pp.bad .pp-fb{color:var(--err)}
+.pp-explain{display:none;font-family:var(--font);font-size:14.5px;background:#fff;border-radius:8px;padding:8px 12px;margin-top:6px;border:1px solid #E6E1D2}
+.submitted .pp-explain{display:block}
+.pq-actions{display:flex;gap:10px;margin-top:10px;font-family:var(--font)}
+.pq-result{font-family:var(--font);font-weight:700;margin-top:8px}
+.pq-result.ok{color:#17784F}.pq-result.some{color:#9A5A00}
+.ml-keypad{position:fixed;display:grid;width:296px;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#E9EEF5;padding:8px;border-radius:16px;z-index:70;box-shadow:0 4px 18px rgba(16,35,63,.2);overflow:auto;overscroll-behavior:contain}
+.kp-key{min-height:44px;border:0;border-radius:10px;background:#fff;font-size:17px;cursor:pointer}
+.kp-key.primary{background:var(--blue);color:#fff;font-weight:700}
+@media (max-width:900px){.paper-sheet{padding:18px 16px;margin:8px 8px 260px}}
+
+/* E08 scene.css — 实验：观察电容器的充放电现象 */
+
+.learn-card { max-height: calc(100vh - 82px); }
+.learn-viewport { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.learn-bar { flex: 0 0 auto; }
+.learn-step svg.fig, .learn-body svg.fig { background: #F8FBFF; border: 1px solid var(--line); border-radius: var(--rs); padding: 4px 6px; }
+
+/* 做·实验 */
+.bench { max-width: 1360px; margin: 0 auto; padding: 8px 14px 12px; }
+.bench-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.bench-top .spacer { flex: 1; }
+.seg { display: flex; gap: 4px; background: #fff; padding: 3px; border-radius: 999px; border: 1px solid var(--line); }
+.seg .chip, .chip, .btn { min-height: 44px; min-width: 44px; }
+
+.bench-banner { background: #FFF8EC; border: 1px solid #F3D3A1; border-radius: var(--rs); padding: 6px 12px; margin-bottom: 6px; font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bench-banner.ok { background: #EEF9F4; border-color: #BCE6D2; color: #17784F; }
+.bench-banner.err { background: #FFF4F5; border-color: #F2BFC8; color: var(--err); }
+
+.bench-row { display: grid; grid-template-columns: 1fr 346px; gap: 10px; align-items: start; }
+.bench-left { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bench-stage { position: relative; height: 256px; background: #EAF1F8; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); }
+.bench-chart-wrap { background: #fff; border-radius: var(--r); border: 1px solid var(--line); padding: 6px 10px; }
+.bench-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 13px; font-weight: 700; color: var(--ink2); flex-wrap: wrap; }
+.wave-stage { position: relative; height: 150px; background: #FCFDFF; border-radius: 8px; border: 1px solid #E3EAF3; overflow: hidden; }
+.grid-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; font-size: 12.5px; color: var(--ink2); flex-wrap: wrap; }
+.grid-bar b { color: var(--blue); }
+
+.bench-side { background: #fff; border-radius: var(--r); padding: 10px 12px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 468px; }
+.side-k { font-weight: 700; font-size: 13px; color: var(--cyan); margin: 3px 0 1px; }
+.side-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.readout-box { background: #F6F9FD; border: 1px solid var(--line); border-radius: var(--rs); padding: 7px 9px; font-size: 12.5px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+.readout-item b { color: var(--ink); }
+.readout-err { grid-column: span 2; font-weight: 700; }
+.readout-err.good { color: #17784F; }
+.readout-err.bad { color: var(--err); }
+
+.steps { padding-left: 18px; margin: 4px 0 0; font-size: 12.5px; }
+.steps li { margin-bottom: 5px; padding: 3px 6px; border-radius: 8px; border-left: 3px solid transparent; }
+.steps li.ok .st-t { color: #17784F; }
+.steps li.cur { background: #EEF4FF; border-left-color: var(--blue); }
+.steps li.cur .st-t { color: var(--blue); }
+.st-t { font-weight: 700; }
+.st-how { color: var(--ink2); font-size: 12px; }
+
+.free-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.free-tags .tag { cursor: pointer; min-height: 44px; padding: 0 12px; font-size: 13px; }
+
+/* 诊·误差 */
+.diag { max-width: 1180px; margin: 0 auto; padding: 14px; }
+.diag-h { font-size: 19px; margin: 12px 0 6px; }
+.err-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.err-card { background: #fff; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; border: 1.5px solid var(--line); }
+.err-card.done { border-color: #BCE6D2; }
+.err-name { font-weight: 700; }
+.err-note { font-size: 13px; color: var(--ink2); flex: 1; }
+.err-card .btn { align-self: flex-start; }
+
+.cmp-wrap { display: flex; flex-direction: column; gap: 10px; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cmp-table th, .cmp-table td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; }
+.cmp-table th { background: #F3F7FC; }
+.cmp-table tr.hl td { background: #FFF4F5; color: var(--err); font-weight: 700; }
+.cmp-chart { height: 210px; }
+
+@media (max-width: 900px), (orientation: portrait) {
+  .bench-row { grid-template-columns: 1fr; }
+  .bench-side { max-height: none; overflow: visible; }
+}
+
+@media (max-height: 640px) and (orientation: landscape) and (min-width: 901px) {
+  .learn-card { max-height: calc(100vh - 70px); }
+  .bench { padding: 4px 10px 6px; }
+  .bench-top { margin-bottom: 4px; gap: 6px; }
+  .bench-row { grid-template-columns: 1fr 336px; gap: 8px; }
+  .bench-stage { height: calc(100vh - 282px); min-height: 182px; }
+  .bench-banner:not([hidden]) + .bench-row .bench-stage { height: calc(100vh - 322px); min-height: 158px; }
+  .wave-stage { height: 132px; }
+  .bench-side { height: calc(100vh - 108px); max-height: none; padding: 8px 10px; }
+  .bench-banner:not([hidden]) + .bench-row .bench-side { height: calc(100vh - 148px); }
+  .chip, .btn, .seg .chip { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 12.5px; }
+}
+
+.bench.wave-expanded .bench-stage { display: none; }
+.bench.wave-expanded .wave-stage { height: min(54vh, 420px); }
+@media (max-height:640px) and (orientation:landscape) and (min-width:901px) {
+  .bench-left { height: var(--bench-room, 425px); }
+  .bench .bench-left .bench-stage { flex: 1 1 auto; min-height: 128px; height: auto; }
+  .bench-chart-wrap { flex: 0 0 auto; }
+  .bench.wave-expanded .bench-chart-wrap { display: flex; flex-direction: column; height: 100%; }
+  .bench.wave-expanded .wave-stage { flex: 1; height: auto; }
+}
+
+/* Keep navigation visible while a single explanation or demonstration is open. */
+.ml-panel[aria-label="学·原理"] { height: 100%; }
+.learn { height: 100%; grid-template-rows: minmax(0, 1fr); }
+.learn-nav, .learn-main { min-height: 0; }
+.learn-nav { overflow: auto; }
+.learn-dot { flex-shrink: 0; }
+.learn-card { height: 100%; min-height: 0; }
+.learn-viewport { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.learn-bar { flex: 0 0 auto; padding-top: 8px; flex-wrap: wrap; }
+.learn-ref-btn { margin-right: auto; }
+.learn-step { font-size: 17px; }
+@media (max-width:900px),(orientation:portrait) {
+  .learn { grid-template-rows: auto minmax(0, 1fr); }
+}
+
+/* Small screens retain full touch targets. The experiment sidebar scrolls as one region. */
+@media (pointer:coarse),(max-height:640px) {
+  .ml-app button, .ml-modal button, .ml-sum button, .ml-keypad button {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+}
+@media (max-height:640px) and (orientation:landscape) and (min-width:901px) {
+  .bench-top { flex-wrap: wrap; }
+  .bench-row > .bench-stage, .bench-row > .bench-side, .bench-row > .bench-stage-wrap > .ml-gauge {
+    height: var(--bench-room, 400px) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  .bench-row > .bench-side { overflow-y: auto; }
+  .bench-row > .bench-side > * { flex-shrink: 0; }
+  .bench-row > .bench-side > .steps { flex: 0 0 auto; overflow: visible; }
+  .bench-side .st-how, .bench-side .st-why { font-size: 13px; }
+}
+
+</style>
+</head>
+<body>
+<script type="application/json" id="ml-content">{"slug":"elec-lab-e08","title":"实验：观察电容器的充放电现象","sub":"人教版 必修三 第十章 · 含 I-t 面积法与数方格估测电容","chapter":"必修三 第十章 静电场中的能量","methods":["控制变量法","I-t 图像面积法","数方格法","传感器实时采集"],"learn":[{"id":"L1","title":"实验目的与充放电基本电路","html":"<p>用<b>单刀双掷开关 S<\/b> 控制电容器 C 交替接通电源（充电）与电阻（放电），观察极板电压、回路电流及小灯泡亮度的变化规律，并利用 <b>I-t 图像面积<\/b>测定电容。<\/p><svg class=\"fig\" viewBox=\"0 0 560 124\" width=\"560\" role=\"img\" aria-label=\"电容器充放电电路图\"><path d=\"M70 96 V28 H150\" stroke=\"#D9383A\" stroke-width=\"2\" fill=\"none\"/><line x1=\"56\" y1=\"56\" x2=\"84\" y2=\"56\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"62\" y1=\"66\" x2=\"78\" y2=\"66\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"42\" y=\"65\" font-size=\"13\" font-weight=\"700\" fill=\"#D9383A\">E<\/text><circle cx=\"150\" cy=\"28\" r=\"4\" fill=\"#1661FF\"/><text x=\"150\" y=\"18\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#1661FF\">1<\/text><circle cx=\"150\" cy=\"96\" r=\"4\" fill=\"#12A9C4\"/><text x=\"150\" y=\"114\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#12A9C4\">2<\/text><circle cx=\"205\" cy=\"62\" r=\"4\" fill=\"#10233F\"/><line x1=\"205\" y1=\"62\" x2=\"154\" y2=\"31\" stroke=\"#10233F\" stroke-width=\"2.5\"/><text x=\"186\" y=\"38\" font-size=\"12\" font-weight=\"700\">S<\/text><path d=\"M205 62 H242\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"258\" cy=\"62\" r=\"15\" fill=\"#FFF\" stroke=\"#12A9C4\" stroke-width=\"2\"/><text x=\"258\" y=\"67\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#12A9C4\">G<\/text><path d=\"M273 62 H305\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><rect x=\"305\" y=\"51\" width=\"54\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"332\" y=\"66\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R<\/text><path d=\"M359 62 H405 V52 M405 96 V72\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><line x1=\"387\" y1=\"52\" x2=\"423\" y2=\"52\" stroke=\"#1661FF\" stroke-width=\"3\"/><line x1=\"387\" y1=\"72\" x2=\"423\" y2=\"72\" stroke=\"#233044\" stroke-width=\"3\"/><text x=\"434\" y=\"66\" font-size=\"13\" font-weight=\"700\">C<\/text><path d=\"M70 96 H405 M150 96 H205\" stroke=\"#233044\" stroke-width=\"2\" fill=\"none\"/><text x=\"460\" y=\"48\" font-size=\"12.5\" fill=\"#1661FF\" font-weight=\"700\">S 接 1：充电<\/text><text x=\"460\" y=\"76\" font-size=\"12.5\" fill=\"#12A9C4\" font-weight=\"700\">S 接 2：放电<\/text><\/svg>","steps":["<b>开关接 1（充电）<\/b>：电源 E、开关 S、电阻 R、电流表 G 与电容器 C 构成闭合回路，电源向电容器极板输送电荷。","<b>开关接 2（放电）<\/b>：电源被断开，电容器 C 通过电阻 R、电流表 G 构成闭合回路，正负电荷中和释放电能。","<b>并联电压监测<\/b>：电压表（或电压传感器）并联在电容器 C 两端，直接测量极板间电势差 U<sub>C<\/sub>。"]},{"id":"L2","title":"充电过程：电流与电压的指数规律","html":"<p>开关接 1 瞬间，电容器尚未带电（U<sub>C<\/sub> = 0），全部电动势 E 加在电阻 R 两端，充电电流达到最大；随后电流逐渐减小，极板电压逐渐升高。<\/p>","steps":["<b>电压变化<\/b>：随着正电荷不断积累到上极板，U<sub>C<\/sub> 从 0 开始按指数规律增大，最终趋近于电源电动势 E：U<sub>C<\/sub>(t) = E(1 − e<sup>−t/τ<\/sup>)。","<b>电流变化<\/b>：充电电流 I = {{frac|E − U<sub>C<\/sub>|R}} = {{frac|E|R}}e<sup>−t/τ<\/sup>，从最大值 I<sub>0<\/sub> = {{frac|E|R}} 开始逐渐减小，充电结束时 <b>I = 0<\/b>。","<b>能量转化<\/b>：电源输出的电能一部分转化为电容器的<b>电场能<\/b>（{{frac|1|2}}CE²），另一部分在电阻 R 上转化为焦耳热。"]},{"id":"L3","title":"放电过程：电流反向与电荷中和","html":"<p>待电容器充满（U<sub>C<\/sub> = E，I = 0）后，将开关拨向 2，电容器充当临时电源对外放电，<b>放电电流方向与充电电流方向相反<\/b>。<\/p>","steps":["<b>电流表反向偏转<\/b>：充电时电流流入正极板（指针右偏），放电时电流从正极板流出（指针<b>左偏<\/b>），随后逐渐回零。","<b>极板电性不变<\/b>：放电过程中，正极板仍带正电（只是电荷量减少），直至完全中和；U<sub>C<\/sub>(t) = U<sub>0<\/sub>e<sup>−t/τ<\/sup> 指数衰减至 0。","<b>小灯泡现象<\/b>：开关接 1 或接 2 的瞬间，灯泡闪亮一下，随后逐渐熄灭，直观反映电流“先大后小直至为零”。"]},{"id":"L4","title":"I-t 图像面积法与数方格法测电容","html":"<p>由电流定义 I = {{frac|ΔQ|Δt}} 可知，<b>I-t 图像与时间轴所围的面积<\/b>等于对应时间内通过回路的总电荷量 <b>Q<\/b>。<\/p><svg class=\"fig\" viewBox=\"0 0 560 112\" width=\"560\" role=\"img\" aria-label=\"I-t 图像数方格法示意图\"><g stroke=\"#DCE6F2\" stroke-width=\"1\"><line x1=\"60\" y1=\"20\" x2=\"300\" y2=\"20\"/><line x1=\"60\" y1=\"44\" x2=\"300\" y2=\"44\"/><line x1=\"60\" y1=\"68\" x2=\"300\" y2=\"68\"/><line x1=\"108\" y1=\"16\" x2=\"108\" y2=\"92\"/><line x1=\"156\" y1=\"16\" x2=\"156\" y2=\"92\"/><line x1=\"204\" y1=\"16\" x2=\"204\" y2=\"92\"/><line x1=\"252\" y1=\"16\" x2=\"252\" y2=\"92\"/><\/g><path d=\"M60 22 Q115 68 295 90\" stroke=\"#1661FF\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M60 22 Q115 68 295 90 L295 92 L60 92 Z\" fill=\"rgba(22,97,255,0.14)\"/><line x1=\"60\" y1=\"14\" x2=\"60\" y2=\"92\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"60\" y1=\"92\" x2=\"308\" y2=\"92\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"46\" y=\"22\" font-size=\"12\" font-weight=\"700\">I<\/text><text x=\"308\" y=\"106\" font-size=\"12\" font-weight=\"700\">t<\/text><text x=\"330\" y=\"38\" font-size=\"12.5\" fill=\"#10233F\" font-weight=\"600\">数方格法则：大于半格算 1 格<\/text><text x=\"330\" y=\"62\" font-size=\"12.5\" fill=\"#10233F\" font-weight=\"600\">小于半格舍弃，Q = N × Δq<\/text><text x=\"330\" y=\"86\" font-size=\"13\" fill=\"#1661FF\" font-weight=\"700\">电容 C = Q / U<\/text><\/svg>","steps":["<b>计算单格电荷量 Δq<\/b>：若纵轴每格代表 ΔI（如 1 mA = 10⁻³ A），横轴每格代表 Δt（如 0.5 s），则 1 小方格面积代表电荷量 <b>Δq = ΔI · Δt<\/b>。","<b>数方格规则<\/b>：统计曲线下方覆盖的方格数 N，遵循<b>“大于或等于半格算 1 格，小于半格舍弃”<\/b>的原则。","<b>求电容<\/b>：总电荷量 Q = N · Δq，结合电容器充满电后的电压 U（通常等于电动势 E），由 <b>C = {{frac|Q|U}}<\/b> 求出电容。"]},{"id":"L5","title":"时间常数 τ = RC 的影响因素","html":"<p>充放电快慢由回路总电阻 R 与电容 C 的乘积决定，称为电路的<b>时间常数 τ = RC<\/b>（单位：秒 s）。<\/p>","steps":["<b>物理意义<\/b>：经过时间 t = τ，充电电压达到 0.632E，放电电压衰减至 0.368U<sub>0<\/sub>；通常经过 <b>5τ<\/b> 后充放电基本完成。","<b>改变 R 或 C<\/b>：增大 R 或增大 C，时间常数 τ 变大，充放电过程变慢，曲线衰减更平缓。","<b>易错辨析<\/b>：改变串联电阻 R 会改变峰值电流 I<sub>0<\/sub> = {{frac|E|R}} 与充放电快慢，但<b>不会改变<\/b>最终充满电后的总电荷量 <b>Q = CE<\/b>。"]}],"equipment":[{"id":"cap","name":"电解电容器 C","html":"实验台提供 <b>1000 μF<\/b>、<b>2200 μF<\/b>、<b>4700 μF<\/b> 三档。电解电容器<b>区分正负极<\/b>（长脚正、短脚负），接入直流电路时正极必须接高电势端。"},{"id":"batt","name":"直流稳压电源 E","html":"提供 <b>3.0 V<\/b>、<b>6.0 V<\/b>、<b>9.0 V<\/b> 三档可调，决定电容器充满电后的最大电荷量 Q = CE 与峰值电流 I<sub>0<\/sub> = E/R。"},{"id":"res","name":"保护/放电电阻 R","html":"提供 <b>500 Ω<\/b>、<b>1000 Ω<\/b>、<b>2000 Ω<\/b> 三档。串联电阻既能限制峰值电流保护电表，又决定时间常数 τ = RC。"},{"id":"spdt","name":"单刀双掷开关 S","html":"三态切换：<b>接 1<\/b>（充电回路）、<b>断开<\/b>（保持电荷）、<b>接 2<\/b>（放电回路）。"},{"id":"galvo","name":"双偏电流表 G 与小灯泡","html":"零刻度居中的灵敏电流表，充电向右偏、放电向左偏；按住表盘可呼出 <b>3× 放大镜<\/b>精确读数。小灯泡亮度随 |I| 实时变化。"},{"id":"sensor","name":"波形采集与数方格工具","html":"实时绘制 I-t 与 U<sub>C<\/sub>-t 波形，支持点击网格或一键按“过半算 1、不足舍弃”统计方格数并算出电容 C。"}],"procedure":[{"id":"P1","title":"确认电容极性与电源正负极","how":"检查电解电容器正极连接电源正极侧，确保极性无误。","why":"电解电容器正负极接反会导致内部氧化膜击穿、漏电流剧增甚至损坏元件。","errorId":"E2"},{"id":"P2","title":"选择合适保护/放电电阻 R","how":"根据电源电动势与电流表量程选择合适电阻（如 E = 6 V 时选 R ≥ 500 Ω）。","why":"若 R 过小，接通瞬间峰值电流 I₀ = E/R 过大，会超出电流传感器或电流表量程。","errorId":"E3"},{"id":"P3","title":"开关接 1 充电至 I = 0","how":"将开关 S 拨向 1，观察电流表从峰值回落到 0、电压表示数稳定在 E。","why":"若充电未完成（I ≠ 0）就切换放电，释放的总电荷量 Q 小于 CE，导致测得电容偏小。","errorId":"E1"},{"id":"P4","title":"开关接 2 观察反向放电","how":"将开关 S 拨向 2，观察电流表反向偏转、小灯泡由亮变暗直至熄灭。","why":"放电电流由电容器正极板流出，与充电电流方向相反。","errorId":"E5"},{"id":"P5","title":"用数方格法统计 I-t 面积求 C","how":"对 I-t 曲线下方网格按“大于半格算 1、小于半格舍弃”计数 N，计算 Q = N·Δq 与 C = Q/U。","why":"必须乘以每小格代表的电荷量单位 Δq = ΔI·Δt，忽略单位或计数法则会导致电容计算错误。","errorId":"E4"},{"id":"P6","title":"改变 R、C 探究 τ = RC 规律","how":"更换不同电阻 R 或电容 C 后重复充放电，比较时间常数 τ = RC 与曲线平缓程度。","why":"R、C 增大使充放电变慢，但最终充电电荷量 Q = CE 仅与 C 和 E 有关。"}],"errors":[{"id":"E1","name":"充电未充满（I ≠ 0）就切换放电","noteId":"P3","trigger":"E = 6.0 V，R = 1000 Ω，C = 2200 μF，仅充至 U₀ = 0.65E（I ≠ 0）即拨向 2 放电","config":{"E":6.0,"R":1000,"C":0.0022,"chargeStopFrac":0.65},"observe":"观察充电未满就放电时，放电 I-t 曲线围成面积 Q 与计算电容 C 的变化。","consequence":"放电初始电压仅 3.90 V（未达 6.00 V），释放电荷量只有 <b>8.58 mC<\/b>（真值 13.20 mC）。若仍按 C = Q/E 计算，测得电容偏小 <b>−35%<\/b>！","ask":{"stem":"充电尚未结束（电流表示数尚未归零）就将开关拨向 2 放电，会导致什么结果？","options":["放电峰值电流偏大","电容实际值变小","释放总电荷量偏小，按 Q/E 计算出的电容偏小","时间常数 τ 变大"],"answer":2,"quizId":"E08:try:E1"},"why":"充电未完成时电容器两端电压 U₀ < E，储存电荷量 Q = CU₀ < CE。若用放出的电荷量除以电源电动势 E，必然得出偏小的电容值。"},{"id":"E2","name":"电解电容器正负极接反","noteId":"P1","trigger":"将有极性电解电容器的正极接在电源负极一侧（极性反接）","config":{"E":6.0,"R":1000,"C":0.0022,"reversedCap":true},"observe":"观察电容器极性接反后，回路稳定电流与电容器电压能否正常维持。","consequence":"反接导致氧化膜绝缘失效并产生异常漏电流，回路电流无法归零（持续存在漏电电流），电容器发热损坏且无法正常储能！","ask":{"stem":"实验中接入电解电容器时，下列做法正确的是？","options":["长脚（正极）必须接电源正极一侧","电解电容器无正负极之分，可随意接入","只要电压不超过 100 V 就不会损坏","反接只会使充电电流反向，不影响测量"],"answer":0,"quizId":"E08:try:E2"},"why":"电解电容器内部依靠单向氧化膜绝缘，正负极接反会破坏氧化膜导致剧烈漏电、发热甚至鼓包爆裂。"},{"id":"E3","name":"放电电阻 R 过小导致电流超量程","noteId":"P2","trigger":"E = 6.0 V 时误选过小电阻 R = 100 Ω（电流传感器量程 15 mA）","config":{"E":6.0,"R":100,"C":0.0022,"maxI_mA":15},"observe":"观察开关接通瞬间峰值电流 I₀ = E/R 与电流传感器量程上限的对比。","consequence":"接通瞬间峰值电流高达 <b>60.0 mA<\/b>，是 15 mA 量程的 <b>4 倍<\/b>！传感器曲线顶部被削平截断，导致 I-t 面积积分丢失，测得 Q 与 C 严重偏小！","ask":{"stem":"若电阻 R 过小导致峰值电流超过电流传感器量程（图像顶部被截平），对数方格求电容的影响是？","options":["截断不影响面积计算","测得 Q 偏大，C 偏大","时间常数 τ 变大","截断部分面积丢失，测得 Q 偏小，C 偏小"],"answer":3,"quizId":"E08:try:E3"},"why":"传感器超量程后输出饱和被截断，丢失了峰值区域的 I-t 面积，使积分得到的电荷量 Q 偏小。"},{"id":"E4","name":"数方格漏乘单位或计数法则错误","noteId":"P5","trigger":"未遵循“大于半格算 1、小于半格舍弃”，或漏乘单格电荷量 Δq = ΔI·Δt","config":{"E":6.0,"R":1000,"C":0.0022,"badGrid":true},"observe":"对比规范数方格法与“只算整格/错算单格电量”的估算结果差异。","consequence":"若仅数完全包含在曲线内的整格（舍弃所有半格），会漏掉大量边缘面积，导致估算电荷量偏小约 <b>20%~30%<\/b>；若忘记乘以 Δq，数量级将完全错误！","ask":{"stem":"用“数方格法”根据 I-t 图像求电容器电荷量时，正确的处理方式是？","options":["只数曲线下方完整的方格，不满一格的全部舍去","大于或等于半格算 1 格，小于半格舍弃，再乘每格电荷量 ΔI·Δt","把所有接触到曲线的方格都算作 1 格","直接把格子数 N 当作电荷量 Q（单位 C）"],"answer":1,"quizId":"E08:try:E4"},"why":"“过半算 1、不足舍弃”可在统计上使多算与少算的部分相互抵消；且必须乘以横纵坐标分度值的乘积 Δq = ΔI·Δt 才能得到真实电荷量。"},{"id":"E5","name":"误认为充放电电流方向相同","noteId":"P4","trigger":"认为充电和放电时通过电阻 R（或电流表 G）的电流方向一致","config":{"E":6.0,"R":1000,"C":0.0022,"sameDirMyth":true},"observe":"对比充电（接 1）与放电（接 2）时 I-t 曲线的正负号与电流表指针偏转方向。","consequence":"实测曲线清晰显示：充电电流为<b>正（+6.0 mA → 0）<\/b>，放电电流为<b>负（−6.0 mA → 0）<\/b>，双偏电流表指针向相反方向偏转！","ask":{"stem":"关于电容器充电和放电过程中流过定值电阻 R（或电流表）的电流方向，说法正确的是？","options":["充电和放电电流方向相同","只有放电时有电流，充电时无电流","充电和放电电流方向相反","电流方向随电荷量减少而中途反向"],"answer":2,"quizId":"E08:try:E5"},"why":"充电时正电荷经电阻流入电容器正极板；放电时正电荷从正极板经电阻流出，因此两次通过电阻的电流方向相反。"}],"reverse":[{"id":"R1","stem":"某同学用 E = 6.0 V 电源给 C = 2200 μF 电容器充电后放电，利用放电 I-t 图像面积求得释放电荷量只有 8.58 mC（按 C = Q/E 算出电容仅 1430 μF，明显偏小），最可能的操作失误是？","options":["放电电阻 R 选得太大","电源内阻太大","充电尚未完成（电流表未归零）就拨向放电","电流表内阻太小"],"answer":[2],"replay":"E1","quizId":"E08:reverse:R1","why":"充满电应释放 Q = CE = 13.20 mC，实测仅 8.58 mC，说明充电未达稳态（U₀ ≈ 3.9 V < 6.0 V）就提前切换了放电。"},{"id":"R2","stem":"实验中计算机记录的放电 I-t 图像在起始一段呈现“水平平顶”（恒定在 15 mA），随后才开始指数下降，由此算出的电容偏小，原因是？","options":["电容器被击穿","采样频率太高","电压表分流过大","放电电阻 R 过小，峰值电流超过电流传感器 15 mA 量程导致削波截断"],"answer":[3],"replay":"E3","quizId":"E08:reverse:R2","why":"电路真实峰值电流 I₀ = E/R 超过了传感器量程上限 15 mA，超出部分无法记录形成平顶，造成面积积分丢失。"},{"id":"R3","stem":"同一份放电 I-t 图像中，甲同学按“过半算 1、不足舍弃”数出 44 格（每格 0.30 mC），乙同学只数完全在曲线下的整格得到 33 格，结果乙测得的电容偏小约 25%，原因是？","options":["乙同学漏掉了半格及以上的边缘方格，未遵循数方格平均法则","甲同学多算了时间常数","坐标纸刻度印错了","电容器放电不完全"],"answer":[0],"replay":"E4","quizId":"E08:reverse:R3","why":"只数整格会系统性丢弃所有跨越曲线的半格面积，必须遵循“大于半格算 1 格、小于半格舍弃”的规则。"}],"summary":{"principle":"单刀双掷开关接 1 充电（U<sub>C<\/sub> 升至 E，I 从 E/R 减至 0）；接 2 放电（U<sub>C<\/sub> 降至 0，I 反向减至 0）。利用 <b>I-t 图像面积<\/b>得电荷量 Q = ∫I dt，由 <b>C = {{frac|Q|U}}<\/b> 求电容。","steps":["按电路图连接器材，确认电解电容器正负极与电源对应","选定合适电阻 R，将开关 S 接 1 充电至电流表示数为 0、电压稳定在 E","将开关 S 接 2 放电，观察双偏电流表反向偏转与小灯泡由亮变暗","对 I-t 曲线使用数方格法（过半算 1、不足舍弃）求 Q = N·Δq，算出 C = Q/U"],"notes":[{"do":"电解电容正极接高电势端","why":"极性接反会破坏氧化膜，导致漏电发热甚至损坏"},{"do":"充电至 I = 0 再切换放电","why":"未充满就放电会使测得 Q < CE，算出的电容偏小"},{"do":"选合适电阻防电流超量程","why":"R 过小使 I₀ = E/R 超传感器量程，图像削顶导致面积偏小"},{"do":"数方格过半算 1 并乘 Δq","why":"避免系统性漏算边缘面积，且 Δq = ΔI·Δt 决定最终量纲"}],"errors":["未充满（I ≠ 0）就放电 → 释放电荷量偏小，测得电容偏小","电阻 R 过小 → 电流超传感器量程削顶，积分面积偏小","只数整格或漏乘 Δq → 电容计算结果偏差","混淆充放电电流方向 → 充电流入正极板，放电流出正极板，方向相反"],"conclusions":["充放电电流方向相反，且均随时间按指数规律衰减至 0","时间常数 τ = RC 决定充放电快慢，但不改变最终储能电荷量 Q = CE","U-Q 图像为过原点直线，斜率 k = {{frac|1|C}}（或 Q-U 图像斜率等于电容 C）"]}}</script>
+<script type="application/json" id="ml-questions">[{"id":"Q1","source":"2024·甘肃高考 第 7 题","verified":true,"score":6,"stem":"一平行板电容器充放电电路如图所示。开关 S 接 1，电源 E 给电容器 C 充电；开关 S 接 2，电容器 C 对电阻 R 放电。下列说法正确的是（　　）<svg class=\"fig\" viewBox=\"0 0 460 120\" width=\"460\" role=\"img\" aria-label=\"2024甘肃高考充放电电路图\"><path d=\"M65 54 V28 H145\" stroke=\"#233044\" stroke-width=\"2\" fill=\"none\"/><path d=\"M65 64 V92\" stroke=\"#D9383A\" stroke-width=\"2\" fill=\"none\"/><line x1=\"57\" y1=\"54\" x2=\"73\" y2=\"54\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"51\" y1=\"64\" x2=\"79\" y2=\"64\" stroke=\"#10233F\" stroke-width=\"2.6\"/><text x=\"38\" y=\"63\" font-size=\"13\" font-weight=\"700\" fill=\"#D9383A\">E<\/text><circle cx=\"145\" cy=\"28\" r=\"4\" fill=\"#1661FF\"/><text x=\"145\" y=\"18\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">1<\/text><circle cx=\"145\" cy=\"92\" r=\"4\" fill=\"#12A9C4\"/><text x=\"145\" y=\"110\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">2<\/text><circle cx=\"195\" cy=\"60\" r=\"4\" fill=\"#10233F\"/><line x1=\"195\" y1=\"60\" x2=\"149\" y2=\"31\" stroke=\"#10233F\" stroke-width=\"2.4\"/><text x=\"176\" y=\"38\" font-size=\"12\" font-weight=\"700\">S<\/text><path d=\"M195 60 H238\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"238\" cy=\"60\" r=\"3.5\" fill=\"#10233F\"/><text x=\"238\" y=\"48\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">M<\/text><rect x=\"246\" y=\"49\" width=\"58\" height=\"22\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"275\" y=\"64\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">R<\/text><circle cx=\"312\" cy=\"60\" r=\"3.5\" fill=\"#10233F\"/><text x=\"312\" y=\"48\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">N<\/text><path d=\"M312 60 H375 V50 M375 92 V70\" stroke=\"#10233F\" stroke-width=\"2\" fill=\"none\"/><line x1=\"356\" y1=\"50\" x2=\"394\" y2=\"50\" stroke=\"#10233F\" stroke-width=\"3\"/><line x1=\"356\" y1=\"70\" x2=\"394\" y2=\"70\" stroke=\"#10233F\" stroke-width=\"3\"/><text x=\"406\" y=\"64\" font-size=\"13\" font-weight=\"700\">C<\/text><path d=\"M65 92 H375\" stroke=\"#233044\" stroke-width=\"2\" fill=\"none\"/><\/svg>","parts":[{"label":"(1)","type":"choice","quizId":"E08:paper:Q1:(1)","prompt":"请选择正确选项：","options":["A. 充电过程中，电容器两极板间电势差增加，充电电流增加","B. 充电过程中，电容器的上极板带正电荷，流过电阻 R 的电流由 M 点流向 N 点","C. 放电过程中，电容器两极板间电势差减小，放电电流减小","D. 放电过程中，电容器的上极板带负电荷，流过电阻 R 的电流由 N 点流向 M 点"],"answer":2,"replay":"E5","explain":"充电过程中电荷量增加、电势差增加，但电源与电容电压差减小，故充电电流逐渐减小（A 错）；图中电源 E 正极（长线）在下方，充电时电流从电源正极流出经下极板、N → R → M → S(1) 回到负极，电容器上极板带负电、流过 R 的电流由 N 流向 M（B 错）；放电过程中电荷量减小，两极板间电势差减小，放电电流减小（C 正确）；放电时电流由带正电的下极板经 S(2) → M → R → N 流向上极板，流过 R 的电流由 M 流向 N（D 错）。"}]},{"id":"Q2","source":"2024·重庆高考 第 12 题","verified":true,"score":10,"stem":"探究电容器充放电规律，实验装置如图甲所示，有电源 E，定值电阻 R₀，电容器 C，单刀双掷开关 S。<svg class=\"fig\" viewBox=\"0 0 540 128\" width=\"540\" role=\"img\" aria-label=\"2024重庆高考充放电电路及U-I与U-t图\"><text x=\"92\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图甲<\/text><path d=\"M28 96 V30 H64\" stroke=\"#D9383A\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"18\" y1=\"56\" x2=\"38\" y2=\"56\" stroke=\"#10233F\" stroke-width=\"2.4\"/><line x1=\"22\" y1=\"64\" x2=\"34\" y2=\"64\" stroke=\"#10233F\" stroke-width=\"1.5\"/><circle cx=\"64\" cy=\"30\" r=\"3\" fill=\"#1661FF\"/><circle cx=\"64\" cy=\"96\" r=\"3\" fill=\"#12A9C4\"/><circle cx=\"92\" cy=\"62\" r=\"3\" fill=\"#10233F\"/><line x1=\"92\" y1=\"62\" x2=\"66\" y2=\"33\" stroke=\"#10233F\" stroke-width=\"2\"/><rect x=\"102\" y=\"53\" width=\"24\" height=\"18\" fill=\"#EEF4FF\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><text x=\"114\" y=\"66\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">①<\/text><path d=\"M126 62 H144 V54 M144 96 V70\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"132\" y1=\"54\" x2=\"156\" y2=\"54\" stroke=\"#10233F\" stroke-width=\"2.5\"/><line x1=\"132\" y1=\"70\" x2=\"156\" y2=\"70\" stroke=\"#10233F\" stroke-width=\"2.5\"/><path d=\"M144 40 H174 V86 H144\" stroke=\"#C7374B\" stroke-width=\"1.5\" fill=\"none\"/><rect x=\"162\" y=\"54\" width=\"24\" height=\"18\" fill=\"#FFF4F5\" stroke=\"#C7374B\" stroke-width=\"1.5\"/><text x=\"174\" y=\"67\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">②<\/text><path d=\"M28 96 H144\" stroke=\"#233044\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"285\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图乙 (U-I)<\/text><line x1=\"224\" y1=\"100\" x2=\"344\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"224\" y1=\"24\" x2=\"224\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"224\" y1=\"100\" x2=\"328\" y2=\"32\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><line x1=\"224\" y1=\"53\" x2=\"296\" y2=\"53\" stroke=\"#C7374B\" stroke-dasharray=\"3 3\"/><line x1=\"296\" y1=\"53\" x2=\"296\" y2=\"100\" stroke=\"#C7374B\" stroke-dasharray=\"3 3\"/><text x=\"218\" y=\"57\" font-size=\"10\" text-anchor=\"end\">8<\/text><text x=\"296\" y=\"113\" font-size=\"10\" text-anchor=\"middle\">40<\/text><text x=\"344\" y=\"113\" font-size=\"10\" text-anchor=\"end\">I/mA<\/text><text x=\"218\" y=\"32\" font-size=\"10\" text-anchor=\"end\">U/V<\/text><text x=\"460\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图丙 (U-t)<\/text><line x1=\"395\" y1=\"100\" x2=\"522\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"395\" y1=\"24\" x2=\"395\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.5\"/><path d=\"M395 28 Q430 68 516 94\" stroke=\"#12A9C4\" stroke-width=\"2.2\" fill=\"none\"/><line x1=\"395\" y1=\"53\" x2=\"433\" y2=\"53\" stroke=\"#C7374B\" stroke-dasharray=\"3 3\"/><line x1=\"433\" y1=\"53\" x2=\"433\" y2=\"100\" stroke=\"#C7374B\" stroke-dasharray=\"3 3\"/><text x=\"390\" y=\"57\" font-size=\"10\" text-anchor=\"end\">8<\/text><text x=\"433\" y=\"113\" font-size=\"10\" text-anchor=\"middle\">0.2<\/text><text x=\"522\" y=\"113\" font-size=\"10\" text-anchor=\"end\">t/s<\/text><text x=\"390\" y=\"32\" font-size=\"10\" text-anchor=\"end\">U/V<\/text><\/svg>","parts":[{"label":"(1)","type":"text-choice","quizId":"E08:paper:Q2:(1)","prompt":"为测量电容器充放电过程电压 U 和电流 I 变化，位置②应该接入测（　）的仪器","options":["电压","电流"],"answer":0,"explain":"位置②并联在电容器 C 两端，应接入测电压的仪器（电压传感器/电压表）；位置①串联在干路中，测电流。"},{"label":"(2)","type":"numeric","quizId":"E08:paper:Q2:(2)","prompt":"接通开关使电容器充电，当电压表示数最大时，电流表示数为","unit":"A","answer":0,"tol":0.001,"show":"0","explain":"电压表示数最大时说明电容器已充满，充电结束，回路中电流为 0。"},{"label":"(3)","type":"text-choice","quizId":"E08:paper:Q2:(3)","prompt":"根据图乙中 U 与 I 的关系，该过程为","options":["充电","放电"],"answer":1,"explain":"图乙为过原点的倾斜直线，电压 U 与电流 I 成正比（U = I R₀），即电流随电压减小而减小，对应放电过程。"},{"label":"(3)续","type":"numeric","quizId":"E08:paper:Q2:(3)续","prompt":"由图乙、图丙可知，t = 0.2 s 时电阻 R₀ 消耗的功率为","unit":"W","answer":0.32,"tol":0.01,"sig":2,"show":"0.32","explain":"由图丙知 t = 0.2 s 时 U = 8 V；由图乙知此时 I = 40 mA = 0.04 A，故功率 P = UI = 8 × 0.04 = 0.32 W。"}]},{"id":"Q3","source":"2024·海南高考 第 16 题","verified":true,"score":10,"stem":"用如图（a）所示电路观察电容器充放电现象，器材有电源 E、电容器 C、电压表、电流表、电流传感器、定值电阻 R、单刀双掷开关 S₁、开关 S₂。<svg class=\"fig\" viewBox=\"0 0 520 124\" width=\"520\" role=\"img\" aria-label=\"2024海南高考充放电电路及面积比I-t图\"><text x=\"120\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图 (a)<\/text><path d=\"M42 56 V30 H96\" stroke=\"#233044\" stroke-width=\"1.8\" fill=\"none\"/><path d=\"M42 64 V96\" stroke=\"#D9383A\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"36\" y1=\"56\" x2=\"48\" y2=\"56\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"30\" y1=\"64\" x2=\"54\" y2=\"64\" stroke=\"#10233F\" stroke-width=\"2.5\"/><text x=\"20\" y=\"64\" font-size=\"11\" font-weight=\"700\" fill=\"#D9383A\">E<\/text><circle cx=\"96\" cy=\"30\" r=\"3.5\" fill=\"#1661FF\"/><text x=\"96\" y=\"20\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">1<\/text><circle cx=\"96\" cy=\"96\" r=\"3.5\" fill=\"#12A9C4\"/><text x=\"96\" y=\"112\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">2<\/text><circle cx=\"136\" cy=\"62\" r=\"3.5\" fill=\"#10233F\"/><line x1=\"136\" y1=\"62\" x2=\"99\" y2=\"32\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"122\" y=\"40\" font-size=\"11\" font-weight=\"700\">S₁<\/text><rect x=\"154\" y=\"52\" width=\"46\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"177\" y=\"66\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R<\/text><text x=\"150\" y=\"47\" font-size=\"11\" font-weight=\"700\">a<\/text><text x=\"204\" y=\"47\" font-size=\"11\" font-weight=\"700\">b<\/text><path d=\"M136 62 H154 M200 62 H234 V52 M234 96 V70\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"218\" y1=\"52\" x2=\"250\" y2=\"52\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"218\" y1=\"70\" x2=\"250\" y2=\"70\" stroke=\"#10233F\" stroke-width=\"2.6\"/><text x=\"258\" y=\"66\" font-size=\"12\" font-weight=\"700\">C<\/text><path d=\"M42 96 H234\" stroke=\"#233044\" stroke-width=\"1.8\" fill=\"none\"/><text x=\"390\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图 (b)<\/text><line x1=\"305\" y1=\"100\" x2=\"490\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"305\" y1=\"22\" x2=\"305\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.6\"/><path d=\"M305 26 Q350 70 480 96 L480 100 L305 100 Z\" fill=\"rgba(22,97,255,0.14)\"/><path d=\"M372 68 Q415 88 480 96 L480 100 L372 100 Z\" fill=\"rgba(18,169,196,0.22)\"/><path d=\"M305 26 Q350 70 480 96\" stroke=\"#1661FF\" stroke-width=\"2.2\" fill=\"none\"/><line x1=\"372\" y1=\"68\" x2=\"372\" y2=\"100\" stroke=\"#C7374B\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><text x=\"340\" y=\"88\" font-size=\"12\" font-weight=\"700\" fill=\"#1661FF\">M<\/text><text x=\"418\" y=\"92\" font-size=\"12\" font-weight=\"700\" fill=\"#12A9C4\">N<\/text><text x=\"372\" y=\"114\" font-size=\"10.5\" text-anchor=\"middle\">2 s<\/text><text x=\"300\" y=\"71\" font-size=\"10\" text-anchor=\"end\">1.10<\/text><text x=\"490\" y=\"114\" font-size=\"10.5\" text-anchor=\"end\">t/s<\/text><text x=\"300\" y=\"30\" font-size=\"10\" text-anchor=\"end\">I/mA<\/text><\/svg>","parts":[{"label":"(1)","type":"choice","quizId":"E08:paper:Q3:(1)","prompt":"闭合开关 S₂，将 S₁ 接 1，电压表示数增大最后稳定在 12.3 V。在此过程中，电流表的示数","options":["A. 一直稳定在某一数值","B. 先增大，后逐渐减小为零","C. 先增大，后稳定在某一非零数值"],"answer":1,"explain":"开关 S₁ 接 1 瞬间，电流由 0 迅速达到最大峰值，随后随电容电压升高，充电电流逐渐减小至 0（B 正确）。"},{"label":"(2)","type":"text-choice","quizId":"E08:paper:Q3:(2)","prompt":"断开后将 S₁ 接 2 放电，此时通过定值电阻 R 的电流方向为","options":["a→b","b→a"],"answer":0,"explain":"图中电源 E 正极（长线）在下方，S₁ 接 1 充电时电容器下极板带正电；S₁ 接 2 放电时电流从下极板流出，经 S₁(2) → a → R → b 流向上极板，故通过定值电阻 R 的电流方向为 a→b。"},{"label":"(2)续","type":"numeric","quizId":"E08:paper:Q3:(2)续","prompt":"由图（b）知 t = 2 s 时 I = 1.10 mA，区域 M 与 N 面积比为 8:7，则定值电阻 R =（保留 2 位有效数字）","unit":"kΩ","answer":5.2,"tol":0.2,"sig":2,"show":"5.2","explain":"t = 2 s 时电容电压 U₂ = IR。前 2 s 放出电荷量 Q<sub>M<\/sub> = C(12.3 − IR)，2 s 后放出 Q<sub>N<\/sub> = C·IR。由 {{frac|Q<sub>M<\/sub>|Q<sub>N<\/sub>}} = {{frac|12.3 − IR|IR}} = {{frac|8|7}}，解得 IR = 5.74 V，代入 I = 1.10×10⁻³ A 得 R ≈ 5.2 kΩ。"}]},{"id":"Q4","source":"2024·广西高考 第 12 题","verified":true,"score":12,"stem":"某同学设计了图甲所示电路，器材有电容器 C，电源 E（电动势 6 V，内阻不计），电阻 R₁ = 400.0 Ω，R₂ = 200.0 Ω，电流传感器，开关 S₁、S₂。<svg class=\"fig\" viewBox=\"0 0 540 120\" width=\"540\" role=\"img\" aria-label=\"2024广西高考充放电电路及I-t图\"><text x=\"110\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图甲<\/text><path d=\"M30 96 V30 H80\" stroke=\"#D9383A\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"18\" y1=\"56\" x2=\"42\" y2=\"56\" stroke=\"#10233F\" stroke-width=\"2.5\"/><line x1=\"24\" y1=\"64\" x2=\"36\" y2=\"64\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"12\" y=\"64\" font-size=\"11\" font-weight=\"700\">E<\/text><rect x=\"80\" y=\"21\" width=\"42\" height=\"18\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"101\" y=\"34\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R₁<\/text><path d=\"M122 30 H148 V96 M30 96 H196 V30 H148\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><rect x=\"134\" y=\"52\" width=\"28\" height=\"20\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"148\" y=\"66\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R₂<\/text><line x1=\"180\" y1=\"54\" x2=\"212\" y2=\"54\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"180\" y1=\"68\" x2=\"212\" y2=\"68\" stroke=\"#10233F\" stroke-width=\"2.6\"/><text x=\"218\" y=\"65\" font-size=\"11\" font-weight=\"700\">C<\/text><text x=\"62\" y=\"24\" font-size=\"10.5\" fill=\"#1661FF\">S₁<\/text><text x=\"148\" y=\"90\" font-size=\"10.5\" fill=\"#12A9C4\">S₂<\/text><text x=\"315\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图乙（充电）<\/text><line x1=\"255\" y1=\"96\" x2=\"372\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"255\" y1=\"24\" x2=\"255\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.5\"/><path d=\"M255 28 Q290 70 366 93\" stroke=\"#1661FF\" stroke-width=\"2.2\" fill=\"none\"/><text x=\"250\" y=\"34\" font-size=\"10\" text-anchor=\"end\">15.0<\/text><text x=\"372\" y=\"110\" font-size=\"10\" text-anchor=\"end\">t/s<\/text><text x=\"458\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图丙（放电）<\/text><line x1=\"398\" y1=\"96\" x2=\"518\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"398\" y1=\"24\" x2=\"398\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.5\"/><path d=\"M445 66.75 Q473.5 82.5 512 93 L512 96 L445 96 Z\" fill=\"rgba(18,169,196,0.22)\"/><path d=\"M398 30 Q435 72 512 93\" stroke=\"#12A9C4\" stroke-width=\"2.2\" fill=\"none\"/><line x1=\"445\" y1=\"66.75\" x2=\"445\" y2=\"96\" stroke=\"#C7374B\" stroke-dasharray=\"3 3\"/><text x=\"445\" y=\"110\" font-size=\"10\" text-anchor=\"middle\">1 s<\/text><\/svg>","parts":[{"label":"(1)","type":"numeric","quizId":"E08:paper:Q4:(1)","prompt":"电流传感器采样频率为 5000 Hz，则其采样周期为","unit":"s","answer":0.0002,"tol":1e-05,"show":"2×10⁻⁴（或 0.0002）","explain":"采样周期 T = {{frac|1|f}} = {{frac|1|5000}} = 2×10⁻⁴ s。"},{"label":"(2)","type":"numeric","quizId":"E08:paper:Q4:(2)","prompt":"闭合 S₁ 开始充电瞬间，流经电阻 R₁ 的电流为（保留 3 位有效数字）","unit":"mA","answer":15.0,"tol":0.2,"sig":3,"show":"15.0","explain":"闭合瞬间电容电压为 0，I₀ = {{frac|E|R₁}} = {{frac|6|400.0}} = 0.0150 A = 15.0 mA。"},{"label":"(3)","type":"numeric","quizId":"E08:paper:Q4:(3)","prompt":"保持 S₁ 闭合，再闭合 S₂ 放电直至稳定，结束后电容器两极板间电压为","unit":"V","answer":2,"tol":0.1,"show":"2","explain":"稳定后电容与 R₂ 并联，U<sub>C<\/sub>′ = {{frac|R₂|R₁ + R₂}} E = {{frac|200|600}} × 6 = 2 V。"},{"label":"(4)a","type":"numeric","quizId":"E08:paper:Q4:(4)a","prompt":"图丙放电过程总释放电荷量为 0.0188 C，则电容器的电容 C 为","unit":"μF","answer":4700,"tol":100,"show":"4700（即 4.7×10³）","explain":"总释放电荷量 ΔQ = C(6 − 2) = 0.0188 C，解得 C = 4.7×10⁻³ F = 4700 μF。"},{"label":"(4)b","type":"numeric","quizId":"E08:paper:Q4:(4)b","prompt":"图丙中 t = 1 s 之后（直线 t = 1 s 右侧）I-t 曲线与横轴所围面积对应释放的电荷量为 0.0038 C，则 t = 1 s 时电容器电压为（保留 2 位有效数字）","unit":"V","answer":2.8,"tol":0.1,"sig":2,"show":"2.8","explain":"t = 1 s 之后释放的电荷量 ΔQ′ = 0.0038 C，稳定后电容电压为 2 V，故 t = 1 s 时电容器电压与终态电压的差值 ΔU = {{frac|ΔQ′|C}} = {{frac|0.0038|0.0047}} ≈ 0.81 V，因此 U<sub>C<\/sub>″ = 2 + 0.81 ≈ 2.8 V。"}]},{"id":"Q5","source":"2025·泰州一模（U-Q 作图题）","verified":true,"score":12,"stem":"某同学设计了图甲所示分压充放电电路测量电容 C（额定电压 10 V），电源 E = 12 V，滑动变阻器 R₁（0~20 Ω），电阻箱 R₂。<table class=\"dt\"><tr><th>U / V<\/th><td>3<\/td><td>4<\/td><td>5<\/td><td>6<\/td><td>7<\/td><td>8<\/td><\/tr><tr><th>Q / (×10⁻³ C)<\/th><td>0.14<\/td><td>0.19<\/td><td>0.24<\/td><td>0.30<\/td><td>0.33<\/td><td>0.38<\/td><\/tr><\/table><svg class=\"fig\" viewBox=\"0 0 460 118\" width=\"460\" role=\"img\" aria-label=\"2025泰州一模分压充放电电路\"><rect x=\"85\" y=\"76\" width=\"120\" height=\"14\" fill=\"#D9B98C\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"75\" y=\"88\" font-size=\"12\" font-weight=\"700\">a<\/text><text x=\"211\" y=\"88\" font-size=\"12\" font-weight=\"700\">b<\/text><path d=\"M35 83 H85 M205 83 H255 V24 H35 V83\" stroke=\"#10233F\" stroke-width=\"1.7\" fill=\"none\"/><text x=\"145\" y=\"20\" font-size=\"11.5\" text-anchor=\"middle\" fill=\"#D9383A\" font-weight=\"700\">E = 12 V，S₁<\/text><path d=\"M145 50 V76\" stroke=\"#12A9C4\" stroke-width=\"2\"/><path d=\"M85 83 V106 H340 V50 H290\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"218\" y=\"42\" width=\"44\" height=\"18\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"240\" y=\"55\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R₂<\/text><path d=\"M145 50 H218 M262 50 H290\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><line x1=\"324\" y1=\"72\" x2=\"356\" y2=\"72\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"324\" y1=\"86\" x2=\"356\" y2=\"86\" stroke=\"#10233F\" stroke-width=\"2.6\"/><text x=\"364\" y=\"82\" font-size=\"12\" font-weight=\"700\">C<\/text><\/svg>","parts":[{"label":"(1)","type":"text-choice","quizId":"E08:paper:Q5:(1)","prompt":"闭合 S₁、断开 S₂，若要升高电容器充电电压，滑动变阻器 R₁ 的滑片应向哪一端滑动","options":["a","b"],"answer":1,"explain":"分压电路输出取自滑片与 a 端之间，滑片向 b 端滑动时并联部分电阻增大，分得电压升高。"},{"label":"(2)","type":"numeric","quizId":"E08:paper:Q5:(2)","prompt":"当电压表示数 U₁ = 3 V 时闭合 S₂，测得充电最大电流 I₁ = 6 mA，则 R₂ =","unit":"Ω","answer":500,"tol":5,"show":"500","explain":"充电瞬间电容电压为 0，R₂ = {{frac|U₁|I₁}} = {{frac|3|0.006}} = 500 Ω。"},{"label":"(3)","type":"plot","quizId":"E08:paper:Q5:(3)","prompt":"在坐标纸上描出全部 6 组 (Q, U) 数据点，并作拟合直线：","x":[0,0.45],"y":[0,10],"xLabel":"Q / (×10⁻³ C)","yLabel":"U / V","slopeUnit":"V/mC","points":[[0.14,3],[0.19,4],[0.24,5],[0.3,6],[0.33,7],[0.38,8]],"slope":20.5,"tol":1.5,"fitTol":0.45,"snap":[0.01,0.2],"explain":"由 U = {{frac|1|C}} Q 知图线应为过原点的直线，拟合斜率 k ≈ 20.7 V/mC，由此求得电容 C = {{frac|1|k}} ≈ 4.8×10⁻⁵ ~ 5.0×10⁻⁵ F。"},{"label":"(4)","type":"numeric","quizId":"E08:paper:Q5:(4)","prompt":"由所作 U-Q 图像求得电容器的电容 C =（保留两位有效数字，填写 ×10⁻⁵ F 前的数值）","unit":"×10⁻⁵ F","answer":5.0,"tol":0.3,"sig":2,"show":"5.0（4.8~5.2 均可）","explain":"C = {{frac|ΔQ|ΔU}} ≈ {{frac|0.40×10⁻³|8.0}} = 5.0×10⁻⁵ F。"},{"label":"(5)","type":"choice","quizId":"E08:paper:Q5:(5)","prompt":"实验发现相同电压下充电最大电流 I₁ 总是略大于放电最大电流 I₂，其主要原因是","options":["充电时电源直接经 R₂ 充电，断开 S₁ 放电时还串联了滑动变阻器右侧部分电阻，总电阻略大","电容器漏电导致放电电流变小","电阻箱 R₂ 阻值随温度升高而增大","电流传感器内阻在放电时变大"],"answer":0,"explain":"断开 S₁ 后，电容器通过 R₂ 与滑动变阻器右侧部分电阻串联放电，放电回路总电阻大于充电时的 R₂，故最大放电电流 I₂ 略小于 I₁。"}]},{"id":"Q6","source":"经典规律推导（改编自 2024·广西卷回路）","verified":true,"score":6,"stem":"如图所示分压充放电电路中，电源电动势为 E（内阻不计），定值电阻 R₁ 与 R₂ 串联，电容器 C 并联在 R₂ 两端。<svg class=\"fig\" viewBox=\"0 0 420 124\" width=\"420\" role=\"img\" aria-label=\"分压充放电电路图\"><path d=\"M52 54 V28 H92 M118 28 H152 M198 28 H320 V54 M52 64 V96 H320 V70\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><line x1=\"38\" y1=\"54\" x2=\"66\" y2=\"54\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"44\" y1=\"64\" x2=\"60\" y2=\"64\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"24\" y=\"63\" font-size=\"13\" font-weight=\"700\" fill=\"#D9383A\">E<\/text><circle cx=\"92\" cy=\"28\" r=\"3\" fill=\"#10233F\"/><circle cx=\"118\" cy=\"28\" r=\"3\" fill=\"#10233F\"/><line x1=\"92\" y1=\"28\" x2=\"114\" y2=\"16\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"105\" y=\"14\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">S₁<\/text><rect x=\"152\" y=\"19\" width=\"46\" height=\"18\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"175\" y=\"32\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R₁<\/text><path d=\"M236 28 V44 M236 80 V96\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><rect x=\"218\" y=\"44\" width=\"36\" height=\"36\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"236\" y=\"66\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">R₂<\/text><circle cx=\"236\" cy=\"88\" r=\"2.5\" fill=\"#12A9C4\"/><text x=\"250\" y=\"91\" font-size=\"11\" fill=\"#12A9C4\" font-weight=\"700\">S₂<\/text><line x1=\"300\" y1=\"54\" x2=\"340\" y2=\"54\" stroke=\"#10233F\" stroke-width=\"2.6\"/><line x1=\"300\" y1=\"70\" x2=\"340\" y2=\"70\" stroke=\"#10233F\" stroke-width=\"2.6\"/><text x=\"352\" y=\"66\" font-size=\"12\" font-weight=\"700\">C<\/text><\/svg>","parts":[{"label":"(1)","type":"expr","quizId":"E08:paper:Q6:(1)","prompt":"请拼出同时闭合开关稳定后，电容器两端电压 U<sub>C<\/sub> 的表达式（用 E、R₁、R₂ 表示）：","lhs":"U_C =","vars":{"E":"E","R_1":"R₁","R_2":"R₂"},"extra":["1"],"answer":"E*R_2/(R_1+R_2)","show":"E × R₂ ÷ (R₁ + R₂)","explain":"电路稳定后电容器所在支路断路，R₁ 与 R₂ 串联分压，因此 U<sub>C<\/sub> = U<sub>R₂<\/sub> = {{frac|R₂|R₁ + R₂}} E。"}]}]</script>
+<script type="application/json" id="edusimu-quiz-manifest">{"version":1,"questions":[{"id":"E08:paper:Q1:(1)","title":"2024·甘肃高考 第 7 题(1) 请选择正确选项：","type":"choice","maxScore":1,"options":["A. A. 充电过程中，电容器两极板间电势差增加，充电电流增加","B. B. 充电过程中，电容器的上极板带正电荷，流过电阻 R 的电流由 M 点流向 N 点","C. C. 放电过程中，电容器两极板间电势差减小，放电电流减小","D. D. 放电过程中，电容器的上极板带负电荷，流过电阻 R 的电流由 N 点流向 M 点"],"answer":"C"},{"id":"E08:paper:Q2:(1)","title":"2024·重庆高考 第 12 题(1) 为测量电容器充放电过程电压 U 和电流 I 变化，位置②应该接入测（ ）的仪器","type":"choice","maxScore":1,"options":["A. 电压","B. 电流"],"answer":"A"},{"id":"E08:paper:Q2:(2)","title":"2024·重庆高考 第 12 题(2) 接通开关使电容器充电，当电压表示数最大时，电流表示数为","type":"numeric","maxScore":1,"answer":"0"},{"id":"E08:paper:Q2:(3)","title":"2024·重庆高考 第 12 题(3) 根据图乙中 U 与 I 的关系，该过程为","type":"choice","maxScore":1,"options":["A. 充电","B. 放电"],"answer":"B"},{"id":"E08:paper:Q2:(3)续","title":"2024·重庆高考 第 12 题(3)续 由图乙、图丙可知，t = 0.2 s 时电阻 R₀ 消耗的功率为","type":"numeric","maxScore":1,"answer":"0.32"},{"id":"E08:paper:Q3:(1)","title":"2024·海南高考 第 16 题(1) 闭合开关 S₂，将 S₁ 接 1，电压表示数增大最后稳定在 12.3 V。在此过程中，电流表的示数","type":"choice","maxScore":1,"options":["A. A. 一直稳定在某一数值","B. B. 先增大，后逐渐减小为零","C. C. 先增大，后稳定在某一非零数值"],"answer":"B"},{"id":"E08:paper:Q3:(2)","title":"2024·海南高考 第 16 题(2) 断开后将 S₁ 接 2 放电，此时通过定值电阻 R 的电流方向为","type":"choice","maxScore":1,"options":["A. a→b","B. b→a"],"answer":"A"},{"id":"E08:paper:Q3:(2)续","title":"2024·海南高考 第 16 题(2)续 由图（b）知 t = 2 s 时 I = 1.10 mA，区域 M 与 N 面积比为 8:7，则定值电阻 R =（保留 2 位有效数字）","type":"numeric","maxScore":1,"answer":"5.2"},{"id":"E08:paper:Q4:(1)","title":"2024·广西高考 第 12 题(1) 电流传感器采样频率为 5000 Hz，则其采样周期为","type":"numeric","maxScore":1,"answer":"0.0002"},{"id":"E08:paper:Q4:(2)","title":"2024·广西高考 第 12 题(2) 闭合 S₁ 开始充电瞬间，流经电阻 R₁ 的电流为（保留 3 位有效数字）","type":"numeric","maxScore":1,"answer":"15.0"},{"id":"E08:paper:Q4:(3)","title":"2024·广西高考 第 12 题(3) 保持 S₁ 闭合，再闭合 S₂ 放电直至稳定，结束后电容器两极板间电压为","type":"numeric","maxScore":1,"answer":"2"},{"id":"E08:paper:Q4:(4)a","title":"2024·广西高考 第 12 题(4)a 图丙放电过程总释放电荷量为 0.0188 C，则电容器的电容 C 为","type":"numeric","maxScore":1,"answer":"4700"},{"id":"E08:paper:Q4:(4)b","title":"2024·广西高考 第 12 题(4)b 图丙中 t = 1 s 之后（直线 t = 1 s 右侧）I-t 曲线与横轴所围面积对应释放的电荷量为 0.0038 C，则 t = 1 s 时电容器电压为（保留 2 位有效数字）","type":"numeric","maxScore":1,"answer":"2.8"},{"id":"E08:paper:Q5:(1)","title":"2025·泰州一模（U-Q 作图题）(1) 闭合 S₁、断开 S₂，若要升高电容器充电电压，滑动变阻器 R₁ 的滑片应向哪一端滑动","type":"choice","maxScore":1,"options":["A. a","B. b"],"answer":"B"},{"id":"E08:paper:Q5:(2)","title":"2025·泰州一模（U-Q 作图题）(2) 当电压表示数 U₁ = 3 V 时闭合 S₂，测得充电最大电流 I₁ = 6 mA，则 R₂ =","type":"numeric","maxScore":1,"answer":"500"},{"id":"E08:paper:Q5:(3)","title":"2025·泰州一模（U-Q 作图题）(3) 在坐标纸上描出全部 6 组 (Q, U) 数据点，并作拟合直线：","type":"plot","maxScore":1,"answer":"参考斜率 20.5"},{"id":"E08:paper:Q5:(4)","title":"2025·泰州一模（U-Q 作图题）(4) 由所作 U-Q 图像求得电容器的电容 C =（保留两位有效数字，填写 ×10⁻⁵ F 前的数值）","type":"numeric","maxScore":1,"answer":"5.0"},{"id":"E08:paper:Q5:(5)","title":"2025·泰州一模（U-Q 作图题）(5) 实验发现相同电压下充电最大电流 I₁ 总是略大于放电最大电流 I₂，其主要原因是","type":"choice","maxScore":1,"options":["A. 充电时电源直接经 R₂ 充电，断开 S₁ 放电时还串联了滑动变阻器右侧部分电阻，总电阻略大","B. 电容器漏电导致放电电流变小","C. 电阻箱 R₂ 阻值随温度升高而增大","D. 电流传感器内阻在放电时变大"],"answer":"A"},{"id":"E08:paper:Q6:(1)","title":"经典规律推导（改编自 2024·广西卷回路）(1) 请拼出同时闭合开关稳定后，电容器两端电压 UC 的表达式（用 E、R₁、R₂ 表示）：","type":"expr","maxScore":1,"answer":"E × R₂ ÷ (R₁ + R₂)"},{"id":"E08:try:E1","title":"试一试 · 充电未充满（I ≠ 0）就切换放电 · 充电尚未结束（电流表示数尚未归零）就将开关拨向 2 放电，会导致什么结果？","type":"choice","maxScore":1,"options":["A. 放电峰值电流偏大","B. 电容实际值变小","C. 释放总电荷量偏小，按 Q/E 计算出的电容偏小","D. 时间常数 τ 变大"],"answer":"C"},{"id":"E08:try:E2","title":"试一试 · 电解电容器正负极接反 · 实验中接入电解电容器时，下列做法正确的是？","type":"choice","maxScore":1,"options":["A. 长脚（正极）必须接电源正极一侧","B. 电解电容器无正负极之分，可随意接入","C. 只要电压不超过 100 V 就不会损坏","D. 反接只会使充电电流反向，不影响测量"],"answer":"A"},{"id":"E08:try:E3","title":"试一试 · 放电电阻 R 过小导致电流超量程 · 若电阻 R 过小导致峰值电流超过电流传感器量程（图像顶部被截平），对数方格求电容的影响是？","type":"choice","maxScore":1,"options":["A. 截断不影响面积计算","B. 测得 Q 偏大，C 偏大","C. 时间常数 τ 变大","D. 截断部分面积丢失，测得 Q 偏小，C 偏小"],"answer":"D"},{"id":"E08:try:E4","title":"试一试 · 数方格漏乘单位或计数法则错误 · 用“数方格法”根据 I-t 图像求电容器电荷量时，正确的处理方式是？","type":"choice","maxScore":1,"options":["A. 只数曲线下方完整的方格，不满一格的全部舍去","B. 大于或等于半格算 1 格，小于半格舍弃，再乘每格电荷量 ΔI·Δt","C. 把所有接触到曲线的方格都算作 1 格","D. 直接把格子数 N 当作电荷量 Q（单位 C）"],"answer":"B"},{"id":"E08:try:E5","title":"试一试 · 误认为充放电电流方向相同 · 关于电容器充电和放电过程中流过定值电阻 R（或电流表）的电流方向，说法正确的是？","type":"choice","maxScore":1,"options":["A. 充电和放电电流方向相同","B. 只有放电时有电流，充电时无电流","C. 充电和放电电流方向相反","D. 电流方向随电荷量减少而中途反向"],"answer":"C"},{"id":"E08:reverse:R1","title":"结果反推 · 某同学用 E = 6.0 V 电源给 C = 2200 μF 电容器充电后放电，利用放电 I-t 图像面积求得释放电荷量只有 8.58 mC（按 C = Q/E 算出电容仅 1430 μF，明显偏小），最可能的操作失误是？","type":"choice","maxScore":1,"options":["A. 放电电阻 R 选得太大","B. 电源内阻太大","C. 充电尚未完成（电流表未归零）就拨向放电","D. 电流表内阻太小"],"answer":"C"},{"id":"E08:reverse:R2","title":"结果反推 · 实验中计算机记录的放电 I-t 图像在起始一段呈现“水平平顶”（恒定在 15 mA），随后才开始指数下降，由此算出的电容偏小，原因是？","type":"choice","maxScore":1,"options":["A. 电容器被击穿","B. 采样频率太高","C. 电压表分流过大","D. 放电电阻 R 过小，峰值电流超过电流传感器 15 mA 量程导致削波截断"],"answer":"D"},{"id":"E08:reverse:R3","title":"结果反推 · 同一份放电 I-t 图像中，甲同学按“过半算 1、不足舍弃”数出 44 格（每格 0.30 mC），乙同学只数完全在曲线下的整格得到 33 格，结果乙测得的电容偏小约 25%，原因是？","type":"choice","maxScore":1,"options":["A. 乙同学漏掉了半格及以上的边缘方格，未遵循数方格平均法则","B. 甲同学多算了时间常数","C. 坐标纸刻度印错了","D. 电容器放电不完全"],"answer":"A"}]}</script>
+<script>
+/* ==== ml.js ==== */
+/* ML — 命名空间、DOM 助手、存档、事件、提示、性能模式。ES2019，无依赖。 */
+(function (ML) {
+  'use strict';
+  /** h('div.cls#id', {属性 | onXxx 事件 | style | html | text}, children...) */
+  function h(sel, attrs) {
+    var m = sel.match(/^([a-z0-9]+)?((?:[.#][\w-]+)*)$/i), el = document.createElement((m && m[1]) || 'div');
+    if (m && m[2]) m[2].replace(/([.#])([\w-]+)/g, function (_, t, v) { if (t === '.') el.classList.add(v); else el.id = v; });
+    var kids = Array.prototype.slice.call(arguments, 2);
+    if (attrs && (typeof attrs !== 'object' || attrs.nodeType || Array.isArray(attrs))) { kids.unshift(attrs); attrs = null; }
+    if (attrs) for (var k in attrs) {
+      var v = attrs[k]; if (v === undefined || v === null || v === false) continue;
+      if (k === 'html') el.innerHTML = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'style' && typeof v === 'object') for (var s in v) el.style[s] = v[s];
+      else if (k === 'class') String(v).split(/\s+/).forEach(function (c) { if (c) el.classList.add(c); });
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (k === 'data') for (var d in v) el.dataset[d] = v[d];
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    (function add(list) {
+      list.forEach(function (c) {
+        if (c === null || c === undefined || c === false) return;
+        if (Array.isArray(c)) add(c); else el.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+      });
+    })(kids);
+    return el;
+  }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function clear(el) { el.textContent = ''; return el; }
+
+  /* 事件总线 */
+  var handlers = {};
+  var bus = {
+    on: function (n, f) { (handlers[n] = handlers[n] || []).push(f); return function () { bus.off(n, f); }; },
+    off: function (n, f) { var l = handlers[n]; if (l) { var i = l.indexOf(f); if (i >= 0) l.splice(i, 1); } },
+    emit: function (n, a, b) { (handlers[n] || []).slice().forEach(function (f) { try { f(a, b); } catch (e) { console.error(e); } }); }
+  };
+
+  /* 存档：唯一键 lab3d:<slug>，≤16KB，失败静默 */
+  var store = {
+    key: null, data: {}, timer: 0,
+    init: function (slug, defaults) {
+      store.key = 'lab3d:' + slug; store.data = {};
+      var k; for (k in defaults) store.data[k] = defaults[k];
+      try {
+        var raw = window.localStorage.getItem(store.key);
+        if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object' && o.v === defaults.v) for (k in o) store.data[k] = o[k]; }
+      } catch (e) { /* 降级为内存 */ }
+      return store.data;
+    },
+    set: function (patch) { for (var k in patch) store.data[k] = patch[k]; store.save(); },
+    _write: function () {
+      if (!store.key) return;
+      try {
+        var s = JSON.stringify(store.data);
+        while (s.length > 16000 && store.data.answers) {
+          var ks = Object.keys(store.data.answers); if (!ks.length) break;
+          delete store.data.answers[ks[0]]; s = JSON.stringify(store.data);
+        }
+        if (s.length <= 16000) window.localStorage.setItem(store.key, s);
+      } catch (e) { /* 忽略 */ }
+    },
+    flush: function () {
+      clearTimeout(store.timer); store.timer = 0;
+      store._write();
+    },
+    save: function () {
+      clearTimeout(store.timer);
+      store.timer = setTimeout(function () { store.timer = 0; store._write(); }, 500);
+    }
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', function () { store.flush(); });
+    window.addEventListener('beforeunload', function () { store.flush(); });
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', function () { if (document.hidden) store.flush(); });
+  }
+
+  /* 提示条 */
+  var toastEl = null, toastTimer = 0;
+  function toast(msg, type) {
+    if (!toastEl) { toastEl = h('div.ml-toast', { role: 'status', 'aria-live': 'polite' }); document.body.appendChild(toastEl); }
+    toastEl.className = 'ml-toast show ' + (type || 'info');
+    toastEl.innerHTML = '<b>' + ({ ok: '✓', warn: '!', err: '✕', info: 'i' }[type || 'info']) + '</b><span></span>';
+    toastEl.lastChild.textContent = msg;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.className = 'ml-toast'; }, 2600);
+  }
+
+  /* 性能模式：前 60 帧平均 < 28fps 自动开启低性能（M9 实测基线约 33.6fps，见 SERIES §0） */
+  var perf = {
+    low: false, dprCap: 1.5, fps: 0,
+    reduced: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+    set: function (low) {
+      perf.low = !!low; perf.dprCap = low ? 1.25 : 1.5;
+      document.documentElement.classList.toggle('ml-low', perf.low);
+      bus.emit('perf', perf.low);
+    },
+    probe: function () {
+      var n = 0, t0 = 0;
+      function f(t) {
+        if (!t0) t0 = t;
+        if (++n < 60) { requestAnimationFrame(f); return; }
+        var fps = 59000 / (t - t0); perf.fps = fps;
+        if (fps < 28 && !perf.low) { perf.set(true); toast('检测到设备较慢，已切换到流畅模式', 'info'); }
+      }
+      requestAnimationFrame(f);
+    },
+    dpr: function () { return Math.min(window.devicePixelRatio || 1, perf.dprCap); }
+  };
+
+  function json(id) { var el = document.getElementById(id); if (!el) return null; try { return JSON.parse(el.textContent); } catch (e) { console.error('JSON 解析失败', id, e); return null; } }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function submitQuiz(id, value, correct, part) {
+    if (!id || window.parent === window) return;
+    if (part && part.type === 'expr') value = value.map(function (token) { return token.label; }).join(' ');
+    if (part && part.type === 'plot') {
+      function compact(p) { return p.map(function (n) { return Math.round(n * 1000000) / 1000000; }); }
+      value = { pts: value.pts.slice(0, part.points.length + 4).map(compact),
+        pointCount: value.pts.length, line: value.line ? value.line.map(compact) : null };
+    }
+    if (part && part.options) {
+      var selected = Array.isArray(value) ? value : value == null ? [] : [value];
+      var labels = selected.slice().sort(function (a, b) { return a - b; }).map(function (i) {
+        return String.fromCharCode(65 + i);
+      });
+      value = part.type === 'multi' || (Array.isArray(part.answer) && part.answer.length > 1) ? labels : (labels[0] || '');
+    }
+    var answer = typeof value === 'string' ? value : JSON.stringify(value);
+    // Keep the report within the platform's UTF-8 limit even with older saved inputs.
+    var bytes = new TextEncoder().encode(answer);
+    if (bytes.length > 1024) answer = new TextDecoder().decode(bytes.subarray(0, 1021)).replace(/\uFFFD$/, '') + '…';
+    window.parent.postMessage({
+      type: 'EDUSIMU_QUIZ_SUBMIT', version: 1, questionId: id,
+      answer: answer, isCorrect: correct
+    }, '*');
+  }
+
+  ML.quiz = { submit: submitQuiz };
+  ML.h = h; ML.$ = $; ML.$$ = $$; ML.clear = clear; ML.bus = bus; ML.store = store; ML.toast = toast; ML.perf = perf; ML.json = json; ML.esc = esc;
+})(window.ML = window.ML || {});
+
+/* ==== math.js ==== */
+/* ML.math — 轻量公式与数字格式。 */
+(function (ML) {
+  'use strict';
+  function frac(n, d) { return '<span class="mf"><span class="mf-n">' + n + '</span><span class="mf-d">' + d + '</span></span>'; }
+  /** 展开内容中的 {{frac|分子|分母}}、{{sqrt|x}}、{{bar|x}} 标记；可嵌套（由内向外） */
+  function tex(s) {
+    if (!s) return '';
+    s = s.replace(/([A-Za-z0-9])\u0304/g, '<span class="mbar">$1</span>');
+    var prev;
+    do {
+      prev = s;
+      s = s.replace(/\{\{frac\|([^{}|]*)\|([^{}]*)\}\}/g, function (_, a, b) { return frac(a, b); })
+        .replace(/\{\{sqrt\|([^{}]*)\}\}/g, function (_, a) { return '<span class="msq"><svg class="msq-svg" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1.2 13.5 L4.4 22.5 L10 0.8 L12 0.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="msq-in">' + a + '</span></span>'; })
+        .replace(/\{\{bar\|([^{}]*)\}\}/g, '<span class="mbar">$1</span>');
+    } while (s !== prev);
+    return s;
+  }
+  /** 保留 n 位有效数字的字符串 */
+  function sig(x, n) {
+    if (!isFinite(x)) return '—';
+    if (x === 0) return (0).toFixed(Math.max(0, n - 1));
+    var e = Math.floor(Math.log10(Math.abs(x))), dec = n - 1 - e;
+    return dec > 0 ? x.toFixed(Math.min(dec, 10)) : String(Math.round(x / Math.pow(10, -dec)) * Math.pow(10, -dec));
+  }
+  function fix(x, d) { return isFinite(x) ? x.toFixed(d) : '—'; }
+  /** 数字字符串的有效数字位数（"0.0340"→3；整数末尾 0 按不计处理，如 "340"→2） */
+  function countSig(str) {
+    var s = String(str).trim().replace(/^[+−-]/, '').replace(/[×x]10\^?.*$/, '');
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    if (s.indexOf('.') >= 0) { var t = s.replace('.', '').replace(/^0+/, ''); return t.length || 1; }
+    return s.replace(/^0+/, '').replace(/0+$/, '').length || 1;
+  }
+  function parseNum(str) {
+    var s = String(str).trim().replace(/−/g, '-').replace(/\s/g, '');
+    var m = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(?:[×x]10\^?([+-]?\d+))?$/);
+    if (!m) return NaN;
+    return parseFloat(m[1]) * (m[2] ? Math.pow(10, parseInt(m[2], 10)) : 1);
+  }
+  ML.math = { frac: frac, tex: tex, sig: sig, fix: fix, countSig: countSig, parseNum: parseNum };
+})(typeof window !== 'undefined' ? (window.ML = window.ML || {}) : (globalThis.ML = globalThis.ML || {}));
+
+/* ==== physics.js ==== */
+/* ML.phys — 种子随机、噪声、拟合、数值工具。浏览器与 Node 通用（无 DOM）。 */
+(function (ML) {
+  'use strict';
+  function rng(seed) {
+    var s = (seed >>> 0) || 1;
+    function next() {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    var spare = null;
+    next.gauss = function (sigma) {
+      sigma = sigma === undefined ? 1 : sigma;
+      if (spare !== null) { var r = spare; spare = null; return r * sigma; }
+      var u = 0, v = 0;
+      while (u === 0) u = next();
+      v = next();
+      var mag = Math.sqrt(-2 * Math.log(u));
+      spare = mag * Math.sin(2 * Math.PI * v);
+      return mag * Math.cos(2 * Math.PI * v) * sigma;
+    };
+    next.int = function (a, b) { return a + Math.floor(next() * (b - a + 1)); };
+    return next;
+  }
+  /** 最小二乘直线 y = k x + b */
+  function linfit(xs, ys) {
+    var n = xs.length, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0, i;
+    for (i = 0; i < n; i++) { sx += xs[i]; sy += ys[i]; sxx += xs[i] * xs[i]; sxy += xs[i] * ys[i]; syy += ys[i] * ys[i]; }
+    var den = n * sxx - sx * sx;
+    if (n < 2 || den === 0) return { k: NaN, b: NaN, r2: NaN };
+    var k = (n * sxy - sx * sy) / den, b = (sy - k * sx) / n;
+    var ssTot = syy - sy * sy / n, ssRes = 0;
+    for (i = 0; i < n; i++) { var e = ys[i] - (k * xs[i] + b); ssRes += e * e; }
+    return { k: k, b: b, r2: ssTot > 0 ? 1 - ssRes / ssTot : 1 };
+  }
+  function roundTo(x, step) { return Math.round(x / step) * step; }
+  function mean(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return a.length ? s / a.length : NaN; }
+  function std(a) { var m = mean(a), s = 0; for (var i = 0; i < a.length; i++) s += (a[i] - m) * (a[i] - m); return a.length > 1 ? Math.sqrt(s / (a.length - 1)) : 0; }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  ML.phys = { rng: rng, linfit: linfit, roundTo: roundTo, mean: mean, std: std, clamp: clamp, G: 9.80 };
+})(typeof window !== 'undefined' ? (window.ML = window.ML || {}) : (globalThis.ML = globalThis.ML || {}));
+
+/* ==== stage.js ==== */
+/* ML.stage — 分层画布、按需渲染循环、指针拖拽、放大镜。 */
+(function (ML) {
+  'use strict';
+  var h = ML.h, live = [], mags = [];
+  if (ML.bus && ML.bus.on) ML.bus.on('tab', function () { mags.forEach(function (m) { m.hide(); }); });
+
+  /** Stage：在 container 内叠放多层 canvas。layers: ['bg','fg'] → stage.layer('bg') */
+  function Stage(container, opts) {
+    opts = opts || {};
+    var self = this;
+    this.el = h('div.ml-stage');
+    container.appendChild(this.el);
+    this.layers = {}; this.order = opts.layers || ['bg', 'fg'];
+    this.w = 0; this.h = 0; this.dpr = 1; this._connected = !!this.el.isConnected;
+    this.drawers = {};
+    this.order.forEach(function (name) {
+      var c = h('canvas.ml-layer', { 'aria-hidden': 'true' });
+      self.el.appendChild(c);
+      self.layers[name] = { canvas: c, ctx: c.getContext('2d'), dirty: true };
+    });
+    this.resize = function () {
+      if (!self.el.isConnected) return;
+      self._connected = true;
+      var r = self.el.getBoundingClientRect(), dpr = ML.perf.dpr();
+      var w = Math.max(1, Math.round(r.width)), hh = Math.max(1, Math.round(r.height));
+      if (w === self.w && hh === self.h && dpr === self.dpr) return;
+      self.w = w; self.h = hh; self.dpr = dpr;
+      self.order.forEach(function (n) {
+        var L = self.layers[n]; L.canvas.width = Math.round(w * dpr); L.canvas.height = Math.round(hh * dpr);
+        L.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); L.dirty = true;
+      });
+      if (opts.onResize) opts.onResize(w, hh);
+      self.render();
+    };
+    if (window.ResizeObserver) { this.ro = new ResizeObserver(function () { self.resize(); }); this.ro.observe(this.el); }
+    else window.addEventListener('resize', this.resize);
+    this.offPerf = ML.bus.on('perf', function () { self.w = 0; self.resize(); });
+    // 回收已离开文档的画布（试一试弹窗等），避免 4GB 平板上内存持续增长；尚未挂载的同批画布不误杀
+    live = live.filter(function (s) {
+      if (!s._connected || s.el.isConnected) return true;
+      if (s.ro) s.ro.disconnect(); else window.removeEventListener('resize', s.resize);
+      s.offPerf(); s.order.forEach(function (n) { s.layers[n].canvas.width = s.layers[n].canvas.height = 0; });
+      return false;
+    });
+    mags = mags.filter(function (m) {
+      if (!m._connected || (m.host && m.host.isConnected)) return true;
+      if (m.c && m.c.parentNode) m.c.parentNode.removeChild(m.c);
+      return false;
+    });
+    live.push(this);
+    setTimeout(this.resize, 0);
+  }
+  Stage.prototype.layer = function (n) { return this.layers[n]; };
+  /** 注册某层的绘制函数 draw(ctx, w, h) */
+  Stage.prototype.on = function (n, draw) { this.drawers[n] = draw; this.layers[n].dirty = true; return this; };
+  Stage.prototype.invalidate = function (n) {
+    var self = this;
+    (n ? [n] : this.order).forEach(function (k) { self.layers[k].dirty = true; });
+    if (!this._raf) this._raf = requestAnimationFrame(function () { self._raf = 0; self.render(); });
+  };
+  Stage.prototype.render = function () {
+    var self = this;
+    if (!this.w) return;
+    this.order.forEach(function (n) {
+      var L = self.layers[n];
+      if (!L.dirty || !self.drawers[n]) return;
+      L.ctx.clearRect(0, 0, self.w, self.h);
+      self.drawers[n](L.ctx, self.w, self.h);
+      L.dirty = false;
+    });
+  };
+
+  /** Loop：按需 rAF。step(dt, t) 返回 false 时自动停止，空闲 CPU≈0 */
+  function Loop(step) { this.step = step; this.running = false; this.last = null; this.frame = 0; }
+  Loop.prototype.start = function () {
+    if (this.running) return;
+    var self = this;
+    this.running = true;
+    this.last = null;
+    function frame(t) {
+      self.frame = 0;
+      var dt = self.last === null ? 0 : Math.min(0.05, (t - self.last) / 1000);
+      self.last = t;
+      if (self.step(dt, t) === false) self.running = false;
+      if (self.running && !self.frame) self.frame = requestAnimationFrame(frame);
+    }
+    this.frame = requestAnimationFrame(frame);
+  };
+  Loop.prototype.stop = function () {
+    this.running = false;
+    this.resumeOnShow = false;
+    if (this.frame) cancelAnimationFrame(this.frame);
+    this.frame = 0;
+  };
+  Loop.prototype.setVisible = function (visible) {
+    if (!visible && this.running) {
+      this.stop();
+      this.resumeOnShow = true;
+    } else if (visible && this.resumeOnShow) {
+      this.resumeOnShow = false;
+      this.start();
+    }
+  };
+
+  /** 指针：在元素上统一处理 tap / drag / press。handlers: {down(p,e)→bool 是否接管, move(p), up(p, moved), press(p) 长按} */
+  function pointer(el, hd) {
+    var active = null;
+    function pos(e) { var r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, cx: e.clientX, cy: e.clientY }; }
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', function (e) {
+      if (active !== null) return;
+      var p = pos(e);
+      if (hd.down && hd.down(p, e) === false) return;
+      active = e.pointerId; try { el.setPointerCapture && el.setPointerCapture(e.pointerId); } catch (err) {}
+      active = { id: e.pointerId, x0: p.x, y0: p.y, moved: false, pressT: setTimeout(function () { if (active && !active.moved && hd.press) { active.pressed = true; hd.press(p); } }, 260) };
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!active || e.pointerId !== active.id) { if (hd.hover) hd.hover(pos(e)); return; }
+      var p = pos(e);
+      if (!active.moved && Math.abs(p.x - active.x0) + Math.abs(p.y - active.y0) > 6) { active.moved = true; clearTimeout(active.pressT); }
+      if (hd.move) hd.move(p, active);
+    });
+    function up(e) {
+      if (!active || e.pointerId !== active.id) return;
+      var a = active; active = null; clearTimeout(a.pressT);
+      if (hd.up) hd.up(pos(e), a);
+    }
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  }
+
+  /** 放大镜：从若干 canvas 取区域放大，显示在手指上方 80px */
+  function Magnifier(host, opts) {
+    opts = opts || {};
+    this.host = host;
+    this._connected = !!(host && host.isConnected);
+    this.zoom = opts.zoom || 3; this.size = opts.size || 150;
+    this.c = h('canvas.ml-mag', { 'aria-hidden': 'true' });
+    this.c.style.width = this.c.style.height = this.size + 'px';
+    document.body.appendChild(this.c);
+    this.ctx = this.c.getContext('2d');
+    mags.push(this);
+  }
+  /** sources: canvas 数组；x,y 为 CSS 坐标（相对 host）；dpr 源画布像素比 */
+  Magnifier.prototype.show = function (sources, x, y, dpr, label) {
+    if (document.querySelector('.ml-modal,.ml-sum:not([hidden])')) { this.hide(); return; }
+    if (this.host && this.host.isConnected) this._connected = true;
+    var s = this.size, z = this.zoom, d = ML.perf.dpr(), c = this.c, ctx = this.ctx;
+    if (c.width !== Math.round(s * d)) { c.width = c.height = Math.round(s * d); }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, s, s);
+    var src = s / z;
+    sources.forEach(function (cv) {
+      if (!cv || !cv.width || !cv.height) return;
+      ctx.drawImage(cv, (x - src / 2) * dpr, (y - src / 2) * dpr, src * dpr, src * dpr, 0, 0, s, s);
+    });
+    ctx.strokeStyle = 'rgba(22,97,255,.55)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(s / 2, 0); ctx.lineTo(s / 2, s); ctx.stroke();
+    if (label) {
+      ctx.font = '600 11.5px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+      var pw = Math.min(s - 28, Math.max(64, ctx.measureText(label).width + 14)), px = (s - pw) / 2, py = s - 36;
+      ctx.fillStyle = 'rgba(16,35,63,.86)';
+      draw.rr(ctx, px, py, pw, 20, 10); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, s / 2, py + 10, pw - 8);
+      ctx.textBaseline = 'alphabetic';
+    }
+    var r = this.host && this.host.getBoundingClientRect ? this.host.getBoundingClientRect() : { left: 0, top: 0 };
+    var vx = r.left + x, vy = r.top + y;
+    var top = vy - s - 80; if (top < 6) top = vy + 60;
+    top = Math.max(6, Math.min((window.innerHeight || 600) - s - 6, top));
+    var left = Math.max(6, Math.min((window.innerWidth || 1016) - s - 6, vx - s / 2));
+    c.style.left = Math.round(left) + 'px'; c.style.top = Math.round(top) + 'px'; c.style.display = 'block';
+  };
+  Magnifier.prototype.hide = function () { this.c.style.display = 'none'; };
+
+  /* 绘图小工具 */
+  var draw = {
+    rr: function (ctx, x, y, w, hh, r, fill, stroke, lw) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+    },
+    grad: function (ctx, x0, y0, x1, y1, stops) { var g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(function (s, i) { g.addColorStop(i / (stops.length - 1), s); }); return g; },
+    text: function (ctx, s, x, y, o) { o = o || {}; ctx.font = o.font || ((o.weight || 500) + ' ' + (o.size || 13) + 'px "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif'); ctx.fillStyle = o.color || '#10233F'; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || o.baseline || 'alphabetic'; if (o.maxW) ctx.fillText(s, x, y, o.maxW); else ctx.fillText(s, x, y); },
+    ring: function (ctx, x, y, r, color) { ctx.save(); ctx.strokeStyle = color || '#C7374B'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.7, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+  };
+
+  function hideMags() { mags.forEach(function (m) { m.hide(); }); }
+  ML.stage = { Stage: Stage, Loop: Loop, pointer: pointer, Magnifier: Magnifier, hideMags: hideMags, draw: draw };
+})(window.ML = window.ML || {});
+
+/* ==== chart.js ==== */
+/* ML.Chart — 轻量坐标图：描点、拟合线、叠图、条形（剪纸带）、交互描点作图。 */
+(function (ML) {
+  'use strict';
+  var h = ML.h, D = ML.stage.draw;
+  function niceStep(span, n) {
+    var raw = span / (n || 5), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+  }
+  function decimals(step) { return Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); }
+
+  /**
+   * opts: { xLabel, yLabel, x:[min,max]?, y:[min,max]?, height, paper(bool 坐标纸风格),
+   *         edit: { snap:[dx,dy], line:bool, onChange(state) } }
+   */
+  function Chart(container, opts) {
+    var self = this; opts = opts || {};
+    this.opts = opts; this.series = []; this.notes = [];
+    this.el = h('div.ml-chart' + (opts.paper ? '.paper' : ''));
+    this.el.style.height = (opts.height || 260) + 'px';
+    container.appendChild(this.el);
+    this.stage = new ML.stage.Stage(this.el, { layers: ['c'] });
+    this.stage.on('c', function (ctx, w, hh) { self._draw(ctx, w, hh); });
+    this.pad = { l: 52, r: 16, t: 14, b: 40 };
+    if (opts.edit) { this.state = { pts: [], line: null }; this.lastPt = null; this._bindEdit(); }
+  }
+  Chart.prototype.set = function (series, notes) { this.series = series || []; this.notes = notes || []; this.stage.invalidate(); return this; };
+  Chart.prototype._range = function () {
+    var o = this.opts, xs = [], ys = [];
+    this.series.forEach(function (s) { (s.pts || []).forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
+    var x = o.x || [0, Math.max.apply(null, xs.concat([1])) * 1.15], y = o.y || [0, Math.max.apply(null, ys.concat([1])) * 1.2];
+    return { x: x, y: y };
+  };
+  Chart.prototype.toPx = function (x, y) {
+    var r = this.r, p = this.pad, w = this.stage.w - p.l - p.r, hh = this.stage.h - p.t - p.b;
+    return [p.l + (x - r.x[0]) / (r.x[1] - r.x[0]) * w, p.t + hh - (y - r.y[0]) / (r.y[1] - r.y[0]) * hh];
+  };
+  Chart.prototype.fromPx = function (px, py) {
+    var r = this.r, p = this.pad, w = this.stage.w - p.l - p.r, hh = this.stage.h - p.t - p.b;
+    return [r.x[0] + (px - p.l) / w * (r.x[1] - r.x[0]), r.y[0] + (p.t + hh - py) / hh * (r.y[1] - r.y[0])];
+  };
+  Chart.prototype._draw = function (ctx, w, hh) {
+    var self = this, o = this.opts, p = this.pad;
+    var leg = this.series.filter(function (s) { return !!s.label; });
+    p.t = leg.length > 2 ? 42 : leg.length ? 28 : 14;
+    this.r = this._range();
+    var r = this.r, sx = niceStep(r.x[1] - r.x[0]), sy = niceStep(r.y[1] - r.y[0]);
+    var x0 = p.l, y0 = hh - p.b, x1 = w - p.r, y1 = p.t;
+    // 坐标纸细格
+    if (o.paper) {
+      ctx.strokeStyle = 'rgba(199,55,75,.13)'; ctx.lineWidth = 1;
+      var fx = sx / 5, fy = sy / 5, v;
+      for (v = r.x[0]; v <= r.x[1] + 1e-9; v += fx) { var X = this.toPx(v, 0)[0]; ctx.beginPath(); ctx.moveTo(X, y0); ctx.lineTo(X, y1); ctx.stroke(); }
+      for (v = r.y[0]; v <= r.y[1] + 1e-9; v += fy) { var Y = this.toPx(0, v)[1]; ctx.beginPath(); ctx.moveTo(x0, Y); ctx.lineTo(x1, Y); ctx.stroke(); }
+    }
+    ctx.strokeStyle = o.paper ? 'rgba(199,55,75,.32)' : '#E3EAF3'; ctx.lineWidth = 1;
+    var t, dx = decimals(sx), dy = decimals(sy);
+    for (t = Math.ceil(r.x[0] / sx) * sx; t <= r.x[1] + 1e-9; t += sx) {
+      var px = this.toPx(t, 0)[0]; ctx.beginPath(); ctx.moveTo(px, y0); ctx.lineTo(px, y1); ctx.stroke();
+      D.text(ctx, t.toFixed(dx), px, y0 + 16, { align: 'center', size: 12, color: '#4A5B73' });
+    }
+    for (t = Math.ceil(r.y[0] / sy) * sy; t <= r.y[1] + 1e-9; t += sy) {
+      var py = this.toPx(0, t)[1]; ctx.beginPath(); ctx.moveTo(x0, py); ctx.lineTo(x1, py); ctx.stroke();
+      D.text(ctx, t.toFixed(dy), x0 - 6, py + 4, { align: 'right', size: 12, color: '#4A5B73' });
+    }
+    ctx.strokeStyle = '#10233F'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x0, y1 - 4); ctx.lineTo(x0, y0); ctx.lineTo(x1 + 4, y0); ctx.stroke();
+    D.text(ctx, o.xLabel || '', x1, y0 + 32, { align: 'right', size: 13, weight: 600 });
+    D.text(ctx, o.yLabel || '', x0 + 6, y1 + 12, { size: 13, weight: 600 });
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, y1 - 2, x1 - x0 + 2, y0 - y1 + 2); ctx.clip();
+    this.series.forEach(function (s) {
+      var c = s.color || '#1661FF';
+      if (s.bars) {
+        var bw = Math.abs(self.toPx(s.barW || sx, 0)[0] - self.toPx(0, 0)[0]);
+        s.pts.forEach(function (pt, i) {
+          var a = self.toPx(pt[0], 0), b = self.toPx(pt[0], pt[1]);
+          ctx.fillStyle = '#F6F1E3'; ctx.strokeStyle = '#BFAF86'; ctx.lineWidth = 1;
+          ctx.fillRect(a[0] - bw / 2 + 1, b[1], bw - 2, a[1] - b[1]); ctx.strokeRect(a[0] - bw / 2 + 1, b[1], bw - 2, a[1] - b[1]);
+          ctx.fillStyle = c; ctx.beginPath(); ctx.arc(b[0], b[1], 3.2, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+      if (s.connect && s.pts.length > 1) {
+        ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(s.dash ? [6, 5] : []);
+        ctx.beginPath();
+        s.pts.forEach(function (pt, index) {
+          var pos = self.toPx(pt[0], pt[1]);
+          if (index === 0) ctx.moveTo(pos[0], pos[1]); else ctx.lineTo(pos[0], pos[1]);
+        });
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (s.fit && s.pts.length >= 2) {
+        var f = ML.phys.linfit(s.pts.map(function (q) { return q[0]; }), s.pts.map(function (q) { return q[1]; }));
+        s.fitResult = f;
+        var A = self.toPx(r.x[0], f.k * r.x[0] + f.b), B = self.toPx(r.x[1], f.k * r.x[1] + f.b);
+        ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(s.dash ? [6, 5] : []);
+        ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (s.line) {
+        var L1 = self.toPx(s.line[0][0], s.line[0][1]), L2 = self.toPx(s.line[1][0], s.line[1][1]);
+        ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(s.dash ? [6, 5] : []);
+        ctx.beginPath(); ctx.moveTo(L1[0], L1[1]); ctx.lineTo(L2[0], L2[1]); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (!s.bars && !s.connect && s.pts) s.pts.forEach(function (pt) {
+        var q = self.toPx(pt[0], pt[1]);
+        ctx.fillStyle = s.hollow ? '#fff' : c; ctx.strokeStyle = c; ctx.lineWidth = 1.6;
+        if (s.mark === 'x') { ctx.beginPath(); ctx.moveTo(q[0] - 5, q[1] - 5); ctx.lineTo(q[0] + 5, q[1] + 5); ctx.moveTo(q[0] + 5, q[1] - 5); ctx.lineTo(q[0] - 5, q[1] + 5); ctx.stroke(); }
+        else { ctx.beginPath(); ctx.arc(q[0], q[1], 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      });
+    });
+    if (this.state) this._drawEdit(ctx);
+    ctx.restore();
+    if (leg.length) {
+      ctx.font = '500 12px "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
+      var lx = x0 + 2, ly = 6;
+      leg.forEach(function (s) {
+        var tw = ctx.measureText(s.label).width;
+        if (lx + 24 + tw > x1 && lx > x0 + 2) { lx = x0 + 2; ly += 15; }
+        ctx.fillStyle = s.color || '#1661FF'; ctx.fillRect(lx, ly + 5, 14, 3);
+        D.text(ctx, s.label, lx + 18, ly + 11, { size: 11.5, color: '#10233F' });
+        lx += 28 + tw;
+      });
+    }
+    this.notes.forEach(function (n) { var q = self.toPx(n.x, n.y); D.text(ctx, n.text, q[0], q[1], { size: 12, color: n.color || '#10233F', align: n.align || 'left', weight: 600 }); });
+  };
+  /* ---------- 交互描点作图 ---------- */
+  Chart.prototype._drawEdit = function (ctx) {
+    var self = this, st = this.state;
+    st.pts.forEach(function (pt) {
+      var q = self.toPx(pt[0], pt[1]);
+      ctx.strokeStyle = '#10233F'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(q[0] - 5, q[1] - 5); ctx.lineTo(q[0] + 5, q[1] + 5); ctx.moveTo(q[0] + 5, q[1] - 5); ctx.lineTo(q[0] - 5, q[1] + 5); ctx.stroke();
+    });
+    if (st.line) {
+      var a = this.toPx(st.line[0][0], st.line[0][1]), b = this.toPx(st.line[1][0], st.line[1][1]);
+      var ux = b[0] - a[0], uy = b[1] - a[1], L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L;
+      ctx.strokeStyle = '#1661FF'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(a[0] - ux * 2000, a[1] - uy * 2000); ctx.lineTo(b[0] + ux * 2000, b[1] + uy * 2000); ctx.stroke();
+      [a, b].forEach(function (q) { ctx.fillStyle = 'rgba(18,169,196,.18)'; ctx.beginPath(); ctx.arc(q[0], q[1], 14, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#12A9C4'; ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, Math.PI * 2); ctx.fill(); });
+    }
+    // 实时显示直线斜率与最近操作点坐标
+    var k = this.slope(), info = [], unitStr = (this.opts.edit && this.opts.edit.slopeUnit) || this.opts.slopeUnit || '';
+    if (isFinite(k)) info.push('直线斜率 k = ' + (Math.abs(k) < 1e-12 ? '0' : (ML.math && ML.math.sig ? ML.math.sig(k, 3) : k.toFixed(2))) + (unitStr ? ' ' + unitStr : ''));
+    if (this.lastPt) info.push('点 (' + this.lastPt[0].toFixed(2) + ', ' + this.lastPt[1].toFixed(2) + ')');
+    if (info.length) {
+      var msg = info.join('  |  '), tx = this.pad.l + 8, ty = this.pad.t + 22;
+      ctx.font = '600 12px "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
+      var tw = ctx.measureText(msg).width;
+      ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fillRect(tx - 2, ty - 2, tw + 10, 20);
+      D.text(ctx, msg, tx + 3, ty + 12, { size: 12, weight: 600, color: '#1661FF' });
+    }
+  };
+  Chart.prototype._bindEdit = function () {
+    var self = this, e = this.opts.edit, dragLine = -1, dragPt = -1;
+    function snap(v, s) { return s ? Math.round(v / s) * s : v; }
+    function toVal(p, useSnap) {
+      var r = self.r || self._range(), pd = self.pad;
+      var px = Math.max(pd.l, Math.min(self.stage.w - pd.r, p.x));
+      var py = Math.max(pd.t, Math.min(self.stage.h - pd.b, p.y));
+      var v = self.fromPx(px, py);
+      v[0] = Math.max(r.x[0], Math.min(r.x[1], v[0]));
+      v[1] = Math.max(r.y[0], Math.min(r.y[1], v[1]));
+      if (useSnap) {
+        var sn = e.snap || [0, 0];
+        v = [Math.round(snap(v[0], sn[0]) * 1e6) / 1e6, Math.round(snap(v[1], sn[1]) * 1e6) / 1e6];
+      }
+      return v;
+    }
+    ML.stage.pointer(this.stage.el, {
+      down: function (p) {
+        if (self.locked) return false;
+        dragLine = -1; dragPt = -1;
+        if (self.state.line) for (var i = 0; i < 2; i++) { var q = self.toPx(self.state.line[i][0], self.state.line[i][1]); if (Math.hypot(q[0] - p.x, q[1] - p.y) < 24) { dragLine = i; break; } }
+        if (dragLine < 0) self.state.pts.forEach(function (pt, i) { var q = self.toPx(pt[0], pt[1]); if (Math.hypot(q[0] - p.x, q[1] - p.y) < 16) dragPt = i; });
+      },
+      move: function (p, a) {
+        if (dragLine >= 0) {
+          self.state.line[dragLine] = toVal(p, false);
+          self.stage.invalidate();
+          if (e.onChange) e.onChange(self.state);
+        } else if (dragPt >= 0 && a.moved) {
+          var v = toVal(p, true);
+          self.state.pts[dragPt] = v; self.lastPt = v;
+          self.stage.invalidate();
+          if (e.onChange) e.onChange(self.state);
+        }
+      },
+      up: function (p, a) {
+        if (dragLine >= 0) { dragLine = -1; if (e.onChange) e.onChange(self.state); return; }
+        if (dragPt >= 0) {
+          var idx = dragPt; dragPt = -1;
+          if (!a.moved) { self.state.pts.splice(idx, 1); self.lastPt = null; }
+          self.stage.invalidate(); if (e.onChange) e.onChange(self.state); return;
+        }
+        if (a.moved || (e.maxPoints && self.state.pts.length >= e.maxPoints)) return;
+        var v = toVal(p, true);
+        self.state.pts.push(v); self.lastPt = v;
+        self.stage.invalidate(); if (e.onChange) e.onChange(self.state);
+      }
+    });
+  };
+  /** 交互作图：放一条可拖动直线（两个手柄） */
+  Chart.prototype.addLine = function (p1, p2) { this.state.line = [p1, p2]; this.stage.invalidate(); };
+  Chart.prototype.setState = function (st) { this.state = { pts: (st && st.pts) || [], line: (st && st.line) || null }; this.stage.invalidate(); };
+  Chart.prototype.slope = function () { var l = this.state && this.state.line; return l ? (l[1][1] - l[0][1]) / (l[1][0] - l[0][0]) : NaN; };
+
+  ML.Chart = Chart;
+})(window.ML = window.ML || {});
+
+/* ==== paper.js ==== */
+/* ML.Paper — 仿纸质真题：单/多选、数值填空（容差+有效数字）、符号拼式、坐标纸作图。提交即判分并显示解析。 */
+(function (ML) {
+  'use strict';
+  var h = ML.h, M = ML.math;
+
+  /* ---------- 表达式解析（无 eval，CSP 安全） ---------- */
+  function tokenize(s) {
+    var out = [], i = 0, m;
+    s = s.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/²/g, '^2').replace(/√/g, 'sqrt ').replace(/π/g, ' pi ');
+    while (i < s.length) {
+      var c = s[i];
+      if (c === ' ') { i++; continue; }
+      if ((m = /^\d+\.?\d*|^\.\d+/.exec(s.slice(i)))) { out.push({ t: 'n', v: parseFloat(m[0]) }); i += m[0].length; continue; }
+      if ((m = /^[A-Za-z][A-Za-z0-9_]*/.exec(s.slice(i)))) { out.push(m[0] === 'sqrt' ? { t: 'sqrt' } : { t: 'id', v: m[0] }); i += m[0].length; continue; }
+      if ('+-*/^()'.indexOf(c) >= 0) { out.push({ t: c }); i++; continue; }
+      throw new Error('非法字符 ' + c);
+    }
+    return out;
+  }
+  function parse(s) {
+    var tk = tokenize(s), i = 0;
+    function peek() { return tk[i] || { t: 'end' }; }
+    function eat(t) { if (peek().t !== t) throw new Error('缺少 ' + t); i++; }
+    function expr() { var n = term(); while (peek().t === '+' || peek().t === '-') { var op = tk[i++].t; n = { op: op, a: n, b: term() }; } return n; }
+    function term() {
+      var n = juxt();
+      while (peek().t === '*' || peek().t === '/') { var op = tk[i++].t; n = { op: op, a: n, b: juxt() }; }
+      return n;
+    }
+    // 无运算符并置相乘（如 2T、10T、225T²）优先级高于显式 * /
+    function juxt() {
+      var n = unary();
+      for (;;) {
+        var t = peek().t;
+        if (t === 'n' || t === 'id' || t === '(' || t === 'sqrt') n = { op: '*', a: n, b: unary() };
+        else return n;
+      }
+    }
+    function unary() { if (peek().t === '-') { i++; return { op: 'neg', a: unary() }; } if (peek().t === '+') { i++; return unary(); } return power(); }
+    function power() { var b = primary(); if (peek().t === '^') { i++; return { op: '^', a: b, b: unary() }; } return b; }
+    function primary() {
+      var t = peek();
+      if (t.t === 'n') { i++; return { num: t.v }; }
+      if (t.t === 'id') { i++; return { id: t.v }; }
+      if (t.t === 'sqrt') {
+        i++;
+        if (peek().t === '(') { i++; var inner = expr(); eat(')'); return { op: 'sqrt', a: inner }; }
+        return { op: 'sqrt', a: unary() };
+      }
+      if (t.t === '(') { i++; var n = expr(); eat(')'); return n; }
+      throw new Error('式子不完整');
+    }
+    var root = expr(); if (i !== tk.length) throw new Error('式子多余部分'); return root;
+  }
+  function evalNode(n, env) {
+    if ('num' in n) return n.num;
+    if ('id' in n) { if (n.id === 'pi' && !(n.id in env)) return Math.PI; if (!(n.id in env)) throw new Error('未知符号 ' + n.id); return env[n.id]; }
+    var a = evalNode(n.a, env);
+    if (n.op === 'neg') return -a;
+    if (n.op === 'sqrt') return Math.sqrt(a);
+    var b = evalNode(n.b, env);
+    return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '*' ? a * b : n.op === '/' ? a / b : Math.pow(a, b);
+  }
+  /** 两式在随机取值下是否等价 */
+  function exprEqual(a, b, vars) {
+    var A = parse(a), B = parse(b), rnd = ML.phys.rng(97);
+    for (var k = 0; k < 6; k++) {
+      var env = {}; vars.forEach(function (v) { env[v] = 0.5 + rnd() * 2; });
+      var x = evalNode(A, env), y = evalNode(B, env);
+      if (!isFinite(x) || Math.abs(x - y) > 1e-9 * Math.max(1, Math.abs(y))) return false;
+    }
+    return true;
+  }
+
+  /** 拼式块 → 表达式串：相邻的数字块连成一个数（2、2、5 → 225），其余块之间加空格 */
+  function joinTokens(list) {
+    var s = '';
+    list.forEach(function (b, i) {
+      var digit = /^[0-9.]$/.test(b.v), prevDigit = i > 0 && /^[0-9.]$/.test(list[i - 1].v);
+      s += (i > 0 && !(digit && prevDigit) ? ' ' : '') + b.v;
+    });
+    return s;
+  }
+  /* ---------- 软键盘（全局一个） ---------- */
+  var kp = null, kpTarget = null;
+  function keypad() {
+    if (kp) return kp;
+    var keys = ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', '×10ⁿ', '0', '.', '清空', '完成'];
+    kp = h('div.ml-keypad', { hidden: true, role: 'group', 'aria-label': '数字键盘' },
+      keys.map(function (k) {
+        return h('button.kp-key' + (k === '完成' ? '.primary' : ''), { type: 'button', onclick: function () { press(k); } }, k);
+      }));
+    document.body.appendChild(kp);
+    window.addEventListener('scroll', positionKeypad, { capture: true, passive: true });
+    window.addEventListener('resize', positionKeypad);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('scroll', positionKeypad);
+      window.visualViewport.addEventListener('resize', positionKeypad);
+    }
+    return kp;
+  }
+  function positionKeypad() {
+    if (!kpTarget) return;
+    var viewport = window.visualViewport;
+    var gap = 10;
+    var left = (viewport ? viewport.offsetLeft : 0) + gap;
+    var right = left + (viewport ? viewport.width : document.documentElement.clientWidth) - 2 * gap;
+    var viewportTop = viewport ? viewport.offsetTop : 0;
+    var main = kpTarget.el.closest('.ml-main');
+    var top = Math.max(viewportTop, main.getBoundingClientRect().top) + gap;
+    // 给平板底部的系统导航留出空间。
+    var bottom = viewportTop + (viewport ? viewport.height : window.innerHeight) - 28;
+    var anchor = kpTarget.el.getBoundingClientRect();
+    if (anchor.bottom <= top - gap || anchor.top >= bottom + 28 ||
+        anchor.right <= left - gap || anchor.left >= right + gap) {
+      closeKeypad();
+      return;
+    }
+
+    kp.style.maxWidth = Math.max(0, right - left) + 'px';
+    kp.style.maxHeight = Math.max(0, bottom - top) + 'px';
+    var width = kp.offsetWidth, height = kp.offsetHeight;
+    var unit = kpTarget.el.nextElementSibling;
+    var fieldRight = unit ? unit.getBoundingClientRect().right : anchor.right;
+    var x = anchor.left, y = anchor.bottom + gap;
+    if (fieldRight + gap + width <= right) {
+      x = fieldRight + gap;
+      y = anchor.top;
+    } else if (anchor.left - gap - width >= left) {
+      x = anchor.left - gap - width;
+      y = anchor.top;
+    } else if (y + height > bottom) {
+      var above = anchor.top - gap - height;
+      if (above >= top) {
+        y = above;
+      } else {
+        var roomAbove = anchor.top - gap - top, roomBelow = bottom - y;
+        var useAbove = roomAbove > roomBelow;
+        var available = useAbove ? roomAbove : roomBelow;
+        kp.style.maxHeight = Math.max(0, available) + 'px';
+        if (useAbove) y = anchor.top - gap - kp.offsetHeight;
+      }
+    }
+    kp.style.left = Math.max(left, Math.min(x, right - width)) + 'px';
+    kp.style.top = Math.max(top, Math.min(y, bottom - kp.offsetHeight)) + 'px';
+  }
+  function press(k) {
+    if (!kpTarget) return;
+    var v = kpTarget.value;
+    if (k === '⌫') v = v.slice(0, -1);
+    else if (k === '清空') v = '';
+    else if (k === '完成') { closeKeypad(); return; }
+    else if (k === '×10ⁿ') { if (v.indexOf('×10^') < 0) v += '×10^'; }
+    else if (k === '−') v = (v.indexOf('×10^') >= 0 && /\^$/.test(v)) ? v + '-' : (v[0] === '-' ? v.slice(1) : '-' + v);
+    else v += k;
+    kpTarget.value = v; kpTarget.onInput(v);
+  }
+  function openKeypad(target) {
+    keypad(); if (kpTarget && kpTarget.el) kpTarget.el.classList.remove('focus');
+    kpTarget = target; target.el.classList.add('focus'); kp.hidden = false;
+    positionKeypad();
+  }
+  function closeKeypad() { if (kp) kp.hidden = true; if (kpTarget) kpTarget.el.classList.remove('focus'); kpTarget = null; }
+
+  // 每个参考点必须匹配一个不同的作答点。
+  function matchPlotPoints(points, reference, tolerance) {
+    var assigned = [];
+    function assign(i, visited) {
+      return points.some(function (p, j) {
+        var target = reference[i];
+        if (visited[j] || Math.abs(p[0] - target[0]) > tolerance[0] + 1e-9 ||
+            Math.abs(p[1] - target[1]) > tolerance[1] + 1e-9) return false;
+        visited[j] = true;
+        if (assigned[j] !== undefined && !assign(assigned[j], visited)) return false;
+        assigned[j] = i;
+        return true;
+      });
+    }
+    return points.length === reference.length && reference.every(function (_, i) { return assign(i, []); });
+  }
+
+  /* ---------- 题目渲染 ---------- */
+  function Paper(container, questions, opts) {
+    opts = opts || {};
+    this.opts = opts; this.el = h('div.paper-sheet'); container.appendChild(this.el);
+    var store = ML.store.data; store.answers = store.answers || {};
+    var self = this;
+    this.el.appendChild(h('div.paper-head', h('div.paper-title', opts.title || '练·真题'), h('div.paper-sub', '在题面上直接作答，每题“提交”后立即判分并显示解析。')));
+    questions.forEach(function (q, qi) { self.el.appendChild(self.renderQ(q, qi)); });
+    document.addEventListener('pointerdown', function (e) { if (kpTarget && !kp.contains(e.target) && !(e.target.closest && e.target.closest('.blank'))) closeKeypad(); });
+    ML.bus.on('tab', closeKeypad);
+  }
+  Paper.prototype.renderQ = function (q, qi) {
+    var self = this, saved = ML.store.data.answers[q.id] || { vals: {}, sub: false };
+    var parts = [], card = h('section.pq', { id: 'q-' + q.id });
+    card.appendChild(h('div.pq-head', h('span.pq-no', (qi + 1) + '.'), h('span.pq-src', '（' + q.source + '）'), q.score ? h('span.pq-score', q.score + ' 分') : null));
+    card.appendChild(h('div.pq-stem', { html: M.tex(q.stem) }));
+    q.parts.forEach(function (pt, pi) { var r = self.renderPart(q, pt, pi, saved.vals[pi]); parts.push(r); card.appendChild(r.el); });
+    var actions = h('div.pq-actions');
+    var submit = h('button.btn.primary', { type: 'button' }, '提交本题');
+    var redo = h('button.btn', { type: 'button' }, '重做');
+    actions.appendChild(submit); actions.appendChild(redo);
+    var result = h('div.pq-result', { 'aria-live': 'polite' });
+    card.appendChild(actions); card.appendChild(result);
+    function save() { var vals = {}; parts.forEach(function (p, i) { vals[i] = p.get(); }); ML.store.data.answers[q.id] = { vals: vals, sub: card.classList.contains('submitted') }; ML.store.save(); }
+    parts.forEach(function (p) { p.onChange = save; });
+    function grade(report) {
+      closeKeypad();
+      var right = 0;
+      parts.forEach(function (p, i) {
+        var correct = p.grade();
+        if (correct) right++;
+        if (report) ML.quiz.submit(q.parts[i].quizId, p.get(), correct, q.parts[i]);
+      });
+      card.classList.add('submitted');
+      submit.disabled = true;
+      result.className = 'pq-result ' + (right === parts.length ? 'ok' : 'some');
+      result.textContent = right === parts.length ? '✓ 全部正确' : '本题 ' + parts.length + ' 空，答对 ' + right + ' 空。看看下面每空的解析。';
+      save();
+      ML.bus.emit('paper:graded', q.id, right === parts.length);
+    }
+    submit.onclick = function () { if (!card.classList.contains('submitted')) grade(true); };
+    redo.onclick = function () { card.classList.remove('submitted'); submit.disabled = false; result.textContent = ''; result.className = 'pq-result'; parts.forEach(function (p) { p.reset(); }); save(); };
+    if (saved.sub) grade(false);
+    return card;
+  };
+  Paper.prototype.renderPart = function (q, pt, pi, saved) {
+    var self = this, R = { el: h('div.pp'), onChange: null }, body = h('div.pp-body'), fb = h('div.pp-fb');
+    var expl = h('div.pp-explain', h('b', '解析　'), h('span', { html: M.tex(pt.explain || '') }),
+      pt.replay ? h('button.link', { type: 'button', onclick: function () { if (self.opts.onReplay) self.opts.onReplay(pt.replay); } }, '去实验台复现 →') : null);
+    R.el.appendChild(h('div.pp-prompt', h('span.pp-label', pt.label || ''), h('span', { html: M.tex(pt.prompt || '') })));
+    R.el.appendChild(body); R.el.appendChild(fb); R.el.appendChild(expl);
+    function changed() { if (R.onChange) R.onChange(); }
+    var t = pt.type;
+    if (t === 'choice' || t === 'multi' || t === 'text-choice') {
+      var multi = t === 'multi', sel = saved != null ? (multi ? saved.slice() : saved) : (multi ? [] : null), btns = [];
+      var wrap = h('div.pp-opts' + (t === 'text-choice' || pt.inline ? '.inline' : ''));
+      pt.options.forEach(function (o, i) {
+        var letter = t === 'text-choice' ? '' : String.fromCharCode(65 + i) + '. ';
+        var b = h('button.opt', { type: 'button', 'aria-pressed': 'false', html: '<b>' + letter + '</b>' + M.tex(o) });
+        b.onclick = function () {
+          if (R.el.parentNode.classList.contains('submitted')) return;
+          if (multi) { var k = sel.indexOf(i); if (k >= 0) sel.splice(k, 1); else sel.push(i); } else sel = i;
+          paint(); changed();
+        };
+        btns.push(b); wrap.appendChild(b);
+      });
+      function paint() { btns.forEach(function (b, i) { var on = multi ? sel.indexOf(i) >= 0 : sel === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+      paint(); body.appendChild(wrap);
+      R.get = function () { return sel; };
+      R.reset = function () { sel = multi ? [] : null; paint(); clearMarks(); };
+      R.grade = function () {
+        var ans = pt.answer, ok;
+        if (multi) { var a = (Array.isArray(ans) ? ans : [ans]).slice().sort().join(','), s = sel.slice().sort().join(','); ok = a === s; }
+        else ok = sel === ans;
+        btns.forEach(function (b, i) { var isAns = multi ? ans.indexOf(i) >= 0 : ans === i; b.classList.toggle('right', isAns); b.classList.toggle('wrong', !isAns && (multi ? sel.indexOf(i) >= 0 : sel === i)); });
+        mark(ok, ok ? '正确' : '正确答案：' + (multi ? ans : [ans]).map(function (i) { return t === 'text-choice' ? pt.options[i] : String.fromCharCode(65 + i); }).join(t === 'text-choice' ? '、' : ''));
+        return ok;
+      };
+    } else if (t === 'numeric') {
+      var blank = h('span.blank', { tabindex: '0', role: 'textbox', 'aria-label': '填空 ' + (pt.label || '') }), unit = pt.unit ? h('span.unit', pt.unit) : null;
+      var target = { el: blank, value: saved || '', onInput: function (v) {
+        blank.textContent = v || ' '; changed();
+        if (kpTarget === target) positionKeypad();
+      } };
+      blank.textContent = target.value || ' ';
+      function open() { if (!R.el.parentNode.classList.contains('submitted')) openKeypad(target); }
+      blank.addEventListener('click', open);
+      blank.addEventListener('keydown', function (e) {
+        if (R.el.parentNode.classList.contains('submitted')) return;
+        if (/^[0-9.]$/.test(e.key)) { target.value += e.key; target.onInput(target.value); e.preventDefault(); }
+        else if (e.key === 'Backspace') { target.value = target.value.slice(0, -1); target.onInput(target.value); e.preventDefault(); }
+        else if (e.key === '-') {
+          var tv = target.value;
+          target.value = (tv.indexOf('×10^') >= 0 && /\^$/.test(tv)) ? tv + '-' : (tv[0] === '-' ? tv.slice(1) : '-' + tv);
+          target.onInput(target.value); e.preventDefault();
+        }
+        else if (e.key === 'Enter') open();
+      });
+      body.appendChild(h('div.pp-fill', blank, unit));
+      R.get = function () { return target.value; };
+      R.reset = function () { target.value = ''; blank.textContent = ' '; clearMarks(); };
+      R.grade = function () {
+        var v = M.parseNum(target.value), okV = isFinite(v) && Math.abs(v - pt.answer) <= (pt.tol != null ? pt.tol : Math.abs(pt.answer) * 0.01) + 1e-12;
+        var okS = pt.sig ? M.countSig(target.value) === pt.sig : true, ok = okV && okS;
+        var refShow = pt.show != null ? pt.show : (pt.sig ? M.sig(pt.answer, pt.sig) : pt.answer);
+        var msg = (okV ? '数值 ✓' : '数值 ✗（参考 ' + refShow + (pt.unit ? ' ' + pt.unit : '') + '）') + (pt.sig ? '　有效数字 ' + (okS ? '✓' : '✗（应保留 ' + pt.sig + ' 位）') : '');
+        mark(ok, msg); return ok;
+      };
+    } else if (t === 'expr') {
+      var built = Array.isArray(saved) ? saved.slice() : [], disp = h('div.expr-disp', { 'aria-live': 'polite' });
+      var palette = h('div.expr-pal');
+      var blocks = Object.keys(pt.vars).map(function (k) { return { v: k, label: pt.vars[k] }; })
+        .concat((pt.extra || ['1', '2', '3', '4', '5', '9', '0']).map(function (d) { return { v: d, label: d }; }))
+        .concat([{ v: '(', label: '(' }, { v: ')', label: ')' }, { v: '+', label: '+' }, { v: '-', label: '−' }, { v: '*', label: '×' }, { v: '/', label: '÷' }, { v: '^2', label: '²' }]);
+      if (pt.sqrt || (pt.answer && String(pt.answer).indexOf('sqrt') >= 0)) blocks.push({ v: 'sqrt(', label: '√(' });
+      if (pt.pow3 || (pt.answer && String(pt.answer).indexOf('^3') >= 0)) blocks.push({ v: '^3', label: '³' });
+      blocks.forEach(function (b) { palette.appendChild(h('button.tok', { type: 'button', onclick: function () { if (R.el.parentNode.classList.contains('submitted')) return; built.push(b); show(); changed(); } }, b.label)); });
+      palette.appendChild(h('button.tok.fn', { type: 'button', onclick: function () { if (R.el.parentNode.classList.contains('submitted')) return; built.pop(); show(); changed(); } }, '⌫'));
+      palette.appendChild(h('button.tok.fn', { type: 'button', onclick: function () { if (R.el.parentNode.classList.contains('submitted')) return; built = []; show(); changed(); } }, '清空'));
+      function show() {
+        disp.textContent = built.length ? built.map(function (b, i) { return (i > 0 && /^[0-9.]$/.test(b.v) && /^[0-9.]$/.test(built[i - 1].v) ? '' : ' ') + b.label; }).join('').trim() : '点下面的符号块拼出表达式';
+        disp.classList.toggle('empty', !built.length);
+      }
+      show(); body.appendChild(h('div.pp-expr', h('span.expr-lhs', { html: M.tex(pt.lhs || '') }), disp)); body.appendChild(palette);
+      R.get = function () { return built; };
+      R.reset = function () { built = []; show(); clearMarks(); };
+      R.grade = function () {
+        var ok = false, msg;
+        try { ok = exprEqual(joinTokens(built), pt.answer, Object.keys(pt.vars)); msg = ok ? '正确' : '与标准答案不等价'; }
+        catch (e) { msg = '式子不完整：' + e.message; }
+        mark(ok, msg + (ok ? '' : '。参考：' + (pt.show || pt.answer))); return ok;
+      };
+    } else if (t === 'plot') {
+      var plotStatus = h('div.pp-plot-status');
+      function updatePlotStatus() {
+        var k = chart.slope();
+        var ptsCount = chart.state && chart.state.pts ? chart.state.pts.length : 0;
+        var needCount = pt.points ? pt.points.length : 0;
+        var last = chart.lastPt ? '　最近点：(' + chart.lastPt[0].toFixed(2) + ', ' + chart.lastPt[1].toFixed(2) + ')' : '';
+        var unitTag = pt.slopeUnit ? ' ' + pt.slopeUnit : '';
+        plotStatus.textContent = '已描点：' + ptsCount + (needCount ? ' / ' + needCount : '') + ' 个　当前直线斜率 k ≈ ' + (isFinite(k) ? M.sig(k, 3) + unitTag : '—') + last;
+      }
+      var chart = new ML.Chart(body, { paper: true, x: pt.x, y: pt.y, xLabel: pt.xLabel, yLabel: pt.yLabel, slopeUnit: pt.slopeUnit, height: 300, edit: { snap: pt.snap, slopeUnit: pt.slopeUnit, maxPoints: pt.points.length + 4, onChange: function () { updatePlotStatus(); changed(); } } });
+      body.appendChild(plotStatus);
+      body.appendChild(h('div.pp-tip', '点坐标纸描点（可拖动微调位置，轻点已有点删除）；拖动两个青色手柄调整直线，使尽量多的点落在线上，其余点均匀分布在两侧。'));
+      chart.setState(saved || null);
+      if (!chart.state.line) chart.addLine(pt.lineInit ? pt.lineInit[0] : [pt.x[0], pt.y[0]], pt.lineInit ? pt.lineInit[1] : [pt.x[1] * 0.6, pt.y[1] * 0.6]);
+      updatePlotStatus();
+      R.get = function () { return chart.state; };
+      R.reset = function () { chart.locked = false; chart.lastPt = null; chart.setState(null); chart.addLine(pt.lineInit ? pt.lineInit[0] : [pt.x[0], pt.y[0]], pt.lineInit ? pt.lineInit[1] : [pt.x[1] * 0.6, pt.y[1] * 0.6]); chart.set([]); updatePlotStatus(); clearMarks(); };
+      R.grade = function () {
+        chart.locked = true;
+        var tolP = pt.ptTol || pt.snap;
+        var okPoints = matchPlotPoints(chart.state.pts, pt.points, tolP);
+        var k = chart.slope(), okK = Math.abs(k - pt.slope) <= pt.tol;
+        var anchor = chart.state.line[0];
+        var okFit = okK && pt.points.every(function (p) {
+          return Math.abs(anchor[1] + k * (p[0] - anchor[0]) - p[1]) <= (pt.fitTol || tolP[1]) + 1e-9;
+        });
+        var ok = okPoints && okFit;
+        chart.set([{ pts: pt.points, color: '#25A870', fit: true, hollow: true, dash: true, label: '参考：描点与拟合线' }]);
+        mark(ok, (okPoints ? '描点 ✓' : '请检查漏点、多余点及点位') + '　斜率 ' + (isFinite(k) ? M.sig(k, 3) : '—') + (okK ? ' ✓' : ' ✗（参考 ' + pt.slope + ' ± ' + pt.tol + '）') + (okK && !okFit ? '　直线位置偏离数据' : ''));
+        return ok;
+      };
+    }
+    function mark(ok, msg) { R.el.classList.toggle('ok', ok); R.el.classList.toggle('bad', !ok); fb.textContent = (ok ? '✓ ' : '✕ ') + msg; }
+    function clearMarks() { R.el.classList.remove('ok', 'bad'); fb.textContent = ''; ML.$$('.opt', R.el).forEach(function (b) { b.classList.remove('right', 'wrong'); }); }
+    return R;
+  };
+
+  ML.Paper = Paper;
+  ML.expr = { parse: parse, evalNode: evalNode, equal: exprEqual };
+})(typeof window !== 'undefined' ? (window.ML = window.ML || {}) : (globalThis.ML = globalThis.ML || {}));
+
+/* ==== shell.js ==== */
+/* ML.Shell — 四区一卡外壳；ML.Learn 分步讲解；ML.TryIt 四拍“试一试”；ML.Reverse 结果反推。 */
+(function (ML) {
+  'use strict';
+  var h = ML.h, M = ML.math;
+
+  function Shell(cfg) {
+    var self = this; this.cfg = cfg; this.panels = {}; this.mounted = {};
+    var tabsEl = h('nav.ml-tabs', { role: 'tablist' });
+    this.tabBtns = {};
+    cfg.tabs.forEach(function (t, i) {
+      var b = h('button.ml-tab', { type: 'button', role: 'tab', 'aria-selected': 'false', onclick: function () { self.go(t.id); } },
+        h('span.ml-tab-no', ['①', '②', '③', '④'][i]), h('span', t.label));
+      self.tabBtns[t.id] = b; tabsEl.appendChild(b);
+    });
+    var perfBtn = h('button.ml-icon', { type: 'button', title: '流畅模式（降低画质，适合较慢平板）', onclick: function () { ML.perf.set(!ML.perf.low); perfBtn.classList.toggle('on', ML.perf.low); ML.toast(ML.perf.low ? '已开启流畅模式' : '已关闭流畅模式'); } }, '流畅');
+    ML.bus.on('perf', function (low) { perfBtn.classList.toggle('on', low); });
+    var head = h('header.ml-head',
+      h('div.ml-brand', h('div.ml-title', cfg.title), h('div.ml-sub', cfg.sub || '')),
+      tabsEl,
+      h('div.ml-tools', perfBtn, h('button.btn.ml-sumbtn', { type: 'button', onclick: function () { self.summary(true); } }, '小结卡')));
+    this.main = h('main.ml-main');
+    cfg.tabs.forEach(function (t) { var p = h('section.ml-panel', { role: 'tabpanel', 'aria-label': t.label, hidden: true }); self.panels[t.id] = p; self.main.appendChild(p); });
+    this.sumEl = this._buildSummary(cfg.summary);
+    document.body.appendChild(h('div.ml-app', head, this.main));
+    document.body.appendChild(this.sumEl);
+  }
+  Shell.prototype.go = function (id) {
+    var self = this, t = null;
+    this.cfg.tabs.forEach(function (x) { if (x.id === id) t = x; });
+    if (!t) t = this.cfg.tabs[0];
+    this.cfg.tabs.forEach(function (x) { var on = x.id === t.id; self.panels[x.id].hidden = !on; self.tabBtns[x.id].setAttribute('aria-selected', on ? 'true' : 'false'); self.tabBtns[x.id].classList.toggle('on', on); });
+    if (!this.mounted[t.id]) { this.mounted[t.id] = true; t.mount(this.panels[t.id]); }
+    ML.store.set({ tab: t.id });
+    ML.bus.emit('tab', t.id);
+    this.main.scrollTop = 0;
+    if (t.id === 'bench') this.fitBench(this.panels[t.id]);
+    if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
+  };
+  Shell.prototype.fitBench = function (panel) {
+    if (this.benchFit || !window.ResizeObserver) return;
+    var main = this.main, row = panel.querySelector('.bench-row');
+    if (!row) return;
+    function resize() {
+      if (panel.hidden) return;
+      var offset = row.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+      row.style.setProperty('--bench-room', Math.max(220, main.clientHeight - offset - 6) + 'px');
+    }
+    this.benchFit = new ResizeObserver(resize);
+    this.benchFit.observe(main);
+    panel.querySelectorAll('.bench-top,.bench-banner').forEach(function (el) { this.benchFit.observe(el); }, this);
+    resize();
+  };
+  Shell.prototype._buildSummary = function (s) {
+    var self = this;
+    var card = h('div.ml-sum', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '小结卡', hidden: true },
+      h('div.ml-sum-card',
+        h('div.ml-sum-head', h('h2', '小结卡'), h('button.btn', { type: 'button', onclick: function () { self.summary(false); } }, '关闭')),
+        h('div.ml-sum-grid',
+          h('div.sum-box.c1', h('h3', '原理'), h('div', { html: M.tex(s.principle) })),
+          h('div.sum-box.c2', h('h3', '步骤'), h('ol', s.steps.map(function (x) { return h('li', { html: M.tex(x) }); }))),
+          h('div.sum-box.c3', h('h3', '注意事项 → 理由'), h('ul.sum-notes', s.notes.map(function (n) { return h('li', h('b', { html: M.tex(n['do']) }), h('span', { html: '→ ' + M.tex(n.why) })); }))),
+          h('div.sum-box.c4', h('h3', '误差'), h('ul', s.errors.map(function (x) { return h('li', { html: M.tex(x) }); }))),
+          h('div.sum-box.c5', h('h3', '常考结论'), h('ul', s.conclusions.map(function (x) { return h('li', { html: M.tex(x) }); }))))));
+    card.addEventListener('click', function (e) { if (e.target === card) self.summary(false); });
+    return card;
+  };
+  Shell.prototype.summary = function (on) {
+    var self = this;
+    this.sumEl.hidden = !on;
+    if (this._escSum) { document.removeEventListener('keydown', this._escSum); this._escSum = null; }
+    if (on) {
+      if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
+      this._escSum = function (e) { if (e.key === 'Escape') self.summary(false); };
+      document.addEventListener('keydown', this._escSum);
+    }
+  };
+
+  /* ---------- 学·原理：分步揭示 ---------- */
+  function Learn(el, pages, equipment, opts) {
+    opts = opts || {};
+    var idx = Math.max(0, Math.min(ML.store.data.learnPage || 0, pages.length - 1)), shown = 0;
+    var nav = h('div.learn-nav'), card = h('article.learn-card'), eqWrap = h('div.learn-eq');
+    var methods = opts.methods || ((ML.json('ml-content') || {}).methods) || [];
+    var refs = h('div.learn-refs', { hidden: true },
+      methods.length ? h('div.learn-methods', h('span.method-title', '方法标签'),
+        h('div.method-list', methods.map(function (m) { return h('span.method-pill', { html: M.tex(m) }); }))) : null, eqWrap);
+    el.appendChild(h('div.learn', nav, h('div.learn-main', card)));
+    var navBtns = pages.map(function (p, i) {
+      var b = h('button.learn-dot', { type: 'button', title: p.title, onclick: function () { go(i); } }, h('span', String(i + 1)), h('em', p.title));
+      nav.appendChild(b);
+      return b;
+    });
+    if (equipment && equipment.length) {
+      var eqCard = h('div.eq-card', { hidden: true });
+      eqWrap.appendChild(h('div.eq-title', '器材认识'));
+      eqWrap.appendChild(h('div.eq-list', equipment.map(function (q) {
+        return h('button.eq-chip', { type: 'button', onclick: function () {
+          eqCard.hidden = false;
+          eqCard.innerHTML = '<b>' + ML.esc(q.name) + '</b>' + M.tex(q.html);
+        } }, q.name);
+      })));
+      eqWrap.appendChild(eqCard);
+    }
+    var caption = h('div.learn-k'), title = h('h2');
+    var intro = h('div.learn-body'), stepBox = h('div.learn-steps'), widgetBox = h('div.learn-widgets');
+    var viewport = h('div.learn-viewport', intro, stepBox, widgetBox, refs), bar = h('div.learn-bar');
+    card.append(caption, title, viewport, bar);
+    var references = false;
+    function go(i) {
+      idx = i;
+      shown = 0;
+      references = false;
+      ML.store.set({ learnPage: idx });
+      renderPage();
+    }
+    function renderStep() {
+      var steps = pages[idx].steps || [];
+      var hasWidget = widgetBox.childElementCount > 0;
+      var last = steps.length + (hasWidget ? 1 : 0);
+      var widgetVisible = !references && hasWidget && shown === last;
+      caption.textContent = '第 ' + (idx + 1) + ' / ' + pages.length + ' 页' +
+        (references ? ' · 方法与器材' : last ? ' · ' + (shown === 0 ? '概览' : widgetVisible ? '互动演示' : '步骤 ' + shown + ' / ' + steps.length) : '');
+      intro.hidden = references;
+      widgetBox.hidden = !widgetVisible;
+      refs.hidden = !references;
+      ML.clear(stepBox);
+      if (!references && shown > 0) {
+        var maxStep = Math.min(shown, steps.length);
+        for (var si = 0; si < maxStep; si++) {
+          stepBox.appendChild(h('div.learn-step', { html: M.tex(steps[si]) }));
+        }
+      }
+      viewport.scrollTop = widgetVisible ? viewport.scrollHeight : 0;
+      ML.clear(bar);
+      if (methods.length || (equipment && equipment.length)) {
+        bar.appendChild(h('button.btn.learn-ref-btn', { type: 'button', onclick: function () {
+          references = !references;
+          renderStep();
+        } }, references ? '返回讲解' : '方法与器材'));
+      }
+      if (references) return;
+      bar.appendChild(h('button.btn', { type: 'button', disabled: idx === 0 && shown === 0, onclick: function () {
+        if (shown > 0) { shown--; renderStep(); } else go(idx - 1);
+      } }, '上一步'));
+      if (shown < last) {
+        bar.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { shown++; renderStep(); } },
+          shown === steps.length && hasWidget ? '互动演示' : '下一步（' + shown + '/' + steps.length + '）'));
+        if (shown === steps.length && hasWidget && idx < pages.length - 1) {
+          bar.appendChild(h('button.btn', { type: 'button', onclick: function () { go(idx + 1); } }, '下一页'));
+        }
+      } else if (idx < pages.length - 1) {
+        bar.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { go(idx + 1); } }, '下一页'));
+      } else if (opts.onFinish) {
+        bar.appendChild(h('button.btn.primary', { type: 'button', onclick: opts.onFinish }, '去做实验 →'));
+      }
+    }
+    function renderPage() {
+      var p = pages[idx];
+      navBtns.forEach(function (b, i) { b.classList.toggle('on', i === idx); });
+      title.textContent = p.title;
+      intro.innerHTML = M.tex(p.html);
+      ML.clear(widgetBox);
+      if (opts.onPage) opts.onPage(p, widgetBox);
+      renderStep();
+    }
+    renderPage();
+  }
+
+  /* ---------- 四拍“试一试” ---------- */
+  var tryEl = null, activeTryClose = null;
+  /** adapter: { compare(err, area) 运行并渲染对比（可异步，完成时调用 done），restore(), replay(errId) } */
+  function TryIt(err, adapter, note) {
+    if (activeTryClose) activeTryClose();
+    if (tryEl) { tryEl.remove(); tryEl = null; }
+    var beats = ['布置', '运行', '对比', '追问 → 揭示'], bi = 0, cleanup = null, closed = false;
+    var beatEl = h('ol.try-beats', beats.map(function (b) { return h('li', b); }));
+    var area = h('div.try-area'), qa = h('div.try-qa'), msg = h('div.try-msg');
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    var close = function () {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKey);
+      if (activeTryClose === close) activeTryClose = null;
+      if (typeof cleanup === 'function') { try { cleanup(); } catch (e) {} cleanup = null; }
+      if (tryEl) { tryEl.remove(); tryEl = null; }
+    };
+    activeTryClose = close;
+    document.addEventListener('keydown', onKey);
+    if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
+    tryEl = h('div.ml-modal', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '试一试：' + err.name },
+      h('div.ml-modal-card.try',
+        h('div.try-head', h('div', h('div.try-k', '试一试'), h('h2', err.name)), h('button.btn', { type: 'button', onclick: close }, '关闭')),
+        h('div.try-body', beatEl, msg, area, qa)));
+    document.body.appendChild(tryEl);
+    function setBeat(i) { bi = i; ML.$$('li', beatEl).forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('done', k < i); }); }
+    setBeat(0);
+    msg.innerHTML = '<b>观察：</b>' + M.tex(err.observe);
+    if (err.trigger) msg.innerHTML += '<div class="try-trigger">实验台已设置为：' + M.tex(err.trigger) + '</div>';
+    var runBtn = h('button.btn.primary.big', { type: 'button' }, '运行');
+    area.appendChild(h('div.try-ready', runBtn));
+    runBtn.onclick = function () {
+      setBeat(1); ML.clear(area);
+      area.appendChild(h('div.try-ready', h('span.tag', '正在按物理模型运行模拟，请观察变化…')));
+      cleanup = adapter.compare(err, area, function () {
+        if (closed || !tryEl || !area.isConnected) return;
+        setBeat(2);
+        setTimeout(function () { if (!closed && tryEl && area.isConnected) ask(); }, ML.perf.reduced ? 0 : 350);
+      });
+    };
+    function ask() {
+      setBeat(3);
+      var a = err.ask, chosen = null;
+      qa.appendChild(h('div.try-q', { html: M.tex(a.stem) }));
+      var opts = h('div.pp-opts');
+      a.options.forEach(function (o, i) {
+        opts.appendChild(h('button.opt', { type: 'button', html: '<b>' + String.fromCharCode(65 + i) + '. </b>' + M.tex(o), onclick: function () {
+          if (chosen !== null) return; chosen = i;
+          ML.$$('.opt', opts).forEach(function (b, k) { b.classList.toggle('right', k === a.answer); b.classList.toggle('wrong', k === i && i !== a.answer); });
+          ML.quiz.submit(a.quizId, i, i === a.answer, a);
+          reveal(i === a.answer);
+        } }));
+      });
+      qa.appendChild(opts);
+    }
+    function reveal(ok) {
+      var d = ML.store.data.done || {}; d[err.id] = true; ML.store.set({ done: d });
+      ML.bus.emit('try:done', err.id);
+      qa.appendChild(h('div.try-reveal' + (ok ? '.ok' : ''),
+        h('div', h('b', ok ? '✓ 判断正确。' : '再想想——答案见上方绿色选项。')),
+        h('p', h('b', '后果：'), h('span', { html: M.tex(err.consequence) })),
+        h('p', h('b', '为什么：'), h('span', { html: M.tex(err.why) })),
+        note ? h('p.try-note', h('b', '对应注意事项：'), h('span', { html: M.tex(note) })) : null,
+        h('div.try-actions',
+          h('button.btn.primary', { type: 'button', onclick: function () { close(); adapter.restore(); ML.toast('已恢复正确操作', 'ok'); } }, '恢复正确操作'),
+          adapter.replay ? h('button.btn', { type: 'button', onclick: function () { close(); adapter.replay(err.id); } }, '去实验台亲手做一次') : null)));
+      qa.lastChild.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  /* ---------- 结果反推 ---------- */
+  function Reverse(el, cases, adapter) {
+    cases.forEach(function (c, ci) {
+      var vis = h('div.rev-vis'), opts = h('div.pp-opts'), out = h('div.rev-out'), sel = [];
+      var card = h('section.rev-card', h('div.rev-k', '反推 ' + (ci + 1)), h('div.rev-stem', { html: M.tex(c.stem) }), vis, opts, out);
+      el.appendChild(card);
+      adapter.show(c, vis);
+      var multi = Array.isArray(c.answer) && c.answer.length > 1, btns = [];
+      c.options.forEach(function (o, i) {
+        var b = h('button.opt', { type: 'button', html: '<b>' + String.fromCharCode(65 + i) + '. </b>' + M.tex(o), onclick: function () {
+          if (card.classList.contains('done')) return;
+          var k = sel.indexOf(i); if (k >= 0) sel.splice(k, 1); else { if (!multi) sel = []; sel.push(i); }
+          btns.forEach(function (bb, j) { bb.classList.toggle('on', sel.indexOf(j) >= 0); });
+        } });
+        btns.push(b); opts.appendChild(b);
+      });
+      var submit = h('button.btn.primary', { type: 'button', onclick: function () {
+        if (!sel.length) { ML.toast('先选一个原因', 'warn'); return; }
+        if (card.classList.contains('done')) return;
+        card.classList.add('done');
+        submit.hidden = true;
+        var ans = [].concat(c.answer), ok = ans.slice().sort().join() === sel.slice().sort().join();
+        ML.quiz.submit(c.quizId, sel, ok, c);
+        btns.forEach(function (b, j) { b.classList.toggle('right', ans.indexOf(j) >= 0); b.classList.toggle('wrong', sel.indexOf(j) >= 0 && ans.indexOf(j) < 0); });
+        ML.clear(out);
+        out.appendChild(h('div.try-reveal' + (ok ? '.ok' : ''), h('b', ok ? '✓ 正确。' : '答案见绿色选项。'), h('p', { html: M.tex(c.why) }),
+          h('div.try-actions',
+            c.replay ? h('button.btn.primary', { type: 'button', onclick: function () { adapter.replay(c.replay); } }, '去实验台复现') : null,
+            h('button.btn', { type: 'button', onclick: function () { card.classList.remove('done'); submit.hidden = false; sel = []; btns.forEach(function (b) { b.classList.remove('on', 'right', 'wrong'); }); ML.clear(out); } }, '重做'))));
+      } }, '提交');
+      card.appendChild(h('div.pq-actions', submit));
+    });
+  }
+
+  ML.Shell = Shell; ML.Learn = Learn; ML.TryIt = TryIt; ML.Reverse = Reverse;
+})(window.ML = window.ML || {});
+
+/* ==== instruments/em-model.js ==== */
+/* ML.em — 电磁学实验物理模型：RC 充放电、电磁感应/楞次定律、变压器、热敏/光敏/压敏传感器（Node 与浏览器通用，ES2019）。 */
+(function (ML) {
+  'use strict';
+
+  /* 1. RC 充放电（E08） */
+  function rcStepState(opts) {
+    var E = opts.E != null ? opts.E : 6.0;
+    var R = Math.max(1, opts.R != null ? opts.R : 1000);
+    var C = Math.max(1e-9, opts.C != null ? opts.C : 1000e-6); // 默认 1000 μF
+    var tau = R * C;
+    var mode = opts.mode || 'charge'; // 'charge' | 'discharge'
+    var u0 = opts.u0 != null ? opts.u0 : (mode === 'charge' ? 0 : E);
+    var t = Math.max(0, opts.t || 0);
+    // 反接故障用并联漏电阻示意；回路电流含漏电支路，不能全部计入极板电荷。
+    var source = mode === 'charge' ? E : 0;
+    var leakR = opts.leakR > 0 ? opts.leakR : Infinity;
+    var factor = isFinite(leakR) ? leakR / (R + leakR) : 1;
+    tau *= factor;
+    var finalU = source * factor;
+    var uC = finalU + (u0 - finalU) * Math.exp(-t / tau);
+    var i = (source - uC) / R;
+    return { tau: tau, uC: uC, q: C * uC, i: i, uR: i * R, finalU: finalU };
+
+  }
+
+  function rcCurve(opts) {
+    var tMax = opts.tMax != null ? opts.tMax : 5 * (opts.R || 1000) * (opts.C || 1e-3);
+    var n = opts.n || 100;
+    var ptsI = [], ptsU = [];
+    for (var k = 0; k <= n; k++) {
+      var t = (tMax * k) / n;
+      var st = rcStepState({ E: opts.E, R: opts.R, C: opts.C, mode: opts.mode, u0: opts.u0, leakR: opts.leakR, t: t });
+      ptsI.push([t, st.i * 1000]); // mA
+      ptsU.push([t, st.uC]);
+    }
+    var initial = rcStepState(Object.assign({}, opts, { t: 0 }));
+    var capacitance = opts.C != null ? opts.C : 1e-3;
+    var qTrue = capacitance * Math.abs(initial.finalU - initial.uC);
+    return { ptsI: ptsI, ptsU: ptsU, qTrue: qTrue, tau: initial.tau };
+  }
+
+  /* 2. 电磁感应与楞次定律（E09） */
+  function lenzStep(opts) {
+    // magnetPos: 线圈中心在 0；速度 v > 0 表示靠近/穿入（当 pos < 0），用高斯偶极子磁通 Φ(z) 精确求导
+    var z = opts.z != null ? opts.z : -0.15;
+    var v = opts.v != null ? opts.v : 0;
+    var polarity = opts.polarity === 'S' ? -1 : 1; // N 极朝下(+1) 或 S 极朝下(-1)
+    var N = opts.N != null ? opts.N : 200;
+    var Rcoil = Math.max(1, opts.Rcoil != null ? opts.Rcoil : 20);
+    var a = 0.04; // 线圈特征半径尺度
+    // Φ_single(z) = polarity * Φ0 / (1 + (z/a)^2)^(3/2)
+    var u = z / a, denom = Math.pow(1 + u * u, 1.5);
+    var Phi = polarity * 1.2e-4 / denom;
+    // dΦ/dz = -3 * polarity * Φ0 * (z/a^2) / (1 + (z/a)^2)^(5/2)
+    var dPhidz = -3 * polarity * 1.2e-4 * (z / (a * a)) / Math.pow(1 + u * u, 2.5);
+    var dPhidt = dPhidz * v;
+    var emf = -N * dPhidt;
+    var I = emf / Rcoil;
+    return { Phi: Phi, dPhidt: dPhidt, emf: emf, I: I };
+  }
+
+  /* 3. 可拆变压器（E10） */
+  function transformer(opts) {
+    var U1 = opts.U1 != null ? opts.U1 : 6.0;
+    var n1 = Math.max(1, opts.n1 != null ? opts.n1 : 400);
+    var n2 = Math.max(1, opts.n2 != null ? opts.n2 : 800);
+    var isAC = opts.isAC !== false;
+    // ironCore: 'closed' | 'loose' | 'none'
+    var core = opts.core || 'closed';
+    var ideal = !!opts.ideal;
+    if (!isAC) {
+      return { U2: 0, U2_ideal: 0, k: 0, reason: '直流达到稳态后磁通量恒定，副线圈感应电动势为零。' };
+    }
+    var k = ideal ? 1.0 : (core === 'closed' ? 0.96 : (core === 'loose' ? 0.62 : 0.08));
+    var Rload = opts.Rload != null ? opts.Rload : Infinity;
+    var r2 = ideal ? 0 : 1.5;
+    var U2_open = U1 * (n2 / n1) * k;
+    var U2 = isFinite(Rload) ? U2_open * (Rload / (Rload + r2)) : U2_open;
+    return { U2: U2, U2_ideal: U1 * (n2 / n1), k: k };
+  }
+
+  /* 4. 传感器特性与分压阈值控制（E11） */
+  function ntcResistance(tempC, R25, B) {
+    // 典型 NTC 热敏电阻：25°C 时 R25 = 5000 Ω，B = 3450 K
+    R25 = R25 != null ? R25 : 5000;
+    B = B != null ? B : 3450;
+    var T = tempC + 273.15, T0 = 25 + 273.15;
+    return R25 * Math.exp(B * (1 / T - 1 / T0));
+  }
+
+  function ldrResistance(lux) {
+    // 光敏电阻：随照度 E_v (lx) 增大阻值幂律减小；10 lx 约 20 kΩ，500 lx 约 1 kΩ
+    var lx = Math.max(0.5, lux != null ? lux : 50);
+    return 100000 * Math.pow(lx, -0.75);
+  }
+
+  function sensorDivider(opts) {
+    // sensorPos: 'top' (传感器在上臂, 定值/门槛电阻 R0 在下臂，输出 U_out 取自 R0 两端)
+    //          | 'bottom' (传感器在下臂，输出 U_out 取自传感器两端)
+    var E = opts.E != null ? opts.E : 6.0;
+    var Rs = Math.max(1, opts.Rs != null ? opts.Rs : 5000);
+    var R0 = Math.max(1, opts.R0 != null ? opts.R0 : 5000);
+    var Rcoil = opts.Rcoil != null ? opts.Rcoil : Infinity; // 若并接继电器/负载内阻
+    var pos = opts.pos || 'top';
+    var R_low = pos === 'top' ? R0 : Rs;
+    var R_high = pos === 'top' ? Rs : R0;
+    var R_low_eff = isFinite(Rcoil) ? (R_low * Rcoil) / (R_low + Rcoil) : R_low;
+    var U_out = E * R_low_eff / (R_high + R_low_eff);
+    var U_th = opts.U_th != null ? opts.U_th : 3.0;
+    return { U_out: U_out, triggered: U_out >= U_th, Rs: Rs, R0: R0 };
+  }
+
+  ML.em = {
+    rcStepState: rcStepState,
+    rcCurve: rcCurve,
+    lenzStep: lenzStep,
+    transformer: transformer,
+    ntcResistance: ntcResistance,
+    ldrResistance: ldrResistance,
+    sensorDivider: sensorDivider
+  };
+})(window.ML = window.ML || {});
+
+/* ==== instruments/meters-model.js ==== */
+/* ML.meters — 电学常用仪表读数规则、刻度映射与错因诊断模型（无 DOM，Node 与浏览器通用，ES2019）。 */
+(function (ML) {
+  'use strict';
+
+  function parseNum(str) {
+    if (ML.math && ML.math.parseNum) return ML.math.parseNum(str);
+    var s = String(str).trim().replace(/−/g, '-').replace(/\s/g, '');
+    var m = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(?:[×x]10\^?([+-]?\d+))?$/);
+    return m ? parseFloat(m[1]) * (m[2] ? Math.pow(10, parseInt(m[2], 10)) : 1) : NaN;
+  }
+
+  function decPlaces(str) {
+    var s = String(str).trim().replace(/^[+−-]/, '').replace(/[×x]10\^?.*$/, '').replace(/\s/g, '');
+    var dot = s.indexOf('.');
+    return dot < 0 ? 0 : s.length - dot - 1;
+  }
+
+  function badInput(inputStr) {
+    var t = String(inputStr == null ? '' : inputStr).trim();
+    if (!t) return { ok: false, okVal: false, okSig: false, code: 'E_EMPTY', msg: '请输入读数' };
+    return { ok: false, okVal: false, okSig: false, code: 'E_FORMAT', msg: '输入格式有误，请检查数字或小数点' };
+  }
+
+  var RANGES = {
+    'A0.6': { max: 0.6, div: 0.02, unit: 'A', dec: 2, tol: 0.015, rule: '2', majorStep: 0.2, ticks: 30, name: '电流表 0~0.6 A' },
+    'A3':   { max: 3.0, div: 0.1,  unit: 'A', dec: 2, tol: 0.025, rule: '1', majorStep: 1.0, ticks: 30, name: '电流表 0~3 A' },
+    'V3':   { max: 3.0, div: 0.1,  unit: 'V', dec: 2, tol: 0.025, rule: '1', majorStep: 1.0, ticks: 30, name: '电压表 0~3 V' },
+    'V15':  { max: 15.0, div: 0.5, unit: 'V', dec: 1, tol: 0.15,  rule: '5', majorStep: 5.0, ticks: 30, name: '电压表 0~15 V' },
+    'mA5': { max: 5.0, div: 0.1, unit: 'mA', dec: 2, tol: 0.025, rule: '1', majorStep: 1.0, ticks: 50, name: '毫安挡 0~5 mA' },
+    'mA50': { max: 50.0, div: 1.0, unit: 'mA', dec: 1, tol: 0.25, rule: '1', majorStep: 10.0, ticks: 50, name: '毫安挡 0~50 mA' },
+    'V10':  { max: 10.0, div: 0.2, unit: 'V', dec: 1, tol: 0.15, rule: '2', majorStep: 2.0, ticks: 50, name: '电压挡 0~10 V' },
+    'V2.5': { max: 2.5, div: 0.05, unit: 'V', dec: 2, tol: 0.015, rule: '5', majorStep: 0.5, ticks: 50, name: '电压挡 0~2.5 V' }
+  };
+
+  function getSpec(rangeKey) {
+    return RANGES[rangeKey] || RANGES.V3;
+  }
+
+  function formatReading(val, rangeKey, zeroOffset) {
+    var sp = getSpec(rangeKey);
+    var disp = val + (zeroOffset || 0);
+    return disp.toFixed(sp.dec);
+  }
+
+  /**
+   * 指针电表读数诊断：
+   * 检测量程看错（如 0.6A 与 3A 相差 5 倍，3V 与 15V 相差 5 倍）、估读位数错误、未机械调零、正负反接
+   */
+  function diagnosePointer(inputStr, trueVal, rangeKey, opts) {
+    opts = opts || {};
+    var sp = getSpec(rangeKey);
+    var zeroOffset = opts.zeroOffset || 0;
+    var reversed = !!opts.reversed;
+    if (reversed) {
+      return { ok: false, okVal: false, okSig: false, code: 'E_REVERSED', msg: '指针反偏！正、负接线柱接反，应立即断开调换接线柱。' };
+    }
+    var v = parseNum(inputStr);
+    if (!isFinite(v)) return badInput(inputStr);
+    var dec = decPlaces(inputStr);
+    var dispVal = trueVal + zeroOffset;
+
+    if (Math.abs(zeroOffset) > sp.tol && Math.abs(v - trueVal) <= sp.tol) {
+      return {
+        ok: false, okVal: false, okSig: dec === sp.dec, code: 'E_ZERO_OFFSET',
+        msg: '表盘未机械调零（零点偏移 ' + (zeroOffset > 0 ? '+' : '') + zeroOffset.toFixed(sp.dec) + ' ' + sp.unit + '），你直接按理论值读数了，未按实际指针位置读数或未修正零误差。'
+      };
+    }
+    // 检查是否看错 5 倍量程
+    var altKey = { A0_6: 'A3', 'A0.6': 'A3', A3: 'A0.6', V3: 'V15', V15: 'V3' }[rangeKey];
+    if (altKey) {
+      var altVal = rangeKey === 'A0.6' || rangeKey === 'V3' ? dispVal * 5 : dispVal / 5;
+      if (Math.abs(v - altVal) <= getSpec(altKey).tol * 1.5 && Math.abs(v - dispVal) > sp.tol) {
+        return {
+          ok: false, okVal: false, okSig: false, code: 'E_WRONG_RANGE',
+          msg: '量程看错了！当前接入的是 ' + sp.name + '，你按另一个量程（5 倍关系）读数了。'
+        };
+      }
+    }
+
+    var okVal = Math.abs(v - dispVal) <= sp.tol + 1e-9;
+    var nearVal = Math.abs(v - dispVal) <= sp.div * 1.5 + 1e-9;
+    if (nearVal && dec !== sp.dec) {
+      var ruleHint = sp.rule === '1'
+        ? '最小分度为 ' + sp.div + ' ' + sp.unit + '（1 分度），需估读到下一位（保留 ' + sp.dec + ' 位小数）。'
+        : '最小分度为 ' + sp.div + ' ' + sp.unit + '（' + sp.rule + ' 分度），只需估读到本位（保留 ' + sp.dec + ' 位小数）。';
+      return { ok: false, okVal: okVal, okSig: false, code: 'E_ESTIMATE', msg: '有效数字/估读位数不对：' + ruleHint };
+    }
+    if (okVal) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '读数正确！' };
+    return { ok: false, okVal: false, okSig: dec === sp.dec, code: 'E_VALUE', msg: '读数偏差较大，参考示数约为 ' + dispVal.toFixed(sp.dec) + ' ' + sp.unit + '。' };
+  }
+
+  /* 旋钮电阻箱（默认 4 档：×1000, ×100, ×10, ×1；可选 ×0.1） */
+  var resBox = {
+    value: function (dials) {
+      var sum = 0;
+      for (var i = 0; i < dials.length; i++) sum += (dials[i].digit || 0) * dials[i].mult;
+      return Math.round(sum * 1000) / 1000;
+    },
+    diagnose: function (inputStr, dials) {
+      var target = resBox.value(dials);
+      var v = parseNum(inputStr);
+      if (!isFinite(v)) return badInput(inputStr);
+      if (Math.abs(v - target) <= 0.05) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '电阻箱读数正确！' };
+      return { ok: false, okVal: false, okSig: false, code: 'E_RESBOX', msg: '请将各旋钮示数乘对应倍率后相加（参考值 ' + target + ' Ω）。' };
+    }
+  };
+
+  /* 欧姆表盘刻度映射（标准中值刻度 15 Ω 或通用归一化刻度） */
+  var ohmmeter = {
+    // 已知指针偏转比例 frac ∈ (0, 1] 与标称中值 Rmid，返回表盘刻度示数（未乘倍率）
+    fracToBaseScale: function (frac, baseMid) {
+      baseMid = baseMid || 15;
+      if (frac <= 1e-5) return Infinity;
+      return baseMid * (1 / frac - 1);
+    },
+    baseScaleToFrac: function (scaleVal, baseMid) {
+      baseMid = baseMid || 15;
+      if (!isFinite(scaleVal) || scaleVal < 0) return 0;
+      return baseMid / (baseMid + scaleVal);
+    },
+    diagnose: function (inputStr, trueOhm, mult) {
+      var v = parseNum(inputStr);
+      if (!isFinite(v)) return badInput(inputStr);
+      var rel = Math.abs(v - trueOhm) / Math.max(1, trueOhm);
+      if (rel <= 0.06) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '欧姆表读数正确！' };
+      if (Math.abs(v - trueOhm / mult) / Math.max(1, trueOhm / mult) <= 0.08) {
+        return { ok: false, okVal: false, okSig: false, code: 'E_MULT', msg: '忘记乘以倍率“×' + mult + '”了！' };
+      }
+      return { ok: false, okVal: false, okSig: false, code: 'E_OHM', msg: '请从右向左读最上方Ω刻度线，再乘当前倍率 ×' + mult + '。' };
+    }
+  };
+
+  ML.meters = {
+    RANGES: RANGES,
+    getSpec: getSpec,
+    formatReading: formatReading,
+    diagnosePointer: diagnosePointer,
+    resBox: resBox,
+    ohmmeter: ohmmeter
+  };
+})(window.ML = window.ML || {});
+
+/* ==== instruments/meters-view.js ==== */
+/* ML.metersView — 2.5D 教材插图风电学表盘绘制与交互（支持按住呼出 3× 放大镜，ES2019）。 */
+(function (ML) {
+  'use strict';
+
+  function fillRR(ctx, x, y, w, h, r, fill, stroke, lw) {
+    ctx.save();
+    ML.stage.draw.rr(ctx, x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawMeterCase(ctx, x, y, w, h, title, accent) {
+    fillRR(ctx, x, y, w, h, 14, '#FFFFFF', '#B7C7DD', 2);
+    fillRR(ctx, x + 8, y + 8, w - 16, h * 0.62, 10, '#F7FAFF', '#D4E1F2', 1.5);
+    ML.stage.draw.text(ctx, title, x + w / 2, y + h * 0.79, { size: 13, weight: 700, color: accent || '#10233F', align: 'center', base: 'middle' });
+  }
+
+  /**
+   * 绘制单/双量程指针电表（电流表 / 电压表 / 表头 G）
+   * o: { x, y, w, h, value, rangeKey, zeroOffset, reversed, label, showMirror }
+   */
+  function drawAnalogMeter(ctx, o) {
+    var sp = ML.meters.getSpec(o.rangeKey || 'V3');
+    var x = o.x || 0, y = o.y || 0, w = o.w || 220, h = o.h || 170;
+    var accent = sp.unit === 'A' || sp.unit === 'mA' ? '#1661FF' : '#C7374B';
+    drawMeterCase(ctx, x, y, w, h, o.label || (sp.unit === 'A' ? 'A' : 'V'), accent);
+
+    var cx = x + w / 2, cy = y + h * 0.64;
+    var R = Math.max(20, Math.min(w * 0.39, h * 0.46));
+    var a0 = Math.PI * 1.18, a1 = Math.PI * 1.82;
+
+    ctx.save();
+    ctx.strokeStyle = '#10233F';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, a0, a1);
+    ctx.stroke();
+
+    if (o.showMirror !== false) {
+      ctx.strokeStyle = 'rgba(18,169,196,0.35)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(10, R * 0.78), a0 + 0.04, a1 - 0.04);
+      ctx.stroke();
+    }
+
+    var nTicks = sp.ticks || 30;
+    var majorEvery = Math.max(1, Math.round(nTicks / 3));
+    if (nTicks === 50) majorEvery = 10;
+    var midEvery = Math.max(1, Math.round(majorEvery / 2));
+
+    for (var i = 0; i <= nTicks; i++) {
+      var f = i / nTicks;
+      var ang = a0 + f * (a1 - a0);
+      var isMaj = (i % majorEvery === 0);
+      var isMid = (!isMaj && i % midEvery === 0);
+      var rIn = Math.max(4, R - (isMaj ? 11 : (isMid ? 8 : 5)));
+      ctx.strokeStyle = '#10233F';
+      ctx.lineWidth = isMaj ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
+      ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+      ctx.stroke();
+      if (isMaj) {
+        var val = (sp.max * f);
+        var txt = (sp.max >= 10) ? String(Math.round(val)) : (val === 0 ? '0' : val.toFixed(1).replace(/\.0$/, ''));
+        ML.stage.draw.text(ctx, txt, cx + Math.cos(ang) * (R + 12), cy + Math.sin(ang) * (R + 12), {
+          size: 11, weight: 700, color: '#10233F', align: 'center', base: 'middle'
+        });
+      }
+    }
+
+    var frac = ((o.value || 0) + (o.zeroOffset || 0)) / sp.max;
+    if (o.reversed) frac = -0.07;
+    frac = Math.max(-0.08, Math.min(1.08, frac));
+    var pAng = a0 + frac * (a1 - a0);
+    ctx.strokeStyle = '#D9383A';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(pAng) * (R - 2), cy + Math.sin(pAng) * (R - 2));
+    ctx.stroke();
+    ctx.fillStyle = '#10233F';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    var terms = o.terminals || ['−', sp.max + sp.unit];
+    var tx0 = x + w * 0.25, tx1 = x + w * 0.75, ty = y + h - 14;
+    ctx.fillStyle = '#233044';
+    ctx.beginPath(); ctx.arc(tx0, ty, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#D9383A';
+    ctx.beginPath(); ctx.arc(tx1, ty, 6.5, 0, Math.PI * 2); ctx.fill();
+    ML.stage.draw.text(ctx, '−', tx0 - 11, ty, { size: 12, weight: 700, color: '#233044', align: 'right', base: 'middle' });
+    ML.stage.draw.text(ctx, terms[1], tx1 + 11, ty, { size: 11, weight: 700, color: '#D9383A', align: 'left', base: 'middle' });
+    ctx.restore();
+  }
+
+  /**
+   * 灵敏电流计（零刻度居中，-30..+30 或 -300..+300 μA）
+   */
+  function drawGalvo(ctx, o) {
+    var x = o.x || 0, y = o.y || 0, w = o.w || 200, h = o.h || 155;
+    drawMeterCase(ctx, x, y, w, h, o.label || 'G', '#12A9C4');
+    var cx = x + w / 2, cy = y + h * 0.64, R = Math.max(18, Math.min(w * 0.38, h * 0.44));
+    var a0 = Math.PI * 1.20, a1 = Math.PI * 1.80, aMid = Math.PI * 1.50;
+    ctx.save();
+    ctx.strokeStyle = '#10233F'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1); ctx.stroke();
+    for (var i = -10; i <= 10; i++) {
+      var ang = aMid + (i / 10) * (a1 - aMid);
+      var isMaj = (i % 5 === 0);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * (R - (isMaj ? 10 : 5)), cy + Math.sin(ang) * (R - (isMaj ? 10 : 5)));
+      ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+      ctx.stroke();
+      if (isMaj) {
+        ML.stage.draw.text(ctx, i === 0 ? '0' : String(Number(Math.abs(i * (o.stepLabel || 30)).toFixed(2))), cx + Math.cos(ang) * (R + 11), cy + Math.sin(ang) * (R + 11), {
+          size: 10, weight: 600, color: '#10233F', align: 'center', base: 'middle'
+        });
+      }
+    }
+    var frac = Math.max(-1.05, Math.min(1.05, o.frac || 0));
+    var pAng = aMid + frac * (a1 - aMid);
+    ctx.strokeStyle = '#D9383A'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(pAng) * (R - 2), cy + Math.sin(pAng) * (R - 2));
+    ctx.stroke();
+    ctx.fillStyle = '#10233F'; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  /**
+   * 旋钮电阻箱绘制（4 旋钮 ×1000 / ×100 / ×10 / ×1）
+   */
+  function resistanceDials(ohms, multipliers) {
+    var remaining = Math.round(ohms * 10);
+    return multipliers.map(function (mult) {
+      var place = Math.round(mult * 10);
+      var digit = Math.floor(remaining / place) % 10;
+      remaining %= place;
+      return { mult: mult, digit: digit };
+    });
+  }
+
+  function drawResBox(ctx, o) {
+    var x = o.x || 0, y = o.y || 0, w = o.w || 250, h = o.h || 125;
+    var dials = o.dials || [
+      { mult: 1000, digit: 0 }, { mult: 100, digit: 1 }, { mult: 10, digit: 2 }, { mult: 1, digit: 5 }
+    ];
+    fillRR(ctx, x, y, w, h, 14, '#F5F7FA', '#9AA9BE', 2);
+    ML.stage.draw.text(ctx, '旋钮式电阻箱', x + 12, y + 18, { size: 12, weight: 700, color: '#10233F' });
+    var colW = (w - 24) / dials.length;
+    ctx.save();
+    for (var i = 0; i < dials.length; i++) {
+      var cx = x + 12 + colW * (i + 0.5), cy = y + h * 0.54;
+      var r = Math.max(12, Math.min(colW * 0.35, 22));
+      ctx.fillStyle = '#233044';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#6F819A'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#E69B2D';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r - 5); ctx.lineTo(cx - 4, cy - r - 11); ctx.lineTo(cx + 4, cy - r - 11);
+      ctx.closePath(); ctx.fill();
+      ML.stage.draw.text(ctx, String(dials[i].digit), cx, cy, { size: 15, weight: 700, color: '#FFFFFF', align: 'center', base: 'middle' });
+      ML.stage.draw.text(ctx, '×' + dials[i].mult, cx, cy + r + 13, { size: 11, weight: 700, color: '#455A75', align: 'center', base: 'middle' });
+    }
+    ctx.restore();
+  }
+
+  /**
+   * 多用电表表盘绘制（顶部为反向非线性 Ω 刻度，中/下为均匀 A/V 刻度）
+   */
+  function drawMultimeter(ctx, o) {
+    var x = o.x || 0, y = o.y || 0, w = o.w || 260, h = o.h || 195;
+    fillRR(ctx, x, y, w, h, 16, '#233044', '#10233F', 2);
+    fillRR(ctx, x + 12, y + 12, w - 24, h * 0.68, 10, '#FAFBFD', '#8E99A6', 1.5);
+    var cx = x + w / 2, cy = y + h * 0.72, R = Math.max(24, Math.min(w * 0.40, h * 0.50));
+    var a0 = Math.PI * 1.16, a1 = Math.PI * 1.84;
+
+    ctx.save();
+    ctx.strokeStyle = '#10233F'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1); ctx.stroke();
+    var ohmMarks = [0, 1, 2, 5, 10, 15, 20, 30, 50, 100, 200, 500];
+    var showLabels = [0, 5, 10, 15, 20, 30, 50, 100]; // 去掉拥挤的 500/200 标签避免与 ∞ 重叠
+    for (var i = 0; i < ohmMarks.length; i++) {
+      var val = ohmMarks[i];
+      var f = ML.meters.ohmmeter.baseScaleToFrac(val, 15);
+      var ang = a0 + f * (a1 - a0);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * (R - 6), cy + Math.sin(ang) * (R - 6));
+      ctx.lineTo(cx + Math.cos(ang) * (R + 2), cy + Math.sin(ang) * (R + 2));
+      ctx.stroke();
+      if (showLabels.indexOf(val) >= 0) {
+        ML.stage.draw.text(ctx, String(val), cx + Math.cos(ang) * (R + 12), cy + Math.sin(ang) * (R + 12), {
+          size: 9.5, weight: 600, color: '#10233F', align: 'center', base: 'middle'
+        });
+      }
+    }
+    ML.stage.draw.text(ctx, '∞', cx + Math.cos(a0 - 0.03) * (R + 12), cy + Math.sin(a0 - 0.03) * (R + 12), { size: 11, weight: 700, color: '#10233F', align: 'center', base: 'middle' });
+    ML.stage.draw.text(ctx, 'Ω', cx + Math.cos(a0 - 0.09) * (R - 14), cy + Math.sin(a0 - 0.09) * (R - 14), { size: 10, weight: 700, color: '#10233F', align: 'center', base: 'middle' });
+
+    var R2 = Math.max(16, R * 0.76);
+    ctx.strokeStyle = '#1661FF'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, R2, a0, a1); ctx.stroke();
+    for (var k = 0; k <= 50; k++) {
+      var fk = k / 50, ak = a0 + fk * (a1 - a0);
+      var maj = (k % 10 === 0);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ak) * (R2 - (maj ? 8 : 4)), cy + Math.sin(ak) * (R2 - (maj ? 8 : 4)));
+      ctx.lineTo(cx + Math.cos(ak) * R2, cy + Math.sin(ak) * R2);
+      ctx.stroke();
+      if (maj) {
+        ML.stage.draw.text(ctx, String(k), cx + Math.cos(ak) * (R2 - 14), cy + Math.sin(ak) * (R2 - 14), {
+          size: 9.5, weight: 600, color: '#1661FF', align: 'center', base: 'middle'
+        });
+      }
+    }
+
+    var pf = Math.max(-0.04, Math.min(1.06, (o.frac || 0) + (o.zeroOffset || 0)));
+    var pAng = a0 + pf * (a1 - a0);
+    ctx.strokeStyle = '#D9383A'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(pAng) * (R - 1), cy + Math.sin(pAng) * (R - 1));
+    ctx.stroke();
+    ctx.fillStyle = '#10233F'; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    ML.stage.draw.text(ctx, '挡位：' + (o.rangeLabel || '×10 Ω'), x + w / 2, y + h - 18, {
+      size: 12, weight: 700, color: '#FFFFFF', align: 'center', base: 'middle'
+    });
+    ctx.restore();
+  }
+
+  ML.metersView = {
+    drawAnalogMeter: drawAnalogMeter,
+    drawGalvo: drawGalvo,
+    drawResBox: drawResBox,
+    resistanceDials: resistanceDials,
+    drawMultimeter: drawMultimeter
+  };
+})(window.ML = window.ML || {});
+
+/* ==== scene.js ==== */
+/* E08 scene.js — 实验：观察电容器的充放电现象（ES2019，严禁 ?. / ?? / eval / 禁用 id） */
+(function (ML) {
+  'use strict';
+  var h = ML.h, M = ML.math, D = ML.stage.draw, C = ML.json('ml-content'), Q = ML.json('ml-questions') || [];
+  var S = ML.store.init(C.slug, {
+    v: 1, tab: 'learn', learnPage: 0, mode: 'guided',
+    bench: { E: 6, R: 1000, C_uF: 2200, sw: 'open', reversedCap: false },
+    answers: {}, done: {}
+  });
+  var ERR = {}; C.errors.forEach(function (e) { ERR[e.id] = e; });
+  var PROC = {}; C.procedure.forEach(function (p) { PROC[p.id] = p; });
+  function noteOf(e) { var p = PROC[e.noteId]; return p ? p.how + ' ' + p.why : ''; }
+
+  var bench = null;
+
+  /* =====================================================================
+   *  ② 做·实验（2.5D 充放电实验台 + 实时 I-t / Uc-t + 交互数方格）
+   * ===================================================================== */
+  function Bench(el) {
+    var self = this;
+    this.el = el;
+    this.mode = S.mode || 'guided';
+    this.chartKind = 'it'; // 'it' | 'ut'
+    this.b = {
+      E: (S.bench && S.bench.E) || 6,
+      R: (S.bench && S.bench.R) || 1000,
+      C_uF: (S.bench && S.bench.C_uF) || 2200,
+      sw: 'open', // 'charge' | 'open' | 'discharge'
+      reversedCap: !!(S.bench && S.bench.reversedCap)
+    };
+    this.sim = {
+      tSeg: 0,
+      tTotal: 0,
+      u0: 0,
+      uC: 0,
+      i_A: 0,
+      q_C: 0,
+      flowPhase: 0,
+      paused: false,
+      history: [] // { t, i_mA, uC }
+    };
+    this.charged = false;
+    this.discharged = false;
+    this.gridCols = 20;
+    this.gridRows = 12;
+    this.gridSel = {}; // "col,row" -> true
+    this.lastCurve = null; // 供数方格参照的完整单次充/放电曲线
+
+    // 顶栏（全部按钮 >= 44px）
+    this.modeChips = h('div.seg',
+      h('button.chip', { type: 'button', data: { v: 'guided' }, onclick: function () { self.setMode('guided'); } }, '引导模式'),
+      h('button.chip', { type: 'button', data: { v: 'free' }, onclick: function () { self.setMode('free'); } }, '自由模式'));
+
+    this.swSeg = h('div.seg',
+      h('button.chip', { type: 'button', data: { s: 'charge' }, onclick: function () { self.setSwitch('charge'); } }, '接1(充电)'),
+      h('button.chip.on', { type: 'button', data: { s: 'open' }, onclick: function () { self.setSwitch('open'); } }, '断开'),
+      h('button.chip', { type: 'button', data: { s: 'discharge' }, onclick: function () { self.setSwitch('discharge'); } }, '接2(放电)'));
+
+    this.resetBtn = h('button.btn', { type: 'button', onclick: function () { self.reset(); } }, '重置实验台');
+    var topBar = h('div.bench-top', this.modeChips, this.swSeg, h('div.spacer'), this.resetBtn);
+
+    this.bannerEl = h('div.bench-banner', { hidden: true });
+    this.stageWrap = h('div.bench-stage');
+
+    // 波形与数方格区
+    this.chartBox = h('div.bench-chart-wrap');
+    this.chartHead = h('div.bench-chart-head',
+      h('div.seg',
+        h('button.chip.on', { type: 'button', data: { c: 'it' }, onclick: function () { self.setChartKind('it'); } }, 'I-t 与数方格'),
+        h('button.chip', { type: 'button', data: { c: 'ut' }, onclick: function () { self.setChartKind('ut'); } }, 'Uc-t 波形')),
+      h('div.side-row',
+        h('button.btn.cyan', { type: 'button', onclick: function () { self.autoCountGrid(); } }, '自动数方格'),
+        h('button.btn', { type: 'button', onclick: function () { self.clearGrid(); } }, '清空方格')));
+    this.waveWrap = h('div.wave-stage');
+    this.gridInfoEl = h('div.grid-bar');
+    var zoomBtn = h('button.btn', { type: 'button', 'aria-expanded': 'false', onclick: function () {
+      var expanded = self.benchEl.classList.toggle('wave-expanded');
+      zoomBtn.setAttribute('aria-expanded', String(expanded));
+      zoomBtn.textContent = expanded ? '恢复同屏' : '放大图表';
+    } }, '放大图表');
+    this.chartHead.appendChild(zoomBtn);
+    this.chartBox.append(this.chartHead, this.waveWrap, this.gridInfoEl);
+
+    this.side = h('aside.bench-side');
+    var leftCol = h('div.bench-left', this.stageWrap, this.chartBox);
+    this.benchEl = h('div.bench', topBar, this.bannerEl, h('div.bench-row', leftCol, this.side));
+    el.appendChild(this.benchEl);
+
+    this.stage = new ML.stage.Stage(this.stageWrap, { layers: ['bg', 'fg'] });
+    this.stage.on('bg', function (ctx, w, hh) { self.drawBg(ctx, w, hh); });
+    this.stage.on('fg', function (ctx, w, hh) { self.drawFg(ctx, w, hh); });
+    this.mag = new ML.stage.Magnifier(this.stageWrap, { zoom: 3, size: 146 });
+
+    this.waveStage = new ML.stage.Stage(this.waveWrap, { layers: ['w'] });
+    this.waveStage.on('w', function (ctx, w, hh) { self.drawWave(ctx, w, hh); });
+
+    this.bindPointer();
+    this.bindWavePointer();
+
+    this.loop = new ML.stage.Loop(function (dt) { self.tick(dt); });
+    this.setMode(this.mode, true);
+    this.syncSwitchUI();
+    this.renderSide();
+    this.updateGridInfo();
+    this.stage.invalidate();
+    this.waveStage.invalidate();
+  }
+
+  Bench.prototype.saveBench = function () {
+    ML.store.set({ bench: { E: this.b.E, R: this.b.R, C_uF: this.b.C_uF, sw: this.b.sw, reversedCap: this.b.reversedCap } });
+  };
+
+  Bench.prototype.setMode = function (m, silent) {
+    this.mode = m; S.mode = m; ML.store.save();
+    ML.$$('.chip', this.modeChips).forEach(function (c) { c.classList.toggle('on', c.dataset.v === m); });
+    if (!silent) {
+      this.setBanner(null);
+      ML.toast(m === 'guided' ? '引导模式：先接 1 充电至电流接近零，再接 2 放电并数方格测电容' : '自由模式：可任意切换参数与反接极性，观察电流、电压和漏电现象');
+    }
+    this.renderSide();
+  };
+
+  Bench.prototype.setChartKind = function (k) {
+    this.chartKind = k;
+    this.gridInfoEl.hidden = k !== 'it';
+    this.chartHead.querySelector('.side-row').hidden = k !== 'it';
+    ML.$$('.chip', this.chartHead).forEach(function (c) { if (c.dataset.c) c.classList.toggle('on', c.dataset.c === k); });
+    this.waveStage.invalidate();
+  };
+
+  Bench.prototype.setBanner = function (html, cls) {
+    this.bannerEl.hidden = !html;
+    this.bannerEl.className = 'bench-banner' + (cls ? ' ' + cls : '');
+    this.bannerEl.innerHTML = html || '';
+  };
+
+  Bench.prototype.reset = function () {
+    this.loop.stop();
+    this.b = { E: 6, R: 1000, C_uF: 2200, sw: 'open', reversedCap: false };
+    this.sim = { tSeg: 0, tTotal: 0, u0: 0, uC: 0, i_A: 0, q_C: 0, flowPhase: 0, paused: false, history: [] };
+    this.charged = false; this.discharged = false;
+    this.gridSel = {};
+    this.lastCurve = null;
+    this.setBanner(null);
+    this.saveBench();
+    this.syncSwitchUI();
+    this.renderSide();
+    this.updateGridInfo();
+    this.stage.invalidate();
+    this.waveStage.invalidate();
+    ML.toast('已重置实验台并断开开关', 'ok');
+  };
+
+  Bench.prototype.syncSwitchUI = function () {
+    var sw = this.b.sw;
+    ML.$$('.chip', this.swSeg).forEach(function (c) { c.classList.toggle('on', c.dataset.s === sw); });
+  };
+
+  Bench.prototype.setSwitch = function (nextSw) {
+    if (this.b.sw === nextSw) return;
+    if (this.mode === 'guided' && nextSw === 'discharge' && this.sim.uC < this.b.E * 0.99) {
+      ML.toast('请先接 1，等电容电压达到电源电压的 99% 后再放电。', 'warn');
+      return;
+    }
+    this.b.sw = nextSw;
+    if (nextSw === 'open') {
+      this.sim.i_A = 0;
+      if (this.b.reversedCap && this.sim.uC > 0) this.loop.start();
+      else this.loop.stop();
+    } else {
+      this.startSegment();
+    }
+    this.updateGridInfo();
+    this.saveBench();
+    this.syncSwitchUI();
+    this.renderSide();
+    this.stage.invalidate();
+    this.waveStage.invalidate();
+  };
+
+  var METER_MA = 15;
+  var LEAK_OHMS = 540;
+
+  Bench.prototype.startSegment = function () {
+    var b = this.b;
+    var lc = { mode: b.sw, E: b.E, R: b.R, C: b.C_uF * 1e-6, u0: this.sim.uC,
+      leakR: b.reversedCap ? LEAK_OHMS : Infinity };
+    var initial = ML.em.rcStepState(lc);
+    lc.tMax = 5 * initial.tau;
+    lc.elapsed = 0;
+    lc.peak = Math.abs(initial.i) * 1000;
+    lc.axisMax = Math.max(1, Math.min(METER_MA, Math.ceil(lc.peak)));
+    this.lastCurve = lc;
+    this.gridSel = {};
+    this.sim.tSeg = 0;
+    this.sim.paused = false;
+    this.sim.i_A = initial.i;
+    this.sim.q_C = initial.q;
+    if (b.sw === 'charge') { this.charged = false; this.discharged = false; }
+    this.loop.start();
+  };
+
+  function currentAt(lc, t) {
+    var st = ML.em.rcStepState(Object.assign({}, lc, { t: t }));
+    return Math.min(METER_MA, Math.abs(st.i * 1000));
+  }
+
+  function countCells(lc, cols, rows, fullOnly) {
+    var selected = {}, dt = lc.tMax / cols, di = lc.axisMax / rows;
+    for (var col = 0; col < cols; col++) {
+      var end = Math.min((col + 1) * dt, lc.elapsed);
+      var start = col * dt;
+      if (end <= start) break;
+      var height = 0;
+      for (var j = 0; j < 8; j++) height += currentAt(lc, start + (j + 0.5) / 8 * (end - start));
+      height *= (end - start) / (8 * dt);
+      var cells = fullOnly ? (end >= (col + 1) * dt ? Math.floor(currentAt(lc, end) / di) : 0) : Math.round(height / di);
+      for (var row = 0; row < Math.min(rows, cells); row++) selected[col + ',' + row] = true;
+    }
+    return selected;
+  }
+
+  Bench.prototype.setParam = function (key, val) {
+    if (this.b[key] === val) return;
+    if (this.mode === 'guided' && this.b.sw !== 'open') {
+      ML.toast('更换器材前请先断开开关', 'warn');
+      return;
+    }
+    this.b[key] = val;
+    if (key === 'C_uF' || key === 'reversedCap') {
+      this.sim.uC = 0; this.sim.q_C = 0; // 换入未充电的电容器
+    }
+    this.charged = false; this.discharged = false;
+    this.gridSel = {}; this.lastCurve = null;
+    if (this.b.sw !== 'open') this.startSegment();
+    this.saveBench();
+    this.renderSide();
+    this.updateGridInfo();
+    this.stage.invalidate();
+    this.waveStage.invalidate();
+  };
+
+  Bench.prototype.applyErrorConfig = function (errId) {
+    var e = ERR[errId];
+    if (!e) return;
+    var cfg = e.config;
+    this.loop.stop();
+    this.b.E = cfg.E || 6;
+    this.b.R = cfg.R || 1000;
+    this.b.C_uF = Math.round((cfg.C || 2200e-6) * 1e6);
+    this.b.reversedCap = !!cfg.reversedCap;
+    this.gridSel = {};
+    this.b.sw = 'open';
+    this.charged = false; this.discharged = false;
+    if (errId === 'E1' || errId === 'E3' || errId === 'E4' || errId === 'E5') {
+      // 模拟未充满（u0 = 0.65 E）即拨向放电
+      this.sim = { tSeg: 0, tTotal: 0, u0: this.b.E * (cfg.chargeStopFrac || 1), uC: this.b.E * (cfg.chargeStopFrac || 1), i_A: 0, q_C: (this.b.C_uF * 1e-6) * this.b.E * (cfg.chargeStopFrac || 1), flowPhase: 0, paused: false, history: [] };
+      this.setSwitch('discharge');
+    } else {
+      this.sim = { tSeg: 0, tTotal: 0, u0: 0, uC: 0, i_A: 0, q_C: 0, flowPhase: 0, paused: false, history: [] };
+      this.setSwitch('charge');
+    }
+    this.setBanner('<span><b>复现误操作：</b>' + e.name + '</span>', 'err');
+  };
+
+  Bench.prototype.tick = function (dt) {
+    if (this.sim.paused) return;
+    var step = Math.min(0.05, dt);
+    if (this.b.sw === 'open') {
+      var capacitance = this.b.C_uF * 1e-6;
+      if (this.b.reversedCap) this.sim.uC *= Math.exp(-step / (LEAK_OHMS * capacitance));
+      if (this.sim.uC < 0.0001) this.sim.uC = 0;
+      this.sim.q_C = capacitance * this.sim.uC;
+      this.updateReadouts();
+      this.stage.invalidate();
+      if (!this.b.reversedCap || !this.sim.uC) this.loop.stop();
+      return;
+    }
+    this.sim.tSeg += step;
+    this.sim.tTotal += step;
+    var lc = this.lastCurve;
+    if (!lc) return;
+    var recording = lc.elapsed < lc.tMax;
+    lc.elapsed = Math.min(lc.tMax, this.sim.tSeg);
+    if (recording && lc.elapsed === lc.tMax) this.updateGridInfo();
+    var st = ML.em.rcStepState(Object.assign({}, lc, { t: this.sim.tSeg }));
+    this.sim.uC = st.uC;
+    this.sim.i_A = st.i;
+    this.sim.q_C = st.q;
+    this.sim.flowPhase = (this.sim.flowPhase + step * Math.min(8, Math.abs(st.i) * 450)) % 1;
+
+    var charged = this.charged, discharged = this.discharged;
+    if (this.b.sw === 'charge' && st.uC >= 0.99 * this.b.E) this.charged = true;
+    if (this.b.sw === 'discharge' && st.uC <= lc.u0 * 0.01) this.discharged = true;
+    if (charged !== this.charged || discharged !== this.discharged) this.renderSide();
+    this.updateReadouts();
+    this.stage.invalidate();
+    this.waveStage.invalidate();
+    if (this.sim.tSeg >= 10 * st.tau && Math.abs(st.i) < 1e-5) this.loop.stop();
+  };
+
+  Bench.prototype.canCount = function () {
+    var lc = this.lastCurve;
+    return lc && lc.elapsed > 0 && (this.b.sw === 'open' || lc.elapsed >= lc.tMax);
+  };
+
+  Bench.prototype.autoCountGrid = function () {
+    if (!this.canCount()) {
+      ML.toast('等曲线记录完成，或先断开开关定格，再数方格。', 'warn');
+      return;
+    }
+    var lc = this.lastCurve;
+    this.gridSel = countCells(lc, this.gridCols, this.gridRows, false);
+    var cnt = Object.keys(this.gridSel).length;
+    this.renderSide();
+    this.updateGridInfo();
+    this.waveStage.invalidate();
+    ML.toast('已按“大于半格算 1 格、小于半格舍弃”自动选中 ' + cnt + ' 格', 'ok');
+  };
+
+  Bench.prototype.clearGrid = function () {
+    this.gridSel = {};
+    this.renderSide();
+    this.updateGridInfo();
+    this.waveStage.invalidate();
+  };
+
+  Bench.prototype.updateGridInfo = function () {
+    var cnt = Object.keys(this.gridSel).length;
+    if (!this.lastCurve) {
+      this.gridInfoEl.innerHTML = '<span>提示：接通 1 或 2 观察电流曲线后，点击网格或“自动数方格”估测 Q 与 C</span>';
+      return;
+    }
+    var lc = this.lastCurve;
+    var dq_mC = lc.tMax / this.gridCols * lc.axisMax / this.gridRows;
+    var Q_mC = cnt * dq_mC;
+    var voltageSpan = Math.abs(ML.em.rcStepState(Object.assign({}, lc, { t: lc.elapsed })).uC - lc.u0);
+    var estimate = lc.leakR !== Infinity ? '有漏电，不能用回路电量直接计算电容' :
+      'C ≈ <b>' + (cnt && voltageSpan > 0.001 ? Math.round(Q_mC * 1000 / voltageSpan) + ' μF' : '待数格') + '</b>';
+    this.gridInfoEl.innerHTML =
+      '<span>每格 <b>' + dq_mC.toFixed(3) + ' mC</b></span>' +
+      '<span>已选 <b>' + cnt + '</b> 格，回路电量 ≈ ' + Q_mC.toFixed(2) + ' mC</span>' +
+      (this.canCount() ? '<span>本段 |ΔU| = ' + voltageSpan.toFixed(2) + ' V，' + estimate + '</span>' :
+        '<span>记录中，可断开定格</span>');
+  };
+
+  Bench.prototype.updateReadouts = function () {
+    if (!this.readoutBox) return;
+    var capacitance = this.b.C_uF * 1e-6;
+    var leaking = this.b.reversedCap;
+    var tau = leaking && this.b.sw === 'open' ? LEAK_OHMS * capacitance :
+      ML.em.rcStepState({ R: this.b.R, C: capacitance, leakR: leaking ? LEAK_OHMS : Infinity }).tau;
+    var i_mA = this.sim.i_A * 1000;
+    this.readoutBox.innerHTML =
+      '<div class="readout-item">电容电压 U<sub>C</sub>：<b>' + this.sim.uC.toFixed(2) + ' V</b></div>' +
+      '<div class="readout-item">回路电流 I：<b>' + (i_mA >= 0 ? '+' : '') + i_mA.toFixed(2) + ' mA</b></div>' +
+      '<div class="readout-item">极板电量 Q：<b>' + (this.sim.q_C * 1000).toFixed(2) + ' mC</b></div>' +
+      '<div class="readout-item">时间常数 τ' + (this.b.sw === 'open' && !leaking ? '（接通后）' : '') + '：<b>' + tau.toFixed(2) + ' s</b></div>' +
+      (Math.abs(i_mA) > METER_MA ? '<div class="readout-err bad">超过 ±15 mA 量程，曲线削顶</div>' : '') +
+      (this.b.reversedCap ? '<div class="readout-err bad">⚠ 电解电容极性反接：并联漏电阻示意，极板电量随电容电压变化</div>' :
+        '<div class="readout-err good">状态：' + (this.b.sw === 'open' ? '开关断开（保持电荷）' : (Math.abs(i_mA) < 0.01 ? '电流接近零' : (i_mA > 0 ? '电流流入上极板，指针右偏' : '电流流出上极板，指针左偏'))) + '</div>');
+  };
+
+  Bench.prototype.renderSide = function () {
+    var self = this;
+    ML.clear(this.side);
+    function chips(title, key, arr, fmt) {
+      self.side.appendChild(h('div.side-k', title));
+      var row = h('div.side-row');
+      arr.forEach(function (v) {
+        row.appendChild(h('button.chip' + (self.b[key] === v ? '.on' : ''), {
+          type: 'button',
+          onclick: function () { self.setParam(key, v); }
+        }, fmt(v)));
+      });
+      self.side.appendChild(row);
+    }
+
+    chips('电源电动势 E', 'E', [3, 6, 9], function (v) { return v + ' V'; });
+    chips('串联电阻 R', 'R', [500, 1000, 2000], function (v) { return v + ' Ω'; });
+    chips('电容器电容 C', 'C_uF', [1000, 2200, 4700], function (v) { return v + ' μF'; });
+
+    if (this.mode === 'free') {
+      this.side.appendChild(h('div.side-k', '电容极性设置（自由模式）'));
+      this.side.appendChild(h('div.side-row',
+        h('button.chip' + (!this.b.reversedCap ? '.on' : ''), { type: 'button', onclick: function () { self.setParam('reversedCap', false); } }, '正极接高电势'),
+        h('button.chip' + (this.b.reversedCap ? '.on' : ''), { type: 'button', onclick: function () { self.setParam('reversedCap', true); } }, '极性反接')));
+    }
+
+    this.readoutBox = h('div.readout-box');
+    this.side.appendChild(this.readoutBox);
+    this.updateReadouts();
+
+    if (this.mode === 'guided') {
+      this.side.appendChild(h('div.side-k', '操作步骤引导'));
+      var ol = h('ol.steps');
+      var step1Done = this.charged;
+      var step2Done = this.discharged;
+      var step3Done = step2Done && this.lastCurve && this.lastCurve.mode === 'discharge' && Object.keys(this.gridSel).length > 0;
+      var stList = [
+        { t: '接 1，充至电流接近零', how: '观察电流表右偏后回零、极板积聚正负电荷', ok: step1Done, cur: !step1Done },
+        { t: '开关接 2 观察反向放电', how: '观察电流表反向左偏、小灯泡闪亮后变暗', ok: step2Done, cur: step1Done && !step2Done },
+        { t: '数方格法估算 Q 与 C', how: '点击下方网格或“自动数方格”，放电结束后用 C ≈ Q/U₀ 估算', ok: step3Done, cur: step2Done && !step3Done }
+      ];
+      stList.forEach(function (st) {
+        ol.appendChild(h('li' + (st.ok ? '.ok' : st.cur ? '.cur' : ''),
+          h('div.st-t', (st.ok ? '✓ ' : '') + st.t),
+          h('div.st-how', st.how)));
+      });
+      this.side.appendChild(ol);
+    } else {
+      this.side.appendChild(h('div.side-k', '自由模式误操作检测'));
+      var tags = h('div.free-tags');
+      if (this.b.reversedCap) {
+        tags.appendChild(h('span.tag.err', { onclick: function () { ML.TryIt(ERR.E2, tryAdapter, noteOf(ERR.E2)); } }, '⚠ 电容极性反接 (点此诊断)'));
+      } else {
+        tags.appendChild(h('span.tag.ok', '✓ 极性及参数正常'));
+      }
+      this.side.appendChild(tags);
+    }
+  };
+
+  /* ---- 2.5D 电路与仪表绘制 ---- */
+  Bench.prototype.drawBg = function (ctx, w, hh) {
+    D.rr(ctx, 12, 10, w - 24, hh - 20, 14, '#F4F8FD', '#D2DFEE', 1.5);
+    // 实验室木质底座装饰条
+    D.rr(ctx, 22, hh - 30, w - 44, 14, 6, '#D9B98C', '#B99563', 1);
+  };
+
+  Bench.prototype.drawFg = function (ctx, w, hh) {
+    var b = this.b, sim = this.sim;
+    var cyTop = hh * 0.18, cyBot = hh * 0.86;
+    var circuitW = w * 0.73;
+    var xBat = circuitW * 0.09, xSw = circuitW * 0.29, xBulb = circuitW * 0.49;
+    var xRes = circuitW * 0.68, xCap = circuitW * 0.92;
+
+    // 主导线：充电上支路（红），放电回流支路（青），公共底线（黑）
+    ctx.lineWidth = 3; ctx.lineCap = 'round';
+    // 电源到开关触点1
+    ctx.strokeStyle = '#D9383A';
+    ctx.beginPath(); ctx.moveTo(xBat, cyTop); ctx.lineTo(xSw - 24, cyTop); ctx.stroke();
+    // 公共底线
+    ctx.strokeStyle = '#233044';
+    ctx.beginPath(); ctx.moveTo(xBat, cyBot); ctx.lineTo(xCap, cyBot); ctx.stroke();
+    // 开关触点2到底线
+    ctx.strokeStyle = '#12A9C4';
+    ctx.beginPath(); ctx.moveTo(xSw - 24, cyBot - 36); ctx.lineTo(xSw - 24, cyBot); ctx.stroke();
+    // 开关动触点向右经灯泡、电阻到电容
+    ctx.strokeStyle = '#10233F';
+    ctx.beginPath(); ctx.moveTo(xSw + 18, (cyTop + cyBot - 36) / 2); ctx.lineTo(xCap, (cyTop + cyBot - 36) / 2); ctx.stroke();
+    // 电容上下连线
+    ctx.beginPath();
+    ctx.moveTo(xCap, (cyTop + cyBot - 36) / 2); ctx.lineTo(xCap, (cyTop + cyBot) / 2 - 14);
+    ctx.moveTo(xCap, (cyTop + cyBot) / 2 + 14); ctx.lineTo(xCap, cyBot);
+    ctx.stroke();
+
+    // 外回路电流表在公共支路，充、放电电流均经过它。
+    var meterX = (xBulb + xRes) / 2;
+    ctx.fillStyle = '#FFF'; ctx.strokeStyle = '#10233F'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(meterX, cyBot, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    D.text(ctx, 'G', meterX, cyBot + 4, { align: 'center', size: 11, weight: 700 });
+
+    // 电源 E
+    ctx.strokeStyle = '#D9383A'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(xBat, cyTop); ctx.lineTo(xBat, (cyTop + cyBot) / 2 - 12); ctx.stroke();
+    ctx.strokeStyle = '#233044';
+    ctx.beginPath(); ctx.moveTo(xBat, (cyTop + cyBot) / 2 + 12); ctx.lineTo(xBat, cyBot); ctx.stroke();
+    ctx.strokeStyle = '#10233F'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(xBat - 18, (cyTop + cyBot) / 2 - 10); ctx.lineTo(xBat + 18, (cyTop + cyBot) / 2 - 10); ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xBat - 10, (cyTop + cyBot) / 2 + 10); ctx.lineTo(xBat + 10, (cyTop + cyBot) / 2 + 10); ctx.stroke();
+    D.text(ctx, 'E=' + b.E + 'V', xBat, (cyTop + cyBot) / 2 + 30, { align: 'center', font: 'bold 12px system-ui', color: '#D9383A' });
+
+    // 单刀双掷开关 S
+    var swMidY = (cyTop + cyBot - 36) / 2;
+    ctx.fillStyle = '#1661FF'; ctx.beginPath(); ctx.arc(xSw - 24, cyTop, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#12A9C4'; ctx.beginPath(); ctx.arc(xSw - 24, cyBot - 36, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#10233F'; ctx.beginPath(); ctx.arc(xSw + 18, swMidY, 5, 0, Math.PI * 2); ctx.fill();
+    D.text(ctx, '1', xSw - 36, cyTop + 4, { font: 'bold 12px system-ui', color: '#1661FF' });
+    D.text(ctx, '2', xSw - 36, cyBot - 32, { font: 'bold 12px system-ui', color: '#12A9C4' });
+    var bladeY = b.sw === 'charge' ? cyTop : (b.sw === 'discharge' ? cyBot - 36 : swMidY - 12);
+    var bladeX = b.sw === 'open' ? xSw - 12 : xSw - 24;
+    ctx.strokeStyle = '#10233F'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(xSw + 18, swMidY); ctx.lineTo(bladeX, bladeY); ctx.stroke();
+    D.text(ctx, 'S(点击切换)', xSw, cyTop - 16, { align: 'center', font: 'bold 11px system-ui', color: '#4A5B73' });
+    this.swHit = { x: xSw - 42, y: cyTop - 20, w: 72, h: (cyBot - 36) - cyTop + 36 };
+
+    // 小灯泡 L（亮度随 |i| 变化）
+    var glow = Math.min(1, Math.abs(sim.i_A) / 0.008);
+    if (glow > 0.04) {
+      ctx.fillStyle = 'rgba(255, 200, 40, ' + (0.18 + 0.55 * glow).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(xBulb, swMidY, 22 + 8 * glow, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = glow > 0.1 ? ('rgba(255, 224, 90, ' + (0.3 + 0.7 * glow).toFixed(2) + ')') : '#FFF';
+    ctx.strokeStyle = '#10233F'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(xBulb, swMidY, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xBulb - 9, swMidY - 9); ctx.lineTo(xBulb + 9, swMidY + 9); ctx.moveTo(xBulb + 9, swMidY - 9); ctx.lineTo(xBulb - 9, swMidY + 9); ctx.stroke();
+    D.text(ctx, '小灯泡', xBulb, swMidY + 28, { align: 'center', font: '11px system-ui', color: '#4A5B73' });
+
+    // 保护/放电电阻 R
+    D.rr(ctx, xRes - 26, swMidY - 12, 52, 24, 4, '#FFF8EC', '#10233F', 2);
+    D.text(ctx, 'R', xRes, swMidY + 4, { align: 'center', size: 12, weight: 700, color: '#10233F' });
+    D.text(ctx, b.R + 'Ω', xRes, swMidY - 18, { align: 'center', size: 11, weight: 700, color: '#10233F' });
+
+    // 电容器 C（带正负电荷动画）
+    var capMidY = (cyTop + cyBot) / 2;
+    ctx.strokeStyle = b.reversedCap ? '#C7374B' : '#1661FF'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(xCap - 24, capMidY - 12); ctx.lineTo(xCap + 24, capMidY - 12); ctx.stroke();
+    ctx.strokeStyle = '#233044';
+    ctx.beginPath(); ctx.moveTo(xCap - 24, capMidY + 12); ctx.lineTo(xCap + 24, capMidY + 12); ctx.stroke();
+    D.text(ctx, 'C=' + b.C_uF + 'μF', xCap - 10, capMidY + 38, { align: 'right', size: 11, weight: 700, color: b.reversedCap ? '#C7374B' : '#10233F' });
+
+    D.text(ctx, '正极', xCap + 27, capMidY + (b.reversedCap ? 16 : -8), { size: 10, color: '#4A5B73' });
+    var nCharges = Math.round((sim.uC / Math.max(1, b.E)) * 5);
+    for (var k = 0; k < Math.min(6, nCharges); k++) {
+      var cxp = xCap - 16 + k * 8;
+      D.text(ctx, '+', cxp, capMidY - 19, { align: 'center', font: 'bold 12px system-ui', color: '#D9383A' });
+      D.text(ctx, '−', cxp, capMidY + 24, { align: 'center', font: 'bold 12px system-ui', color: '#1661FF' });
+    }
+
+    // 电流流向箭头动画
+    if (b.sw !== 'open' && Math.abs(sim.i_A) > 0.0001) {
+      var dir = sim.i_A > 0 ? 1 : -1;
+      var ax = xSw + 35 + ((dir > 0 ? sim.flowPhase : (1 - sim.flowPhase)) * (xCap - xSw - 70));
+      ctx.fillStyle = dir > 0 ? '#D9383A' : '#12A9C4';
+      ctx.beginPath();
+      ctx.moveTo(ax + 7 * dir, swMidY);
+      ctx.lineTo(ax - 5 * dir, swMidY - 6);
+      ctx.lineTo(ax - 5 * dir, swMidY + 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 右侧双偏灵敏电流表 G（可按住呼出 3x 放大镜）
+    var gx = Math.max(xCap + 32, w - 155);
+    var gw = Math.min(144, w - gx - 8);
+    if (gw >= 80) {
+      var maxI_A = METER_MA * 1e-3;
+      var frac = sim.i_A / Math.max(1e-6, maxI_A);
+      ML.metersView.drawGalvo(ctx, {
+        x: gx, y: Math.max(10, (hh - 150) / 2), w: gw, h: Math.min(150, hh - 20),
+        frac: frac, stepLabel: METER_MA / 10,
+        label: 'I / mA (±15)'
+      });
+    }
+  };
+
+  /* ---- 波形图 + 交互数方格绘制 ---- */
+  Bench.prototype.drawWave = function (ctx, w, hh) {
+    var pad = { l: 60, r: 16, t: 14, b: 24 };
+    var pw = w - pad.l - pad.r, ph = hh - pad.t - pad.b;
+    var lc = this.lastCurve;
+    var maxT = lc ? lc.tMax : 10;
+    var maxI = lc ? lc.axisMax : METER_MA;
+
+    if (this.chartKind === 'it') {
+      // 绘制数方格网格
+      var cols = this.gridCols, rows = this.gridRows;
+      var cw = pw / cols, ch = ph / rows;
+      for (var c = 0; c < cols; c++) {
+        for (var r = 0; r < rows; r++) {
+          var gx = pad.l + c * cw;
+          var gy = pad.t + ph - (r + 1) * ch;
+          if (this.gridSel[c + ',' + r]) {
+            ctx.fillStyle = 'rgba(22, 97, 255, 0.20)';
+            ctx.fillRect(gx, gy, cw, ch);
+          }
+          ctx.strokeStyle = '#DCE6F2'; ctx.lineWidth = 1;
+          ctx.strokeRect(gx, gy, cw, ch);
+        }
+      }
+      this.wavePad = { l: pad.l, t: pad.t, pw: pw, ph: ph };
+
+      // 坐标轴
+      ctx.strokeStyle = '#10233F'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+      D.text(ctx, '|I|/mA', pad.l - 4, pad.t + 10, { align: 'right', font: '11px system-ui', color: '#4A5B73' });
+      D.text(ctx, maxT.toFixed(1) + ' s', pad.l + pw, pad.t + ph + 16, { align: 'right', font: '11px system-ui', color: '#4A5B73' });
+      D.text(ctx, '0', pad.l - 6, pad.t + ph + 12, { align: 'right', font: '11px system-ui', color: '#4A5B73' });
+
+      D.text(ctx, String(maxI), pad.l - 5, pad.t + 23, { align: 'right', size: 10 });
+      // 仅显示当前操作已经过的时间。
+      if (lc) {
+        ctx.strokeStyle = lc.mode === 'charge' ? '#1661FF' : '#12A9C4';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (var k = 0; k <= 80; k++) {
+          var t = lc.elapsed * k / 80;
+          var px = pad.l + t / maxT * pw;
+          var py = pad.t + ph - currentAt(lc, t) / maxI * ph;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+    } else {
+      // Uc-t 实时波形
+      ctx.strokeStyle = '#E3EAF3'; ctx.lineWidth = 1;
+      for (var k = 1; k <= 4; k++) {
+        var yk = pad.t + ph * (k / 4);
+        ctx.beginPath(); ctx.moveTo(pad.l, yk); ctx.lineTo(pad.l + pw, yk); ctx.stroke();
+      }
+      ctx.strokeStyle = '#10233F'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+      D.text(ctx, 'Uc/V', pad.l - 4, pad.t + 10, { align: 'right', font: '11px system-ui', color: '#4A5B73' });
+      var maxU = Math.max(this.b.E, lc ? lc.u0 : 0);
+      D.text(ctx, maxU + ' V', pad.l - 4, pad.t + 24, { align: 'right', size: 10, color: '#C7374B' });
+      D.text(ctx, maxT.toFixed(1) + ' s', pad.l + pw, pad.t + ph + 16, { align: 'right', size: 11 });
+      if (lc) {
+        ctx.strokeStyle = '#12A9C4'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (var j = 0; j <= 80; j++) {
+          var time = lc.elapsed * j / 80;
+          var voltage = ML.em.rcStepState(Object.assign({}, lc, { t: time })).uC;
+          var x = pad.l + time / maxT * pw, y = pad.t + ph - voltage / maxU * ph;
+          if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+  };
+
+  Bench.prototype.bindPointer = function () {
+    var self = this;
+    ML.stage.pointer(this.stageWrap, {
+      down: function (p) {
+        if (self.swHit && p.x >= self.swHit.x && p.x <= self.swHit.x + self.swHit.w && p.y >= self.swHit.y && p.y <= self.swHit.y + self.swHit.h) {
+          var order = { open: 'charge', charge: 'discharge', discharge: 'open' };
+          self.setSwitch(order[self.b.sw] || 'charge');
+          return false;
+        }
+        return true;
+      },
+      press: function (p) { self.mag.show(self.stageWrap.querySelectorAll('canvas'), p.x, p.y, self.stage.dpr, '3× 放大读数'); },
+      move: function (p) { if (self.mag.c.style.display === 'block') self.mag.show(self.stageWrap.querySelectorAll('canvas'), p.x, p.y, self.stage.dpr); },
+      up: function () { self.mag.hide(); }
+    });
+  };
+
+  Bench.prototype.bindWavePointer = function () {
+    var self = this;
+    ML.stage.pointer(this.waveWrap, {
+      down: function (p) {
+        if (self.chartKind !== 'it' || !self.wavePad) return false;
+        if (!self.canCount()) { ML.toast('曲线记录完成或断开定格后可以选格。'); return false; }
+        var wp = self.wavePad;
+        if (p.x < wp.l || p.x > wp.l + wp.pw || p.y < wp.t || p.y > wp.t + wp.ph) return;
+        var col = Math.floor((p.x - wp.l) / (wp.pw / self.gridCols));
+        var row = Math.floor((wp.t + wp.ph - p.y) / (wp.ph / self.gridRows));
+        if (col >= 0 && col < self.gridCols && row >= 0 && row < self.gridRows) {
+          var key = col + ',' + row;
+          if (self.gridSel[key]) delete self.gridSel[key]; else self.gridSel[key] = true;
+          self.renderSide();
+          self.updateGridInfo();
+          self.waveStage.invalidate();
+        }
+      }
+    });
+  };
+
+  /* =====================================================================
+   *  ③ 诊·误差（四拍“试一试” + 结果反推，全部由 ML.em 实时算出）
+   * ===================================================================== */
+  var tryAdapter = {
+    compare: function (err, area, done) {
+      ML.clear(area);
+      var cfg = err.config;
+      var E = cfg.E || 6.0, R = cfg.R || 1000, C_F = cfg.C || 2200e-6;
+      var tau = R * C_F;
+      var tMax = Math.max(4, 5 * tau);
+
+      var wrap = h('div.cmp-wrap');
+      var tbl = h('table.cmp-table');
+      var chartDiv = h('div.cmp-chart');
+
+      if (err.id === 'E1') {
+        var cvGood = ML.em.rcCurve({ E: E, R: R, C: C_F, mode: 'discharge', u0: E, tMax: tMax, n: 60 });
+        var cvBad = ML.em.rcCurve({ E: E, R: R, C: C_F, mode: 'discharge', u0: E * cfg.chargeStopFrac, tMax: tMax, n: 60 });
+        tbl.append(
+          h('tr', h('th', '对比组'), h('th', '初始电压 U₀'), h('th', '释放电量 Q'), h('th', '按 Q/E 算得 C'), h('th', '相对误差')),
+          h('tr', h('td', '充满后放电'), h('td', E.toFixed(2) + ' V'), h('td', (cvGood.qTrue * 1000).toFixed(2) + ' mC'), h('td', Math.round(C_F * 1e6) + ' μF'), h('td', '0.0%')),
+          h('tr.hl', h('td', '未充满即放电'), h('td', (E * cfg.chargeStopFrac).toFixed(2) + ' V'), h('td', (cvBad.qTrue * 1000).toFixed(2) + ' mC'), h('td', Math.round((cvBad.qTrue / E) * 1e6) + ' μF'), h('td', ((cfg.chargeStopFrac - 1) * 100).toFixed(1) + '%'))
+        );
+        wrap.append(tbl, chartDiv);
+        area.appendChild(wrap);
+        new ML.Chart(chartDiv, { x: [0, tMax], y: [0, (E / R) * 1150], xLabel: 't / s', yLabel: '|I| / mA', height: 200 })
+          .set([
+            { pts: cvGood.ptsI.map(function (p) { return [p[0], Math.abs(p[1])]; }), connect: true, color: '#25A870', label: '充满放电 |I|-t' },
+            { pts: cvBad.ptsI.map(function (p) { return [p[0], Math.abs(p[1])]; }), connect: true, color: '#C7374B', label: '未充满放电 |I|-t' }
+          ]);
+      } else if (err.id === 'E3') {
+        var Rgood = 1000, tauG = Rgood * C_F;
+        var cvG3 = ML.em.rcCurve({ E: E, R: Rgood, C: C_F, mode: 'discharge', u0: E, tMax: 5 * tauG, n: 60 });
+        var cvB3 = ML.em.rcCurve({ E: E, R: R, C: C_F, mode: 'discharge', u0: E, tMax: 5 * tauG, n: 60 });
+        var maxI = cfg.maxI_mA || 15;
+        var ptsClip = cvB3.ptsI.map(function (p) { return [p[0], Math.min(maxI, Math.abs(p[1]))]; });
+        tbl.append(
+          h('tr', h('th', '对比组'), h('th', '电阻 R'), h('th', '峰值电流 I₀'), h('th', '是否超 15 mA 量程'), h('th', '面积影响')),
+          h('tr', h('td', '合适电阻'), h('td', Rgood + ' Ω'), h('td', (E / Rgood * 1000).toFixed(1) + ' mA'), h('td', '未超量程'), h('td', '积分准确')),
+          h('tr.hl', h('td', '过小电阻'), h('td', R + ' Ω'), h('td', (E / R * 1000).toFixed(1) + ' mA'), h('td', '严重超程截断'), h('td', '顶部面积丢失，C偏小'))
+        );
+        wrap.append(tbl, chartDiv);
+        area.appendChild(wrap);
+        new ML.Chart(chartDiv, { x: [0, 5], y: [0, maxI * 1.3], xLabel: 't / s', yLabel: '|I| / mA', height: 200 })
+          .set([
+            { pts: cvG3.ptsI.map(function (p) { return [p[0], Math.abs(p[1])]; }), connect: true, color: '#25A870', label: '1000 Ω 完整曲线' },
+            { pts: ptsClip, connect: true, color: '#C7374B', label: '100 Ω 超量程削顶曲线' }
+          ]);
+      } else if (err.id === 'E5') {
+        var cvChg = ML.em.rcCurve({ E: E, R: R, C: C_F, mode: 'charge', u0: 0, tMax: tMax, n: 50 });
+        var cvDis = ML.em.rcCurve({ E: E, R: R, C: C_F, mode: 'discharge', u0: E, tMax: tMax, n: 50 });
+        tbl.append(
+          h('tr', h('th', '过程'), h('th', '开关位置'), h('th', '电流方向'), h('th', 't=0 电流'), h('th', '终态电流')),
+          h('tr', h('td', '充电'), h('td', '接 1'), h('td', '流入正极板 (+)'), h('td', '+' + (E / R * 1000).toFixed(1) + ' mA'), h('td', '0 mA')),
+          h('tr.hl', h('td', '放电'), h('td', '接 2'), h('td', '流出正极板 (−)'), h('td', '−' + (E / R * 1000).toFixed(1) + ' mA'), h('td', '0 mA'))
+        );
+        wrap.append(tbl, chartDiv);
+        area.appendChild(wrap);
+        new ML.Chart(chartDiv, { x: [0, tMax], y: [-(E / R * 1150), (E / R * 1150)], xLabel: 't / s', yLabel: 'I / mA', height: 200 })
+          .set([
+            { pts: cvChg.ptsI, connect: true, color: '#1661FF', label: '充电电流 (+)' },
+            { pts: cvDis.ptsI, connect: true, color: '#C7374B', label: '放电电流 (−)' }
+          ]);
+      } else if (err.id === 'E2') {
+        var normal = ML.em.rcCurve({ E: E, R: R, C: C_F, tMax: tMax });
+        var leak = ML.em.rcCurve({ E: E, R: R, C: C_F, tMax: tMax, leakR: 540 });
+        wrap.append(h('p', '用 540 Ω 并联支路示意反接后的漏电。稳态仍有回路电流，实际漏电大小取决于器件。'), chartDiv);
+        area.appendChild(wrap);
+        new ML.Chart(chartDiv, { x: [0, tMax], y: [0, E * 1.15], xLabel: 't / s', yLabel: 'Uc / V', height: 200 })
+          .set([{ pts: normal.ptsU, connect: true, color: '#25A870', label: '正常充电' },
+            { pts: leak.ptsU, connect: true, color: '#C7374B', label: '反接漏电示意' }]);
+      } else {
+        var lc = { E: E, R: R, C: C_F, u0: E, mode: 'discharge', axisMax: E / R * 1000, tMax: tMax, elapsed: tMax };
+        var cell = tMax / 20 * lc.axisMax / 12;
+        var rounded = Object.keys(countCells(lc, 20, 12, false)).length;
+        var full = Object.keys(countCells(lc, 20, 12, true)).length;
+        tbl.append(h('tr', h('th', '20 × 12 方格'), h('th', '格数'), h('th', '估算电量')),
+          h('tr', h('td', '边缘按半格取舍'), h('td', String(rounded)), h('td', (rounded * cell).toFixed(2) + ' mC')),
+          h('tr.hl', h('td', '只计整格'), h('td', String(full)), h('td', (full * cell).toFixed(2) + ' mC')));
+        wrap.append(h('p', '两次计数使用同一条放电曲线，每格代表 ' + cell.toFixed(3) + ' mC。'), tbl);
+        area.appendChild(wrap);
+      }
+      done();
+    },
+    restore: function () {
+      if (bench) { bench.setMode('guided'); bench.reset(); }
+    },
+    replay: function (errId) {
+      shell.go('bench');
+      if (bench && ERR[errId]) {
+        bench.setMode('free', true);
+        bench.applyErrorConfig(errId);
+      }
+    }
+  };
+
+  var revAdapter = {
+    show: function (c, vis) {
+      if (c.replay && ERR[c.replay]) {
+        var cfg = ERR[c.replay].config;
+        var E = cfg.E || 6.0, R = cfg.R || 1000, C_F = cfg.C || 2200e-6;
+        var qTrue_mC = C_F * E * 1000;
+        var st0 = ML.em.rcStepState({ E: E, R: R, C: C_F, mode: 'discharge', u0: cfg.chargeStopFrac ? E * cfg.chargeStopFrac : E, t: 0 });
+        vis.appendChild(h('div.readout-box',
+          h('div.readout-item', '电源 E：', h('b', E.toFixed(1) + ' V')),
+          h('div.readout-item', '标称电容 C：', h('b', Math.round(C_F * 1e6) + ' μF')),
+          h('div.readout-item', '理论总电量：', h('b', qTrue_mC.toFixed(2) + ' mC')),
+          h('div.readout-item', '峰值电流 |I₀|：', h('b', (Math.abs(st0.i) * 1000).toFixed(1) + ' mA'))
+        ));
+      }
+    },
+    replay: function (errId) { tryAdapter.replay(errId); }
+  };
+
+  /* =====================================================================
+   *  四区一卡装配
+   * ===================================================================== */
+  var shell = new ML.Shell({
+    title: C.title,
+    sub: C.sub,
+    summary: C.summary,
+    tabs: [
+      {
+        id: 'learn', label: '学·原理',
+        mount: function (el) {
+          ML.Learn(el, C.learn, C.equipment, { methods: C.methods, onFinish: function () { shell.go('bench'); } });
+        }
+      },
+      {
+        id: 'bench', label: '做·实验',
+        mount: function (el) { bench = new Bench(el); }
+      },
+      {
+        id: 'diag', label: '诊·误差',
+        mount: function (el) {
+          var wrap = h('div.diag', h('h2.diag-h', 'A. 错误操作实验室（ML.em 实时模型对比）'));
+          var grid = h('div.err-grid');
+          C.errors.forEach(function (e) {
+            var card = h('div.err-card' + ((S.done && S.done[e.id]) ? '.done' : ''),
+              h('div.err-name', e.name),
+              h('div.err-note', { html: M.tex(e.observe) }),
+              h('button.btn.primary', { type: 'button', onclick: function () { ML.TryIt(e, tryAdapter, noteOf(e)); } }, '试一试'));
+            grid.appendChild(card);
+          });
+          wrap.appendChild(grid);
+          wrap.appendChild(h('h2.diag-h', 'B. 结果反推（看现象 → 找原因 → 去实验台复现）'));
+          var revBox = h('div');
+          wrap.appendChild(revBox);
+          el.appendChild(wrap);
+          ML.Reverse(revBox, C.reverse, revAdapter);
+        }
+      },
+      {
+        id: 'paper', label: '练·真题',
+        mount: function (el) {
+          var verifiedQ = Q.filter(function (q) { return q.verified !== false; });
+          new ML.Paper(el, verifiedQ, {
+            title: '练·真题（电容器充放电高考专题）',
+            onReplay: function (errId) { tryAdapter.replay(errId); }
+          });
+        }
+      }
+    ]
+  });
+
+  ML.bus.on('tab', function (id) {
+    if (bench) {
+      if (id !== 'bench') {
+        bench.sim.paused = true;
+        if (bench.loop) bench.loop.stop();
+        if (bench.mag) bench.mag.hide();
+      } else {
+        bench.sim.paused = false;
+        if (bench.stage) bench.stage.resize();
+        if (bench.waveStage) bench.waveStage.resize();
+        if (bench.loop && ((bench.lastCurve && bench.b.sw !== 'open') || (bench.b.reversedCap && bench.sim.uC > 0))) bench.loop.start();
+      }
+    }
+  });
+
+  shell.go(S.tab || 'learn');
+})(window.ML);
+
+</script>
+</body>
+</html>

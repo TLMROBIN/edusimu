@@ -1,0 +1,179 @@
+[
+  {
+    "id": "Q1",
+    "source": "改编自备课PPT P5 · 针对训练",
+    "verified": true,
+    "stem": "如图所示为实验室常用的双量程直流电流表表盘，指针指在第 13.5 小格处。<svg viewBox=\"0 0 360 190\" width=\"360\" role=\"img\" aria-label=\"双量程电流表读数图\"><rect x=\"12\" y=\"8\" width=\"336\" height=\"174\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#B7C7DD\" stroke-width=\"2\"/><rect x=\"24\" y=\"18\" width=\"312\" height=\"120\" rx=\"10\" fill=\"#F7FAFF\" stroke=\"#D4E1F2\" stroke-width=\"1.5\"/><path d=\"M 92.6 95.4 A 94 94 0 0 1 267.4 95.4\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"92.6\" y1=\"95.4\" x2=\"102.8\" y2=\"99.4\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"95.6\" y1=\"88.6\" x2=\"100.1\" y2=\"90.8\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"99.2\" y1=\"82.0\" x2=\"103.5\" y2=\"84.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"103.3\" y1=\"75.7\" x2=\"107.3\" y2=\"78.6\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"107.8\" y1=\"69.8\" x2=\"111.7\" y2=\"73.0\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"112.8\" y1=\"64.2\" x2=\"118.6\" y2=\"69.8\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"118.3\" y1=\"59.1\" x2=\"121.6\" y2=\"62.9\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"124.1\" y1=\"54.4\" x2=\"127.1\" y2=\"58.4\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"130.3\" y1=\"50.2\" x2=\"132.9\" y2=\"54.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"136.8\" y1=\"46.5\" x2=\"139.1\" y2=\"51.0\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"143.6\" y1=\"43.3\" x2=\"147.8\" y2=\"53.5\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"150.6\" y1=\"40.7\" x2=\"152.1\" y2=\"45.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"157.8\" y1=\"38.7\" x2=\"159.0\" y2=\"43.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"165.1\" y1=\"37.2\" x2=\"165.9\" y2=\"42.1\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"172.5\" y1=\"36.3\" x2=\"172.9\" y2=\"41.3\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"180.0\" y1=\"36.0\" x2=\"180.0\" y2=\"44.0\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"187.5\" y1=\"36.3\" x2=\"187.1\" y2=\"41.3\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"194.9\" y1=\"37.2\" x2=\"194.1\" y2=\"42.1\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"202.2\" y1=\"38.7\" x2=\"201.0\" y2=\"43.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"209.4\" y1=\"40.7\" x2=\"207.9\" y2=\"45.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"216.4\" y1=\"43.3\" x2=\"212.2\" y2=\"53.5\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"223.2\" y1=\"46.5\" x2=\"220.9\" y2=\"51.0\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"229.7\" y1=\"50.2\" x2=\"227.1\" y2=\"54.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"235.9\" y1=\"54.4\" x2=\"232.9\" y2=\"58.4\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"241.7\" y1=\"59.1\" x2=\"238.4\" y2=\"62.9\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"247.2\" y1=\"64.2\" x2=\"241.4\" y2=\"69.8\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"252.2\" y1=\"69.8\" x2=\"248.3\" y2=\"73.0\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"256.7\" y1=\"75.7\" x2=\"252.7\" y2=\"78.6\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"260.8\" y1=\"82.0\" x2=\"256.5\" y2=\"84.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"264.4\" y1=\"88.6\" x2=\"259.9\" y2=\"90.8\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"267.4\" y1=\"95.4\" x2=\"257.2\" y2=\"99.4\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"79.6\" y=\"93.7\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">0</text><text x=\"138.1\" y=\"33.9\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">0.2 / 1</text><text x=\"221.9\" y=\"33.9\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">0.4 / 2</text><text x=\"280.4\" y=\"93.7\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">0.6 / 3</text><line x1=\"180\" y1=\"130\" x2=\"169.0\" y2=\"38.7\" stroke=\"#D9383A\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"180\" cy=\"130\" r=\"5\" fill=\"#10233F\"/><text x=\"180\" y=\"154\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1661FF\">A</text><circle cx=\"82\" cy=\"166\" r=\"7\" fill=\"#233044\"/><text x=\"70\" y=\"170\" font-size=\"12\" font-weight=\"700\" text-anchor=\"end\" fill=\"#233044\">−</text><circle cx=\"180\" cy=\"166\" r=\"7\" fill=\"#D9383A\"/><text x=\"192\" y=\"170\" font-size=\"11\" font-weight=\"700\" fill=\"#D9383A\">0.6</text><circle cx=\"278\" cy=\"166\" r=\"7\" fill=\"#D9383A\"/><text x=\"290\" y=\"170\" font-size=\"11\" font-weight=\"700\" fill=\"#D9383A\">3</text></svg><br/>注：图中指针位于 0.2/1 与 0.4/2 之间偏左位置，即从 0 刻线起第 <b>13.5</b> 小格（0~0.6 A 刻度 0.2 后第 3.5 小格；0~3 A 刻度 1 后第 3.5 小格）。",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "prompt": "若接“−”和“0.6”接线柱，电流表读数为",
+        "unit": "A",
+        "answer": 0.27,
+        "tol": 0.005,
+        "sig": 2,
+        "show": "0.27",
+        "replay": "E1",
+        "explain": "0~0.6 A 量程最小分度为 0.02 A（2 分度），半格估读到 0.01 A：0.2 + 3.5 × 0.02 = 0.27 A。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "prompt": "若接“−”和“3”接线柱，电流表读数为",
+        "unit": "A",
+        "answer": 1.35,
+        "tol": 0.015,
+        "sig": 3,
+        "show": "1.35",
+        "replay": "E1",
+        "explain": "0~3 A 量程最小分度为 0.1 A（1 分度），估读到下一位 0.01 A：1 + 3.5 × 0.1 = 1.35 A（恰好是 0.6 A 量程读数的 5 倍）。"
+      }
+    ]
+  },
+  {
+    "id": "Q2",
+    "source": "改编自备课PPT P5 · 针对训练",
+    "verified": true,
+    "stem": "如图所示为双量程直流电压表表盘，指针恰好指在从左端 0 刻线数起的第 <b>22</b> 条小格刻线上（即 2/10 刻线右侧第 2 小格）。<svg viewBox=\"0 0 360 190\" width=\"360\" role=\"img\" aria-label=\"双量程电压表读数图\"><rect x=\"12\" y=\"8\" width=\"336\" height=\"174\" rx=\"14\" fill=\"#FFFFFF\" stroke=\"#B7C7DD\" stroke-width=\"2\"/><rect x=\"24\" y=\"18\" width=\"312\" height=\"120\" rx=\"10\" fill=\"#F7FAFF\" stroke=\"#D4E1F2\" stroke-width=\"1.5\"/><path d=\"M 92.6 95.4 A 94 94 0 0 1 267.4 95.4\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"92.6\" y1=\"95.4\" x2=\"102.8\" y2=\"99.4\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"95.6\" y1=\"88.6\" x2=\"100.1\" y2=\"90.8\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"99.2\" y1=\"82.0\" x2=\"103.5\" y2=\"84.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"103.3\" y1=\"75.7\" x2=\"107.3\" y2=\"78.6\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"107.8\" y1=\"69.8\" x2=\"111.7\" y2=\"73.0\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"112.8\" y1=\"64.2\" x2=\"118.6\" y2=\"69.8\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"118.3\" y1=\"59.1\" x2=\"121.6\" y2=\"62.9\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"124.1\" y1=\"54.4\" x2=\"127.1\" y2=\"58.4\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"130.3\" y1=\"50.2\" x2=\"132.9\" y2=\"54.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"136.8\" y1=\"46.5\" x2=\"139.1\" y2=\"51.0\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"143.6\" y1=\"43.3\" x2=\"147.8\" y2=\"53.5\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"150.6\" y1=\"40.7\" x2=\"152.1\" y2=\"45.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"157.8\" y1=\"38.7\" x2=\"159.0\" y2=\"43.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"165.1\" y1=\"37.2\" x2=\"165.9\" y2=\"42.1\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"172.5\" y1=\"36.3\" x2=\"172.9\" y2=\"41.3\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"180.0\" y1=\"36.0\" x2=\"180.0\" y2=\"44.0\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"187.5\" y1=\"36.3\" x2=\"187.1\" y2=\"41.3\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"194.9\" y1=\"37.2\" x2=\"194.1\" y2=\"42.1\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"202.2\" y1=\"38.7\" x2=\"201.0\" y2=\"43.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"209.4\" y1=\"40.7\" x2=\"207.9\" y2=\"45.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"216.4\" y1=\"43.3\" x2=\"212.2\" y2=\"53.5\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"223.2\" y1=\"46.5\" x2=\"220.9\" y2=\"51.0\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"229.7\" y1=\"50.2\" x2=\"227.1\" y2=\"54.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"235.9\" y1=\"54.4\" x2=\"232.9\" y2=\"58.4\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"241.7\" y1=\"59.1\" x2=\"238.4\" y2=\"62.9\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"247.2\" y1=\"64.2\" x2=\"241.4\" y2=\"69.8\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"252.2\" y1=\"69.8\" x2=\"248.3\" y2=\"73.0\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"256.7\" y1=\"75.7\" x2=\"252.7\" y2=\"78.6\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"260.8\" y1=\"82.0\" x2=\"256.5\" y2=\"84.5\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"264.4\" y1=\"88.6\" x2=\"259.9\" y2=\"90.8\" stroke=\"#10233F\" stroke-width=\"1\"/><line x1=\"267.4\" y1=\"95.4\" x2=\"257.2\" y2=\"99.4\" stroke=\"#10233F\" stroke-width=\"1.8\"/><text x=\"79.6\" y=\"93.7\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">0</text><text x=\"138.1\" y=\"33.9\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">1 / 5</text><text x=\"221.9\" y=\"33.9\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">2 / 10</text><text x=\"280.4\" y=\"93.7\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">3 / 15</text><line x1=\"180\" y1=\"130\" x2=\"228.6\" y2=\"51.9\" stroke=\"#D9383A\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"180\" cy=\"130\" r=\"5\" fill=\"#10233F\"/><text x=\"180\" y=\"154\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#C7374B\">V</text><circle cx=\"82\" cy=\"166\" r=\"7\" fill=\"#233044\"/><text x=\"70\" y=\"170\" font-size=\"12\" font-weight=\"700\" text-anchor=\"end\" fill=\"#233044\">−</text><circle cx=\"180\" cy=\"166\" r=\"7\" fill=\"#D9383A\"/><text x=\"192\" y=\"170\" font-size=\"11\" font-weight=\"700\" fill=\"#D9383A\">3</text><circle cx=\"278\" cy=\"166\" r=\"7\" fill=\"#D9383A\"/><text x=\"290\" y=\"170\" font-size=\"11\" font-weight=\"700\" fill=\"#D9383A\">15</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "prompt": "若量程为 0~3 V，电压表读数为",
+        "unit": "V",
+        "answer": 2.2,
+        "tol": 0.005,
+        "sig": 3,
+        "show": "2.20",
+        "replay": "E2",
+        "explain": "0~3 V 量程最小分度为 0.1 V（1 分度），须估读到下一位 0.01 V，指针与第 22 格对齐也要补 0，读为 2.20 V。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "prompt": "若量程为 0~15 V，电压表读数为",
+        "unit": "V",
+        "answer": 11.0,
+        "tol": 0.05,
+        "sig": 3,
+        "show": "11.0",
+        "replay": "E2",
+        "explain": "0~15 V 量程最小分度为 0.5 V（5 分度），按五分之一格估读到本位 0.1 V，第 22 格为 10 + 2 × 0.5 = 11.0 V（只保留 1 位小数）。"
+      }
+    ]
+  },
+  {
+    "id": "Q3",
+    "source": "改编自备课PPT P6 · 多用电表表盘读数",
+    "verified": true,
+    "stem": "如图所示为多用电表表盘（顶部为非线性 Ω 刻度，中值电阻为 15；下方为 0~10 / 0~50 / 0~250 均匀刻度，共 50 小格）。某次测量时指针停在 Ω 刻度“14”处（同时对应下方均匀刻度第 26 小格）。<svg viewBox=\"0 0 380 205\" width=\"380\" role=\"img\" aria-label=\"多用电表表盘读数图\"><rect x=\"10\" y=\"8\" width=\"360\" height=\"189\" rx=\"16\" fill=\"#233044\" stroke=\"#10233F\" stroke-width=\"2\"/><rect x=\"22\" y=\"18\" width=\"336\" height=\"138\" rx=\"10\" fill=\"#FAFBFD\" stroke=\"#8E99A6\" stroke-width=\"1.5\"/><path d=\"M 53.7 109.7 A 145 145 0 0 1 326.3 109.7\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"46\" y=\"104\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">∞</text><text x=\"104\" y=\"42\" font-size=\"10\" text-anchor=\"middle\" fill=\"#10233F\">50</text><text x=\"148\" y=\"28\" font-size=\"10\" text-anchor=\"middle\" fill=\"#10233F\">20</text><text x=\"190\" y=\"23\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">15</text><text x=\"198\" y=\"23\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#C7374B\">14</text><text x=\"232\" y=\"28\" font-size=\"10\" text-anchor=\"middle\" fill=\"#10233F\">10</text><text x=\"282\" y=\"46\" font-size=\"10\" text-anchor=\"middle\" fill=\"#10233F\">5</text><text x=\"334\" y=\"104\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">0</text><path d=\"M 83.2 117.7 A 114 114 0 0 1 296.8 117.7\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.3\"/><text x=\"80\" y=\"132\" font-size=\"9.5\" fill=\"#1661FF\" text-anchor=\"middle\">0</text><text x=\"125\" y=\"88\" font-size=\"9.5\" fill=\"#1661FF\" text-anchor=\"middle\">10</text><text x=\"166\" y=\"72\" font-size=\"9.5\" fill=\"#1661FF\" text-anchor=\"middle\">20</text><text x=\"214\" y=\"72\" font-size=\"9.5\" fill=\"#1661FF\" text-anchor=\"middle\">30</text><text x=\"255\" y=\"88\" font-size=\"9.5\" fill=\"#1661FF\" text-anchor=\"middle\">40</text><text x=\"300\" y=\"132\" font-size=\"9.5\" fill=\"#1661FF\" text-anchor=\"middle\">50</text><line x1=\"190\" y1=\"145\" x2=\"197.5\" y2=\"28.5\" stroke=\"#D9383A\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"190\" cy=\"145\" r=\"5\" fill=\"#10233F\"/><text x=\"190\" y=\"178\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#FFFFFF\">多用电表刻度示意图（指针在第 26/50 格）</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "prompt": "若用“×10”欧姆挡测量电阻，被测电阻为",
+        "unit": "Ω",
+        "answer": 140,
+        "tol": 5,
+        "show": "140",
+        "replay": "E5",
+        "explain": "欧姆表读数 = 表盘最外圈 Ω 刻度示数 × 倍率 = 14 × 10 = 140 Ω。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "prompt": "若用直流 5 V 挡测量电压，被测电压为",
+        "unit": "V",
+        "answer": 2.6,
+        "tol": 0.02,
+        "sig": 3,
+        "show": "2.60",
+        "replay": "E2",
+        "explain": "直流 5 V 挡共有 50 小格，每小格 0.1 V（1 分度），须估读到下一位 0.01 V，第 26 格读为 2.60 V。"
+      },
+      {
+        "label": "(3)",
+        "type": "numeric",
+        "prompt": "若选 0~100 mA 直流电流挡，其读数是",
+        "unit": "mA",
+        "answer": 52,
+        "tol": 0.5,
+        "show": "52",
+        "replay": "E2",
+        "explain": "0~100 mA 挡共 50 小格，每小格 2 mA（2 分度），估读到本位 1 mA，第 26 格对应 26 × 2 = 52 mA。"
+      }
+    ]
+  },
+  {
+    "id": "Q4",
+    "source": "改编自备课PPT P7 · 电阻箱读数",
+    "verified": true,
+    "stem": "如图所示为实验室常用旋钮式电阻箱面板，各旋钮下方标有对应倍率，上方三角箭头指向当前所选数字。<svg viewBox=\"0 0 380 136\" width=\"380\" role=\"img\" aria-label=\"旋钮式电阻箱读数图\"><rect x=\"10\" y=\"8\" width=\"360\" height=\"120\" rx=\"14\" fill=\"#F5F7FA\" stroke=\"#9AA9BE\" stroke-width=\"2\"/><text x=\"24\" y=\"28\" font-size=\"12\" font-weight=\"700\" fill=\"#10233F\">旋钮式电阻箱</text><polygon points=\"68,40 63,32 73,32\" fill=\"#E69B2D\"/><circle cx=\"68\" cy=\"68\" r=\"24\" fill=\"#233044\" stroke=\"#6F819A\" stroke-width=\"2\"/><text x=\"68\" y=\"74\" font-size=\"17\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#FFFFFF\">3</text><text x=\"68\" y=\"110\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#455A75\">×1000</text><polygon points=\"149,40 144,32 154,32\" fill=\"#E69B2D\"/><circle cx=\"149\" cy=\"68\" r=\"24\" fill=\"#233044\" stroke=\"#6F819A\" stroke-width=\"2\"/><text x=\"149\" y=\"74\" font-size=\"17\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#FFFFFF\">6</text><text x=\"149\" y=\"110\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#455A75\">×100</text><polygon points=\"230,40 225,32 235,32\" fill=\"#E69B2D\"/><circle cx=\"230\" cy=\"68\" r=\"24\" fill=\"#233044\" stroke=\"#6F819A\" stroke-width=\"2\"/><text x=\"230\" y=\"74\" font-size=\"17\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#FFFFFF\">0</text><text x=\"230\" y=\"110\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#455A75\">×10</text><polygon points=\"311,40 306,32 316,32\" fill=\"#E69B2D\"/><circle cx=\"311\" cy=\"68\" r=\"24\" fill=\"#233044\" stroke=\"#6F819A\" stroke-width=\"2\"/><text x=\"311\" y=\"74\" font-size=\"17\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#FFFFFF\">8</text><text x=\"311\" y=\"110\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#455A75\">×1</text></svg>",
+    "parts": [
+      {
+        "label": "",
+        "type": "numeric",
+        "prompt": "该电阻箱的接入阻值 R =",
+        "unit": "Ω",
+        "answer": 3608,
+        "tol": 0.1,
+        "show": "3608",
+        "explain": "电阻箱读数 = 3×1000 + 6×100 + 0×10 + 8×1 = 3608 Ω（旋钮式电阻箱不估读，注意十位 0 占位）。"
+      }
+    ]
+  },
+  {
+    "id": "Q5",
+    "source": "改编自高考电学实验基础题",
+    "verified": true,
+    "stem": "关于高中物理电学实验中的电表读数与使用规范，下列说法正确的是",
+    "parts": [
+      {
+        "label": "",
+        "type": "choice",
+        "prompt": "请选择正确的一项：",
+        "options": [
+          "用 0~15 V 电压表测电压，指针指在 9 V 整刻线时应记为 9.00 V",
+          "用 0~0.6 A 电流表测电流，最小分度为 0.02 A，读数可记录为 0.35 A",
+          "若未进行机械调零，可通过换用更大量程消除零点系统误差",
+          "多用电表欧姆挡每次测量前都必须重新进行机械调零"
+        ],
+        "answer": 1,
+        "replay": "E2",
+        "explain": "0~0.6 A 分度值为 0.02 A（2 分度），半格估读到 0.01 A，故 0.35 A 规范；A 项 0~15 V 应记为 9.0 V；C 项零点误差与量程无关；D 项每次换欧姆挡须重新欧姆调零而非机械调零。"
+      }
+    ]
+  },
+  {
+    "id": "Q6",
+    "source": "改编自高考多用电表基础题",
+    "verified": true,
+    "stem": "某同学用多用电表测量一个标称约 1.5 kΩ 的定值电阻，操作步骤如下：",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "text-choice",
+        "prompt": "使用欧姆挡时，红表笔应插入“+”插孔，此时多用电表内部电源的正极连接的是",
+        "options": [
+          "黑表笔",
+          "红表笔"
+        ],
+        "answer": 0,
+        "replay": "E5",
+        "explain": "为了保证电流依然从红表笔流入表头、从黑表笔流出，欧姆挡内部电源的正极必须接黑表笔，负极接红表笔。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "prompt": "将选择开关拨至“×100”欧姆挡并欧姆调零后，测得指针恰好指在表盘 Ω 刻度“15”处，则该电阻阻值为",
+        "unit": "Ω",
+        "answer": 1500,
+        "tol": 10,
+        "show": "1500",
+        "replay": "E5",
+        "explain": "指针在中值电阻 15 附近误差最小，阻值 = 15 × 100 = 1500 Ω。"
+      }
+    ]
+  }
+]

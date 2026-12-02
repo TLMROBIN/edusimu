@@ -1,0 +1,275 @@
+[
+  {
+    "id": "Q1",
+    "source": "2024·甘肃高考 第 12 题",
+    "verified": true,
+    "score": 10,
+    "stem": "精确测量干电池电动势和内阻需要考虑电表内阻的影响。可用器材有：电压表（量程 1.5 V，内阻约为 1.5 kΩ）、电流表（量程 0.6 A）、滑动变阻器、开关、干电池和导线若干。<br>（1）考虑电流表内阻影响：先用图 1 电路测电流表内阻，图 2 中电压表和电流表示数分别为 0.60 V 和 0.58 A；再用图 3 电路测干电池电动势和内阻，作出图 4 所示的 U-I 图像。<br>（2）该小组也尝试用图 5 所示电路（将电压表与电流表串联）测量电压表内阻，但发现实验无法完成。<svg class=\"fig\" viewBox=\"0 0 560 128\" width=\"560\" role=\"img\" aria-label=\"2024甘肃高考第12题电路与U-I图\"><text x=\"68\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图1(测Rₐ)</text><circle cx=\"56\" cy=\"54\" r=\"12\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"56\" y=\"58\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><circle cx=\"56\" cy=\"28\" r=\"11\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"1.8\"/><text x=\"56\" y=\"32\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M24 54 H44 M68 54 H110 V96 H24 V54\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M36 54 V28 H45 M67 28 H82 V54\" stroke=\"#C7374B\" stroke-width=\"1.5\" fill=\"none\"/><rect x=\"48\" y=\"88\" width=\"38\" height=\"14\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"67\" y=\"98\" font-size=\"10\" text-anchor=\"middle\">R滑</text><text x=\"205\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图3(内接测E,r)</text><path d=\"M148 54 H166 M166 44 V64 M172 48 V60 M172 54 H188\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"202\" cy=\"54\" r=\"12\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"202\" y=\"58\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><circle cx=\"240\" cy=\"74\" r=\"11\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"1.8\"/><text x=\"240\" y=\"78\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M214 54 H260 V96 H148 V54\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M240 54 V63 M240 85 V96\" stroke=\"#C7374B\" stroke-width=\"1.5\" fill=\"none\"/><rect x=\"176\" y=\"88\" width=\"36\" height=\"14\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"194\" y=\"98\" font-size=\"10\" text-anchor=\"middle\">R滑</text><text x=\"348\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图4(U-I图像)</text><line x1=\"304\" y1=\"100\" x2=\"404\" y2=\"100\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"304\" y1=\"100\" x2=\"304\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"304\" y1=\"34\" x2=\"384\" y2=\"100\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><text x=\"300\" y=\"38\" font-size=\"10\" text-anchor=\"end\" fill=\"#C7374B\" font-weight=\"700\">1.40</text><text x=\"300\" y=\"103\" font-size=\"10\" text-anchor=\"end\" fill=\"#10233F\">0.60</text><text x=\"384\" y=\"113\" font-size=\"10\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"700\">0.40</text><text x=\"408\" y=\"103\" font-size=\"10\" fill=\"#10233F\">I/A</text><text x=\"304\" y=\"21\" font-size=\"10\" text-anchor=\"middle\" fill=\"#10233F\">U/V</text><text x=\"490\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图5(串V)</text><circle cx=\"462\" cy=\"54\" r=\"11\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"462\" y=\"58\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><circle cx=\"508\" cy=\"54\" r=\"11\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"1.8\"/><text x=\"508\" y=\"58\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><path d=\"M438 54 H451 M473 54 H497 M519 54 H536 V96 H438 V54\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/></svg>",
+    "parts": [
+      {
+        "label": "(1)①",
+        "type": "numeric",
+        "quizId": "E05_Q1_1",
+        "prompt": "由图 2 读数算得电流表内阻 R<sub>A</sub> =（保留 2 位有效数字）",
+        "unit": "Ω",
+        "answer": 1.0,
+        "tol": 0.05,
+        "sig": 2,
+        "show": "1.0",
+        "explain": "R<sub>A</sub> = {{frac|U<sub>A</sub>|I<sub>A</sub>}} = {{frac|0.60|0.58}} ≈ 1.0 Ω。"
+      },
+      {
+        "label": "(1)②",
+        "type": "expr",
+        "quizId": "E05_Q1_2",
+        "prompt": "在图 3 电路中，干电池电动势 E = U + ______（用 I、r 和 R<sub>A</sub> 拼出表达式）：",
+        "lhs": "E − U =",
+        "vars": { "I": "I", "r": "r", "R_A": "Rₐ" },
+        "extra": ["1", "2"],
+        "answer": "I*(r+R_A)",
+        "show": "I × (r + Rₐ)",
+        "explain": "图 3 为电流表相对于电源内接法，闭合电路欧姆定律得 E = U + I(r + R<sub>A</sub>)。"
+      },
+      {
+        "label": "(1)③a",
+        "type": "numeric",
+        "quizId": "E05_Q1_3",
+        "prompt": "由图 4 可得待测干电池电动势 E =（保留 3 位有效数字）",
+        "unit": "V",
+        "answer": 1.40,
+        "tol": 0.02,
+        "sig": 3,
+        "show": "1.40",
+        "explain": "图 4 纵轴截距即为电动势 E = 1.40 V。"
+      },
+      {
+        "label": "(1)③b",
+        "type": "numeric",
+        "quizId": "E05_Q1_4",
+        "prompt": "待测干电池内阻 r =（保留 1 位小数）",
+        "unit": "Ω",
+        "answer": 1.0,
+        "tol": 0.1,
+        "sig": 2,
+        "show": "1.0",
+        "explain": "图 4 斜率绝对值 r + R<sub>A</sub> = {{frac|1.40 − 0.60|0.40}} = 2.0 Ω，故 r = 2.0 − R<sub>A</sub> = 2.0 − 1.0 = 1.0 Ω。"
+      },
+      {
+        "label": "(2)",
+        "type": "choice",
+        "quizId": "E05_Q1_5",
+        "prompt": "图 5 实验无法完成的原因是",
+        "options": [
+          "A. 电路设计会损坏仪器",
+          "B. 滑动变阻器接法错误",
+          "C. 电压太大无法读数",
+          "D. 电流太小无法读数"
+        ],
+        "answer": 3,
+        "explain": "1.5 kΩ 电压表与 0.6 A 量程电流表串联后，回路电流约 1 mA，电流表指针几乎不偏转，无法读数，选 D。"
+      }
+    ]
+  },
+  {
+    "id": "Q2",
+    "source": "2025·浙江6月高考 第 14 题（含作图）",
+    "verified": true,
+    "score": 10,
+    "stem": "在测量一节干电池的电动势和内阻的实验中，提供图甲和图乙两种电路，通过调节滑动变阻器测得多组 U、I 数据如下表。<svg class=\"fig\" viewBox=\"0 0 500 104\" width=\"500\" role=\"img\" aria-label=\"2025浙江6月高考甲乙电路对比图\"><text x=\"120\" y=\"16\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">图甲</text><path d=\"M48 48 H74 M74 36 V60 M80 40 V56 M80 48 H135\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"150\" cy=\"48\" r=\"12\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"150\" y=\"52\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><circle cx=\"104\" cy=\"69\" r=\"11\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"1.8\"/><text x=\"104\" y=\"73\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><rect x=\"106\" y=\"82\" width=\"44\" height=\"14\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"128\" y=\"92\" font-size=\"10\" text-anchor=\"middle\">R滑</text><path d=\"M162 48 H192 V89 H150 M106 89 H48 V48\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M104 48 V58 M104 80 V89\" stroke=\"#C7374B\" stroke-width=\"1.5\" fill=\"none\"/><text x=\"370\" y=\"16\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">图乙</text><path d=\"M298 48 H324 M324 36 V60 M330 40 V56 M330 48 H348\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"362\" cy=\"48\" r=\"12\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"362\" y=\"52\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><circle cx=\"404\" cy=\"69\" r=\"11\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"1.8\"/><text x=\"404\" y=\"73\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><rect x=\"354\" y=\"82\" width=\"44\" height=\"14\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"376\" y=\"92\" font-size=\"10\" text-anchor=\"middle\">R滑</text><path d=\"M374 48 H440 V89 H398 M354 89 H298 V48\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><path d=\"M404 48 V58 M404 80 V89\" stroke=\"#C7374B\" stroke-width=\"1.5\" fill=\"none\"/></svg><table class=\"dt\"><tr><th>次数</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>U / V</th><td>1.35</td><td>1.30</td><td>1.25</td><td>1.20</td><td>1.15</td></tr><tr><th>I / A</th><td>0.14</td><td>0.22</td><td>0.30</td><td>0.37</td><td>0.45</td></tr></table>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E05_Q2_1",
+        "prompt": "为了减小测量误差，本实验应选择的电路是",
+        "options": ["图甲（相对电源外接法）", "图乙（相对电源内接法）"],
+        "answer": 0,
+        "replay": "E2",
+        "explain": "干电池内阻很小（&lt; 1 Ω），与电流表内阻相当，应采用电压表直接测路端电压的图甲（相对电源外接法），避免电流表分压导致内阻误差过大。"
+      },
+      {
+        "label": "(2)a",
+        "type": "plot",
+        "quizId": "E05_Q2_2",
+        "prompt": "在坐标纸上描出全部 5 个数据点，并拖动直线手柄作出拟合 U-I 图线：",
+        "x": [0, 0.50],
+        "y": [1.10, 1.50],
+        "xLabel": "I / A",
+        "yLabel": "U / V",
+        "slopeUnit": "Ω",
+        "points": [[0.14, 1.35], [0.22, 1.30], [0.30, 1.25], [0.37, 1.20], [0.45, 1.15]],
+        "slope": -0.65,
+        "tol": 0.04,
+        "snap": [0.01, 0.01],
+        "ptTol": [0.01, 0.01],
+        "fitTol": 0.02,
+        "lineInit": [[0.05, 1.45], [0.45, 1.10]],
+        "explain": "纵轴从 1.10 V 起标度以放大斜率，五点近似共线，拟合直线斜率 k ≈ −0.65 Ω，纵截距约 1.44 V。"
+      },
+      {
+        "label": "(2)b",
+        "type": "numeric",
+        "quizId": "E05_Q2_3",
+        "prompt": "由图像求得电动势 E =（保留两位小数）",
+        "unit": "V",
+        "answer": 1.44,
+        "tol": 0.02,
+        "sig": 3,
+        "show": "1.44",
+        "explain": "图线延长至 I = 0 处的纵轴截距为 E ≈ 1.44 V（1.43~1.45 V 均可）。"
+      },
+      {
+        "label": "(2)c",
+        "type": "numeric",
+        "quizId": "E05_Q2_4",
+        "prompt": "由图像求得电源内阻 r =（保留两位小数）",
+        "unit": "Ω",
+        "answer": 0.65,
+        "tol": 0.03,
+        "sig": 2,
+        "show": "0.65",
+        "explain": "内阻 r = |{{frac|ΔU|ΔI}}| = {{frac|1.44 − 1.15|0.45 − 0}} ≈ 0.65 Ω（0.64~0.66 Ω 均可）。"
+      }
+    ]
+  },
+  {
+    "id": "Q3",
+    "source": "2024·天津高考 第 9 题",
+    "verified": true,
+    "score": 8,
+    "stem": "某同学研究闭合电路的规律。<br>（1）根据闭合电路的欧姆定律得出了电源输出功率 P 与外电路电阻 R 的关系图像（图 a）。<br>（2）测定电源（E ≈ 1.5 V，r ≈ 0.5 Ω）的电动势和内阻，提供电压表（0~3 V，约 3 kΩ）、电流表（0~0.6 A，约 0.5 Ω）、滑动变阻器 C（0~20 Ω，1.5 A）、滑动变阻器 D（0~2000 Ω，0.5 A）。图 b 中单刀双掷开关可分别与 1 端（电流表在干路支路内侧）或 2 端（电压表直接测路端电压）闭合。<svg class=\"fig\" viewBox=\"0 0 500 110\" width=\"500\" role=\"img\" aria-label=\"2024天津高考第9题P-R图与双掷开关电路\"><text x=\"105\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图a (P-R曲线)</text><line x1=\"34\" y1=\"92\" x2=\"195\" y2=\"92\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"34\" y1=\"92\" x2=\"34\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.6\"/><path d=\"M34 92 Q66 24 96 34 T188 76\" stroke=\"#1661FF\" stroke-width=\"2.2\" fill=\"none\"/><line x1=\"74\" y1=\"34\" x2=\"74\" y2=\"92\" stroke=\"#C7374B\" stroke-width=\"1.3\" stroke-dasharray=\"4 3\"/><text x=\"74\" y=\"105\" font-size=\"10\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">R = r</text><text x=\"198\" y=\"95\" font-size=\"10\">R</text><text x=\"34\" y=\"21\" font-size=\"10\" text-anchor=\"middle\">P</text><text x=\"360\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\">图b (单刀双掷切换)</text><path d=\"M260 56 H286 M286 44 V68 M292 48 V64 M292 56 H318\" stroke=\"#10233F\" stroke-width=\"1.8\" fill=\"none\"/><circle cx=\"334\" cy=\"56\" r=\"12\" fill=\"#FFF\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><text x=\"334\" y=\"60\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">A</text><circle cx=\"386\" cy=\"32\" r=\"11\" fill=\"#FFF\" stroke=\"#C7374B\" stroke-width=\"1.8\"/><text x=\"386\" y=\"36\" font-size=\"11\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">V</text><circle cx=\"310\" cy=\"32\" r=\"3.5\" fill=\"#12A9C4\"/><text x=\"302\" y=\"28\" font-size=\"11\" fill=\"#12A9C4\" font-weight=\"700\">2</text><circle cx=\"358\" cy=\"32\" r=\"3.5\" fill=\"#12A9C4\"/><text x=\"364\" y=\"28\" font-size=\"11\" fill=\"#12A9C4\" font-weight=\"700\">1</text><path d=\"M375 32 L358 32\" stroke=\"#C7374B\" stroke-width=\"1.6\" stroke-dasharray=\"3 2\"/><path d=\"M397 32 H445 V90 H260 V56 M346 56 H445\" stroke=\"#10233F\" stroke-width=\"1.6\" fill=\"none\"/><rect x=\"330\" y=\"83\" width=\"50\" height=\"14\" fill=\"#FFF8EC\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"355\" y=\"93\" font-size=\"10\" text-anchor=\"middle\">R滑</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "text-choice",
+        "quizId": "E05_Q3_1",
+        "prompt": "电源输出功率 P 的峰值对应的外电路电阻值 R 应 ______ 电源内阻 r",
+        "options": ["大于", "小于", "等于"],
+        "answer": 2,
+        "explain": "由 P = I²R = {{frac|E²R|(R+r)²}} = {{frac|E²|R + {{frac|r²|R}} + 2r}} 可知，当外电阻 R = r 时电源输出功率最大。"
+      },
+      {
+        "label": "(2)(i)",
+        "type": "choice",
+        "quizId": "E05_Q3_2",
+        "prompt": "实验中所用的滑动变阻器应选",
+        "options": ["C（0~20 Ω，1.5 A）", "D（0~2000 Ω，0.5 A）"],
+        "answer": 0,
+        "explain": "测干电池电动势和内阻时，为便于连续调节电流，应选阻值较小、额定电流较大的滑动变阻器 C。"
+      },
+      {
+        "label": "(2)(ii)",
+        "type": "choice",
+        "quizId": "E05_Q3_3",
+        "prompt": "为使电源内阻的测量结果更接近真实值，单刀双掷开关应闭合到",
+        "options": ["1 端（电流表内接）", "2 端（电流表外接）"],
+        "answer": 1,
+        "replay": "E2",
+        "explain": "电源内阻 r ≈ 0.5 Ω 与电流表内阻 R<sub>A</sub> ≈ 0.5 Ω 相当，若接 1 端内阻误差高达 100%；应接 2 端让电压表直接测路端电压（外接法）。"
+      }
+    ]
+  },
+  {
+    "id": "Q4",
+    "source": "备课 PPT 专题归纳·伏安法系统误差对比",
+    "verified": true,
+    "score": 8,
+    "stem": "对比伏安法测电源电动势和内阻的两种电路：图甲（电压表接在电源两端，外接法）与图乙（电流表接在电源支路，内接法），对应的测值线与真实线如图所示。<svg class=\"fig\" viewBox=\"0 0 480 112\" width=\"480\" role=\"img\" aria-label=\"图甲图乙U-I测值线与真实线对比\"><text x=\"115\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图甲（外接法）</text><line x1=\"40\" y1=\"96\" x2=\"195\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"40\" y1=\"96\" x2=\"40\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"40\" y1=\"34\" x2=\"175\" y2=\"96\" stroke=\"#25A870\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/><line x1=\"40\" y1=\"46\" x2=\"175\" y2=\"96\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><text x=\"130\" y=\"44\" font-size=\"10\" fill=\"#25A870\" font-weight=\"700\">真实线</text><text x=\"110\" y=\"84\" font-size=\"10\" fill=\"#1661FF\" font-weight=\"700\">测值线</text><text x=\"355\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图乙（内接法）</text><line x1=\"280\" y1=\"96\" x2=\"435\" y2=\"96\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"280\" y1=\"96\" x2=\"280\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"280\" y1=\"34\" x2=\"420\" y2=\"96\" stroke=\"#25A870\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/><line x1=\"280\" y1=\"34\" x2=\"365\" y2=\"96\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><text x=\"388\" y=\"52\" font-size=\"10\" fill=\"#25A870\" font-weight=\"700\">真实线</text><text x=\"320\" y=\"84\" font-size=\"10\" fill=\"#1661FF\" font-weight=\"700\">测值线</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "choice",
+        "quizId": "E05_Q4_1",
+        "prompt": "图甲（外接法）测量结果与真实值的关系是",
+        "options": [
+          "E测 < E真，r测 < r真",
+          "E测 > E真，r测 > r真",
+          "E测 = E真，r测 > r真",
+          "E测 < E真，r测 > r真"
+        ],
+        "answer": 0,
+        "replay": "E1",
+        "explain": "图甲因电压表分流，等效电动势 E<sub>测</sub> = {{frac|R<sub>V</sub>|R<sub>V</sub>+r}}E &lt; E，等效内阻 r<sub>测</sub> = {{frac|r R<sub>V</sub>|r+R<sub>V</sub>}} &lt; r。"
+      },
+      {
+        "label": "(2)",
+        "type": "expr",
+        "quizId": "E05_Q4_2",
+        "prompt": "若已知电流表内阻精确值 R<sub>A</sub>，选用图乙测得图像斜率绝对值为 r<sub>测</sub>，则电源真实内阻 r =（用 r<sub>测</sub>、R<sub>A</sub> 拼式）：",
+        "lhs": "r =",
+        "vars": { "r_meas": "r测", "R_A": "Rₐ" },
+        "extra": ["1", "2"],
+        "answer": "r_meas-R_A",
+        "show": "r测 − Rₐ",
+        "explain": "图乙中 r<sub>测</sub> = r + R<sub>A</sub>，因此真实内阻 r = r<sub>测</sub> − R<sub>A</sub>，可彻底消除系统误差。"
+      }
+    ]
+  },
+  {
+    "id": "Q5",
+    "source": "纵轴非零起步与保护电阻等效内阻专题（原创）",
+    "verified": true,
+    "score": 8,
+    "stem": "某同学为精确测量一节全新干电池的电动势 E 和内阻 r，在电源支路（电压表内侧）串联了一个阻值 R<sub>0</sub> = 2.00 Ω 的定值保护电阻，采用图甲电路测得多组数据，并以 <b>U = 1.00 V 为纵轴起点</b>作出 U-I 图像如图所示。<svg class=\"fig\" viewBox=\"0 0 360 116\" width=\"360\" role=\"img\" aria-label=\"纵轴从1.00V起步的U-I图\"><line x1=\"62\" y1=\"92\" x2=\"260\" y2=\"92\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"62\" y1=\"92\" x2=\"62\" y2=\"16\" stroke=\"#10233F\" stroke-width=\"1.8\"/><line x1=\"62\" y1=\"28\" x2=\"212\" y2=\"92\" stroke=\"#1661FF\" stroke-width=\"2.4\"/><circle cx=\"62\" cy=\"28\" r=\"4\" fill=\"#C7374B\"/><circle cx=\"212\" cy=\"92\" r=\"4\" fill=\"#12A9C4\"/><text x=\"55\" y=\"32\" font-size=\"11\" text-anchor=\"end\" fill=\"#C7374B\" font-weight=\"700\">1.45</text><text x=\"55\" y=\"95\" font-size=\"11\" text-anchor=\"end\" fill=\"#10233F\" font-weight=\"700\">1.00</text><text x=\"212\" y=\"107\" font-size=\"11\" text-anchor=\"middle\" fill=\"#12A9C4\" font-weight=\"700\">0.20</text><text x=\"268\" y=\"95\" font-size=\"11\" fill=\"#10233F\">I/A</text><text x=\"62\" y=\"12\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\">U/V</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "quizId": "E05_Q5_1",
+        "prompt": "由图像求得电源电动势 E =（忽略电压表分流，保留三位有效数字）",
+        "unit": "V",
+        "answer": 1.45,
+        "tol": 0.01,
+        "sig": 3,
+        "show": "1.45",
+        "explain": "纵轴截距对应 I = 0 时的路端电压，即 E = 1.45 V。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "quizId": "E05_Q5_2",
+        "prompt": "电池的真实内阻 r =（保留两位小数）",
+        "unit": "Ω",
+        "answer": 0.25,
+        "tol": 0.02,
+        "sig": 2,
+        "show": "0.25",
+        "replay": "E4",
+        "explain": "切记纵轴从 1.00 V 起步，等效内阻 r + R<sub>0</sub> = {{frac|1.45 − 1.00|0.20 − 0}} = 2.25 Ω，故 r = 2.25 − 2.00 = 0.25 Ω。"
+      }
+    ]
+  },
+  {
+    "id": "Q6",
+    "source": "电表 1/2/5 估读规则训练（原创）",
+    "verified": true,
+    "score": 6,
+    "stem": "测量电源电动势与内阻实验中，某次调节滑片后，电压表（0~3 V 量程）与电流表（0~0.6 A 量程）的指针位置如图所示。<svg class=\"fig\" viewBox=\"0 0 520 112\" width=\"520\" role=\"img\" aria-label=\"0到3V电压表与0到0.6A电流表读数图\"><rect x=\"10\" y=\"8\" width=\"235\" height=\"96\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"128\" y=\"24\" font-size=\"12\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"700\">电压表（0~3 V）</text><line x1=\"32\" y1=\"62\" x2=\"224\" y2=\"62\" stroke=\"#10233F\" stroke-width=\"1.6\"/><g stroke=\"#10233F\"><line x1=\"32\" y1=\"46\" x2=\"32\" y2=\"62\" stroke-width=\"1.6\"/><line x1=\"96\" y1=\"46\" x2=\"96\" y2=\"62\" stroke-width=\"1.6\"/><line x1=\"160\" y1=\"46\" x2=\"160\" y2=\"62\" stroke-width=\"1.6\"/><line x1=\"224\" y1=\"46\" x2=\"224\" y2=\"62\" stroke-width=\"1.6\"/><line x1=\"64\" y1=\"50\" x2=\"64\" y2=\"62\"/><line x1=\"128\" y1=\"50\" x2=\"128\" y2=\"62\"/><line x1=\"192\" y1=\"50\" x2=\"192\" y2=\"62\"/><line x1=\"102.4\" y1=\"54\" x2=\"102.4\" y2=\"62\"/><line x1=\"108.8\" y1=\"54\" x2=\"108.8\" y2=\"62\"/><line x1=\"115.2\" y1=\"54\" x2=\"115.2\" y2=\"62\"/><line x1=\"121.6\" y1=\"54\" x2=\"121.6\" y2=\"62\"/></g><g font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\"><text x=\"32\" y=\"78\">0</text><text x=\"96\" y=\"78\">1</text><text x=\"160\" y=\"78\">2</text><text x=\"224\" y=\"78\">3</text></g><line x1=\"112.0\" y1=\"34\" x2=\"112.0\" y2=\"62\" stroke=\"#D9383A\" stroke-width=\"2.4\"/><polygon points=\"112.0,30 108.0,38 116.0,38\" fill=\"#D9383A\"/><text x=\"128\" y=\"95\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">指针指在 1.2 V 与 1.3 V 正中间</text><rect x=\"270\" y=\"8\" width=\"240\" height=\"96\" rx=\"8\" fill=\"#F7FAFF\" stroke=\"#B7C7DD\"/><text x=\"390\" y=\"24\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">电流表（0~0.6 A）</text><line x1=\"294\" y1=\"62\" x2=\"486\" y2=\"62\" stroke=\"#10233F\" stroke-width=\"1.6\"/><g stroke=\"#10233F\"><line x1=\"294\" y1=\"46\" x2=\"294\" y2=\"62\" stroke-width=\"1.6\"/><line x1=\"358\" y1=\"46\" x2=\"358\" y2=\"62\" stroke-width=\"1.6\"/><line x1=\"422\" y1=\"46\" x2=\"422\" y2=\"62\" stroke-width=\"1.6\"/><line x1=\"486\" y1=\"46\" x2=\"486\" y2=\"62\" stroke-width=\"1.6\"/><line x1=\"326\" y1=\"50\" x2=\"326\" y2=\"62\"/><line x1=\"390\" y1=\"50\" x2=\"390\" y2=\"62\"/><line x1=\"454\" y1=\"50\" x2=\"454\" y2=\"62\"/><line x1=\"364.4\" y1=\"54\" x2=\"364.4\" y2=\"62\"/><line x1=\"370.8\" y1=\"54\" x2=\"370.8\" y2=\"62\"/><line x1=\"377.2\" y1=\"54\" x2=\"377.2\" y2=\"62\"/><line x1=\"383.6\" y1=\"54\" x2=\"383.6\" y2=\"62\"/></g><g font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\"><text x=\"294\" y=\"78\">0</text><text x=\"358\" y=\"78\">0.2</text><text x=\"422\" y=\"78\">0.4</text><text x=\"486\" y=\"78\">0.6</text></g><line x1=\"377.2\" y1=\"34\" x2=\"377.2\" y2=\"62\" stroke=\"#D9383A\" stroke-width=\"2.4\"/><polygon points=\"377.2,30 373.2,38 381.2,38\" fill=\"#D9383A\"/><text x=\"390\" y=\"95\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">指针正对 0.26 A 刻度线</text></svg>",
+    "parts": [
+      {
+        "label": "(1)",
+        "type": "numeric",
+        "quizId": "E05_Q6_1",
+        "prompt": "电压表的读数为（注意 1 分度估读）",
+        "unit": "V",
+        "answer": 1.25,
+        "tol": 0.01,
+        "sig": 3,
+        "show": "1.25",
+        "explain": "0~3 V 量程最小分度为 0.1 V（1 分度），估读到 0.01 V，指针在 1.2 V 与 1.3 V 正中间应读为 1.25 V。"
+      },
+      {
+        "label": "(2)",
+        "type": "numeric",
+        "quizId": "E05_Q6_2",
+        "prompt": "电流表的读数为（注意 2 分度估读）",
+        "unit": "A",
+        "answer": 0.26,
+        "tol": 0.01,
+        "sig": 2,
+        "show": "0.26",
+        "explain": "0~0.6 A 量程最小分度为 0.02 A（2 分度），只需估读到本位 0.01 A，正对 0.2 后第 3 小格应读为 0.26 A。"
+      }
+    ]
+  }
+]
