@@ -7,6 +7,7 @@ export const useUserStore = defineStore('user', () => {
   const token = ref(localStorage.getItem('token') || null)
   
   const isLoggedIn = computed(() => !!token.value)
+  const isCampusSso = computed(() => isLoggedIn.value && localStorage.getItem('edusimu_campus_sso') === '1')
   
   const login = async (username, password) => {
     try {
@@ -18,6 +19,7 @@ export const useUserStore = defineStore('user', () => {
       token.value = response.data.access_token
       localStorage.setItem('token', response.data.access_token)
       localStorage.removeItem('edusimu_sso')
+      localStorage.removeItem('edusimu_campus_sso')
       localStorage.removeItem('edusimu_id_token_hint')
       
       axios.defaults.headers.common['Authorization'] = `Bearer ${token.value}`
@@ -51,6 +53,7 @@ export const useUserStore = defineStore('user', () => {
       user.value = null
       token.value = null
       localStorage.removeItem('token')
+      localStorage.removeItem('edusimu_campus_sso')
       delete axios.defaults.headers.common['Authorization']
       // SSO（统一认证）登录的用户联动登出 Keycloak；本地密码登录维持原行为
       localStorage.removeItem('edusimu_id_token_hint')
@@ -84,6 +87,7 @@ export const useUserStore = defineStore('user', () => {
     user,
     token,
     isLoggedIn,
+    isCampusSso,
     login,
     fetchUser,
     logout,

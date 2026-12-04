@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     oidc_client_secret: str | None = None
     oidc_redirect_uri: str = "http://10.50.159.62/edusimu/api/auth/oidc/callback"
     oidc_scope: str = "openid profile email"
+    campus_sso_config_file: str = "/home/yub/.edusimu-campus-sso/config.json"
     agent_api_key: str | None = None
     admin_username: str = "admin"
     admin_password: str = "admin123"

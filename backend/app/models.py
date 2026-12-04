@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey, CheckConstraint, Index, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey, CheckConstraint, Index, UniqueConstraint, JSON
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from .database import Base
@@ -21,6 +21,27 @@ class User(Base):
     favorites = relationship("Favorite", back_populates="user")
     ratings = relationship("Rating", back_populates="user")
     view_histories = relationship("ViewHistory", back_populates="user")
+
+class CampusAccount(Base):
+    __tablename__ = "campus_accounts"
+    __table_args__ = (
+        UniqueConstraint("school_id", "number"),
+        UniqueConstraint("school_id", "user_id"),
+    )
+
+    school_id = Column(String(128), primary_key=True)
+    external_id = Column(String(128), primary_key=True)
+    number = Column(String(64), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+
+
+class CampusLoginAttempt(Base):
+    __tablename__ = "campus_login_attempts"
+
+    ticket_hash = Column(String(64), primary_key=True)
+    identity = Column(JSON, nullable=False)
+    expires_at = Column(Integer, nullable=False, index=True)
+
 
 class Subject(Base):
     __tablename__ = "subjects"
@@ -333,6 +354,7 @@ class GameClassSetting(Base):
     updated_by = Column(Integer, ForeignKey("users.id"))
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
+
 class AnimationFeedback(Base):
     """学生或教师提交的课件意见反馈与处理记录。"""
     __tablename__ = "animation_feedback"
@@ -369,6 +391,7 @@ class AgentApiKey(Base):
     created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), index=True)
     last_used_at = Column(DateTime(timezone=True))
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
 
 class Announcement(Base):
     """平台更新公告（系统功能更新与新课件上新通知）。"""
