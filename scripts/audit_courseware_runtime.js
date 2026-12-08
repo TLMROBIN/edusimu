@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 const DEBUG_PORT = process.env.AUDIT_DEBUG_PORT || '9224';
 const BASE_URL = process.env.AUDIT_BASE_URL || 'http://127.0.0.1:3003';
@@ -8,9 +8,16 @@ const SUBJECT_ID = process.env.AUDIT_SUBJECT_ID || '4';
 const WAIT_MS = Number.parseInt(process.env.AUDIT_WAIT_MS || '4500', 10);
 
 function runSql(sql) {
-  const normalizedSql = sql.replace(/\s+/g, ' ').trim();
-  const cmd = `psql -d postgresql://edusimu:edusimu123@localhost:5432/edusimu -At -F $'\\t' -c ${JSON.stringify(normalizedSql)}`;
-  return execSync(cmd, { encoding: 'utf-8' }).trim();
+  const defaults = process.env.PGSERVICE ? {} : {
+    PGHOST: 'localhost',
+    PGPORT: '5432',
+    PGDATABASE: 'edusimu',
+    PGUSER: 'edusimu'
+  };
+  return execFileSync('psql', ['-X', '-w', '-At', '-F', '\t', '-c', sql], {
+    encoding: 'utf-8',
+    env: { ...defaults, ...process.env }
+  }).trim();
 }
 
 function loadAnimations() {
