@@ -33,10 +33,20 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
+MIN_REPLACE_LENGTH = 24
+
+
 def load_spec(path: Path) -> Dict[str, Any]:
     spec = json.loads(path.read_text(encoding="utf-8"))
     if not spec.get("replacements"):
         raise SystemExit(f"补丁规格缺少 replacements：{path}")
+    for index, item in enumerate(spec["replacements"]):
+        replace = item.get("replace", "")
+        if len(replace) < MIN_REPLACE_LENGTH:
+            raise SystemExit(
+                f"补丁规格 {path} 第 {index + 1} 条替换内容过短（{len(replace)} < {MIN_REPLACE_LENGTH} 字符）："
+                "过短的片段在课件里可能天然出现，会让'已打补丁'判定不可靠。"
+            )
     return spec
 
 
