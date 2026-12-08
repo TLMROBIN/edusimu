@@ -132,6 +132,10 @@ python3 scripts/feedback_inspection.py reply 12 --status resolved --reply "已�
 - **不得**直接改线上 `/var/www` 下的课件文件；线上补丁只经由部署脚本 `scripts/deploy_courseware_patch.py` 幂等安装
 - 修复落在**专用分支**并推 Gitee，**不推 main、不自行合并**——由用户合并后服务器自动发布
 - 分支命名：`codex/feedback-inspection-<YYYYMMDD>`，每次运行从最新 main 拉分支
+- **仓库工作区常常带着未提交的在制品**：切分支后这些改动会跟着走。提交时**必须逐个文件 `git add <路径>`**，
+  禁止 `git add -A` / `git add .` / `git commit -a`，避免把别人的在制品卷进巡检提交
+- 修改 `scripts/remote_deploy_bundle.sh` 这类多人同时改动的文件时，只把自己的那几行单独暂存（可用
+  `git hash-object -w` + `git update-index --cacheinfo` 只把指定片段写进暂存区），不要整文件覆盖别人的版本
 - 密钥、令牌、内网口令一律不进仓库、不进报告、不进聊天
 - 同一问题已在往期巡检中修过并上线 → 直接回写 resolved，不要重复改
 
