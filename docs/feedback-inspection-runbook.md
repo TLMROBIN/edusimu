@@ -88,6 +88,22 @@ python3 scripts/feedback_inspection.py fetch
 
 ### 步骤 6：回写与报告
 
+**状态判定规则（重要）**
+
+- 修复**已上线并验收通过** → `resolved`
+- 修复已完成并验收通过，但**还没上线**（补丁分支未合并 / 部署未跑完） → `in_progress`，并在回复里说明"已修好，随下次发布生效"
+- 未修但已定位 → `in_progress` + 说明卡在哪
+- 待讨论（需要教师/产品拍板） → `in_progress` + 说明需要谁拍板
+- 不属实 / 上游功能边界 → `closed` + 说明正确用法
+
+补丁是否真的上线，用下面这条命令核对（比对线上文件 sha256 与期望值）：
+
+```bash
+python3 scripts/feedback_inspection.py patch-status
+```
+
+输出里 `live: true` 才算上线，此时才把对应反馈从 `in_progress` 转成 `resolved`。
+
 只有**验收通过**的反馈才回写 `resolved`，并用学生看得懂的话说明修了什么：
 
 ```bash
@@ -124,4 +140,5 @@ python3 scripts/feedback_inspection.py reply 12 --status resolved --reply "已�
 - 触发：每周二 08:00（Asia/Shanghai），MCode 定时任务，每次运行一个独立对话
 - 状态文件：`~/.local/state/edusimu/feedback-inspection.json`（记录 `last_run_at` 与历史运行时间）
 - 报告归档：`docs/reviews/`
-- 已知首轮基线（2026-12-08）：11 条反馈 / 5 份课件；其中《水獭的视锥》7 条同源问题已定为"部分属实"并修复（摇杆门控过严）
+- 已知首轮基线（2026-12-08）：11 条反馈 / 5 份课件；其中《水獭的视锥》7 条同源问题已定为"部分属实"并修复（摇杆门控过严），补丁在分支 `codex/feedback-inspection-20261208`，报告见 `docs/reviews/课件反馈巡检-2026-12-08.md`
+- **网络不可达时**（校内服务器 10.50.159.62 掉线）：拉取会直接报错，此时**如实报告"无法拉取，本次巡检未执行"**，不得凭记忆或旧工单编造结论；恢复后重跑即可
