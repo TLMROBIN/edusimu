@@ -245,5 +245,15 @@ for (const q of questions) {
   ok(`题 ${q.id} (${q.source})`, qOk, why || `${q.parts.length} 空自检通过`);
 }
 
+// 回归：负摆角测得周期与正摆角一致；圆锥摆周期更短导致 g 偏大
+const negTrial = P.measureTrial({ l: 0.80, d: P.STEEL_D, thetaDeg: -4, timingPos: 'high', ideal: false, seed: 101 });
+const coneSim = P.simulatePeriod({ l: 0.80, d: P.STEEL_D, thetaDeg: 25, conical: true, ideal: true });
+const gCone = P.calcG(coneSim.LTrue, coneSim.T);
+ok(
+  '负摆角计时误差安全且圆锥摆测得 g 偏大 (> g/cos25° 接近)',
+  negTrial.g > 8.5 && negTrial.g < 11.5 && rel(gCone, P.G / Math.cos(25 * Math.PI / 180)) < 0.002,
+  `negG=${negTrial.g.toFixed(3)}, gCone=${gCone.toFixed(3)} vs ${(P.G / Math.cos(25 * Math.PI / 180)).toFixed(3)}`
+);
+
 console.log(fails ? '\n' + fails + ' 项未通过' : '\n全部通过');
 process.exit(fails ? 1 : 0);

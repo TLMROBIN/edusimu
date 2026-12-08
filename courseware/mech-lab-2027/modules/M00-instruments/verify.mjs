@@ -110,6 +110,14 @@ const check = (name, ok, info) => {
     }
   }
   check('6 questions.json 全部题目有效数字与答案自洽', bad.length === 0, bad.join('; ') || `共校验 ${qs.length} 题`);
+
+  // 7. 回归：停表 ±30 s 带符号诊断与 30.0 s 边界
+  const sw30 = G.stopwatch.decompose(30.0);
+  const swHigh = G.stopwatch.diagnose('84.0', 54.0);
+  const swLow = G.stopwatch.diagnose('48.4', 78.4);
+  check('7 停表 30.0s 外圈边界及 ±30s 带符号诊断正确',
+    !sw30.halfPassed && sw30.handSec === 30.0 && swHigh.msg.indexOf('多了 30 s') >= 0 && swLow.msg.indexOf('少了 30 s') >= 0,
+    `30.0s half=${sw30.halfPassed}, 84vs54="${swHigh.msg.slice(0, 12)}", 48.4vs78.4="${swLow.msg.slice(0, 12)}"`);
 }
 
 console.log(fails ? `\n${fails} 项未通过` : '\n全部通过');

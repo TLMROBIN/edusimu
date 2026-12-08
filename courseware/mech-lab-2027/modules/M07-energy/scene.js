@@ -75,13 +75,19 @@
   }
 
   /* 倾斜气垫导轨光电门解析模型 */
-  function runAirGate(sinTheta, d, L, ideal) {
+  function runAirGate(sinTheta, d, L, ideal, seed) {
     var g = P.G, cosTheta = Math.sqrt(Math.max(0, 1 - sinTheta * sinTheta));
     var muAir = ideal ? 0 : 0.0015;
     var a = g * sinTheta - muAir * g * cosTheta;
     var s1 = 0.16, s2 = s1 + L;
     function tAt(s) { return Math.sqrt(2 * s / a); }
-    var dt1 = sig4(tAt(s1 + d) - tAt(s1)), dt2 = sig4(tAt(s2 + d) - tAt(s2));
+    var rnd = P.rng(seed || 17);
+    var dt1Raw = tAt(s1 + d) - tAt(s1), dt2Raw = tAt(s2 + d) - tAt(s2);
+    if (!ideal) {
+      dt1Raw *= 1 + P.clamp(rnd.gauss(0.0005), -0.0015, 0.0015);
+      dt2Raw *= 1 + P.clamp(rnd.gauss(0.0005), -0.0015, 0.0015);
+    }
+    var dt1 = sig4(dt1Raw), dt2 = sig4(dt2Raw);
     var v1 = d / dt1, v2 = d / dt2, dh = L * sinTheta;
     var gh = g * dh, halfDv2 = 0.5 * (v2 * v2 - v1 * v1);
     return {
@@ -164,6 +170,7 @@
       mode: 'drop', bob: b.bob || 'iron', g: P.G,
       timer: b.timer || 'em', power: b.power || 'ac8',
       ideal: S.ideal, freq: 50, startAt: b.startAt, near: b.startAt < 0.03,
+      tapeSkew: b.startAt >= 0.03,
       threaded: b.threaded, caught: true,
       order: b.order[0] === 'release' ? 'release-first' : 'power-first',
       lag: b.lag
@@ -318,7 +325,8 @@
     ctx.fillStyle = isSpark ? D.grad(ctx, 0, ty, 0, ty + th, ['#F2F5F9', '#C9D1D9']) : D.grad(ctx, 0, ty, 0, ty + th, ['#526E90', '#314864']);
     D.rr(ctx, tx, ty, tw, th, 7); ctx.fill();
     ctx.strokeStyle = '#6C7D91'; ctx.strokeRect(x - 8, ty + 2, 16, th - 4);
-    ctx.fillStyle = b.powered && b.run && b.run.power.prints ? '#25A870' : b.powered ? '#E69B2D' : '#9AA8B8';
+    var pcLed = b.timer && b.power ? T.powerCheck({ timer: b.timer, power: b.power }).prints : false;
+    ctx.fillStyle = b.powered && pcLed ? '#25A870' : b.powered ? '#E69B2D' : '#9AA8B8';
     ctx.beginPath(); ctx.arc(tx + tw - 10, ty + 11, 4.5, 0, Math.PI * 2); ctx.fill();
     D.text(ctx, b.timer ? TIMER_NAME[b.timer] : '打点计时器（点选）', tx + tw + 8, ty + th / 2 + 4, { size: 12, weight: 700, color: b.timer ? '#10233F' : '#12A9C4' });
     this.hot.push({ id: 'timer', x: tx - 6, y: ty - 6, w: tw + 12, h: th + 12, label: '打点计时器' });
@@ -502,7 +510,11 @@
       b.t += dt * this.speed;
       var endG = this.gateRes.t2 + 0.25;
       this.stage.invalidate('fg');
-      if (b.t >= endG) { b.t = endG; b.running = false; b.done = true; this.renderSide(); this.renderGateAnalysis(); return false; }
+      if (b.t >= endG) {
+        b.t = endG; b.running = false; b.done = true;
+        this.gateLogs.push(this.gateRes); if (this.gateLogs.length > 6) this.gateLogs.shift();
+        this.renderSide(); this.renderGateAnalysis(); return false;
+      }
       return true;
     }
     if (!b.running) return false;
@@ -594,11 +606,11 @@
     ctl.appendChild(row(h('span.side-l', '计时器'), btn('电磁', b.timer === 'em', function () { self.setTimer('em'); }), btn('电火花', b.timer === 'spark', function () { self.setTimer('spark'); })));
     ctl.appendChild(row(h('span.side-l', '电源'), btn('交流 8 V', b.power === 'ac8', function () { self.setPower('ac8'); }), btn('交流 220 V', b.power === 'ac220', function () { self.setPower('ac220'); }), btn('直流 8 V', b.power === 'dc8', function () { self.setPower('dc8'); })));
     ctl.appendChild(row(h('span.side-l', '纸带'), btn(b.threaded ? '已穿好' : '穿纸带并拉直', b.threaded, function () { self.thread(); })));
-    ctl.appendChild(row(h('span.side-l', '重物位置'), btn('靠近计时器', b.startAt < 0.03, function () { if (!b.released) { b.startAt = 0; self.check(); self.stage.invalidate(); } }), btn('远离计时器', b.startAt >= 0.03, function () { if (!b.released) { b.startAt = 0.28; self.check(); self.stage.invalidate(); } })));
-    var pwrNeedsClick = b.running && !b.powered;
+    ctl.appendChild(row(h('span.side-l', '重物位置'), btn('靠近计时器', b.startAt < 0.03, function () { if (!b.released) { b.startAt = 0; self.check(); self.stage.invalidate(); } }), btn('远离计时器', b.startAt >= 0.03, function () { if (b.released) return; if (self.guided()) { self.block('释放前重物应紧靠打点计时器下方，远离会导致有效落点太少。', 'E5'); return; } b.startAt = 0.28; self.check(); self.stage.invalidate(); })));
+    var pwrNeedsClick = b.running && !b.powered, readyRel = b.timer && b.power && b.threaded && b.powered;
     ctl.appendChild(h('div.side-acts',
       h('button.btn' + (b.powered ? '.cyan' : pwrNeedsClick ? '.pulse' : ''), { type: 'button', onclick: function () { self.powerOn(); }, disabled: b.done }, b.powered ? '电源已接通' : (pwrNeedsClick ? '⚡ 立即补通电源' : '接通电源')),
-      h('button.btn.primary', { type: 'button', onclick: function () { self.release(); }, disabled: b.released }, '释放纸带'),
+      h('button.btn' + (readyRel || !this.guided() ? '.primary' : ''), { type: 'button', onclick: function () { self.release(); }, disabled: b.released }, '释放纸带'),
       h('button.btn', { type: 'button', onclick: function () { self.takeTape(); }, disabled: !b.done }, '关电源，取下纸带'),
       !this.guided() && !b.released ? h('button.btn.sm', { type: 'button', onclick: function () { self.releaseLateDemo(); } }, '先释放 0.12s 后补通电（演示）') : null,
       h('button.btn.sm', { type: 'button', onclick: function () { self.reset(); self.saveBench(); self.setBanner(null); } }, '重新装置')));
@@ -661,11 +673,10 @@
     }
   };
   Bench.prototype.startGateRun = function () {
-    var gr = runAirGate(this.sinTheta, this.flag, this.gateDist, S.ideal);
+    var gr = runAirGate(this.sinTheta, this.flag, this.gateDist, S.ideal, (seedCounter += 11));
     this.gateRes = gr;
     this.b.run = { a: gr.a, s: function (t) { return Math.min(0.76, 0.5 * gr.a * t * t); } };
     this.b.t = 0; this.b.running = true; this.b.done = false;
-    this.gateLogs.push(gr); if (this.gateLogs.length > 6) this.gateLogs.shift();
     this.renderSide(); this.loop.start();
   };
   Bench.prototype.renderGateAnalysis = function () {
@@ -740,6 +751,11 @@
     },
     pickO: function (i) {
       var dots = this.tape.run.dots; if (i < 0 || i >= dots.length) return;
+      var minStart = T.firstClearDot(dots, 1e-3);
+      if (i < minStart && !(this.tape.tags && this.tape.tags.indexOf('E1') >= 0)) {
+        ML.toast('更早的点处于释放前静止叠点区（间距 < 1 mm），不能选作起始点 O。', 'warn');
+        return;
+      }
       var x = this.strip.X(dots[i]);
       if (x < 8 || x > this.strip.stage.w - 8) this.strip.zoomTo(this.strip.scale, dots[i]);
       this.st.O = i;
@@ -775,7 +791,8 @@
       this.twoMmBox.hidden = false;
       var hasNext = st.O + 1 < dots.length;
       var d12Mm = st.readings ? st.readings.d12 * 1000 : (hasNext ? Math.abs(dots[st.O + 1] - dots[st.O]) * 1000 : 0);
-      var ok2mm = d12Mm >= 1.50 && d12Mm <= 2.60;
+      var min2mm = this.tape.bob === 'wood' ? 1.40 : 1.50;
+      var ok2mm = d12Mm >= min2mm && d12Mm <= 2.60;
       this.twoMmBox.className = 'twomm-badge ' + (ok2mm ? 'ok' : 'bad');
       ML.clear(this.twoMmBox);
       if (this.bn && this.bn.guided() && !st.readingsChecked) {
@@ -833,17 +850,25 @@
         var expected = [Math.abs(dots[st.O + 1] - dots[st.O]) * 1000,
           res.meas.pos[kRef - 1] * 100, res.meas.pos[kRef] * 100, res.meas.pos[kRef + 1] * 100];
         var labels = ['Δs₁₂ / mm', 'h' + sub(kRef - 1) + ' / cm', 'h' + sub(kRef) + ' / cm', 'h' + sub(kRef + 1) + ' / cm'];
-        var inputs = expected.map(function (_, i) { return h('input', { type: 'number', step: '0.01', min: '0', 'aria-label': labels[i], style: { width: '90px' } }); });
+        var inputs = expected.map(function (_, i) {
+          var inp = h('input', { type: 'text', inputmode: 'decimal', value: (st.draftInputs && st.draftInputs[i]) || '', placeholder: i === 0 ? '保留1位小数' : '保留2位小数', 'aria-label': labels[i], style: { width: '96px' } });
+          inp.addEventListener('input', function () { st.draftInputs = inputs.map(function (x) { return x.value; }); });
+          return inp;
+        });
         var fb = h('div.ana-hint');
         out.appendChild(h('div.ana-block', h('h3', '先读尺并记录原始数据'),
-          h('div.muted', '用刻度尺和放大镜读取首段间距，以及 O 到第 ' + (kRef - 1) + '、' + kRef + '、' + (kRef + 1) + ' 点的距离；以指定单位保留两位小数。'),
+          h('div.muted', '用刻度尺和放大镜读取首段间距 Δs₁₂（mm 为单位估读到 0.1 mm，保留 1 位小数），以及 O 到第 ' + (kRef - 1) + '、' + kRef + '、' + (kRef + 1) + ' 点的距离（cm 为单位估读到 0.01 cm，保留 2 位小数）。'),
           h('div.side-row', labels.map(function (lab, i) { return h('label', lab + ' ', inputs[i]); })),
           h('button.btn.primary', { type: 'button', onclick: function () {
-            var vals = inputs.map(function (inp) { return Number(inp.value); });
-            var ok = vals.every(function (v, i) { return isFinite(v) && inputs[i].value !== '' && Math.abs(v - expected[i]) <= 0.011; });
-            if (!ok) { fb.textContent = '有读数不符，请核对起点、刻线、单位和估读位数。'; return; }
+            var diags = inputs.map(function (inp, i) {
+              return ML.gauges.ruler.diagnose(inp.value, i === 0 ? expected[0] : expected[i] * 10, { unit: i === 0 ? 'mm' : 'cm', tolMm: i === 0 ? 0.15 : 0.20 });
+            });
+            var badIdx = -1;
+            for (var j = 0; j < diags.length; j++) { if (!diags[j].ok) { badIdx = j; break; } }
+            if (badIdx >= 0) { fb.textContent = labels[badIdx] + '：' + diags[badIdx].msg; return; }
+            var vals = inputs.map(function (inp) { return ML.math.parseNum(inp.value); });
             st.readings = { d12: vals[0] / 1000, first: kRef - 1, heights: vals.slice(1).map(function (v) { return v / 100; }) };
-            st.readingsChecked = true; self.bn.done.P7 = vals[0] >= 1.50 && vals[0] <= 2.60; self.bn.done.P8 = true;
+            st.readingsChecked = true; self.bn.done.P7 = vals[0] >= 1.40 && vals[0] <= 2.60; self.bn.done.P8 = true;
             self.bn.renderSide();
             self.update(); ML.toast('原始读数已记录，下面可用中间时刻法计算并核对。', 'ok');
           } }, '提交原始读数并计算'), fb));
@@ -853,7 +878,7 @@
       var mKg = st.showMass ? BOB_INFO[this.tape.bob || 'iron'].massKg : 1;
       var unitE = st.showMass ? 'J' : 'm²·s⁻²';
       var epTitle = (st.useTapeA ? 'a纸带' : 'g') + (st.showMass ? '·m' : '') + (st.nonzero ? 'Δh' : 'hₙ') + ' / ' + unitE;
-      var ekTitle = (st.showMass ? '½m' : '½') + (st.speedMethod === 'mid' ? (st.nonzero ? '(vₙ²−vₐ²)' : 'vₙ²') : 'vₙ²') + ' / ' + unitE;
+      var ekTitle = (st.showMass ? '½m' : '½') + (st.nonzero ? '(vₙ²−vₐ²)' : 'vₙ²') + ' / ' + unitE;
       var tableRows = res.rows.map(function (r) {
         var epVal = r.ep * mKg, ekVal = r.ek * mKg;
         return h('tr',
@@ -908,8 +933,15 @@
       }
       ch.set(series);
       var wantK = P.G * mult, kDev = (fitRes.k - wantK) / wantK;
-      chBox.appendChild(h('div.cmp-note', { html: '拟合直线斜率 k = <b>' + fitRes.k.toFixed(3) + '</b> m/s²（理论 ' + wantK.toFixed(2) + ' m/s²，相对偏差 ' + (kDev * 100).toFixed(2) + '%）。' +
-        (this.tape.bob === 'wood' ? '木块阻力占比大，图线明显落在参考虚线下方！' : Math.abs(kDev) < 0.05 ? '实测点与 y = ' + (isV2 ? '2g' : 'g') + 'h 虚线高度贴合，在误差允许范围内验证机械能守恒。' : '') }));
+      var bigIntercept = Math.abs(fitRes.b) > 0.08 * mult;
+      var fitMsg = this.tape.bob === 'wood'
+        ? '木块阻力占比大，图线明显落在参考虚线下方！'
+        : bigIntercept
+          ? '纵截距 b = ' + (fitRes.b >= 0 ? '+' : '') + fitRes.b.toFixed(3) + '（≠ 0），说明起点已有初速度 v₀（先释放后通电导致 ΔEₖ > ΔEₚ），图线整体上移偏离过原点参考线！'
+          : Math.abs(kDev) < 0.05
+            ? '实测点与 y = ' + (isV2 ? '2g' : 'g') + 'h 虚线高度贴合，在误差允许范围内验证机械能守恒。'
+            : '';
+      chBox.appendChild(h('div.cmp-note', { html: '拟合直线斜率 k = <b>' + fitRes.k.toFixed(3) + '</b> m/s²（理论 ' + wantK.toFixed(2) + ' m/s²，相对偏差 ' + (kDev * 100).toFixed(2) + '%）。' + fitMsg }));
     }
   };
 
@@ -925,7 +957,7 @@
   function fitStrips(strips, maxS) {
     return setTimeout(function () {
       strips.forEach(function (s) {
-        if (!s || !s.stage || !s.stage.wrap || !s.stage.wrap.isConnected) return;
+        if (!s || !s.stage || !s.stage.el || !s.stage.el.isConnected) return;
         s.scale = (Math.max(240, s.stage.w) - 40) / maxS;
         s.offset = -0.004;
         s.stage.invalidate();
@@ -938,7 +970,7 @@
     if (ML.perf.reduced) { strips.forEach(function (s, i) { s.set({ dots: full[i] }); }); done(); return function () {}; }
     var stopped = false;
     var loop = new ML.stage.Loop(function (dt) {
-      if (stopped || !strips[0] || !strips[0].stage || !strips[0].stage.wrap || !strips[0].stage.wrap.isConnected) return false;
+      if (stopped || !strips[0] || !strips[0].stage || !strips[0].stage.el || !strips[0].stage.el.isConnected) return false;
       t += dt * 0.9;
       strips.forEach(function (s, i) { var r = runs[i]; s.set({ dots: full[i].filter(function (_, k) { return r.times[k] <= t; }) }); });
       if (t >= maxT) { strips.forEach(function (s, i) { s.set({ dots: full[i] }); }); done(); return false; }
@@ -1015,18 +1047,19 @@
         ]);
         var pL = eLoc.rows[eLoc.rows.length - 2], pS = eSelf.rows[eSelf.rows.length - 2];
         area.appendChild(h('table.dt.cmp-table',
-          h('tr', h('th', '计算方式'), h('th', '势能减少 gh / ah'), h('th', '动能增加 ½v²'), h('th', '偏差 η')),
+          h('tr', h('th', '计算方式'), h('th', '势能减少 gh / ah (m²/s²)'), h('th', '动能增加 ½v² (m²/s²)'), h('th', '偏差 η')),
           h('tr', h('td', '代入当地 g = 9.80 m/s²'), h('td', pL.ep.toFixed(4)), h('td', pL.ek.toFixed(4)), h('td', (pL.eta * 100).toFixed(2) + '%（真实暴露阻力损耗）')),
           h('tr.hl', h('td', '错用纸带 a = ' + eSelf.aTape.toFixed(3)), h('td', pS.ep.toFixed(4)), h('td', pS.ek.toFixed(4)), h('td', (pS.eta * 100).toFixed(2) + '%（恒等式假象）'))));
         defer(done, 250);
       } else if (err.id === 'E5') {
-        var rN = T.run(base, seed), rF = T.run(Object.assign({}, base, { startAt: 0.28, near: false }), seed);
-        var sN = stripRow(area, '靠近计时器', 'good', rN, 'em'), sF = stripRow(area, '远离计时器', 'bad', rF, 'em');
+        var rN = T.run(base, seed), rF = T.run(Object.assign({}, base, { startAt: 0.28, near: false, tapeSkew: true }), seed);
+        var sN = stripRow(area, '靠近计时器', 'good', rN, 'em'), sF = stripRow(area, '远离且纸带未拉直', 'bad', rF, 'em');
         tids.push(fitStrips([sN, sF], 0.72));
         cleanups.push(animStrips([sN, sF], [rN, rF], function () {
           if (!area || !area.isConnected) return;
           var eN = computeEnergy(rN, { ideal: S.ideal }), eF = computeEnergy(rF, { ideal: S.ideal });
-          area.appendChild(h('div.cmp-note', '有效落体点：靠近计时器可测 ' + (eN.rows.length + 2) + ' 个点（最大下落高度 ' + cmStr(eN.rows[eN.rows.length - 1].h) + ' cm）；远离计时器仅剩 ' + (eF.rows.length + 2) + ' 个点（最大 ' + cmStr(eF.rows[eF.rows.length - 1].h) + ' cm）。'));
+          var pN = eN.rows[eN.rows.length - 1], pF = eF.rows[eF.rows.length - 1];
+          area.appendChild(h('div.cmp-note', '有效落体点：靠近计时器可测 ' + (eN.rows.length + 2) + ' 个点（最大高度 ' + cmStr(pN.h) + ' cm，损耗 ' + (pN.eta * 100).toFixed(2) + '%）；远离且未拉直摩擦限位孔仅剩 ' + (eF.rows.length + 2) + ' 个点（最大 ' + cmStr(pF.h) + ' cm，损耗升至 ' + (pF.eta * 100).toFixed(2) + '%）。'));
           done();
         }));
       } else if (err.id === 'E6') {
@@ -1054,10 +1087,13 @@
         var e1 = computeEnergy(r1, { startIdx: 0, ideal: true });
         vis.appendChild(h('div.cmp-note', '按点 0 为静止起点计算：在 h = ' + cmStr(e1.rows[4].h) + ' cm 处，gh = ' + e1.rows[4].ep.toFixed(3) + ' m²/s²，而 ½v² = ' + e1.rows[4].ek.toFixed(3) + ' m²/s²（ΔEₖ > ΔEₚ）！'));
       } else if (sh.type === 'e4') {
+        var r4 = T.run(base, seed);
+        var e4Loc = computeEnergy(r4, { ideal: true }), e4Self = computeEnergy(r4, { useTapeA: true, ideal: true });
+        var p4L = e4Loc.rows[e4Loc.rows.length - 2], p4S = e4Self.rows[e4Self.rows.length - 2];
         vis.appendChild(h('table.dt.cmp-table',
           h('tr', h('th', '采用 g 值'), h('th', '重力势能减小量'), h('th', '动能增加量'), h('th', '表面对比')),
-          h('tr.hl', h('td', '纸带算出 g′ = 9.77 m/s²'), h('td', '5.09m'), h('td', '5.08m'), h('td', '差 0.2%（误导）')),
-          h('tr', h('td', '当地真实 g = 9.80 m/s²'), h('td', '5.10m'), h('td', '5.08m'), h('td', '反映真实阻力损失'))));
+          h('tr.hl', h('td', '纸带算出 g′ = ' + e4Self.aTape.toFixed(2) + ' m/s²'), h('td', p4S.ep.toFixed(2) + 'm'), h('td', p4S.ek.toFixed(2) + 'm'), h('td', '差 ' + (p4S.eta * 100).toFixed(2) + '%')),
+          h('tr', h('td', '当地真实 g = 9.80 m/s²'), h('td', p4L.ep.toFixed(2) + 'm'), h('td', p4L.ek.toFixed(2) + 'm'), h('td', '差 ' + (p4L.eta * 100).toFixed(2) + '%'))));
       } else if (sh.type === 'e2') {
         var rFe = T.run(base, seed), rWd = T.run(Object.assign({}, base, { bob: 'wood' }), seed);
         var eFe = computeEnergy(rFe, {}), eWd = computeEnergy(rWd, {});
@@ -1143,7 +1179,7 @@
     var box = h('div.learn-widget'); card.appendChild(box);
     if (p.widget === 'mass-cancel') {
       var massG = 300, hCm = 40;
-      var swM = h('div.side-row', h('span.side-l', '重物质量 m'), [100, 200, 300].map(function (m) {
+      var swM = h('div.side-row', h('span.side-l', '代入同一纸带检验质量 m'), [100, 200, 300].map(function (m) {
         return h('button.chip' + (m === massG ? '.on' : ''), { type: 'button', data: { m: String(m) }, onclick: function () { massG = m; paint(); } }, m + ' g');
       }));
       var swH = h('div.side-row', h('span.side-l', '下落高度 h'), [20, 40, 60].map(function (hc) {
@@ -1216,7 +1252,12 @@
         var cnt = [st, st + 1, st + 2, st + 3, st + 4].filter(function (i) { return i < r.dots.length; });
         strip2.set({ dots: r.dots, timer: 'em', count: cnt, labels: ['0', '1', '2', '3', '4'], ruler: true,
           marks: [{ from: r.dots[st], to: r.dots[st + 1], color: mode2 === 'good' ? '#25A870' : '#C7374B', text: 'Δs₁₂=' + d12.toFixed(2) + 'mm' }] });
-        setTimeout(function () { if (stripBox.isConnected) strip2.zoomTo(4500, r.dots[Math.min(r.dots.length - 1, st + 3)]); }, 20);
+        setTimeout(function () {
+          if (!stripBox.isConnected || !strip2.stage) return;
+          strip2.scale = (Math.max(240, strip2.stage.w) - 48) / 0.14;
+          strip2.offset = r.dots[st] - 0.015;
+          strip2.stage.invalidate();
+        }, 20);
         note2.innerHTML = mode2 === 'good'
           ? '第 0、1 点间距 <b>' + d12.toFixed(2) + ' mm</b>（理论 ½gT² = 1.96 mm ≈ 2 mm），可放心以点 0 为静止起点。'
           : '先释放 0.12 s 后才通电，首两点间距已达 <b>' + d12.toFixed(1) + ' mm ≫ 2 mm</b>！打第 0 点时已有初速度，不能按静止起点算 mgh = ½mv²。';

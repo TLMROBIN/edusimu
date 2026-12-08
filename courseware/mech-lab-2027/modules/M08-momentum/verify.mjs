@@ -136,10 +136,18 @@ const pct = x => (x * 100).toFixed(3) + '%';
   const cal1 = gauges.caliper.diagnose('0.99', 9.9, { div: 10, unit: 'cm' });
   const cal2 = gauges.caliper.diagnose('10.0', 10.0, { div: 10, unit: 'mm' });
   const mic1 = gauges.micrometer.diagnose('6.860', 6.860, { zeroErrMm: 0, unit: 'mm' });
-  const exprOk = expr.equal('-m*l2+M*l3', 'M*l3-m*l2', ['m', 'M', 'l2', 'l3']) &&
+  const exprOk = expr.equal('m1*OM + m2*ON', 'm2*ON + m1*OM', ['m1', 'm2', 'OM', 'ON']) &&
                  expr.equal('(m*d)/t2 - (m*d)/t1', 'm*(d/t2-d/t1)', ['m', 'd', 't1', 't2']);
   check('7a questions.json 全题（≥8题）数值、show 与表达式自洽', qs.length >= 8 && bad.length === 0 && exprOk, bad.join('; ') || `共校验 ${qs.length} 题`);
   check('7b 真题游标卡尺(0.99cm/10.0mm)与螺旋测微器(6.860mm)读数模型一致', cal1.ok && cal2.ok && mic1.ok, '0.99cm / 10.0mm / 6.860mm');
+
+  // 8. 回归：倾斜导轨完全非弹性模式 P 挡光片位移正确；等质量理想弹性碰 m1 停住
+  const inelTilt = PH.airtrackRun({ airMode: 'inelastic', m1: 0.200, m2: 0.100, tiltDeg: 1.35, d1: 0.010, ideal: true });
+  const v2AtG2 = Math.sqrt(inelTilt.v2Post ** 2 + 2 * inelTilt.a * ((0.85 - 0.505) - 0.005));
+  const eqIdeal = PH.chuteCollide({ m1: 0.045, m2: 0.045, e: 1, ideal: true });
+  check('8 斜轨粘扣挡光片位移正确且等质量理想弹性碰 m₁ 停在原点',
+    Math.abs(inelTilt.v2 - v2AtG2) < 0.005 && eqIdeal.xM === 0,
+    `v2=${inelTilt.v2.toFixed(4)} vs ${v2AtG2.toFixed(4)}, eqIdeal xM=${eqIdeal.xM}`);
 }
 
 console.log(fails ? `\n${fails} 项未通过` : '\n全部通过');

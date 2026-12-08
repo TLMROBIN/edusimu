@@ -547,7 +547,7 @@
     "source": "原创（基于 M03 物理模型）",
     "verified": true,
     "score": 6,
-    "stem": "某小组利用力传感器保持细绳对小车的拉力 <i>F</i> = 0.40 N 恒定，改变小车和砝码的总质量 <i>M</i>，测得各组加速度 <i>a</i> 如表所示：<table class=\"dt\"><tr><th>M / kg</th><td>0.20</td><td>0.25</td><td>0.40</td><td>0.50</td><td>0.80</td></tr><tr><th>1/M / kg⁻¹</th><td>5.00</td><td>4.00</td><td>2.50</td><td>2.00</td><td>1.25</td></tr><tr><th>a / (m·s⁻²)</th><td>2.00</td><td>1.60</td><td>1.00</td><td>0.80</td><td>0.50</td></tr></table>",
+    "stem": "某小组利用力传感器保持细绳对小车的拉力 <i>F</i> 恒定，改变小车和砝码的总质量 <i>M</i>，测得各组加速度 <i>a</i> 如表所示：<table class=\"dt\"><tr><th>M / kg</th><td>0.20</td><td>0.25</td><td>0.40</td><td>0.50</td><td>0.80</td></tr><tr><th>1/M / kg⁻¹</th><td>5.00</td><td>4.00</td><td>2.50</td><td>2.00</td><td>1.25</td></tr><tr><th>a / (m·s⁻²)</th><td>2.00</td><td>1.60</td><td>1.00</td><td>0.80</td><td>0.50</td></tr></table>",
     "parts": [
       {
         "label": "(1)",
@@ -557,6 +557,7 @@
         "y": [0, 2.4],
         "xLabel": "1/M / kg⁻¹",
         "yLabel": "a / (m·s⁻²)",
+        "slopeUnit": "N",
         "snap": [0.25, 0.1],
         "ptTol": [0.26, 0.11],
         "points": [[5.0, 2.0], [4.0, 1.6], [2.5, 1.0], [2.0, 0.8], [1.25, 0.5]],

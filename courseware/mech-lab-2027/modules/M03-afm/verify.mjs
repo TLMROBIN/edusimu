@@ -195,6 +195,10 @@ const pct = x => (x * 100).toFixed(3) + '%';
   check('8c 理想条件 E3/E6 补偿角为 0° 且无虚假补偿偏移（|b3| < 1e-6, R² > 0.999）',
     Math.abs(th3) < 1e-9 && Math.abs(th6) < 1e-9 && Math.abs(lf3.b) < 1e-6 && lf6.r2 > 0.999 && lf6.b < 0.03,
     `th6=${th6.toFixed(3)}°, b3=${lf3.b.toExponential(2)}, b6=${lf6.b.toFixed(4)}, R²=${lf6.r2.toFixed(5)}`);
+
+  // 9. 回归：静止小车驱动力小于阻力时加速度严格为 0
+  const aStatic = tape.accel({ M: 0.4, m: 0.01, v0: 0, theta: 0, timer: 'em', ideal: false });
+  check('9 静止小车驱动力不足时加速度为 0（无负加速度）', aStatic === 0, `aStatic=${aStatic}`);
 }
 
 console.log(fails ? `\n${fails} 项未通过` : '\n全部通过');

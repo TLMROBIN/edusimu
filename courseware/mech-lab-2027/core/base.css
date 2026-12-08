@@ -32,7 +32,7 @@ button{font:inherit;color:inherit}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:999px;background:#FFF4E3;color:#9A5A00;border:1px solid #F3D3A1}
 .tag.err{background:#FDECEF;color:var(--err);border-color:#F2BFC8}
 .tag.ok{background:#E8F7F0;color:#17784F;border-color:#BCE6D2}
-.ml-toast{position:fixed;left:50%;top:58px;bottom:auto;transform:translate(-50%,-14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;display:flex;gap:8px;align-items:center;transition:all .2s;z-index:90;max-width:90vw}
+.ml-toast{position:fixed;left:50%;bottom:20px;top:auto;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;display:flex;gap:8px;align-items:center;transition:all .2s;z-index:100;max-width:90vw}
 .ml-toast.show{opacity:1;transform:translate(-50%,0)}
 .ml-toast b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--ink);font-size:12px}
 .ml-toast.ok b{background:var(--ok);color:#fff}.ml-toast.warn b{background:var(--warn);color:#fff}.ml-toast.err b{background:var(--err);color:#fff}
@@ -47,7 +47,9 @@ button{font:inherit;color:inherit}
 .mf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.25}
 .mf-n{border-bottom:1.2px solid currentColor;padding:0 3px}
 .mf-d{padding:0 3px}
-.msq-in{border-top:1.2px solid currentColor;padding:0 2px}
+.msq{display:inline-flex;align-items:stretch;vertical-align:middle}
+.msq-svg{width:0.72em;height:auto;align-self:stretch;flex:0 0 auto;display:block}
+.msq-in{display:inline-flex;align-items:center;border-top:1.4px solid currentColor;padding:1px 3px 0}
 .mbar{display:inline-block;border-top:1.4px solid currentColor;line-height:1.05;padding:1px 1px 0;margin:0 1px}
 /* 学·原理 */
 .learn{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:16px;max-width:1280px;margin:0 auto}
@@ -79,10 +81,11 @@ table.dt th,table.dt td{border:1px solid var(--line);padding:5px 9px;text-align:
 table.dt th{background:#F3F7FC;font-weight:600}
 @keyframes mlIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 /* 模态 + 试一试 */
-.ml-modal,.ml-sum{position:fixed;inset:0;background:rgba(16,35,63,.42);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.ml-modal,.ml-sum{position:fixed;inset:0;background:rgba(16,35,63,.42);display:flex;align-items:center;justify-content:center;z-index:95;padding:16px}
 .ml-sum[hidden]{display:none}
-.ml-modal-card,.ml-sum-card{background:#fff;border-radius:var(--r);width:min(1080px,100%);max-height:100%;overflow:auto;padding:18px 22px}
-.try-head,.ml-sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ml-modal-card,.ml-sum-card{background:#fff;border-radius:var(--r);width:min(1080px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;padding:18px 22px}
+.try-head,.ml-sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex:0 0 auto;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.try-body,.ml-sum-grid{flex:1 1 auto;min-height:0;overflow-y:auto}
 .try-head h2,.ml-sum-head h2{margin:0;font-size:20px}
 .try-k{font-size:12px;color:var(--cyan);font-weight:700}
 .try-beats{display:flex;gap:6px;list-style:none;padding:0;margin:12px 0}

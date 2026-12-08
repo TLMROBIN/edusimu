@@ -10,7 +10,7 @@
     do {
       prev = s;
       s = s.replace(/\{\{frac\|([^{}|]*)\|([^{}]*)\}\}/g, function (_, a, b) { return frac(a, b); })
-        .replace(/\{\{sqrt\|([^{}]*)\}\}/g, function (_, a) { return '<span class="msq">√<span class="msq-in">' + a + '</span></span>'; })
+        .replace(/\{\{sqrt\|([^{}]*)\}\}/g, function (_, a) { return '<span class="msq"><svg class="msq-svg" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1.2 13.5 L4.4 22.5 L10 0.8 L12 0.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="msq-in">' + a + '</span></span>'; })
         .replace(/\{\{bar\|([^{}]*)\}\}/g, '<span class="mbar">$1</span>');
     } while (s !== prev);
     return s;

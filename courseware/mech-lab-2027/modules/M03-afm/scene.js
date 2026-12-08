@@ -5,7 +5,7 @@
   var C = ML.json('ml-content'), Q = ML.json('ml-questions') || [];
   var S = ML.store.init(C.slug, {
     v: 1, tab: 'learn', learnPage: 0, mode: 'guided', ideal: false,
-    bench: { phase: 'balance', apparatus: 'timer', forceMode: 'string', timer: 'em', power: 'ac8', M: 0.400, m: 0, theta: 0 },
+    bench: { phase: 'balance', apparatus: 'timer', forceMode: 'string', timer: 'spark', power: 'ac220', M: 0.400, m: 0, theta: 0 },
     answers: {}, done: {}
   });
   var ERR = {}; C.errors.forEach(function (e) { ERR[e.id] = e; });
@@ -159,8 +159,8 @@
     this.bindPointer();
 
     this.reset({
-      timer: sb.timer || 'em',
-      power: sb.power || 'ac8',
+      timer: sb.timer || 'spark',
+      power: sb.power || 'ac220',
       M: typeof sb.M === 'number' ? sb.M : 0.400,
       m: typeof sb.m === 'number' ? sb.m : (this.phase === 'balance' ? 0 : 0.020),
       theta: typeof sb.theta === 'number' ? sb.theta : 0
@@ -287,7 +287,8 @@
   };
 
   Bench.prototype.isBalanced = function () {
-    var a0 = T.accel({ M: this.b.M, m: 0, v0: 0.35, theta: this.b.theta, timer: this.apparatus === 'gate' ? 'none' : this.b.timer, ideal: S.ideal });
+    var mCheck = (this.phase === 'am' && this.balancedChecked && this.balancedM) ? this.balancedM : this.b.M;
+    var a0 = T.accel({ M: mCheck, m: 0, v0: 0.35, theta: this.b.theta, timer: this.apparatus === 'gate' ? 'none' : this.b.timer, ideal: S.ideal });
     return Math.abs(a0) <= 0.025;
   };
 
@@ -378,7 +379,9 @@
     var padHitY = Math.min(g.tableY - 36, g.tableY - padH - 12);
     this.hot.push({ id: 'pad', x: padX - 12, y: padHitY, w: padW + 24, h: Math.max(48, padH + 30) });
     // 倾角标签 + 调平提示
-    D.text(ctx, '垫块 θ = ' + b.theta.toFixed(2) + '°', padPos.x, g.tableY + 22, { align: 'center', size: 12, weight: 700, color: b.theta > 0 ? '#1661FF' : '#4A5B73' });
+    if (b.theta > 0.01) {
+      D.text(ctx, '垫块 θ = ' + b.theta.toFixed(2) + '°', padPos.x, g.tableY + 22, { align: 'center', size: 12, weight: 700, color: '#1661FF' });
+    }
     if (!b.released && !b.running) {
       ctx.fillStyle = '#12A9C4';
       ctx.beginPath(); ctx.arc(padPos.x, g.tableY - padH - 2, 4, 0, Math.PI * 2); ctx.fill();
@@ -530,18 +533,17 @@
       this.hot.push({ id: 'weights', x: strX - 0.04 * k, y: strY0, w: 0.12 * k, h: 0.26 * k });
     } else {
       var restX = g.pivX - 0.06 * k, restY = g.tableY + 0.06 * k;
-      ctx.fillStyle = '#B8C2CC'; D.rr(ctx, restX - 18, restY, 36, 18, 3); ctx.fill();
-      D.text(ctx, '未挂槽码', restX, restY + 32, { align: 'center', size: 11.5, color: '#4A5B73' });
       this.hot.push({ id: 'weights', x: restX - 28, y: restY - 12, w: 56, h: 52 });
     }
 
-    // 4. 实时力传感器/拉力悬浮读数卡（左上角）
+    // 4. 实时力传感器/拉力悬浮读数卡（左上角）：静止时显示静拉力 mg，加速运动中显示动态张力 m(g-a)
     var pCur = this.params();
-    var curFt = b.m > 0 ? T.tension(pCur) : 0;
+    var isMovingAcc = b.running && b.run && b.t >= b.run.tRelease && b.t <= b.run.tArrive;
     var curMg = b.m * P.G;
+    var curFt = b.m > 0 ? (isMovingAcc ? T.tension(pCur) : curMg) : 0;
     var hudText = this.forceMode === 'sensor'
-      ? ('力传感器 F_T = ' + curFt.toFixed(3) + ' N' + (b.m > 0 ? '（mg=' + curMg.toFixed(3) + ' N）' : ''))
-      : ('细绳重力近似 mg = ' + curMg.toFixed(3) + ' N' + (b.m > 0 ? '（实际 F_T=' + curFt.toFixed(3) + ' N）' : ''));
+      ? ('力传感器 F_T = ' + curFt.toFixed(3) + ' N' + (b.m > 0 ? (isMovingAcc ? '（运动中 < mg=' + curMg.toFixed(3) + ' N）' : '（静止读数 = mg）') : ''))
+      : ('细绳拉力近似 mg = ' + curMg.toFixed(3) + ' N');
     var hudMaxW = (this.apparatus === 'gate' && this.gate) ? Math.min(Math.max(180, w - 292), 336) : Math.min(w - 24, 336);
     var gateBelow = this.apparatus === 'gate' && this.gate && w < 540;
     if (gateBelow) hudMaxW = Math.min(w - 24, 336);
@@ -567,8 +569,8 @@
     var bx = below ? 12 : Math.max(12, g.w - 270), by = below ? 48 : 12;
     ctx.fillStyle = '#10233F'; D.rr(ctx, bx, by, 258, 56, 10); ctx.fill();
     D.text(ctx, '数字计时器（门距 ' + r.x.toFixed(3) + ' m）', bx + 10, by + 17, { size: 11, color: '#9FB3CC' });
-    D.text(ctx, 'Δt₁=' + (isFinite(t1) && shown >= t1 ? (r.dt1 * 1000).toFixed(2) + 'ms' : (this.b.done && !isFinite(t1) ? '未到达' : '---')), bx + 10, by + 40, { size: 13, color: '#7CF0B4', weight: 700 });
-    D.text(ctx, 'Δt₂=' + (isFinite(t2) && shown >= t2 ? (r.dt2 * 1000).toFixed(2) + 'ms' : (this.b.done && !isFinite(t2) ? '未到达' : '---')), bx + 132, by + 40, { size: 13, color: '#7CF0B4', weight: 700 });
+    D.text(ctx, 'Δt₁=' + (isFinite(t1) && isFinite(r.dt1) && shown >= t1 ? (r.dt1 * 1000).toFixed(2) + 'ms' : (this.b.done && (!isFinite(t1) || !isFinite(r.dt1)) ? '未通过' : '---')), bx + 10, by + 40, { size: 13, color: '#7CF0B4', weight: 700 });
+    D.text(ctx, 'Δt₂=' + (isFinite(t2) && isFinite(r.dt2) && shown >= t2 ? (r.dt2 * 1000).toFixed(2) + 'ms' : (this.b.done && (!isFinite(t2) || !isFinite(r.dt2)) ? '未通过' : '---')), bx + 132, by + 40, { size: 13, color: '#7CF0B4', weight: 700 });
   };
 
   /* ---------- 指针交互 ---------- */
@@ -815,6 +817,7 @@
         if (sample.m.segs.length >= 4) measuredA = sample.an.fit.k;
       }
       this.balancedChecked = isFinite(measuredA) && Math.abs(measuredA) <= 0.025;
+      if (this.balancedChecked) this.balancedM = this.b.M;
     }
     this.renderSide(); this.stage.invalidate();
   };
@@ -901,10 +904,12 @@
 
   Bench.prototype.quickBatchAM = function () {
     var b = this.b, mFix = b.m > 0 ? b.m : 0.020, Ms = [0.200, 0.300, 0.400, 0.500, 0.600, 0.800];
+    var fTarget = 0.200;
     this.dataAM = [];
     for (var i = 0; i < Ms.length; i++) {
       var Mval = Ms[i];
-      var p = { M: Mval, m: mFix, theta: b.theta, timer: this.apparatus === 'gate' ? 'none' : b.timer, power: b.timer === 'spark' ? 'ac220' : 'ac8', ideal: S.ideal };
+      var mUse = this.forceMode === 'sensor' ? (Mval * fTarget) / (Mval * P.G - fTarget) : mFix;
+      var p = { M: Mval, m: mUse, theta: b.theta, timer: this.apparatus === 'gate' ? 'none' : b.timer, power: b.timer === 'spark' ? 'ac220' : 'ac8', ideal: S.ideal };
       var aVal = 0;
       if (this.apparatus === 'gate') {
         var gm = gateMeasure(p, this.flag);
@@ -913,16 +918,16 @@
         var r = T.run(p, 80 + i * 7);
         if (r.moving && r.dots.length > 10) aVal = measureRun(r, { ideal: S.ideal, seed: 80 + i }).an.aZhuCha;
       }
-      var ft = T.tension(p), fmg = mFix * P.G;
+      var ft = T.tension(p), fmg = mUse * P.G;
       this.dataAM.push({
-        M: Mval, m: mFix, theta: b.theta, forceMode: this.forceMode, apparatus: this.apparatus, ideal: S.ideal,
+        M: Mval, m: mUse, theta: b.theta, forceMode: this.forceMode, apparatus: this.apparatus, ideal: S.ideal,
         F_mg: fmg, F_sensor: ft, F_used: this.forceMode === 'sensor' ? ft : fmg,
         a: aVal, aTrue: Math.max(0, T.accel(p)), invM: 1 / Mval, invA: aVal > 0.01 ? 1 / aVal : NaN
       });
     }
     this.showDataset = true;
     this.renderAnalysis({ scroll: true });
-    ML.toast('已基于物理模型实时采集 6 组变质量数据（200 g ～ 800 g）', 'ok');
+    ML.toast(this.forceMode === 'sensor' ? '已微调槽码保持力传感器 F_T ≡ 0.200 N，采集 6 组变质量数据' : '已基于物理模型实时采集 6 组变质量数据（200 g ～ 800 g）', 'ok');
   };
 
   /* ---------- 嵌入式 20 分度游标卡尺读遮光片宽度弹窗（复用 ML.gaugesView） ---------- */
@@ -1348,7 +1353,7 @@
           h('td', h('button.link.sm', { type: 'button', onclick: function () { list.splice(idx, 1); self.renderAnalysis(); } }, '删')));
       });
       tblWrap.appendChild(h('table.dt', { style: { width: '100%' } },
-        h('tr', h('th', '#'), h('th', 'M/kg'), h('th', '1/M / kg⁻¹'), h('th', 'F/N'), h('th', 'a/(m·s⁻²)'), h('th', 'a·M'), h('th', '操作')),
+        h('tr', h('th', '#'), h('th', 'M/kg'), h('th', '1/M / kg⁻¹'), h('th', 'F/N'), h('th', 'a/(m·s⁻²)'), h('th', 'a·M / N'), h('th', '操作')),
         rowsAM));
     }
     grid.appendChild(tblWrap);
@@ -1372,20 +1377,27 @@
         seriesAF.push({ pts: ptsFt, fit: ptsFt.length >= 2, color: '#1661FF', label: '力传感器 F_T' });
         seriesAF.push({ pts: ptsMg, color: '#C7374B', mark: 'x', label: '普通绳 mg (下弯)' });
       } else {
-        seriesAF.push({ pts: ptsUsed, fit: ptsUsed.length >= 2, color: this.forceMode === 'sensor' ? '#12A9C4' : '#1661FF', label: this.forceMode === 'sensor' ? 'a - F_T' : 'a - mg' });
+        var isCurvedList = this.forceMode === 'string' && list.some(function (d) { return d.m / d.M > 0.20; });
+        if (isCurvedList) {
+          var smallPts = list.filter(function (d) { return d.m / d.M <= 0.15; }).map(function (d) { return [d.F_used, d.a]; });
+          seriesAF.push({ pts: ptsUsed, color: '#1661FF', label: 'a - mg (大槽码下弯)' });
+          if (smallPts.length >= 2) seriesAF.push({ pts: smallPts, fit: true, dash: true, color: '#25A870', label: '小质量线性段切线' });
+        } else {
+          seriesAF.push({ pts: ptsUsed, fit: ptsUsed.length >= 2, color: this.forceMode === 'sensor' ? '#12A9C4' : '#1661FF', label: this.forceMode === 'sensor' ? 'a - F_T' : 'a - mg' });
+        }
       }
       chAF.set(seriesAF);
       var rawFitPts = this.afCompare ? ptsFt : ptsUsed;
       var fitPts = rawFitPts.filter(function (p) { return p[1] > 1e-4; });
       if (fitPts.length >= 2) {
         var lf = P.linfit(fitPts.map(function (p) { return p[0]; }), fitPts.map(function (p) { return p[1]; }));
-        var hasLargeM = list.some(function (d) { return d.m / d.M > 0.10; });
-        var isCurvedMg = !this.afCompare && this.forceMode === 'string' && hasLargeM && lf.r2 < 0.996;
+        var hasLargeM = list.some(function (d) { return d.m / d.M > 0.15; });
+        var ftMoving = ptsFt.filter(function (p) { return p[1] > 1e-4; });
+        var lfFt = ftMoving.length >= 2 ? P.linfit(ftMoving.map(function (p) { return p[0]; }), ftMoving.map(function (p) { return p[1]; })) : lf;
+        var isCurvedMg = !this.afCompare && this.forceMode === 'string' && hasLargeM && (lf.r2 < 0.998 || (lf.b > 0.04 && Math.abs(lfFt.b) < 0.04));
         var interceptNote;
         if (isCurvedMg) {
-          var ftMoving = ptsFt.filter(function (p) { return p[1] > 1e-4; });
-          var lfFt = ftMoving.length >= 2 ? P.linfit(ftMoving.map(function (p) { return p[0]; }), ftMoving.map(function (p) { return p[1]; })) : lf;
-          interceptNote = '<b>大槽码下 a-mg 明显向下弯曲</b>（拟合易虚高纵截距），请切换“力传感器”或开启“同屏对比”检验直线！' +
+          interceptNote = '<b>大槽码下 a-mg 明显向下弯曲</b>（m 未远小于 M 时线性拟合易产生虚高正截距，并非补偿阻力过度），请切换“力传感器”或开启“同屏对比”检验直线！' +
             (Math.abs(lfFt.b) < 0.04 ? '（按真实拉力 F_T 拟合则过原点）' : (lfFt.b < -0.04 ? '（且存在补偿不足横截距）' : '（且存在补偿过度纵截距）'));
         } else {
           interceptNote = Math.abs(lf.b) < 0.04 ? '图线几乎过原点，阻力平衡良好。'
@@ -1445,7 +1457,7 @@
   function fitBoth(strips, maxS) {
     return setTimeout(function () {
       strips.forEach(function (s) {
-        if (!s || !s.stage || !s.stage.wrap || !s.stage.wrap.isConnected) return;
+        if (!s || !s.stage || !s.stage.el || !s.stage.el.isConnected) return;
         s.scale = (Math.max(240, s.stage.w) - 40) / Math.max(0.12, maxS);
         s.offset = -0.004;
         s.stage.invalidate();
@@ -1521,8 +1533,9 @@
         var sB = stripRow(area, '未穿纸带调平(' + thNoTape.toFixed(2) + '°)', 'bad', rNoTapeAfter, 'em');
         timers.push(fitBoth([sA, sB], 0.72));
         var aMiss = T.accel({ M: 0.4, m: 0, v0: 0.35, theta: thNoTape, timer: 'em', ideal: false });
-        var aWithM = T.accel({ M: 0.4, m: 0.02, theta: 0, timer: 'em', ideal: false });
-        area.appendChild(h('div.cmp-note', { html: '① <b>未穿纸带调平：</b>只平衡了轨道摩擦（θ = ' + thNoTape.toFixed(2) + '°），正式实验穿上纸带后多出 f<sub>纸带</sub> = 0.030 N 阻力未被平衡，轻推减速 a = ' + aMiss.toFixed(3) + ' m/s²。<br>② <b>挂着槽码调平：</b>若挂着 20 g 槽码调到“匀速”，实际多抵消了 0.196 N 拉力，正式实验再用槽码重力当作合外力，相当于平白扣除 0.196 N 阻力（类似 θ = 0° 下 a = ' + aWithM.toFixed(3) + ' m/s² 偏小）。' }));
+        var thWith8g = 0.44; // 0.4*9.8*sin(0.44°) + 0.008*9.8 ≈ 0.1084 N
+        var aWithM = T.accel({ M: 0.4, m: 0.02, theta: thWith8g, timer: 'em', ideal: false });
+        area.appendChild(h('div.cmp-note', { html: '① <b>未穿纸带调平：</b>只平衡了轨道摩擦（θ = ' + thNoTape.toFixed(2) + '°），正式实验穿上纸带后多出 f<sub>纸带</sub> = 0.030 N 阻力未被平衡，轻推减速 a = ' + aMiss.toFixed(3) + ' m/s²。<br>② <b>挂着槽码调平：</b>例如挂着 8 g 槽码（0.078 N < 总阻力 0.108 N）在 θ = ' + thWith8g.toFixed(2) + '° 调成“匀速”，实际少平衡了 0.078 N 阻力；正式实验挂 20 g 时真实合外力仅为 0.196 − 0.078 = 0.118 N，加速度偏小至 a = ' + aWithM.toFixed(3) + ' m/s²（若挂 ≥12 g 则平放也会加速，无法在倾角 ≥0° 调成匀速）。' }));
         defer(done, 250);
       } else if (id === 'E5') {
         var thSpark = T.compensateAngle({ M: 0.4, timer: 'spark', ideal: false });
@@ -1622,14 +1635,14 @@
       bench.setApparatus('timer');
       if (errId === 'E1') {
         bench.setPhase('balance', true);
-        bench.reset({ timer: 'em', power: 'ac8', threaded: true, M: 0.400, m: 0, theta: 0, startAt: 0 });
-        bench.setForceMode('string');
-        bench.setBanner('<b>复现：' + e.name + '</b>　已设为 θ = 0°、M = 400 g、m = 0。可直接点“轻推小车 (m=0)”看减速停下，或点击下方“数据表与图像 →”一键采集 8 组槽码观察横截距。');
+        bench.reset({ timer: 'spark', power: 'ac220', threaded: true, M: 0.400, m: 0, theta: 0, startAt: 0 });
+        bench.setForceMode('sensor');
+        bench.setBanner('<b>复现：' + e.name + '</b>　已设为 θ = 0°、M = 400 g、m = 0（力传感器模式）。可直接点“轻推小车 (m=0)”看减速停下，或点击下方“数据表与图像 →”一键采集 8 组槽码观察正横截距。');
       } else if (errId === 'E2') {
         bench.setPhase('af', true);
-        bench.reset({ timer: 'em', power: 'ac8', threaded: true, M: 0.400, m: 0, theta: 3.2, startAt: 0 });
-        bench.setForceMode('string');
-        bench.setBanner('<b>复现：' + e.name + '</b>　已设为 θ = 3.20°（偏大）、m = 0。点“轻推小车 (m=0)”或一键采集槽码观察正纵截距。');
+        bench.reset({ timer: 'spark', power: 'ac220', threaded: true, M: 0.400, m: 0, theta: 3.2, startAt: 0 });
+        bench.setForceMode('sensor');
+        bench.setBanner('<b>复现：' + e.name + '</b>　已设为 θ = 3.20°（偏大）、m = 0（力传感器模式）。点“轻推小车 (m=0)”或一键采集槽码观察正纵截距。');
       } else if (errId === 'E3') {
         bench.setPhase('af', true);
         bench.reset({ timer: 'em', power: 'ac8', threaded: true, M: 0.400, m: 0.200, theta: bench.refAngle(), startAt: 0 });
@@ -1647,9 +1660,9 @@
         bench.reset({ timer: 'spark', power: 'ac220', threaded: true, M: 0.600, m: 0, theta: th5, startAt: 0 });
         bench.setBanner('<b>复现：' + e.name + '</b>　保持同一平衡倾角 θ = ' + th5.toFixed(2) + '°，已把小车质量调为 600 g、槽码 0 g，直接“接通电源”后“轻推小车”看点迹是否仍均匀。');
       } else if (errId === 'E6') {
-        var th6 = bench.refAngle();
+        var th6 = roundDeg(T.compensateAngle({ M: 0.4, timer: 'spark', ideal: S.ideal }));
         bench.setPhase('am', true);
-        bench.reset({ timer: 'em', power: 'ac8', threaded: true, M: 0.400, m: 0.020, theta: th6, startAt: 0 });
+        bench.reset({ timer: 'spark', power: 'ac220', threaded: true, M: 0.400, m: 0.020, theta: th6, startAt: 0 });
         bench.quickBatchAM();
         bench.renderAnalysis({ scroll: true });
         bench.setBanner('<b>复现：' + e.name + '</b>　已在下方生成 6 组变质量数据，可一键在“a-M 曲线”与“a-1/M 直线”间切换。');
@@ -1827,7 +1840,8 @@
           chM.set([{ pts: Ms.map(function (Mv) { return [Mv, T.accel({ M: Mv, m: 0.02, theta: th0, timer: 'spark', ideal: true })]; }), color: '#E07B24', label: 'a-M 曲线' }]);
         } else if (modeAM === 'inv') {
           chM.opts.xLabel = '1/M / kg⁻¹'; chM.opts.yLabel = 'a / (m·s⁻²)'; chM.opts.x = [0, 5.5];
-          chM.set([{ pts: Ms.map(function (Mv) { return [1 / Mv, T.accel({ M: Mv, m: 0.02, theta: th0, timer: 'spark', ideal: true })]; }), fit: true, color: '#1661FF', label: 'a-1/M 过原点直线' }]);
+          var fIdeal = 0.02 * P.G;
+          chM.set([{ pts: Ms.map(function (Mv) { return [1 / Mv, fIdeal / Mv]; }), line: [[0, 0], [5.2, 5.2 * fIdeal]], color: '#1661FF', label: 'a-1/M 过原点直线' }]);
         } else {
           chM.opts.xLabel = 'M / kg'; chM.opts.yLabel = '1/a / (m·s⁻²)⁻¹'; chM.opts.x = [0, 0.9];
           chM.set([
@@ -1858,7 +1872,7 @@
           var note = PROC[e.noteId];
           var card = h('div.err-card' + ((S.done || {})[e.id] ? '.done' : ''),
             h('div.err-name', ((S.done || {})[e.id] ? '✓ ' : '') + e.name),
-            note ? h('div.err-note', { html: '<b>注意事项：</b>' + M.tex(note.how) }) : null,
+            (e.id === 'E1' || e.id === 'E2' || !note) ? h('div.err-note', { html: '<b>现象/结论：</b>' + M.tex(e.consequence) }) : h('div.err-note', { html: '<b>注意事项：</b>' + M.tex(note.how) }),
             h('button.btn.primary.sm', { type: 'button', onclick: function () { openTry(e.id); } }, '试一试'));
           cardMap[e.id] = card;
           grid.appendChild(card);

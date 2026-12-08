@@ -59,7 +59,7 @@
         "tol": 0.05,
         "sig": 2,
         "show": "3.0",
-        "explain": "指针正对 3.0 N 刻线；按该题要求保留一位小数，读作 3.0 N。"
+        "explain": "指针正对 3.0 N 刻线；按该题明确要求保留一位小数，读作 3.0 N（无特殊要求时，0.1 N 分度测力计一般应估读到 0.01 N）。"
       },
       {
         "label": "(3)",
@@ -141,7 +141,7 @@
     "id": "G5",
     "source": "2025·云南卷·第11题",
     "verified": true,
-    "stem": "某物理兴趣小组利用电动机匀速拉动长木板测量木质滑块（质量 250 g）与木板间的动摩擦因数 μ。实验中在滑块上加放不同质量的配重，测得多组正压力与滑动摩擦力数据如下表；如图为实验装置示意图（滑块保持静止，细线连接滑块左侧挂钩、绕过固定在左侧的定滑轮后接在竖直测力计上）。<br><svg viewBox=\"0 0 460 128\" width=\"460\" role=\"img\" aria-label=\"2025云南11题测动摩擦因数装置图\"><rect x=\"8\" y=\"6\" width=\"444\" height=\"116\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><rect x=\"124\" y=\"76\" width=\"246\" height=\"16\" fill=\"#D9B98C\" stroke=\"#7A5C3E\"/><line x1=\"370\" y1=\"84\" x2=\"420\" y2=\"84\" stroke=\"#10233F\" stroke-width=\"2\"/><polygon points=\"426,84 416,79 416,89\" fill=\"#10233F\"/><text x=\"402\" y=\"76\" font-size=\"10.5\" fill=\"#10233F\">木板运动</text><rect x=\"216\" y=\"48\" width=\"68\" height=\"28\" rx=\"3\" fill=\"#C9A97A\" stroke=\"#7A5C3E\"/><text x=\"250\" y=\"66\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">滑块+配重</text><circle cx=\"112\" cy=\"72\" r=\"10\" fill=\"#DCE4EC\" stroke=\"#4A5B73\" stroke-width=\"1.4\"/><line x1=\"216\" y1=\"54\" x2=\"112\" y2=\"62\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"102\" y1=\"72\" x2=\"102\" y2=\"108\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><rect x=\"92\" y=\"92\" width=\"20\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke=\"#12A9C4\" stroke-width=\"1.4\"/><text x=\"164\" y=\"46\" font-size=\"10.5\" fill=\"#1661FF\" text-anchor=\"middle\">挂钩略高于滑轮（斜向下拉）</text></svg><table class=\"dt\"><tr><th>滑块+配重总质量 m / kg</th><td>0.250</td><td>0.300</td><td>0.350</td><td>0.400</td></tr><tr><th>正压力 F<sub>N</sub> / N</th><td>2.45</td><td>2.94</td><td>3.43</td><td>3.92</td></tr><tr><th>滑动摩擦力 f / N</th><td>1.13</td><td>1.35</td><td>1.58</td><td>1.80</td></tr></table>",
+    "stem": "某物理兴趣小组利用电动机匀速拉动长木板测量木质滑块（质量 250 g）与木板间的动摩擦因数 μ。实验中在滑块上加放不同质量的配重，测得多组正压力与滑动摩擦力数据如下表；如图为实验装置示意图（滑块保持静止，细线连接滑块左侧挂钩、绕过固定在左侧的定滑轮后接在竖直测力计上）。<br><svg viewBox=\"0 0 460 128\" width=\"460\" role=\"img\" aria-label=\"2025云南11题测动摩擦因数装置图\"><rect x=\"8\" y=\"6\" width=\"444\" height=\"116\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><rect x=\"124\" y=\"76\" width=\"246\" height=\"16\" fill=\"#D9B98C\" stroke=\"#7A5C3E\"/><line x1=\"370\" y1=\"84\" x2=\"420\" y2=\"84\" stroke=\"#10233F\" stroke-width=\"2\"/><polygon points=\"426,84 416,79 416,89\" fill=\"#10233F\"/><text x=\"402\" y=\"76\" font-size=\"10.5\" fill=\"#10233F\">木板运动</text><rect x=\"216\" y=\"48\" width=\"68\" height=\"28\" rx=\"3\" fill=\"#C9A97A\" stroke=\"#7A5C3E\"/><text x=\"250\" y=\"66\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">滑块+配重</text><circle cx=\"112\" cy=\"72\" r=\"10\" fill=\"#DCE4EC\" stroke=\"#4A5B73\" stroke-width=\"1.4\"/><line x1=\"216\" y1=\"54\" x2=\"112\" y2=\"62\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"102\" y1=\"72\" x2=\"102\" y2=\"108\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><rect x=\"92\" y=\"92\" width=\"20\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke=\"#12A9C4\" stroke-width=\"1.4\"/><text x=\"102\" y=\"123\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#0E8CA3\">测力计</text><text x=\"164\" y=\"46\" font-size=\"10.5\" fill=\"#1661FF\" text-anchor=\"middle\">挂钩略高于滑轮（斜向下拉）</text></svg><table class=\"dt\"><tr><th>滑块+配重总质量 m / kg</th><td>0.250</td><td>0.300</td><td>0.350</td><td>0.400</td></tr><tr><th>正压力 F<sub>N</sub> / N</th><td>2.45</td><td>2.94</td><td>3.43</td><td>3.92</td></tr><tr><th>滑动摩擦力 f / N</th><td>1.13</td><td>1.35</td><td>1.58</td><td>1.80</td></tr></table>",
     "parts": [
       {
         "label": "(1)",
@@ -314,6 +314,7 @@
         "y": [0, 50],
         "xLabel": "cos α",
         "yLabel": "F² / N²",
+        "slopeUnit": "N²",
         "points": [[-0.8, 5.8], [-0.5, 13.0], [0, 25.0], [0.2, 29.8], [0.5, 37.0], [0.8, 44.2]],
         "snap": [0.1, 0.2],
         "ptTol": [0.1, 1.0],

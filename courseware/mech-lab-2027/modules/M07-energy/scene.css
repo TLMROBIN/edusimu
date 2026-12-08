@@ -6,11 +6,12 @@
 .seg .chip{border:0;min-height:36px}
 .bench-banner{background:#FFF8EC;border:1px solid #F3D3A1;border-radius:var(--rs);padding:8px 14px;margin-bottom:8px;font-size:14px}
 .bench-row{display:grid;grid-template-columns:1fr 346px;gap:12px;align-items:start}
-.bench-stage{position:relative;height:min(58vh,480px);min-height:330px;background:#EAF1F8;border-radius:var(--r);overflow:hidden}
-.bench-side{background:#fff;border-radius:var(--r);padding:12px 14px;max-height:calc(58vh + 180px);display:flex;flex-direction:column;overflow:hidden}
+.bench-stage{position:relative;height:min(66vh,540px);min-height:330px;background:#EAF1F8;border-radius:var(--r);overflow:hidden}
+.bench-side{background:#fff;border-radius:var(--r);padding:10px 12px;max-height:calc(66vh + 160px);display:flex;flex-direction:column;overflow:hidden}
 .side-ctl{flex:0 0 auto}
-.side-k{font-weight:700;font-size:13px;color:var(--cyan);margin:7px 0 5px}
-.side-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:5px 0}
+.side-k{font-weight:700;font-size:13px;color:var(--cyan);margin:5px 0 4px}
+.side-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}
+.side-row .chip{white-space:nowrap}
 .side-l{font-size:13px;color:var(--ink2);min-width:54px}
 .side-acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
 .side-acts .btn.sm{grid-column:span 2}

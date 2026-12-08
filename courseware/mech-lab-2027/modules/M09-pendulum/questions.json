@@ -323,6 +323,7 @@
         ],
         "xLabel": "m / kg",
         "yLabel": "T² / s²",
+        "slopeUnit": "s²/kg",
         "snap": [
           0.025,
           0.02
@@ -599,6 +600,7 @@
         ],
         "xLabel": "T² / s²",
         "yLabel": "L / m",
+        "slopeUnit": "m/s²",
         "snap": [
           0.1,
           0.02

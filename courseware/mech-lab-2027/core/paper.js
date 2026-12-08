@@ -317,9 +317,10 @@
         var ptsCount = chart.state && chart.state.pts ? chart.state.pts.length : 0;
         var needCount = pt.points ? pt.points.length : 0;
         var last = chart.lastPt ? '　最近点：(' + chart.lastPt[0].toFixed(2) + ', ' + chart.lastPt[1].toFixed(2) + ')' : '';
-        plotStatus.textContent = '已描点：' + ptsCount + (needCount ? ' / ' + needCount : '') + ' 个　当前直线斜率 k ≈ ' + (isFinite(k) ? M.sig(k, 3) : '—') + last;
+        var unitTag = pt.slopeUnit ? ' ' + pt.slopeUnit : '';
+        plotStatus.textContent = '已描点：' + ptsCount + (needCount ? ' / ' + needCount : '') + ' 个　当前直线斜率 k ≈ ' + (isFinite(k) ? M.sig(k, 3) + unitTag : '—') + last;
       }
-      var chart = new ML.Chart(body, { paper: true, x: pt.x, y: pt.y, xLabel: pt.xLabel, yLabel: pt.yLabel, height: 300, edit: { snap: pt.snap, maxPoints: pt.points.length + 4, onChange: function () { updatePlotStatus(); changed(); } } });
+      var chart = new ML.Chart(body, { paper: true, x: pt.x, y: pt.y, xLabel: pt.xLabel, yLabel: pt.yLabel, slopeUnit: pt.slopeUnit, height: 300, edit: { snap: pt.snap, slopeUnit: pt.slopeUnit, maxPoints: pt.points.length + 4, onChange: function () { updatePlotStatus(); changed(); } } });
       body.appendChild(plotStatus);
       body.appendChild(h('div.pp-tip', '点坐标纸描点（可拖动微调位置，轻点已有点删除）；拖动两个青色手柄调整直线，使尽量多的点落在线上，其余点均匀分布在两侧。'));
       chart.setState(saved || null);

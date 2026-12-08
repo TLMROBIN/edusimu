@@ -39,7 +39,10 @@
     return [r.x[0] + (px - p.l) / w * (r.x[1] - r.x[0]), r.y[0] + (p.t + hh - py) / hh * (r.y[1] - r.y[0])];
   };
   Chart.prototype._draw = function (ctx, w, hh) {
-    var self = this, o = this.opts, p = this.pad; this.r = this._range();
+    var self = this, o = this.opts, p = this.pad;
+    var leg = this.series.filter(function (s) { return !!s.label; });
+    p.t = leg.length > 2 ? 42 : leg.length ? 28 : 14;
+    this.r = this._range();
     var r = this.r, sx = niceStep(r.x[1] - r.x[0]), sy = niceStep(r.y[1] - r.y[0]);
     var x0 = p.l, y0 = hh - p.b, x1 = w - p.r, y1 = p.t;
     // 坐标纸细格
@@ -96,21 +99,15 @@
     });
     if (this.state) this._drawEdit(ctx);
     ctx.restore();
-    var leg = this.series.filter(function (s) { return !!s.label; });
     if (leg.length) {
       ctx.font = '500 12px "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
-      var maxW = 0;
-      leg.forEach(function (s) { maxW = Math.max(maxW, ctx.measureText(s.label).width); });
-      var boxW = Math.min(x1 - x0 - 8, maxW + 30);
-      var legH = leg.length * 18 + 6;
-      var pos = o.legendPos || 'tr';
-      var lx = pos === 'tl' ? (x0 + 8) : Math.max(x0 + 4, x1 - boxW - 4);
-      var ly = pos === 'br' ? Math.max(y1 + 4, y0 - legH - 4) : (pos === 'tl' ? y1 + 22 : y1 + 4);
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.fillRect(lx - 4, ly - 2, boxW + 4, legH);
+      var lx = x0 + 2, ly = 6;
       leg.forEach(function (s) {
+        var tw = ctx.measureText(s.label).width;
+        if (lx + 24 + tw > x1 && lx > x0 + 2) { lx = x0 + 2; ly += 15; }
         ctx.fillStyle = s.color || '#1661FF'; ctx.fillRect(lx, ly + 5, 14, 3);
-        D.text(ctx, s.label, lx + 20, ly + 11, { size: 12, color: '#10233F' }); ly += 18;
+        D.text(ctx, s.label, lx + 18, ly + 11, { size: 11.5, color: '#10233F' });
+        lx += 28 + tw;
       });
     }
     this.notes.forEach(function (n) { var q = self.toPx(n.x, n.y); D.text(ctx, n.text, q[0], q[1], { size: 12, color: n.color || '#10233F', align: n.align || 'left', weight: 600 }); });
@@ -131,8 +128,8 @@
       [a, b].forEach(function (q) { ctx.fillStyle = 'rgba(18,169,196,.18)'; ctx.beginPath(); ctx.arc(q[0], q[1], 14, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#12A9C4'; ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, Math.PI * 2); ctx.fill(); });
     }
     // 实时显示直线斜率与最近操作点坐标
-    var k = this.slope(), info = [];
-    if (isFinite(k)) info.push('直线斜率 k = ' + (Math.abs(k) < 1e-12 ? '0' : (ML.math && ML.math.sig ? ML.math.sig(k, 3) : k.toFixed(2))));
+    var k = this.slope(), info = [], unitStr = (this.opts.edit && this.opts.edit.slopeUnit) || this.opts.slopeUnit || '';
+    if (isFinite(k)) info.push('直线斜率 k = ' + (Math.abs(k) < 1e-12 ? '0' : (ML.math && ML.math.sig ? ML.math.sig(k, 3) : k.toFixed(2))) + (unitStr ? ' ' + unitStr : ''));
     if (this.lastPt) info.push('点 (' + this.lastPt[0].toFixed(2) + ', ' + this.lastPt[1].toFixed(2) + ')');
     if (info.length) {
       var msg = info.join('  |  '), tx = this.pad.l + 8, ty = this.pad.t + 22;

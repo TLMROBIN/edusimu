@@ -41,14 +41,14 @@ const pct = x => (x * 100).toFixed(4) + '%';
     `F=${e1.F_theory.mag.toFixed(3)} N vs F'=${e1.F_actual.mag.toFixed(3)} N, relErr=${pct(e1.relMagErr)}, Δθ=${e1.angleDiffDeg.toFixed(2)}°`);
 }
 
-// 3. E2 未调零 (+0.30 N) 与 E3 抬起 22°+壳体摩擦均导致偏差 > 5%，且 E3 满足 F > F'
+// 3. E2 甲表未调零 (+0.40 N，乙表已调零且单拉用乙表) 与 E3 抬起 22°−壳体摩擦 0.06 N 均导致偏差 > 5%，且 E3 满足 F > F'
 {
-  const e2 = FF.solveExperiment({ zeroErr1: 0.30, zeroErr2: 0.30, ideal: true }, 1);
-  const e3 = FF.solveExperiment({ liftDeg: 22, fCase: 0.10, ideal: true }, 1);
-  check('3a E2 零点误差 +0.30 N 引起合力偏差 > 5%',
+  const e2 = FF.solveExperiment({ zeroErr1: 0.40, zeroErr2: 0, zeroErrS: 0, ideal: true }, 1);
+  const e3 = FF.solveExperiment({ liftDeg: 22, fCase: 0.06, ideal: true }, 1);
+  check('3a E2 甲表零点误差 +0.40 N（乙表及单拉正常）引起合力偏差 > 5%',
     e2.relMagErr > 0.05 && e2.F_theory.mag > e2.F_actual.mag,
     `F=${e2.F_theory.mag.toFixed(3)} N vs F'=${e2.F_actual.mag.toFixed(3)} N (${pct(e2.relMagErr)})`);
-  check('3b E3 抬起 22°+摩擦 0.10 N 引起理论合力 F 显著大于 F\' (> 5%)',
+  check('3b E3 抬起 22°（含拉杆向外摩擦 −0.06 N）引起理论合力 F 显著大于 F\' (> 5%)',
     e3.relMagErr > 0.05 && e3.F_theory.mag > e3.F_actual.mag,
     `F=${e3.F_theory.mag.toFixed(3)} N > F'=${e3.F_actual.mag.toFixed(3)} N (${pct(e3.relMagErr)})`);
 }

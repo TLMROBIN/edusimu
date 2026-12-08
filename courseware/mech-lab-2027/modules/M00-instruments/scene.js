@@ -229,14 +229,22 @@
         chip('对齐线', !!s.hintAlign, function () { s.hintAlign = !s.hintAlign; self.gauge.set(s); self.renderSide(); })));
       ctl.appendChild(row(h('span.side-l', '单位'),
         chip('mm', s.unit === 'mm', function () { s.unit = 'mm'; self.fb = null; self.renderSide(); }),
-        chip('cm', s.unit === 'cm', function () { s.unit = 'cm'; self.fb = null; self.renderSide(); }),
+        chip('cm', s.unit === 'cm', function () { s.unit = 'cm'; self.fb = null; self.renderSide(); })));
+      ctl.appendChild(row(h('span.side-l', '典型'),
         chip('19.0 mm', false, function () { s.div = 10; s.valMm = 19.0; s.unit = 'mm'; self.input = ''; self.fb = null; self.gauge.set(s); self.renderSide(); }),
         chip('6.04 mm', false, function () { s.div = 50; s.valMm = 6.04; s.unit = 'mm'; self.input = ''; self.fb = null; self.gauge.set(s); self.renderSide(); })));
+      if (s.div === 50) {
+        ctl.appendChild(row(h('span.side-l', '高倍观察'),
+          [['全景', null], ['0–15格', 8], ['15–30格', 22], ['30–45格', 36], ['35–50格', 44]].map(function (it) {
+            return chip(it[0], s.loupeCenter === it[1], function () { s.loupeCenter = it[1]; self.gauge.set(s); self.renderSide(); });
+          })));
+      }
     } else if (s.type === 'micrometer') {
       ctl.appendChild(row(h('span.side-l', '零误差'),
         [0, 0.02, -0.015].map(function (z) {
           return chip(z === 0 ? '无' : (z > 0 ? '+' : '') + z.toFixed(3), Math.abs(s.zeroErrMm - z) < 1e-6, function () { s.zeroErrMm = z; self.fb = null; self.gauge.set(s); self.renderSide(); });
-        }),
+        })));
+      ctl.appendChild(row(h('span.side-l', '单位'),
         chip('mm', s.unit === 'mm', function () { s.unit = 'mm'; self.fb = null; self.renderSide(); }),
         chip('cm', s.unit === 'cm', function () { s.unit = 'cm'; self.fb = null; self.renderSide(); })));
       ctl.appendChild(row(h('span.side-l', '典型'),
@@ -246,7 +254,8 @@
     } else if (s.type === 'ruler') {
       ctl.appendChild(row(h('span.side-l', '起点'),
         chip('0 刻度', s.startMm === 0, function () { s.startMm = 0; s.marks = null; self.fb = null; self.gauge.set(s); self.renderSide(); }),
-        chip('1.00 cm', s.startMm === 10, function () { s.startMm = 10; s.marks = null; self.fb = null; self.gauge.set(s); self.renderSide(); }),
+        chip('1.00 cm', s.startMm === 10, function () { s.startMm = 10; s.marks = null; self.fb = null; self.gauge.set(s); self.renderSide(); })));
+      ctl.appendChild(row(h('span.side-l', '单位'),
         chip('cm', s.unit === 'cm', function () { s.unit = 'cm'; self.fb = null; self.renderSide(); }),
         chip('mm', s.unit === 'mm', function () { s.unit = 'mm'; self.fb = null; self.renderSide(); })));
     } else if (s.type === 'dynamometer') {
@@ -337,7 +346,7 @@
   function cfgToState(cfg, forReverse) {
     var st = Object.assign({ type: cfg.type || 'caliper', locked: true, marks: null }, cfg);
     if (cfg.type === 'caliper' && cfg.bad && cfg.valMm === 10.35) st.marks = ['frameEdge'];
-    if (cfg.type === 'micrometer' && cfg.trueMm === 7.415) st.marks = ['half'];
+    if (!forReverse && cfg.type === 'micrometer' && cfg.trueMm === 7.415) st.marks = ['half'];
     if (!forReverse && cfg.type === 'stopwatch' && cfg.totalSec === 54.0) st.marks = ['half'];
     if (cfg.type === 'ruler' && cfg.startMm > 0) st.marks = ['nonzero'];
     return st;

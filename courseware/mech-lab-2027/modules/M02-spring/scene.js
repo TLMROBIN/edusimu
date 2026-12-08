@@ -39,7 +39,7 @@
       ? F / spring.k + C_NL * Math.pow(F - spring.fYield, 2)
       : F / spring.k;
     var xPerm = fPeak > spring.fYield
-      ? 0.55 * C_NL * Math.pow(fPeak - spring.fYield, 2)
+      ? C_NL * Math.pow(fPeak - spring.fYield, 2)
       : 0;
     var xTotal = Math.max(xEl, F / spring.k + xPerm);
     return {
@@ -274,7 +274,7 @@
     var old = document.querySelector('.ml-ruler-modal');
     if (old) old.remove();
     var gHost = h('div');
-    var inp = h('input.cal-inp', { type: 'text', value: '', placeholder: '如 ' + targetCmStr, 'aria-label': '输入毫米刻度尺读数（cm）' });
+    var inp = h('input.cal-inp', { type: 'text', value: '', placeholder: '保留两位小数', 'aria-label': '输入毫米刻度尺读数（cm）' });
     var fb = h('div.cal-fb', '长按刻度尺可呼出 3× 放大镜；最小分度 1 mm，须估读到 0.01 cm（保留两位小数）。');
     function onKey(e) { if (e.key === 'Escape') close(); }
     function close() {
@@ -292,8 +292,7 @@
         gHost,
         h('div.cal-read-row',
           h('span', '读得刻度 l ='), inp, h('span', 'cm'),
-          h('button.btn.primary', { type: 'button', onclick: verify }, '核对读数'),
-          h('button.btn', { type: 'button', onclick: function () { inp.value = targetCmStr; verify(); } }, '填入 ' + targetCmStr + ' cm')),
+          h('button.btn.primary', { type: 'button', onclick: verify }, '核对读数')),
         fb));
     document.body.appendChild(modal);
     document.addEventListener('keydown', onKey);
@@ -445,7 +444,7 @@
   Bench.prototype.curReading = function (seedOffset) {
     var lInst = this.curLengthInst();
     return SP.readScale(lInst, {
-      ideal: S.ideal || this.guided(),
+      ideal: S.ideal,
       viewAngleDeg: this.viewAngleDeg,
       rulerTiltDeg: this.rulerTiltDeg,
       seed: this.seedCounter + (seedOffset || 0)
@@ -513,19 +512,24 @@
   Bench.prototype.setWeights = function (nTarget) {
     var n = P.clamp(Math.round(nTarget), 0, 10);
     if (n === this.nWeights) return;
+    if (this.guided() && n > 0 && this.l0Measured == null) {
+      this.block('请先点击“竖直测 l₀”测出弹簧自然原长，再挂钩码！', 'E2');
+      return;
+    }
     var nextF = n * SP.WEIGHT_M * SP.G;
     if (this.guided() && nextF > this.spring.fYield) {
       this.block('继续加挂将使拉力 (' + nextF.toFixed(2) + ' N) 超过弹性限度 (' + this.spring.fYield.toFixed(2) + ' N)，弹簧会永久变形！', 'E1');
       return;
     }
-    var prevN = this.nWeights;
+    var oldEq = this.curLengthEq();
     this.pendingReading = null;
     this.nWeights = n;
     if (nextF > this.fMax) this.fMax = nextF;
+    var newEq = this.curLengthEq();
     this.seedCounter += 7;
-    this.oscAmp = (n > prevN ? 1 : -1) * 0.015;
+    this.oscAmp = oldEq - newEq;
     this.oscT = 0;
-    this.loop.start();
+    if (Math.abs(this.oscAmp) > 1e-5) this.loop.start();
     this.setBanner(null);
     this.updateDone();
     this.stage.invalidate('fg');
@@ -535,9 +539,10 @@
   Bench.prototype.tick = function (dt) {
     if (!this.oscAmp) return false;
     this.oscT += dt;
-    var lEq = this.curLengthEq();
-    var lNow = this.curLengthInst();
-    if (this.oscT > 0.25 && Math.abs(lNow - lEq) < 0.00008) {
+    var mEff = Math.max(0.02, this.nWeights * SP.WEIGHT_M + this.spring.mSpring / 3);
+    var w0 = Math.sqrt(this.spring.k / mEff);
+    var env = Math.abs(this.oscAmp) * Math.exp(-0.22 * w0 * this.oscT);
+    if (env < 0.00025) {
       this.oscAmp = 0;
       this.oscT = 0;
       this.stage.invalidate('fg');
@@ -562,14 +567,13 @@
         return;
       }
     }
-    var lBase = this.l0Mode === 'horiz' ? this.spring.l0Horiz : this.curLengthEq();
-    if (this.nWeights > 0 && this.l0Mode === 'hang') lBase = this.curLengthInst();
+    var lBase = this.l0Mode === 'horiz' ? this.spring.l0Horiz : this.curLengthInst();
     var readingSeed = this.seedCounter;
     if (!this.guided()) this.seedCounter++;
     var measured = SP.readScale(lBase, {
-      ideal: S.ideal || this.guided(),
-      viewAngleDeg: this.viewAngleDeg,
-      rulerTiltDeg: this.rulerTiltDeg,
+      ideal: S.ideal,
+      viewAngleDeg: this.l0Mode === 'horiz' ? 0 : this.viewAngleDeg,
+      rulerTiltDeg: this.l0Mode === 'horiz' ? 0 : this.rulerTiltDeg,
       seed: readingSeed
     });
     if (this.guided()) {
@@ -597,7 +601,13 @@
         return;
       }
     }
-    var l0 = this.l0Measured != null ? this.l0Measured : SP.l0Hang(this.spring, SP.G);
+    var baseL0 = this.l0Mode === 'horiz' ? this.spring.l0Horiz : SP.l0Hang(this.spring, SP.G);
+    var l0 = this.l0Measured != null ? this.l0Measured : SP.readScale(baseL0, {
+      ideal: S.ideal,
+      viewAngleDeg: this.l0Mode === 'horiz' ? 0 : this.viewAngleDeg,
+      rulerTiltDeg: this.l0Mode === 'horiz' ? 0 : this.rulerTiltDeg,
+      seed: this.seedCounter
+    });
     if (this.l0Measured == null) this.l0Measured = l0;
     var wasOsc = !!this.oscAmp;
     var lMeas = this.curReading(this.guided() ? 0 : this.rows.length * 13);
@@ -642,8 +652,10 @@
       return;
     }
     var v = Number(value);
-    if (!isFinite(v) || Math.abs(v - p.expected * 100) > 0.011) {
-      ML.toast('读数不符。请正视指针，毫米尺以 cm 记录时保留两位小数。', 'warn'); return;
+    var decOk = ML.gauges && ML.gauges.decPlaces ? ML.gauges.decPlaces(value) === 2 : true;
+    if (!isFinite(v) || Math.abs(v - p.expected * 100) > 0.021 || !decOk) {
+      ML.toast(decOk ? '读数与当前指针位置不符，请正视指针重新核对。' : '毫米刻度尺以 cm 为单位必须估读到 0.01 cm（保留两位小数，对齐整刻线也要补 0）。', 'warn');
+      return;
     }
     this.pendingReading = null;
     if (p.kind === 'l0') {
@@ -659,7 +671,13 @@
       this.settleNow();
       if (!this.l0Measured) this.measureL0();
     }
-    var l0 = this.l0Measured != null ? this.l0Measured : (this.l0Mode === 'horiz' ? this.spring.l0Horiz : SP.l0Hang(this.spring, SP.G));
+    var baseL0_6 = this.l0Mode === 'horiz' ? this.spring.l0Horiz : SP.l0Hang(this.spring, SP.G);
+    var l0 = this.l0Measured != null ? this.l0Measured : SP.readScale(baseL0_6, {
+      ideal: S.ideal,
+      viewAngleDeg: this.l0Mode === 'horiz' ? 0 : this.viewAngleDeg,
+      rulerTiltDeg: this.l0Mode === 'horiz' ? 0 : this.rulerTiltDeg,
+      seed: this.seedCounter
+    });
     this.l0Measured = l0;
     var counts = [0, 1, 2, 3, 4, 5];
     var maxN = this.nWeights > 5 ? this.nWeights : 5;
@@ -720,12 +738,13 @@
   };
 
   Bench.prototype.updateDone = function () {
+    var hasL0 = this.l0Measured != null;
     this.done.P1 = true;
-    this.done.P2 = this.l0Measured != null && this.l0Mode === 'hang';
-    this.done.P3 = this.rulerTiltDeg === 0;
-    this.done.P4 = !this.oscAmp;
-    this.done.P5 = this.viewAngleDeg === 0;
-    this.done.P6 = this.curForce() <= this.spring.fYield;
+    this.done.P2 = hasL0 && this.l0Mode === 'hang';
+    this.done.P3 = hasL0 && this.rulerTiltDeg === 0;
+    this.done.P4 = this.rows.length > 0 && !this.oscAmp;
+    this.done.P5 = hasL0 && this.viewAngleDeg === 0;
+    this.done.P6 = this.rows.length > 0 && this.curForce() <= this.spring.fYield;
     this.done.P7 = this.rows.length >= 6;
     this.done.P8 = this.rows.length >= 6 && this.showAna;
   };
@@ -739,8 +758,8 @@
     var rodX = Math.max(46, Math.round(w * 0.20));
     var springX = Math.max(rodX + 68, Math.round(w * 0.41));
     var rulerX = springX + 62;
-    var trayX = Math.max(rulerX + 66, Math.round(w * 0.72));
-    trayX = Math.min(w - 72, trayX);
+    var trayX = Math.max(rulerX + 94, Math.round(w * 0.78));
+    trayX = Math.min(w - 64, trayX);
     return {
       w: w, h: hh, tableY: tableY, yTop: yTop, ppm: ppm,
       rodX: rodX, springX: springX, rulerX: rulerX, trayX: trayX
@@ -818,13 +837,14 @@
       ctx.restore();
     }
 
-    // 视差视线示意（俯视/仰视）
+    // 视差视线示意（俯视/仰视，穿过指针尖端）
     if (this.viewAngleDeg !== 0) {
       var viewRad = this.viewAngleDeg * Math.PI / 180;
-      var eyeX = g.rulerX - 66, eyeY = yBot - Math.tan(viewRad) * 66;
+      var tipX = g.rulerX - 3;
+      var eyeX = tipX - 64, eyeY = yBot - Math.tan(viewRad) * 64;
       var hitY = yBot + (SP.D_GAP * Math.tan(viewRad)) * g.ppm;
       ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#C7374B'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(eyeX, eyeY); ctx.lineTo(g.rulerX + 4, hitY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(eyeX, eyeY); ctx.lineTo(tipX, yBot); ctx.lineTo(g.rulerX + 4, hitY); ctx.stroke();
       ctx.restore();
       D.text(ctx, (this.viewAngleDeg > 0 ? '俯视 +' : '仰视 ') + this.viewAngleDeg + '°', eyeX - 4, eyeY - 4, { align: 'right', size: 11, weight: 700, color: '#C7374B' });
     }
@@ -902,6 +922,11 @@
     var pos = this.pointerPosForMag();
     var lShow = this.curReading(0);
     this.mag.show([this.stage.layer('bg').canvas, this.stage.layer('fg').canvas], pos.x, pos.y, this.stage.dpr, this.guided() ? '从指针与标尺读数' : 'l ≈ ' + cmStr(lShow) + ' cm');
+    if (this.mag.c && this.mag.c.style.display === 'block') {
+      var r = this.stage.el.getBoundingClientRect();
+      this.mag.c.style.left = Math.max(8, Math.round(r.left + 12)) + 'px';
+      this.mag.c.style.top = Math.max(96, Math.min((window.innerHeight || 600) - 160, Math.round(r.top + Math.max(46, pos.y - 75)))) + 'px';
+    }
   };
 
   Bench.prototype.bindPointer = function () {
@@ -1017,7 +1042,7 @@
         onclick: function () {
           self.l0Mode = 'hang';
           if (self.nWeights === 0 && !self.oscAmp) self.measureL0();
-          else { self.updateDone(); self.stage.invalidate(); self.renderSide(); }
+          else { self.l0Measured = null; self.updateDone(); self.stage.invalidate(); self.renderSide(); ML.toast('已切回竖直悬挂测 l₀ 模式，请先清空钩码再测原长。', 'info'); }
         }
       }, '竖直测 l₀'),
       h('button.chip' + (this.l0Mode === 'horiz' ? '.on' : ''), {
@@ -1159,7 +1184,7 @@
     });
     leftCard.appendChild(h('div.tbl-wrap', { tabindex: '0', role: 'region', 'aria-label': '弹簧实验数据表' },
       h('table.dt.ana-tbl',
-        h('tr', h('th', '组次'), h('th', '钩码'), h('th', 'F / N'), h('th', 'l / cm'), h('th', 'x / cm'), h('th', 'F/x'), h('th', '状态')),
+        h('tr', h('th', '组次'), h('th', '钩码'), h('th', 'F / N'), h('th', 'l / cm'), h('th', 'x / cm'), h('th', 'F/x (N/m)'), h('th', '状态')),
         trs)));
 
     // 右卡：F-x / F-l 拟合图
@@ -1196,7 +1221,9 @@
           series.push({ pts: [], line: [[this.rows[bi - 1].x, this.rows[bi - 1].F], [this.rows[bi].x, this.rows[bi].F]], color: '#C7374B', dash: true });
         }
       }
-      var chX = new ML.Chart(chartHost, { xLabel: '伸长量 x / m', yLabel: '弹力 F / N', height: 240, paper: true });
+      var allX = linPts.concat(overPts).map(function (p) { return p[0]; });
+      var xMax = allX.length ? Math.max(0.06, Math.max.apply(null, allX) * 1.15) : 0.14;
+      var chX = new ML.Chart(chartHost, { xLabel: '伸长量 x / m', yLabel: '弹力 F / N', x: [0, xMax], height: 240, paper: true });
       chX.set(series);
       fitInfoHtml = '<i>F</i>-<i>x</i> 线性段斜率 <b><i>k</i> = ' + (isFinite(ffx.k) ? ffx.k.toFixed(2) : '—') + ' N/m</b>（理论 ' + this.spring.k.toFixed(1) + ' N/m），<i>x</i> 轴截距 = <b>' + cmStr(ffx.xIntercept) + ' cm</b>，<i>R</i>² = ' + (isFinite(ffx.r2) ? ffx.r2.toFixed(5) : '—');
     } else {
@@ -1215,13 +1242,18 @@
           series.push({ pts: [], line: [[this.rows[bj - 1].l, this.rows[bj - 1].F], [this.rows[bj].l, this.rows[bj].F]], color: '#C7374B', dash: true });
         }
       }
-      var chL = new ML.Chart(chartHost, { xLabel: '总长度 l / m', yLabel: '弹力 F / N', height: 240, paper: true });
+      var allL = linPtsL.concat(overPtsL).map(function (p) { return p[0]; });
+      var lMin = allL.length ? Math.max(0, Math.floor(Math.min.apply(null, allL) * 20) / 20 - 0.02) : 0.10;
+      var lMax = allL.length ? Math.max(lMin + 0.08, Math.max.apply(null, allL) * 1.08) : 0.30;
+      var chL = new ML.Chart(chartHost, { xLabel: '总长度 l / m', yLabel: '弹力 F / N', x: [lMin, lMax], height: 240, paper: true });
       chL.set(series);
       fitInfoHtml = '<i>F</i>-<i>l</i> 线性段斜率 <b><i>k</i> = ' + (isFinite(ffl.k) ? ffl.k.toFixed(2) : '—') + ' N/m</b>，横轴截距（拟合原长）= <b>' + cmStr(ffl.l0Fit) + ' cm</b>（真实悬挂原长 ' + cmStr(SP.l0Hang(this.spring, SP.G)) + ' cm），<i>R</i>² = ' + (isFinite(ffl.r2) ? ffl.r2.toFixed(5) : '—');
     }
     rightCard.appendChild(h('div.formula', { html: fitInfoHtml }));
-    if (this.l0Mode === 'horiz') {
+    if (this.l0Mode === 'horiz' && !this.rulerTiltDeg) {
       rightCard.appendChild(h('div.warnline', { html: '⚠ 水平测原长使 <i>F</i>-<i>x</i> 在正半轴产生截距 Δ<i>l</i><sub>自重</sub> ≈ ' + cmStr(SP.selfStretch(this.spring, SP.G)) + ' cm，但斜率 <i>k</i> 依然准确！' }));
+    } else if (this.rulerTiltDeg) {
+      rightCard.appendChild(h('div.warnline', '⚠ 刻度尺倾斜使测得伸长量偏大（x/cosθ），拟合斜率 k 偏小！'));
     }
     if (overRows.length) {
       rightCard.appendChild(h('div.warnline', '⚠ 末端数据已超出弹性限度，图线明显向横轴弯曲，求劲度系数时已自动剔除超限点。'));
@@ -1257,12 +1289,12 @@
           ptsUnload.push([SP.elongation(sp1, Fu, fPeak).xTotal, Fu]);
         }
         var ch1 = new ML.Chart(area, { xLabel: '伸长量 x / m', yLabel: '弹力 F / N', height: 215, paper: true, x: [0, 0.135], y: [0, 5.2] });
+        var xPermCm = cmStr(SP.elongation(sp1, 0, fPeak).xPerm);
         ch1.set([
           { pts: ptsEl, line: [[0, 0], [0.105, 0.105 * sp1.k]], color: '#25A870', label: '弹性限度内（F = kx，直线）' },
           { pts: ptsActual, color: '#C7374B', mark: 'x', label: '超限加载（4.90 N > 4.00 N，向 x 轴弯曲）' },
-          { pts: ptsUnload, color: '#E69B2D', dash: true, line: [ptsUnload[0], ptsUnload[ptsUnload.length - 1]], label: '卸载回 0 N（永久伸长 1.11 cm）' }
+          { pts: ptsUnload, color: '#E69B2D', dash: true, line: [ptsUnload[0], ptsUnload[ptsUnload.length - 1]], label: '卸载回 0 N（永久伸长 ' + xPermCm + ' cm）' }
         ]);
-        var xPermCm = cmStr(SP.elongation(sp1, 0, fPeak).xPerm);
         area.appendChild(h('table.dt.cmp-table',
           h('tr', h('th', '状态'), h('th', '4.90 N 时总伸长'), h('th', '切线劲度 dF/dx'), h('th', '卸载回 0 N 剩余伸长')),
           h('tr', h('td', '弹性限度内理想线'), h('td', '10.00 cm'), h('td', '49.0 N/m'), h('td', '0.00 cm')),
@@ -1468,12 +1500,17 @@
       var cfg = e.config || {};
       bench.setSpring(cfg.springId || 'std', true);
       bench.l0Mode = cfg.l0Mode || 'hang';
+      if (bench.l0Mode === 'horiz') bench.l0Measured = SP.readScale(bench.spring.l0Horiz, { ideal: S.ideal, viewAngleDeg: 0, rulerTiltDeg: 0, seed: 1 });
       bench.viewAngleDeg = cfg.viewAngleDeg || 0;
       bench.rulerTiltDeg = cfg.rulerTiltDeg || 0;
       bench.badConnect = !!cfg.badLineConnect;
       if (cfg.weights) {
         bench.nWeights = cfg.weights;
         bench.fMax = cfg.weights * SP.WEIGHT_M * SP.G;
+      }
+      if (errId === 'E6') {
+        bench.nWeights = 9;
+        bench.fMax = 9 * SP.WEIGHT_M * SP.G;
       }
       bench.oscSampleMode = !!cfg.oscillating;
       if (cfg.oscillating) {
@@ -1485,7 +1522,7 @@
       bench.updateDone();
       bench.stage.invalidate();
       bench.renderSide();
-      bench.setBanner('<b>复现：' + e.name + '</b>　已切换为自由模式并预设条件，可点击“一键采齐 6 组”或增减钩码直接观察图像与数据变化。');
+      bench.setBanner('<b>复现：' + e.name + '</b>　已切换为自由模式并预设条件，可点击“自由演示：采齐 6 组”或增减钩码直接观察图像与数据变化。');
       if (shell.main) shell.main.scrollTop = 0;
     }
   };

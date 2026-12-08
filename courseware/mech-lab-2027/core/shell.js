@@ -34,6 +34,7 @@
     ML.bus.emit('tab', t.id);
     this.main.scrollTop = 0;
     if (t.id === 'bench') this.fitBench(this.panels[t.id]);
+    if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
   };
   Shell.prototype.fitBench = function (panel) {
     if (this.benchFit || !window.ResizeObserver) return;
@@ -68,6 +69,7 @@
     this.sumEl.hidden = !on;
     if (this._escSum) { document.removeEventListener('keydown', this._escSum); this._escSum = null; }
     if (on) {
+      if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
       this._escSum = function (e) { if (e.key === 'Escape') self.summary(false); };
       document.addEventListener('keydown', this._escSum);
     }
@@ -118,14 +120,17 @@
       var widgetVisible = !references && hasWidget && shown === last;
       caption.textContent = '第 ' + (idx + 1) + ' / ' + pages.length + ' 页' +
         (references ? ' · 方法与器材' : last ? ' · ' + (shown === 0 ? '概览' : widgetVisible ? '互动演示' : '步骤 ' + shown + ' / ' + steps.length) : '');
-      intro.hidden = references || shown !== 0;
+      intro.hidden = references;
       widgetBox.hidden = !widgetVisible;
       refs.hidden = !references;
       ML.clear(stepBox);
-      if (!references && shown > 0 && shown <= steps.length) {
-        stepBox.appendChild(h('div.learn-step', { html: M.tex(steps[shown - 1]) }));
+      if (!references && shown > 0) {
+        var maxStep = Math.min(shown, steps.length);
+        for (var si = 0; si < maxStep; si++) {
+          stepBox.appendChild(h('div.learn-step', { html: M.tex(steps[si]) }));
+        }
       }
-      viewport.scrollTop = 0;
+      viewport.scrollTop = widgetVisible ? viewport.scrollHeight : 0;
       ML.clear(bar);
       if (methods.length || (equipment && equipment.length)) {
         bar.appendChild(h('button.btn.learn-ref-btn', { type: 'button', onclick: function () {
@@ -140,6 +145,9 @@
       if (shown < last) {
         bar.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { shown++; renderStep(); } },
           shown === steps.length && hasWidget ? '互动演示' : '下一步（' + shown + '/' + steps.length + '）'));
+        if (shown === steps.length && hasWidget && idx < pages.length - 1) {
+          bar.appendChild(h('button.btn', { type: 'button', onclick: function () { go(idx + 1); } }, '下一页'));
+        }
       } else if (idx < pages.length - 1) {
         bar.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { go(idx + 1); } }, '下一页'));
       } else if (opts.onFinish) {
@@ -178,10 +186,11 @@
     };
     activeTryClose = close;
     document.addEventListener('keydown', onKey);
+    if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
     tryEl = h('div.ml-modal', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '试一试：' + err.name },
       h('div.ml-modal-card.try',
         h('div.try-head', h('div', h('div.try-k', '试一试'), h('h2', err.name)), h('button.btn', { type: 'button', onclick: close }, '关闭')),
-        beatEl, msg, area, qa));
+        h('div.try-body', beatEl, msg, area, qa)));
     document.body.appendChild(tryEl);
     function setBeat(i) { bi = i; ML.$$('li', beatEl).forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('done', k < i); }); }
     setBeat(0);
@@ -191,6 +200,7 @@
     area.appendChild(h('div.try-ready', runBtn));
     runBtn.onclick = function () {
       setBeat(1); ML.clear(area);
+      area.appendChild(h('div.try-ready', h('span.tag', '正在按物理模型运行模拟，请观察变化…')));
       cleanup = adapter.compare(err, area, function () {
         if (closed || !tryEl || !area.isConnected) return;
         setBeat(2);
@@ -247,6 +257,7 @@
         if (!sel.length) { ML.toast('先选一个原因', 'warn'); return; }
         if (card.classList.contains('done')) return;
         card.classList.add('done');
+        submit.hidden = true;
         var ans = [].concat(c.answer), ok = ans.slice().sort().join() === sel.slice().sort().join();
         ML.quiz.submit(c.quizId, sel, ok, c);
         btns.forEach(function (b, j) { b.classList.toggle('right', ans.indexOf(j) >= 0); b.classList.toggle('wrong', sel.indexOf(j) >= 0 && ans.indexOf(j) < 0); });
@@ -254,7 +265,7 @@
         out.appendChild(h('div.try-reveal' + (ok ? '.ok' : ''), h('b', ok ? '✓ 正确。' : '答案见绿色选项。'), h('p', { html: M.tex(c.why) }),
           h('div.try-actions',
             c.replay ? h('button.btn.primary', { type: 'button', onclick: function () { adapter.replay(c.replay); } }, '去实验台复现') : null,
-            h('button.btn', { type: 'button', onclick: function () { card.classList.remove('done'); sel = []; btns.forEach(function (b) { b.classList.remove('on', 'right', 'wrong'); }); ML.clear(out); } }, '重做'))));
+            h('button.btn', { type: 'button', onclick: function () { card.classList.remove('done'); submit.hidden = false; sel = []; btns.forEach(function (b) { b.classList.remove('on', 'right', 'wrong'); }); ML.clear(out); } }, '重做'))));
       } }, '提交');
       card.appendChild(h('div.pq-actions', submit));
     });

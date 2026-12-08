@@ -5,16 +5,18 @@
   var G_DEF = P.G || 9.80;
   var BALL_R = 0.015; // 小钢球半径 1.50 cm
 
-  function integrateTrail(vx0, vy0, g, drag, maxT, maxY) {
+  function integrateTrail(vx0, vy0, g, drag, maxT, maxY, scrapeA) {
     var dt = 1 / 480, t = 0, x = 0, y = 0, vx = vx0, vy = vy0;
+    scrapeA = scrapeA || 0;
     var pts = [{ t: 0, x: 0, y: 0, vx: vx, vy: vy }];
     while (t < maxT && y <= maxY + 0.05) {
-      var spd = Math.hypot(vx, vy);
-      var ax = -drag * spd * vx;
-      var ay = g - drag * spd * vy;
+      var spd = Math.hypot(vx, vy) || 1e-9;
+      var ax = -drag * spd * vx - scrapeA * (vx / spd);
+      var ay = g - drag * spd * vy - scrapeA * (vy / spd);
       var vxMid = vx + 0.5 * ax * dt, vyMid = vy + 0.5 * ay * dt;
-      var spdMid = Math.hypot(vxMid, vyMid);
-      var axMid = -drag * spdMid * vxMid, ayMid = g - drag * spdMid * vyMid;
+      var spdMid = Math.hypot(vxMid, vyMid) || 1e-9;
+      var axMid = -drag * spdMid * vxMid - scrapeA * (vxMid / spdMid);
+      var ayMid = g - drag * spdMid * vyMid - scrapeA * (vyMid / spdMid);
       x += vxMid * dt; y += vyMid * dt;
       vx += axMid * dt; vy += ayMid * dt;
       t += dt;
@@ -73,7 +75,7 @@
         };
       };
     } else {
-      var drag = 0.012;
+      var drag = 0.0020;
       var maxT = Math.sqrt(2 * H / g) + 0.35;
       var trA = integrateTrail(vx0, vy0, g, drag, maxT, H);
       var trB = integrateTrail(0, 0, g, drag, maxT, H);
@@ -120,7 +122,7 @@
     params = params || {};
     var g = params.g || G_DEF;
     var hDrop = params.randomHeight ? (0.10 + rng() * 0.20) : P.clamp(params.hDrop != null ? params.hDrop : 0.18, 0.06, 0.35);
-    var eta = params.chuteRough ? 0.72 : 0.85;
+    var eta = params.chuteRough ? 0.72 : Math.sqrt(5 / 7);
     var vBase = eta * Math.sqrt(2 * g * hDrop);
     var v0 = params.ideal ? vBase : vBase * (1 + P.clamp(rng.gauss(0.003), -0.008, 0.008));
     return { v0: v0, hDrop: hDrop, eta: eta };
@@ -146,10 +148,13 @@
     var offsetY = originMode === 'rim' ? -R : 0;
 
     var maxY = 0.52, maxT = 0.45;
-    var trail = ideal ? null : integrateTrail(vx0, vy0, g, plumbCalibrated ? 0.010 : 0.095, maxT, maxY);
+    var dragB = ideal ? 0 : 0.0020;
+    var scrapeA = plumbCalibrated ? 0 : 0.28;
+    var useTrail = !ideal || scrapeA > 0;
+    var trail = useTrail ? integrateTrail(vx0, vy0, g, dragB, maxT, maxY, scrapeA) : null;
 
     function worldAtT(t) {
-      if (ideal) {
+      if (!useTrail) {
         return { t: t, x: vx0 * t, y: vy0 * t + 0.5 * g * t * t, vx: vx0, vy: vy0 + g * t };
       }
       return interpTrail(trail, 't', t, 1);
@@ -168,7 +173,7 @@
     function hitAtPlateY(plateY) {
       var targetY = P.clamp(plateY, 0.015, 0.46);
       var tHit, wPt;
-      if (ideal) {
+      if (!useTrail) {
         var disc = vy0 * vy0 + 2 * g * targetY;
         if (disc < 0) return { valid: false };
         tHit = (-vy0 + Math.sqrt(disc)) / g;
@@ -472,7 +477,7 @@
     var waveH = 88, floorY = Math.max(80, hh - waveH - 22), topPad = 56;
     var ppm = Math.max(40, Math.min((floorY - topPad) / 1.50, (w - 140) / 1.45));
     var pivotX = Math.max(110, w * 0.24);
-    var launchY = Math.max(topPad, floorY - this.stA.H * ppm);
+    var launchY = Math.max(topPad, floorY - 11 - this.stA.H * ppm);
     return { w: w, h: hh, waveH: waveH, floorY: floorY, ppm: ppm, pivotX: pivotX, launchY: launchY };
   };
 
@@ -541,8 +546,10 @@
         D.text(ctx, String(cxIdx), posX, -4, { align: 'center', size: 10, color: dark ? '#9FB3CC' : '#4A5B73' });
       }
     }
+    var oyOff = sb.originMode === 'rim' ? PR.BALL_R * b.ppm : 0;
     for (var cyIdx = 0; cyIdx <= maxCmY; cyIdx++) {
-      var posY = cyIdx * step1, majY = cyIdx % 5 === 0;
+      var posY = oyOff + cyIdx * step1, majY = cyIdx % 5 === 0;
+      if (posY > b.boardH + 1) break;
       ctx.strokeStyle = dark
         ? (majY ? 'rgba(132,181,255,0.28)' : 'rgba(132,181,255,0.10)')
         : (majY ? 'rgba(18,169,196,0.32)' : 'rgba(18,169,196,0.11)');
@@ -553,7 +560,6 @@
       }
     }
     // x / y 轴
-    var oyOff = sb.originMode === 'rim' ? PR.BALL_R * b.ppm : 0;
     ctx.strokeStyle = dark ? '#7CF0B4' : '#10233F'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(0, oyOff); ctx.lineTo(b.boardW + 6, oyOff); ctx.moveTo(0, oyOff); ctx.lineTo(0, b.boardH + 6); ctx.stroke();
     D.text(ctx, 'x/cm', b.boardW + 6, oyOff + 14, { align: 'right', size: 11, weight: 700, color: dark ? '#7CF0B4' : '#10233F' });
@@ -565,7 +571,7 @@
     ctx.beginPath(); ctx.arc(0, 0, rPx, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = sb.originMode === 'center' ? '#1661FF' : '#C7374B';
     ctx.beginPath(); ctx.arc(0, oyOff, 4, 0, Math.PI * 2); ctx.fill();
-    D.text(ctx, sb.originMode === 'center' ? 'O(球心)' : "O'(槽口偏R)", 8, oyOff - 4, {
+    D.text(ctx, sb.originMode === 'center' ? 'O(球心)' : "O'(槽口偏R)", 8, oyOff + 14, {
       size: 11, weight: 700, color: sb.originMode === 'center' ? '#1661FF' : '#C7374B'
     });
     ctx.restore();
@@ -597,8 +603,8 @@
     });
 
     // 斜槽轨道
-    var tiltRad = -sb.tiltDeg * Math.PI / 180; // 正角度向上翘
-    var endTipX = exitX, endTipY = exitY + Math.tan(tiltRad) * 28;
+    var tiltRad = -sb.tiltDeg * Math.PI / 180; // 正角度向上翘（在 Canvas y 向下坐标系中负 y）
+    var endTipX = exitX, endTipY = exitY + Math.tan(tiltRad) * flatLen;
     ctx.strokeStyle = sb.chuteRough ? '#7A5C3E' : '#4A5B73';
     ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -649,8 +655,8 @@
     this.hot.push({ id: 'handleH', x: px - 68, y: ly + 14, w: 46, h: 46, label: '调高度 H' });
     D.text(ctx, 'H = ' + sa.H.toFixed(2) + ' m', px - 64, ly + 40, { align: 'right', size: 12, weight: 700, color: '#10233F' });
 
-    // 弹性金属片（倾斜显示）
-    var plateAngle = (sa.running ? 0.14 : 0) + (-sa.tiltDeg * Math.PI / 180);
+    // 弹性金属片（倾斜显示：Canvas 顺时针为正，向左上方摆动为负角）
+    var plateAngle = (sa.running ? -0.18 : 0) + (-sa.tiltDeg * Math.PI / 180);
     ctx.save();
     ctx.translate(px + 6, ly - 24);
     ctx.rotate(plateAngle);
@@ -658,8 +664,8 @@
     ctx.fillRect(-2, 0, 5, 36);
     ctx.restore();
 
-    // 小锤
-    var hamRot = sa.running || sa.done ? 0.42 : -0.35;
+    // 小锤（右挥击打，故从正角向负角摆动）
+    var hamRot = sa.running || sa.done ? -0.50 : 0.42;
     ctx.save();
     ctx.translate(px - 22, ly - 32);
     ctx.rotate(hamRot);
@@ -744,7 +750,7 @@
       for (i = 0; i < pts.length; i++) {
         var sp = pts[i], sx = sp.x * b.ppm, sy = oyOff + sp.y * b.ppm;
         ctx.strokeStyle = 'rgba(124,240,180,0.45)'; ctx.setLineDash([2, 2]); ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, sy); ctx.moveTo(0, sy); ctx.lineTo(sx, sy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx, oyOff); ctx.lineTo(sx, sy); ctx.moveTo(0, sy); ctx.lineTo(sx, sy); ctx.stroke();
         ctx.setLineDash([]);
         drawBall(ctx, sx, sy, 6.5, '#FFFFFF', '#84B5FF');
         D.text(ctx, String(i), sx + 9, sy - 6, { size: 10.5, weight: 700, color: '#7CF0B4' });
@@ -754,7 +760,7 @@
 
     // 水平接球挡板（可拖动）
     if (sb.subMode === 'catcher') {
-      var pyPlate = b.oy + sb.plateY * b.ppm;
+      var pyPlate = b.oy + sb.plateY * b.ppm + Math.max(6, PR.BALL_R * b.ppm);
       ctx.fillStyle = D.grad(ctx, 0, pyPlate, 0, pyPlate + 10, ['#E6CBA2', '#B8915C']);
       D.rr(ctx, b.ox - 6, pyPlate, b.boardW + 16, 10, 3); ctx.fill();
       ctx.strokeStyle = '#7A5C3E'; ctx.lineWidth = 1.2; ctx.stroke();
@@ -773,22 +779,23 @@
     var dropPx = sb.hDrop * b.ppm * 0.72;
     var slopeLen = Math.min(b.ox - 24, 150), flatLen = 46;
     var startX = exitX - flatLen - slopeLen * 0.78, startY = exitY - dropPx;
+    var tipY = exitY + Math.tan(-sb.tiltDeg * Math.PI / 180) * flatLen;
+    var launchOy = tipY - rExit;
 
     if (this.levelTest) {
       var lt = this.levelTest;
       var tiltRad = -sb.tiltDeg * Math.PI / 180;
-      var lx = exitX - 18 + lt.s * Math.cos(tiltRad);
+      var sClamped = P.clamp(lt.s, -flatLen * 0.55, flatLen * 0.45);
+      var lx = exitX - flatLen * 0.45 + sClamped * Math.cos(tiltRad);
       var ly = exitY + (lx - (exitX - flatLen)) * Math.tan(tiltRad) - rBall;
       drawBall(ctx, lx, ly, rBall, '#F1F5F9', '#64748B');
-      D.text(ctx, sb.tiltDeg === 0 ? '轻放静止 → 末端水平 ✓' : '小球滚落 → 末端不水平!', exitX + 16, exitY - 20, {
+      D.text(ctx, sb.tiltDeg === 0 ? '轻放静止 → 末端水平 ✓' : (sb.tiltDeg > 0 ? '小球向内滚回 → 末端上翘!' : '小球向外滚出 → 末端下倾!'), exitX + 16, exitY - 20, {
         size: 12, weight: 700, color: sb.tiltDeg === 0 ? '#17784F' : '#C7374B'
       });
     } else if (sb.ball) {
       var bl = sb.ball;
       if (bl.phase === 'chute') {
         var u = bl.u, bx0, by0;
-        var tipRad = -sb.tiltDeg * Math.PI / 180;
-        var tipY = exitY + Math.tan(tipRad) * 28;
         if (u < 0.72) {
           var f = u / 0.72;
           bx0 = startX + 16 + f * (exitX - flatLen - startX - 16);
@@ -797,13 +804,12 @@
         } else {
           var f2 = (u - 0.72) / 0.28;
           bx0 = exitX - flatLen + f2 * flatLen;
-          var flatEndOff = (bx0 > exitX - 28 && sb.tiltDeg !== 0) ? ((bx0 - (exitX - 28)) / 28) * (tipY - exitY) : 0;
-          by0 = exitY + flatEndOff - rBall;
+          by0 = exitY + f2 * (tipY - exitY) - rBall;
         }
         drawBall(ctx, bx0, by0, rBall, '#F1F5F9', '#64748B');
       } else {
         var wPt = bl.launch.worldAtT(bl.t);
-        drawBall(ctx, b.ox + wPt.x * b.ppm, b.oy + wPt.y * b.ppm, rBall, '#F1F5F9', '#64748B');
+        drawBall(ctx, b.ox + wPt.x * b.ppm, launchOy + wPt.y * b.ppm, rBall, '#F1F5F9', '#64748B');
       }
     } else {
       // 静止在挡片处
@@ -895,7 +901,7 @@
       this.doneB.P1 = true;
       ML.toast('轻放检验：小球静止在斜槽末端，说明末端切线水平 ✓', 'ok');
     } else {
-      ML.toast('轻放检验：小球沿倾斜末端滚出，请先调回 0° 水平！', 'warn');
+      ML.toast(sb.tiltDeg > 0 ? '轻放检验：末端上翘，小球向斜槽内侧滚回，请调回 0° 水平！' : '轻放检验：末端下倾，小球沿末端向外滚出，请调回 0° 水平！', 'warn');
     }
     this.renderSide();
   };
@@ -1011,7 +1017,11 @@
     if (this.levelTest) {
       var lt = this.levelTest;
       lt.t += dt;
-      if (this.stB.tiltDeg !== 0) lt.s += Math.sign(this.stB.tiltDeg) * (-1) * 40 * dt;
+      if (this.stB.tiltDeg !== 0) {
+        var aRoll = (5 / 7) * PR.G * Math.sin(-this.stB.tiltDeg * Math.PI / 180) * 180;
+        lt.v = (lt.v || 0) + aRoll * dt;
+        lt.s += lt.v * dt;
+      }
       this.stage.invalidate('fg');
       if (lt.t > 0.75) { lt.done = true; return false; }
       return true;
@@ -1021,7 +1031,7 @@
     if (!bl) return false;
     var spd = this.speed;
     if (bl.phase === 'chute') {
-      bl.u += dt * 1.9 * spd;
+      bl.u = Math.min(1, Math.pow(bl.tChute = (bl.tChute || 0) + dt * spd * 1.45, 1.55));
       if (bl.u >= 1) { bl.phase = 'air'; bl.t = 0; }
       this.stage.invalidate('fg');
       return true;
@@ -1146,6 +1156,10 @@
         if (self.guided()) { self.block('斜槽末端必须保持水平，不能上翘。', 'E1'); return; }
         sb.tiltDeg = 5; self.levelTest = null; clearRecorded(); self.stage.invalidate(); self.renderSide();
       }),
+      chip('下倾−5°', sb.tiltDeg === -5, function () {
+        if (self.guided()) { self.block('斜槽末端必须保持水平，不能下倾。', 'E1'); return; }
+        sb.tiltDeg = -5; self.levelTest = null; clearRecorded(); self.stage.invalidate(); self.renderSide();
+      }),
       chip('轻放检验', false, function () { self.testLevel(); })));
     ctl.appendChild(row(h('span.side-l', '释放高度'),
       chip('同一位置', !sb.randomHeight, function () { sb.randomHeight = false; clearRecorded(); self.stage.invalidate(); self.renderSide(); }),
@@ -1182,7 +1196,7 @@
       h('button.btn.primary', { type: 'button', disabled: busy, onclick: function () { self.fireB(false); } }, sb.subMode === 'strobe' ? '频闪发射' : '释放小球'),
       sb.subMode === 'catcher' && !this.guided()
         ? h('button.btn', { type: 'button', disabled: busy || sb.dots.length >= 5, onclick: function () { self.fillFive(); } }, '自由演示：补齐 5 点')
-        : sb.subMode === 'strobe' ? h('button.btn', { type: 'button', disabled: !sb.strobePts, onclick: function () { sb.analyzed = true; self.renderAnalysis(); } }, '分析频闪') : null,
+        : sb.subMode === 'strobe' ? h('button.btn', { type: 'button', disabled: busy || !sb.strobePts, onclick: function () { sb.analyzed = true; self.renderAnalysis(); } }, '分析频闪') : null,
       sb.subMode === 'catcher'
         ? h('button.btn.cyan', { type: 'button', disabled: self.guided() ? !self.enoughCatcherHeights() : sb.dots.length < 5, onclick: function () { sb.analyzed = true; self.doneB.P6 = true; self.doneB.P7 = true; self.stage.invalidate('fg'); self.renderSide(); self.renderAnalysis(); } }, '平滑连线与分析')
         : null,
@@ -1263,7 +1277,7 @@
       });
       ch.set([{ pts: cPts, fit: true, color: '#1661FF', label: '拟合 k=' + (isFinite(an.fit.k) ? an.fit.k.toFixed(2) : '—') + ' m⁻¹' }]);
       fitBox.appendChild(h('div.formula', {
-        html: '拟合直线斜率 k = <b>' + (isFinite(an.fit.k) ? an.fit.k.toFixed(3) : '—') + ' m⁻¹</b>，截距 b = <b>' + (isFinite(an.fit.b) ? (an.fit.b * 100).toFixed(2) : '—') + ' cm</b>，R² = ' + (isFinite(an.fit.r2) ? an.fit.r2.toFixed(4) : '—') + '<br>' +
+        html: '拟合直线斜率 k = <b>' + (isFinite(an.fit.k) ? an.fit.k.toFixed(3) : '—') + ' m⁻¹</b>，截距 b = <b>' + (isFinite(an.fit.b) ? an.fit.b.toFixed(4) : '—') + ' m</b>（' + (isFinite(an.fit.b) ? (an.fit.b * 100).toFixed(2) : '—') + ' cm），R² = ' + (isFinite(an.fit.r2) ? an.fit.r2.toFixed(4) : '—') + '<br>' +
           '图像斜率求得 v₀ = ' + M.tex('{{sqrt|{{frac|g|2k}}}}') + ' = <b>' + (isFinite(an.v0Fit) ? an.v0Fit.toFixed(3) : '—') + ' m/s</b>　｜　单点公式均值 v₀ = <b>' + (isFinite(an.v0SingleMean) ? an.v0SingleMean.toFixed(3) : '—') + ' m/s</b>' +
           (!sb.randomHeight ? ' <span class="muted">（斜槽理论 v₀ = ' + trueV0.toFixed(3) + ' m/s）</span>' : '')
       }));
@@ -1289,15 +1303,15 @@
           html: '⚠ 错用 y<sub>AB</sub> = ½gT²：y<sub>BC</sub>:y<sub>AB</sub> = ' + tri.ratioBC_AB.toFixed(2) + ' ≠ 3（并非 1:3:5），错算得 T = ' + tri.Twrong.toFixed(4) + ' s，v₀ = ' + tri.v0Wrong.toFixed(3) + ' m/s（偏差过大）！'
         }));
       }
-      var ch2 = new ML.Chart(fitBox, { xLabel: '间隔序号', yLabel: 'Δx 或 Δy / cm', height: 210 });
+      var ch2 = new ML.Chart(fitBox, { xLabel: '间隔序号', yLabel: '分位移 / cm', height: 210 });
       var dxs = [], dys = [];
       for (var j = 1; j < pts.length; j++) {
         dxs.push([j, (pts[j].x - pts[j - 1].x) * 100]);
         dys.push([j, (pts[j].y - pts[j - 1].y) * 100]);
       }
       ch2.set([
-        { pts: dxs, fit: true, color: '#1661FF', label: '水平间距 Δx（近似恒定）' },
-        { pts: dys, fit: true, color: '#25A870', label: '竖直间距 Δy（线性递增）' }
+        { pts: dxs, fit: true, color: '#1661FF', label: '水平分位移 xᵢ（近似恒定）' },
+        { pts: dys, fit: true, color: '#25A870', label: '竖直分位移 yᵢ（相邻差 Δy 恒定）' }
       ]);
     }
     el.appendChild(h('div.ana-grid', tblBox, fitBox));
@@ -1448,16 +1462,11 @@
         var ch = new ML.Chart(vis, { xLabel: 'x / cm', yLabel: 'y / cm', height: 190, paper: true, x: [0, 56], y: [0, 44] });
         ch.set([{ pts: pts, color: '#C7374B', mark: 'x', label: '实测 6 个印迹点' }]);
       } else if (sh.type === 'yx-x') {
-        var chY = PR.launchChute({ hDrop: 0.18, ideal: true }, 1);
-        var oP = chY.worldAtT(0.08);
-        var shifted = [0.12, 0.17, 0.22, 0.27, 0.32].map(function (t) {
-          var w = chY.worldAtT(t);
-          return { x: w.x - oP.x, y: w.y - oP.y };
-        });
-        var yxRes = PR.yxLine(shifted, PR.G);
-        var yxPts = shifted.map(function (p) { return [p.x, p.y / p.x]; });
-        var ch2 = new ML.Chart(vis, { xLabel: 'x / m', yLabel: '(y/x) / 无量纲', height: 190, paper: true, x: [0, 0.42], y: [0, 1.6] });
-        ch2.set([{ pts: yxPts, fit: true, color: '#1661FF', label: 'y/x = kx + b (k=' + yxRes.k.toFixed(2) + ', b=' + yxRes.b.toFixed(2) + ')' }]);
+        var kCfg = (sh.config && sh.config.k) || 2.0, bCfg = (sh.config && sh.config.b) || 0.40;
+        var xsY = [0.05, 0.10, 0.15, 0.20, 0.25];
+        var yxPts = xsY.map(function (xv) { return [xv, kCfg * xv + bCfg]; });
+        var ch2 = new ML.Chart(vis, { xLabel: 'x / m', yLabel: '(y/x) / 无量纲', height: 190, paper: true, x: [0, 0.30], y: [0, 1.2] });
+        ch2.set([{ pts: yxPts, fit: true, color: '#1661FF', label: 'y/x = kx + b (k=' + kCfg.toFixed(2) + ', b=' + bCfg.toFixed(2) + ')' }]);
       } else if (sh.type === 'rough') {
         var lRg = PR.launchChute({ chuteRough: true, ideal: false }, 5);
         var rPts = [0.06, 0.12, 0.18, 0.26, 0.34].map(function (yy) { var p = lRg.hitAtPlateY(yy); return [p.x * 100, p.y * 100]; });
@@ -1766,7 +1775,7 @@
           var note = PROC[e.noteId];
           var card = h('div.err-card' + ((S.done || {})[e.id] ? '.done' : ''),
             h('div.err-name', ((S.done || {})[e.id] ? '✓ ' : '') + e.name),
-            note ? h('div.err-note', { html: '<b>注意事项：</b>' + M.tex(note.how) }) : null,
+            (e.id.indexOf('M') === 0 || !note) ? h('div.err-note', { html: '<b>现象/结论：</b>' + M.tex(e.consequence) }) : h('div.err-note', { html: '<b>注意事项：</b>' + M.tex(note.how) }),
             h('button.btn.primary.sm', { type: 'button', onclick: function () { openTry(e.id); } }, '试一试'));
           cardMap[e.id] = card; grid.appendChild(card);
         });

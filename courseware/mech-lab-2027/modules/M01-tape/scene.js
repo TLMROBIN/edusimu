@@ -97,8 +97,8 @@
 
   /* ---------- 几何 ---------- */
   Bench.prototype.geo = function () {
-    var w = this.stage.w, hh = this.stage.h, k = w / 1.36, ox = 0.11 * k;
-    return { k: k, X: function (x) { return ox + x * k; }, top: Math.min(hh * 0.46, 0.30 * k + 60), w: w, h: hh, timerX: 0.08, cart0: 0.16, pulley: 1.12 };
+    var w = this.stage.w, hh = this.stage.h, k = w / 1.40, ox = 0.10 * k;
+    return { k: k, X: function (x) { return ox + x * k; }, top: Math.min(hh * 0.46, 0.30 * k + 60), w: w, h: hh, timerX: 0.08, cart0: 0.16, pulley: 1.048 };
   };
   Bench.prototype.cartRear = function () { var b = this.b; return 0.16 + b.startAt + (b.run ? b.run.s(b.t) : 0); };
   /* ---------- 静态层 ---------- */
@@ -106,11 +106,27 @@
     var g = this.geo(), X = g.X, k = g.k, top = g.top;
     ctx.fillStyle = '#EAF1F8'; ctx.fillRect(0, 0, w, hh);
     // 桌面
-    ctx.fillStyle = D.grad(ctx, 0, top + 0.03 * k, 0, hh, ['#C9A97A', '#B48F5C']); ctx.fillRect(0, top + 0.03 * k, X(1.13), hh);
-    ctx.fillStyle = '#A5814F'; ctx.fillRect(0, top + 0.03 * k, X(1.13), 3);
-    // 长木板
+    ctx.fillStyle = D.grad(ctx, 0, top + 0.03 * k, 0, hh, ['#C9A97A', '#B48F5C']); ctx.fillRect(0, top + 0.03 * k, X(1.06), hh);
+    ctx.fillStyle = '#A5814F'; ctx.fillRect(0, top + 0.03 * k, X(1.06), 3);
+    // 长木板（含 M1 垫高倾斜示意）
+    var thDeg = (this.b && this.b.theta) ? this.b.theta : 0;
+    var thVis = thDeg > 0.1 ? Math.min(0.06, thDeg * Math.PI / 180 * 2.2) : 0;
+    ctx.save();
+    if (thVis > 0) {
+      var pivX = X(g.pulley);
+      ctx.translate(pivX, top);
+      ctx.rotate(thVis);
+      ctx.translate(-pivX, -top);
+    }
     ctx.fillStyle = D.grad(ctx, 0, top, 0, top + 0.03 * k, ['#E6CBA2', '#D9B98C', '#C49F6B']);
-    ctx.fillRect(X(-0.02), top, (1.14) * k, 0.03 * k);
+    ctx.fillRect(X(-0.02), top, (1.07) * k, 0.03 * k);
+    ctx.restore();
+    if (thVis > 0) {
+      var wX = X(0.04), liftPx = (X(g.pulley) - wX) * Math.sin(thVis);
+      ctx.fillStyle = '#8E6B38';
+      ctx.fillRect(wX - 10, top + 0.03 * k - liftPx, 20, liftPx);
+      D.text(ctx, '垫高 ' + thDeg.toFixed(2) + '°', wX + 16, top + 0.02 * k - liftPx, { size: 11, weight: 700, color: '#17784F' });
+    }
     // 滑轮
     if (this.apparatus) {
       var px = X(g.pulley), py = top - 0.005 * k, r = 0.028 * k;
@@ -162,23 +178,20 @@
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(cx + 6, cy + 4, cartW * k - 12, 3);
     ctx.fillStyle = '#2B2B2B';
     [0.035, 0.125].forEach(function (wx) { ctx.beginPath(); ctx.arc(cx + wx * k, top - 0.008 * k, 0.009 * k, 0, Math.PI * 2); ctx.fill(); });
-    if (this.apparatus === 'gate') { ctx.fillStyle = '#10233F'; ctx.fillRect(cx + cartW * k - 3, cy - 0.04 * k, Math.max(2, this.flag * k), 0.04 * k); D.text(ctx, '遮光片 d=' + (this.flag * 1000) + 'mm', cx + cartW * k, cy - 0.05 * k, { align: 'center', size: 11 }); }
+    if (this.apparatus === 'gate') { ctx.fillStyle = '#10233F'; ctx.fillRect(cx + cartW * k, cy - 0.04 * k, Math.max(2, this.flag * k), 0.04 * k); D.text(ctx, '遮光片 d=' + (this.flag * 1000) + 'mm', cx + cartW * k, cy - 0.05 * k, { align: 'center', size: 11 }); }
     if (!b.running && !b.released) {
       var ch = Math.max(44, cartH * k + 16);
       this.hot.push({ id: 'cart', x: cx - 6, y: top - ch + 6, w: Math.max(44, cartW * k + 12), h: ch, label: '小车' });
     }
     // 细绳 + 槽码
     var px = X(g.pulley), py = top - 0.005 * k, r = 0.028 * k;
-    var drop = (b.run ? b.run.s(b.t) : 0) * k * 0.4;  // 示意：竖直下降按 0.4 比例显示
+    var drop = (b.run ? b.run.s(b.t) : b.startAt) * k * 0.35;  // 示意：竖直下降按 0.35 比例显示
     if (b.m > 0) {
       ctx.strokeStyle = '#4A4A4A'; ctx.lineWidth = 1.2; ctx.beginPath();
       ctx.moveTo(cx + cartW * k, cy + 0.02 * k); ctx.lineTo(px, py - r); ctx.moveTo(px + r, py); ctx.lineTo(px + r, py + 0.12 * k + drop); ctx.stroke();
       var n = Math.round(b.m / 0.01), wy = py + 0.12 * k + drop;
       for (var j = 0; j < Math.min(n, 10); j++) { ctx.fillStyle = j % 2 ? '#8E99A6' : '#A7B1BC'; ctx.fillRect(px + r - 0.022 * k, wy + j * 0.009 * k, 0.044 * k, 0.008 * k); }
       D.text(ctx, '槽码 ' + Math.round(b.m * 1000) + ' g', px + r - 0.03 * k, wy + 0.03 * k, { size: 12, align: 'right' });
-    } else {
-      ctx.fillStyle = '#A7B1BC'; ctx.fillRect(px + 0.01 * k, top + 0.06 * k, 0.05 * k, 0.03 * k);
-      D.text(ctx, '槽码', px + 0.035 * k, top + 0.115 * k, { align: 'center', size: 12 });
     }
     this.hot.push({ id: 'weights', x: px - 10, y: top + 0.02 * k, w: 0.12 * k, h: Math.max(60, 0.25 * k), label: '槽码' });
     // 位置提示
@@ -202,9 +215,11 @@
   };
   Bench.prototype.drawPower = function (ctx, g) {
     var X = g.X, k = g.k, top = g.top, b = this.b, x = X(0.02), y = top + 0.09 * k, w = 0.26 * k, hh = 0.11 * k;
-    ctx.fillStyle = D.grad(ctx, 0, y, 0, y + hh, ['#F7F9FB', '#D7DEE6']); D.rr(ctx, x, y, w, hh, 8); ctx.fill();
-    ctx.strokeStyle = '#9AA8B8'; ctx.stroke();
-    D.text(ctx, '学生电源', x + 8, y + 16, { size: 12, weight: 700 });
+    var isMains = b.power === 'ac220';
+    ctx.fillStyle = D.grad(ctx, 0, y, 0, y + hh, isMains ? ['#FFF8EE', '#EAE0CE'] : ['#F7F9FB', '#D7DEE6']);
+    D.rr(ctx, x, y, w, hh, 8); ctx.fill();
+    ctx.strokeStyle = isMains ? '#B8915C' : '#9AA8B8'; ctx.stroke();
+    D.text(ctx, isMains ? '220 V 市电插座' : '学生电源 (8 V)', x + 8, y + 16, { size: 12, weight: 700 });
     D.text(ctx, b.power ? POWER_NAME[b.power] : '未选择档位', x + 8, y + 34, { size: 13, weight: 700, color: b.power ? (b.power === 'dc8' ? '#C7374B' : '#1661FF') : '#E69B2D' });
     // 开关
     var sx = x + w - 0.06 * k, sy = y + hh / 2;
@@ -221,12 +236,12 @@
     var bw = Math.min(g.w - x - 12, Math.max(296, 0.58 * g.k)), bh = Math.max(54, 0.12 * g.k);
     ctx.fillStyle = '#10233F'; D.rr(ctx, x, y, bw, bh, 8); ctx.fill();
     var shown = this.b.t;
-    var t1 = r.tAt(0.20), t2 = r.tAt(0.60);
+    var t1Exit = r.tAt(0.20 + this.flag), t2Exit = r.tAt(0.60 + this.flag);
     D.text(ctx, '数字计时器', x + 12, y + 18, { size: 11, color: '#9FB3CC' });
     var colW = (bw - 20) / 3;
-    D.text(ctx, 'Δt₁=' + (shown > t1 ? M.sig(r.dt1 * 1000, 4) + 'ms' : '---'), x + 12, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
-    D.text(ctx, 'Δt₂=' + (shown > t2 ? M.sig(r.dt2 * 1000, 4) + 'ms' : '---'), x + 12 + colW, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
-    D.text(ctx, 't=' + (shown > t2 ? M.sig(r.t * 1000, 4) + 'ms' : '---'), x + 12 + colW * 2, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
+    D.text(ctx, 'Δt₁=' + (shown >= t1Exit ? M.sig(r.dt1 * 1000, 4) + 'ms' : '---'), x + 12, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
+    D.text(ctx, 'Δt₂=' + (shown >= t2Exit ? M.sig(r.dt2 * 1000, 4) + 'ms' : '---'), x + 12 + colW, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
+    D.text(ctx, 't=' + (shown >= t2Exit ? M.sig(r.t * 1000, 4) + 'ms' : '---'), x + 12 + colW * 2, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
   };
 
   /* ---------- 交互 ---------- */
@@ -371,18 +386,16 @@
     }
   };
   Bench.prototype.hold = function () {
-    var b = this.b; if (!b.running) return;
-    var s = b.run.s(b.t);
-    if (s < 0.5 * b.run.L) { ML.toast('还没到滑轮前，再等一等', 'info'); return; }
+    var b = this.b; if (!b.running || b.caught) return;
     if (b.t > b.run.tArrive) return;
-    b.caught = true; this.rebuild(); this.holdBtn.hidden = true; ML.toast('按住了小车', 'ok');
+    b.caught = true; this.rebuild(); this.holdBtn.hidden = true; this.renderSide(); ML.toast('已在滑轮前按住小车', 'ok');
   };
   Bench.prototype.tick = function (dt) {
     var b = this.b; if (!b.running) return false;
     b.t += dt * this.speed;
     if (b.run && this.apparatus === 'timer') {
-      var sNow = b.run.s(b.t), win = !b.caught && b.run.moving && sNow >= 0.5 * b.run.L && b.t <= b.run.tArrive;
-      if (this.holdBtn.hidden === win) this.holdBtn.hidden = !win;
+      var win = !b.caught && b.run.moving && b.t <= b.run.tArrive;
+      if (this.holdBtn.hidden === win) { this.holdBtn.hidden = !win; this.renderSide(); }
     }
     var end = b.run ? b.run.tOff : 2;
     this.stage.invalidate('fg');
@@ -434,14 +447,15 @@
     ctl.appendChild(row(h('span.side-l', '槽码'), btn('−', false, function () { self.setMass(b.m - 0.01); }), h('b.side-v', Math.round(b.m * 1000) + ' g'), btn('+', false, function () { self.setMass((b.m || 0.04) + 0.01); })));
     ctl.appendChild(row(h('span.side-l', '小车'), btn('靠近计时器', b.startAt < 0.03, function () { if (!b.released) { b.startAt = 0; self.check(); self.stage.invalidate(); } }), btn('木板中部', b.startAt >= 0.03, function () { if (!b.released) { b.startAt = 0.30; self.check(); self.stage.invalidate(); } })));
     if (this.showComp) {
-      var thComp = T.compensateAngle({});
+      var thComp = T.compensateAngle({ timer: b.timer || 'em', ideal: S.ideal });
       ctl.appendChild(row(h('span.side-l', '垫高'),
         btn('0° 水平', (b.theta || 0) < 0.1, function () { if (!b.released) { b.theta = 0; self.renderSide(); self.stage.invalidate(); } }),
-        btn('1.58° 补偿', (b.theta || 0) > 0.5, function () { if (!b.released) { b.theta = thComp; self.renderSide(); self.stage.invalidate(); } })));
+        btn(thComp.toFixed(2) + '° 补偿', (b.theta || 0) > 0.5, function () { if (!b.released) { b.theta = thComp; self.renderSide(); self.stage.invalidate(); } })));
     }
     ctl.appendChild(h('div.side-acts',
       h('button.btn' + (b.powered ? '.cyan' : ''), { type: 'button', onclick: function () { self.powerOn(); }, disabled: b.done }, b.powered ? '电源已接通' : '接通电源'),
       h('button.btn.primary', { type: 'button', onclick: function () { self.release(); }, disabled: b.released }, '释放小车'),
+      (b.running && !b.caught) ? h('button.btn.cyan', { type: 'button', onclick: function () { self.hold(); } }, '在滑轮前按住小车') : null,
       h('button.btn', { type: 'button', onclick: function () { self.takeTape(); }, disabled: !b.done }, '关闭电源，取下纸带'),
       h('button.btn.sm', { type: 'button', onclick: function () { self.reset(); self.saveBench(); self.setBanner(null); } }, '重新装置')));
     side.appendChild(ctl);
@@ -523,6 +537,7 @@
             if (best + 1 < dots.length) return '点 #' + best + ' · 间距 ' + ((dots[best + 1] - dots[best]) * 1000).toFixed(1) + ' mm';
             return '点 #' + best + '（末点）';
           }
+          if (self.bn && self.bn.guided() && !self.st.readingsChecked) return '3× 放大（对齐毫米刻度线后估读）';
           var pos = (x - s.X(dots[self.st.meas.idx[0]])) / s.scale;
           return '读数 ≈ ' + (pos * 100).toFixed(2) + ' cm';
         } });
@@ -625,15 +640,19 @@
       var self = this, st = this.st, out = this.out, m = st.meas; ML.clear(out);
       if (!m) return;
       if (this.bn && this.bn.guided() && !st.readingsChecked) {
-        var inputs = m.pos.map(function (_, i) { return h('input', { type: 'number', step: '0.01', min: '0', 'aria-label': 'd' + i + '（cm）', style: { width: '82px' } }); });
+        var inputs = m.pos.map(function (_, i) { return h('input', { type: 'text', inputmode: 'decimal', placeholder: '保留2位小数', 'aria-label': 'd' + i + '（cm）', style: { width: '88px' } }); });
         var fb = h('div.ana-hint');
         out.appendChild(h('div.ana-block', h('h3', '我的刻度尺读数'),
-          h('div.muted', '从同一起点 O 对零，依次读取已标出的计数点；单位 cm，估读到 0.01 cm。程序此时尚未代填数据。'),
+          h('div.muted', '从同一起点 O 对零，依次读取已标出的计数点；单位 cm，估读到 0.01 cm（保留两位小数）。程序此时尚未代填数据。'),
           h('div.side-row', inputs.map(function (inp, i) { return h('label', 'd' + sub(i) + ' ', inp); })),
           h('button.btn.primary', { type: 'button', onclick: function () {
-            var vals = inputs.map(function (inp) { return Number(inp.value); });
-            var ok = vals.every(function (v, i) { return inputs[i].value !== '' && isFinite(v) && Math.abs(v - m.pos[i] * 100) <= 0.011; });
-            if (!ok) { fb.textContent = '有读数不符，请检查对零、计数点、单位与估读位数。'; return; }
+            var diags = inputs.map(function (inp, i) {
+              return ML.gauges.ruler.diagnose(inp.value, m.pos[i] * 1000, { unit: 'cm', tolMm: 0.20 });
+            });
+            var badIdx = -1;
+            for (var j = 0; j < diags.length; j++) { if (!diags[j].ok) { badIdx = j; break; } }
+            if (badIdx >= 0) { fb.textContent = 'd' + sub(badIdx) + '：' + diags[badIdx].msg; return; }
+            var vals = inputs.map(function (inp) { return ML.math.parseNum(inp.value); });
             st.meas.pos = vals.map(function (v) { return v / 100; });
             st.meas.segs = st.meas.pos.slice(1).map(function (v, i) { return v - st.meas.pos[i]; });
             st.readingsChecked = true; self.bn.done.P10 = st.method === 'origin'; self.bn.renderSide(); self.update();
@@ -816,7 +835,7 @@
         var cfg = sh.config, rr = T.run({ ideal: false, freq: cfg.freq || 50 }, seed), x = measureA(rr, { ideal: false });
         vis.appendChild(h('table.dt', h('tr', h('th', '段长 / cm'), x.m.segs.map(function (s, i) { return h('td', 'x' + sub(i + 1) + '=' + cm(s)); }))));
         if (cfg.Tcalc) vis.appendChild(h('div.cmp-note', { html: '该同学算得 a = <b>' + T.analyze(x.m.segs, cfg.Tcalc).aZhuCha.toFixed(1) + ' m/s²</b>' }));
-        else if (cfg.freq && cfg.freq !== 50) vis.appendChild(h('div.cmp-note', { html: '若按 50 Hz（T = 0.10 s）处理此 51 Hz 纸带，算得 a = <b>' + T.analyze(x.m.segs, 0.1).aZhuCha.toFixed(4) + ' m/s²</b>（真实 a = ' + rr.a.toFixed(4) + ' m/s²）' }));
+        else if (cfg.freq && cfg.freq !== 50) vis.appendChild(h('div.cmp-note', { html: '若按 50 Hz（T = 0.10 s）处理此纸带，算得 a = <b>' + T.analyze(x.m.segs, 0.1).aZhuCha.toFixed(4) + ' m/s²</b>（请对比正常频率下同组实验，判断测量值偏大还是偏小）。' }));
       } else if (sh.type === 'vt') {
         var r2 = T.run({ ideal: S.ideal }, seed), y = measureA(r2, { ideal: S.ideal });
         var ch = new ML.Chart(vis, { xLabel: 't / s', yLabel: 'v / (m·s⁻¹)', height: 220, paper: true, x: [0, 0.65], y: [0, 1.0] });
@@ -850,7 +869,7 @@
         ana.show(validTape, bench, { noScroll: true });
         var st0 = T.firstClearDot(validTape.run.dots, 1e-3);
         if (errId === 'E4') {
-          ana.pickO(Math.max(0, st0 - 3));
+          ana.pickO(Math.max(0, st0 - 8));
         } else if (errId === 'E5') {
           ana.st.O = st0; ana.st.method = 'segment'; ana.measure();
         } else if (errId === 'E3') {
@@ -1172,7 +1191,7 @@
           var note = PROC[e.noteId];
           var card = h('div.err-card' + ((S.done || {})[e.id] ? '.done' : ''),
             h('div.err-name', ((S.done || {})[e.id] ? '✓ ' : '') + e.name),
-            note ? h('div.err-note', { html: '<b>注意事项：</b>' + M.tex(note.how) + (note.why ? '<div class="st-why">理由：' + M.tex(note.why) + '</div>' : '') }) : null,
+            note ? h('div.err-note', { html: '<b>注意事项：</b>' + M.tex(note.how) + (note.why ? '<div class="st-why">理由：' + M.tex(note.why) + '</div>' : '') }) : h('div.err-note', { html: '<b>现象/结论：</b>' + M.tex(e.consequence) }),
             h('button.btn.primary.sm', { type: 'button', onclick: function () { openTry(e.id); } }, '试一试'));
           cardMap[e.id] = card;
           grid.appendChild(card);

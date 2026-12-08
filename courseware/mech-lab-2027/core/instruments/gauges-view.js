@@ -52,7 +52,7 @@
     for (var c = minCm; c <= maxCm; c++) {
       D.text(ctx, String(c), X(c * 10), ry + 34, { align: 'center', size: 12, weight: 700 });
     }
-    D.text(ctx, 'cm', rx + rw + 4, ry + 34, { align: 'right', size: 11, color: '#4A5B73' });
+    D.text(ctx, 'cm', rx + rw, ry + 48, { align: 'right', size: 11, color: '#4A5B73' });
 
     // 末端局部放大窗（右上）
     var zx = Math.max(rx, w - 210), zy = 12, zw = 192, zh = Math.min(82, ry - 44);
@@ -88,11 +88,13 @@
       D.text(ctx, '起点在 ' + (startMm / 10).toFixed(2) + ' cm，需做差！', ox0 + 28, ry + rh + 20, { size: 12, weight: 700, color: '#C7374B' });
     } else if (st.sightShiftMm) {
       var sx = X(d.endMm + st.sightShiftMm);
+      var eyeY = 18;
+      var eyeX = ox1 - (sx - ox1) * ((oy - eyeY) / (ry + 12 - oy));
       ctx.save(); ctx.setLineDash([4, 3]);
-      drawLine(ctx, ox1 + st.sightShiftMm * pxPerMm * 2.2, 22, ox1, oy, '#C7374B', 1.6);
+      drawLine(ctx, eyeX, eyeY, ox1, oy, '#C7374B', 1.6);
       drawLine(ctx, ox1, oy, sx, ry + 12, '#C7374B', 1.6);
       ctx.restore();
-      D.text(ctx, '斜视（未正对刻度线）', ox1 + 10, 26, { size: 12, weight: 700, color: '#C7374B' });
+      D.text(ctx, '斜视（未正对刻度线）', Math.max(ox1 + 10, eyeX + 8), 26, { size: 12, weight: 700, color: '#C7374B' });
     }
     D.text(ctx, '分度值 1 mm · 估读到 0.1 mm（0.01 cm）', 14, hh - 10, { size: 12, color: '#4A5B73' });
   }
@@ -134,15 +136,15 @@
       D.text(ctx, String(c), mX(c * 10), beamY + (compact ? 10 : 13), { align: 'center', size: 10, weight: 700 });
     }
 
-    // 被测圆柱（夹在两外量爪之间）
-    var objW = d.q * topPxPerMm, objY = beamY + beamH + objOff;
+    // 被测圆柱（夹在两外量爪之间，避开游标框下缘）
+    var vBoxBot = compact ? 15 : 20;
+    var objY = beamY + beamH + Math.max(objOff, vBoxBot + 3), objW = d.q * topPxPerMm;
     ctx.fillStyle = D.grad(ctx, jawX, objY, jawX + objW, objY, ['#E69B2D', '#F5C469', '#C87E1A']);
     ctx.fillRect(jawX, objY, objW, objH);
     ctx.strokeStyle = '#9A5A00'; ctx.strokeRect(jawX, objY, objW, objH);
 
     // 可动游标框（左边缘在 d.q - 2.0 mm，游标 0 刻线在 d.q mm）
-    var vLeft = mX(d.q - 2.2), vRight = mX(d.q + (div === 10 ? 11 : div === 20 ? 21 : 51));
-    var vBoxBot = compact ? 15 : 20;
+    var vLeft = mX(Math.max(0, d.q - 2.0)), vRight = mX(d.q + (div === 10 ? 11 : div === 20 ? 21 : 51));
     ctx.fillStyle = D.grad(ctx, 0, beamY + beamH - 2, 0, beamY + beamH + vBoxBot + 4, ['#DCE4EC', '#AEB9C6']);
     ctx.beginPath();
     ctx.moveTo(mX(d.q), beamY + beamH + jawDrop); ctx.lineTo(mX(d.q) + 16, beamY + beamH + jawInner);
@@ -159,18 +161,22 @@
       D.text(ctx, '这是游标框左边缘（不是 0 线）', vLeft - 8, beamY + beamH + (compact ? 31 : 34), { size: 11, weight: 700, color: '#C7374B' });
     }
 
-    // 下半部分：高倍率刻度放大阅读窗（能清晰分辨 50 分度 0.02 mm）
+    // 下半部分：高倍率刻度放大阅读窗（50 分度支持局部高倍观察窗）
     var zy = compact ? Math.max(Math.round(hh * 0.48), beamY + beamH + 36) : Math.round(hh * 0.45);
     var zh = hh - zy - (compact ? 22 : 26), zx = 14, zw = w - 28;
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#B9C8DA'; ctx.lineWidth = 1.4;
     D.rr(ctx, zx, zy, zw, zh, 12); ctx.fill(); ctx.stroke();
-    D.text(ctx, '局部放大（' + div + ' 分度 · 精度 ' + d.step + ' mm）', zx + 12, zy + 17, { size: 12, weight: 700, color: '#1661FF' });
+    var divNote = div === 50 ? '（每大格 0.1 mm = 5 小格）' : '（' + div + ' 分度 · 精度 ' + d.step + ' mm）';
+    D.text(ctx, '局部放大' + divNote, zx + 12, zy + 17, { size: 12, weight: 700, color: '#1661FF' });
 
     ctx.save();
     ctx.beginPath(); D.rr(ctx, zx + 4, zy + 22, zw - 8, zh - 26, 8); ctx.clip();
     var vernLen = div === 10 ? 9 : div === 20 ? 19 : 49;
-    var winSpan = Math.max(18, vernLen + 9);
-    var winMinMm = Math.max(0, Math.floor(d.q) - 4);
+    var useLoupe = div === 50 && st.loupeCenter != null;
+    var winSpan = useLoupe ? 14 : Math.max(18, vernLen + 9);
+    var winMinMm = useLoupe
+      ? Math.max(0, d.markPosMm(Math.max(0, Math.min(50, st.loupeCenter))) - winSpan / 2)
+      : Math.max(0, Math.floor(d.q) - 4);
     var zScale = (zw - 36) / winSpan;
     var zX = function (mm) { return zx + 18 + (mm - winMinMm) * zScale; };
     var midY = zy + 22 + (zh - 26) * 0.48;
@@ -200,10 +206,10 @@
       var vx = zX(d.markPosMm(i));
       var isMajor = div === 10 ? true : (div === 20 ? i % 2 === 0 : i % 5 === 0);
       var isAlign = st.hintAlign && i === d.k;
-      var vLen = i === 0 || i === div ? 22 : (i % 5 === 0 ? 18 : 11);
+      var vLen = (i === 0 || i === div) ? 22 : (div === 20 ? (i % 2 === 0 ? 17 : 10) : (i % 5 === 0 ? 18 : 11));
       drawLine(ctx, vx, midY, vx, midY + vLen, isAlign ? '#25A870' : (i === 0 ? '#1661FF' : '#10233F'), isAlign || i === 0 ? 1.8 : 1);
-      if (isMajor && (div !== 50 || i % 10 === 0 || i === 5)) {
-        var lbl = div === 50 ? String(i / 5) : String(i);
+      if (isMajor) {
+        var lbl = div === 50 ? (i === 50 ? '0' : String(i / 5)) : String(i);
         D.text(ctx, lbl, vx, midY + 35, { align: 'center', size: div === 50 ? 10.5 : 11, weight: i === 0 ? 700 : 500, color: i === 0 ? '#1661FF' : '#10233F' });
       }
     }
@@ -219,7 +225,7 @@
     }
     ctx.restore();
 
-    D.text(ctx, '主尺读到游标 0 刻线左侧整毫米；拖动量爪或右侧按钮调长度，按住看放大镜', 14, hh - 8, { size: 12, color: '#4A5B73' });
+    D.text(ctx, (st.interactive && !st.locked) ? '主尺读到游标 0 刻线左侧整毫米；可拖动量爪调长度，按住看放大镜' : '主尺读到游标 0 刻线左侧整毫米；对照对齐刻线读出小数部分', 14, hh - 8, { size: 12, color: '#4A5B73' });
   }
 
   /* =====================================================================
@@ -230,11 +236,11 @@
     var pxPerMm = opts.pxPerMm || 28;
     var sleeveW = w * 0.56, zeroX = x + 16;
     var datumY = y + hh * 0.50;
-    var thimbleX = Math.max(zeroX, zeroX + dispMm * pxPerMm);
+    var thimbleX = dispMm < 0 ? Math.max(x + 8, zeroX + dispMm * pxPerMm) : zeroX + dispMm * pxPerMm;
     if (thimbleX > x + sleeveW - 18) {
       var shiftMm = (thimbleX - (x + sleeveW - 18)) / pxPerMm;
       zeroX -= shiftMm * pxPerMm;
-      thimbleX = Math.max(zeroX, zeroX + dispMm * pxPerMm);
+      thimbleX = zeroX + dispMm * pxPerMm;
     }
 
     ctx.save();
@@ -248,17 +254,17 @@
     drawLine(ctx, x, datumY + 36, thimbleX, datumY + 36, '#8E99A6', 1);
     drawLine(ctx, Math.min(x, zeroX - 4), datumY, thimbleX, datumY, '#10233F', 1.4);
 
-    // 整毫米（上）与 0.5 mm（下）
-    var maxM = Math.ceil((thimbleX - zeroX) / pxPerMm) + 1;
+    // 整毫米（上）与 0.5 mm（下）— 严格按 dispMm 判定露头，避免 0.5 px 提前露出
+    var maxM = Math.max(0, Math.floor(dispMm + 1e-9));
     var halfExp = (Math.floor((dispMm + 1e-9) / 0.5) % 2) === 1;
     for (var m = 0; m <= maxM; m++) {
       var mx = zeroX + m * pxPerMm;
-      if (mx <= thimbleX + 0.5 && mx >= x + 4) {
+      if (m <= dispMm + 1e-9 && mx >= x + 4 && mx <= thimbleX + 0.05) {
         drawLine(ctx, mx, datumY, mx, datumY - (m % 5 === 0 ? 18 : 12), '#10233F', m % 5 === 0 ? 1.5 : 1.1);
         if (m % 5 === 0) D.text(ctx, String(m), mx, datumY - 22, { align: 'center', size: 11, weight: 700 });
       }
       var hx = zeroX + (m + 0.5) * pxPerMm;
-      if (hx <= thimbleX + 0.5 && hx >= x + 4) {
+      if (m + 0.5 <= dispMm + 1e-9 && hx >= x + 4 && hx <= thimbleX + 0.05) {
         var isHalfMark = opts.markHalf && halfExp && Math.abs(m - Math.floor(dispMm)) < 0.01;
         drawLine(ctx, hx, datumY, hx, datumY + 13, isHalfMark ? '#C7374B' : '#10233F', isHalfMark ? 2 : 1.1);
         if (isHalfMark) D.ring(ctx, hx, datumY + 7, 13, '#C7374B');
@@ -266,7 +272,7 @@
     }
     if (opts.markHalf && !halfExp && dispMm > 0) {
       D.ring(ctx, thimbleX - 6, datumY + 8, 13, '#C7374B');
-      D.text(ctx, '半mm未露', Math.max(x + 34, thimbleX - 18), datumY + 28, { align: 'center', size: 10.5, weight: 700, color: '#C7374B' });
+      D.text(ctx, '半mm未露', Math.max(x + 62, thimbleX - 14), datumY + 28, { align: 'right', size: 10.5, weight: 700, color: '#C7374B' });
     }
 
     // 可动刻度锥面套筒
@@ -315,9 +321,13 @@
     ctx.fillStyle = D.grad(ctx, 0, axisY - 12, 0, axisY + 12, ['#D9B98C', '#C49F6B']);
     ctx.beginPath(); ctx.arc((anvilX + spinX) / 2, axisY, gapW / 2, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#8E6B38'; ctx.stroke();
-    ctx.fillStyle = '#C9D1D9'; ctx.fillRect(spinX, axisY - 6, 48, 12); ctx.strokeStyle = '#6E7B8A'; ctx.strokeRect(spinX, axisY - 6, 48, 12);
+    var sleeveFixedX = anvilX + 74;
+    ctx.fillStyle = '#C9D1D9'; ctx.fillRect(spinX, axisY - 6, Math.max(12, sleeveFixedX - spinX + 18), 12); ctx.strokeStyle = '#6E7B8A'; ctx.strokeRect(spinX, axisY - 6, Math.max(12, sleeveFixedX - spinX + 18), 12);
+    ctx.fillStyle = D.grad(ctx, 0, axisY - 13, 0, axisY + 13, ['#E6ECF2', '#B8C3CF']);
+    ctx.fillRect(sleeveFixedX, axisY - 13, 44, 26); ctx.strokeRect(sleeveFixedX, axisY - 13, 44, 26);
+    var thimbleMoveX = sleeveFixedX + Math.max(10, Math.min(36, d.trueMm * 2.2));
     ctx.fillStyle = D.grad(ctx, 0, axisY - 16, 0, axisY + 16, ['#DCE4EC', '#9AA7B5']);
-    ctx.fillRect(spinX + 46, axisY - 16, 62, 32); ctx.strokeRect(spinX + 46, axisY - 16, 62, 32);
+    ctx.fillRect(thimbleMoveX, axisY - 16, 46, 32); ctx.strokeRect(thimbleMoveX, axisY - 16, 46, 32);
 
     var compact = hh < 270;
     // 零误差参考小窗（若存在零误差）
@@ -363,8 +373,9 @@
     }
     var py = yOf(Math.max(0, Math.min(5, d.dispN)));
     drawLine(ctx, cx - 22, py, cx + 18, py, '#C7374B', 2.4);
-    drawLine(ctx, cx, by + bh, cx, by + bh + 18, '#6E7B8A', 2.5);
-    ctx.fillStyle = '#8E99A6'; ctx.fillRect(cx - 14, by + bh + 16, 28, 16);
+    var ext = Math.max(0, Math.min(5, d.dispN)) * 4;
+    drawLine(ctx, cx, by + bh, cx, by + bh + 12 + ext, '#6E7B8A', 2.5);
+    ctx.fillStyle = '#8E99A6'; ctx.fillRect(cx - 14, by + bh + 10 + ext, 28, 16);
     D.text(ctx, '0–5 N', cx, by + 16, { align: 'center', size: 11, weight: 700, color: '#4A5B73' });
 
     // 右侧：指针处高倍率放大窗
@@ -390,7 +401,7 @@
     drawLine(ctx, scaleX - 42, zpy, scaleX + 18, zpy, '#C7374B', 2.6);
     ctx.fillStyle = '#C7374B'; ctx.beginPath(); ctx.moveTo(scaleX - 42, zpy - 6); ctx.lineTo(scaleX - 30, zpy); ctx.lineTo(scaleX - 42, zpy + 6); ctx.closePath(); ctx.fill();
     ctx.restore();
-    D.text(ctx, '拖动挂钩或右侧按钮改变拉力', 14, hh - 8, { size: 12, color: '#4A5B73' });
+    D.text(ctx, (st.interactive && !st.locked) ? '拖动挂钩或右侧按钮改变拉力' : '读数时先看分度值，再对照指针所在刻度', 14, hh - 8, { size: 12, color: '#4A5B73' });
   }
 
   /* =====================================================================
@@ -414,9 +425,8 @@
     for (var i = 0; i < 300; i++) {
       var ang = (i / 300) * Math.PI * 2 - Math.PI / 2;
       var maj = i % 10 === 0, mid = i % 5 === 0;
-      if (R < 90 && !maj && i % 2 !== 0) continue;
       var rOut = R - 4, rIn = rOut - (maj ? 10 : mid ? 7 : 4);
-      drawLine(ctx, cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn, cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut, '#10233F', maj ? 1.3 : 0.7);
+      drawLine(ctx, cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn, cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut, '#10233F', maj ? 1.3 : (R < 90 ? 0.55 : 0.7));
       if (maj && i % 20 === 0) {
         var s0 = i / 10;
         D.text(ctx, String(s0 === 0 ? 30 : s0), cx + Math.cos(ang) * (R - 20), cy + Math.sin(ang) * (R - 20) + 4, { align: 'center', size: 10.5, weight: 700 });
@@ -433,6 +443,9 @@
       var isInt = i % 2 === 0;
       drawLine(ctx, sx + Math.cos(ma) * (sr - (isInt ? 6 : 4)), sy + Math.sin(ma) * (sr - (isInt ? 6 : 4)), sx + Math.cos(ma) * (sr - 1), sy + Math.sin(ma) * (sr - 1), isInt ? '#10233F' : '#C7374B', isInt ? 1.2 : 1);
     }
+    D.text(ctx, '15', sx, sy - sr + 12, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
+    D.text(ctx, '5', sx + sr * 0.55, sy + 2, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
+    D.text(ctx, '10', sx - sr * 0.55, sy + 2, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
     var mAng = (d.minPos / 15) * Math.PI * 2 - Math.PI / 2;
     drawLine(ctx, sx, sy, sx + Math.cos(mAng) * (sr - 5), sy + Math.sin(mAng) * (sr - 5), '#C7374B', 2);
 
@@ -495,7 +508,7 @@
   function GaugeBench(container, opts) {
     var self = this; opts = opts || {};
     this.opts = opts;
-    this.st = Object.assign({ type: 'caliper', valMm: 19.0, div: 10, trueMm: 6.860, zeroErrMm: 0, lengthMm: 24.5, startMm: 0, trueForceN: 3.70, zeroOffsetN: 0, totalSec: 54.0 }, opts.state || {});
+    this.st = Object.assign({ interactive: true, type: 'caliper', valMm: 19.0, div: 10, trueMm: 6.860, zeroErrMm: 0, lengthMm: 24.5, startMm: 0, trueForceN: 3.70, zeroOffsetN: 0, totalSec: 54.0 }, opts.state || {});
     this.el = h('div.ml-gauge');
     this.el.style.height = (opts.height || 340) + 'px';
     container.appendChild(this.el);

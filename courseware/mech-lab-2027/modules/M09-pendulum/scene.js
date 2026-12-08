@@ -13,18 +13,21 @@
     var l = opts.l != null ? opts.l : 0.80;
     var ideal = !!opts.ideal;
     var pivot = opts.pivot === 'loose' ? 'loose' : 'clamp';
-    var looseDelta = pivot === 'loose' ? (opts.looseDelta != null ? opts.looseDelta : 0.042) : 0;
+    var looseDelta = pivot === 'loose' ? (opts.looseDelta != null ? opts.looseDelta : (0.015 + 0.035 * l)) : 0;
     var LTrue = l + r;
     var LEff = LTrue + looseDelta;
     var V = (4 / 3) * Math.PI * r * r * r;
     var mAir = RHO_AIR * V;
     var mAdd = 0.5 * mAir;
+    var gStat = ideal ? g : g * (m - mAir) / m;
     var gEff = ideal ? g : g * (m - mAir) / (m + mAdd);
     var cQuad = ideal ? 0 : (0.5 * RHO_AIR * 0.47 * Math.PI * r * r * LEff) / (m + mAdd);
     var bLin = ideal ? 0 : (bob === 'foam' ? 0.038 : 0.0005);
+    var conical = !!opts.conical;
     return {
       g: g, bob: bob, d: d, r: r, m: m, l: l, ideal: ideal, pivot: pivot, looseDelta: looseDelta,
-      LTrue: LTrue, LEff: LEff, gEff: gEff, cQuad: cQuad, bLin: bLin,
+      conical: conical,
+      LTrue: LTrue, LEff: LEff, gStat: gStat, gEff: gEff, cQuad: cQuad, bLin: bLin,
       T0: 2 * Math.PI * Math.sqrt(LTrue / g)
     };
   }
@@ -34,7 +37,7 @@
   }
 
   function tension(theta, omega, p) {
-    return p.m * (p.gEff * Math.cos(theta) + p.LEff * omega * omega);
+    return p.m * ((p.gStat != null ? p.gStat : p.gEff) * Math.cos(theta) + p.LEff * omega * omega);
   }
 
   function createState(opts) {
@@ -76,6 +79,11 @@
   function simulatePeriod(opts) {
     opts = opts || {};
     var p = effectiveParams(opts);
+    if (p.conical) {
+      var absTh = Math.abs((opts.thetaDeg != null ? opts.thetaDeg : 18) * Math.PI / 180);
+      var TCone = 2 * Math.PI * Math.sqrt((p.LEff * Math.cos(absTh)) / p.gEff);
+      return { T: TCone, T0: p.T0, LTrue: p.LTrue, LEff: p.LEff, g: p.g, params: p };
+    }
     var st = createState(opts);
     var nCycles = opts.nCycles || 4;
     var leftTimes = [];
@@ -159,12 +167,12 @@
     var totalMeas = totalTrue;
     if (!p.ideal) {
       var rnd = ML.phys.rng(opts.seed || 17);
-      var theta0 = (opts.thetaDeg != null ? opts.thetaDeg : 4) * Math.PI / 180;
+      var theta0 = Math.abs(opts.thetaDeg != null ? opts.thetaDeg : 4) * Math.PI / 180;
       var vMax = Math.sqrt(Math.max(1e-6, 2 * p.gEff * p.LEff * (1 - Math.cos(theta0))));
       var aMax = Math.max(1e-4, p.gEff * Math.sin(theta0));
-      var dx = 0.0018;
-      var sigmaPos = timingPos === 'high' ? Math.sqrt(2 * dx / aMax) * 1.8 : dx / vMax;
-      var sigmaEnd = Math.sqrt(sigmaPos * sigmaPos + 0.04 * 0.04);
+      var dx = 0.0025;
+      var sigmaPos = timingPos === 'high' ? Math.sqrt(2 * dx / aMax) : dx / vMax;
+      var sigmaEnd = Math.sqrt(sigmaPos * sigmaPos + 0.025 * 0.025);
       var err = (rnd.gauss(sigmaEnd) - rnd.gauss(sigmaEnd));
       totalMeas = Math.max(1, Math.round((totalTrue + err) * 10) / 10);
     } else {
@@ -306,8 +314,8 @@
     var bName = dTarget > 25 ? '泡沫球' : '钢球';
     var dStr = dTarget.toFixed(1);
     var gHost = h('div');
-    var inp = h('input.cal-inp', { type: 'text', value: '', placeholder: '如 ' + dStr, 'aria-label': '输入游标卡尺测得的' + bName + '直径' });
-    var fb = h('div.cal-fb', '长按游标卡尺可呼出 3× 放大镜；10 分度游标卡尺不估读（精确到 0.1 mm）。');
+    var inp = h('input.cal-inp', { type: 'text', value: '', placeholder: '请输入 0.1 mm 分度读数', 'aria-label': '输入游标卡尺测得的' + bName + '直径', style: { minWidth: '175px' } });
+    var fb = h('div.cal-fb', '10 分度游标卡尺不估读，精确到 0.1 mm（保留一位小数）。');
     function onKey(e) { if (e.key === 'Escape') close(); }
     function close() {
       document.removeEventListener('keydown', onKey);
@@ -321,8 +329,7 @@
         gHost,
         h('div.cal-read-row',
           h('span', '测得' + bName + '直径 d ='), inp, h('span', 'mm'),
-          h('button.btn.primary', { type: 'button', onclick: verify }, '确认读数'),
-          h('button.btn', { type: 'button', onclick: function () { inp.value = dStr; verify(); } }, '填入 ' + dStr + ' mm 并确认')),
+          h('button.btn.primary', { type: 'button', onclick: verify }, '确认读数')),
         fb));
     document.body.appendChild(modal);
     document.addEventListener('keydown', onKey);
@@ -501,7 +508,7 @@
     if (this.b.running) { ML.toast('请先停止摆动再调摆线长', 'warn'); return; }
     this.b.l = P.clamp(Math.round(l * 100) / 100, 0.50, 1.20);
     this.b.lastMeas = null; this.touched.P3 = true;
-    this.updateDone(); this.saveBench(); this.stage.invalidate(); this.renderSide();
+    this.updateDone(); this.saveBench(); this.stage.invalidate(); this.renderSide(); this.renderAnalysis(true);
   };
 
   Bench.prototype.setLMode = function (lm) {
@@ -645,12 +652,26 @@
     var g = this.geo(), b = this.b, px = g.px, py = g.py, ppm = g.ppm;
     this.hot = [];
     var r = this.curD() / 2;
-    var extraL = (b.pivot === 'loose' && b.running) ? 0.042 : 0;
+    var extraL = (b.pivot === 'loose' && b.running) ? (0.015 + 0.035 * b.l) * (1 - Math.exp(-b.t / 4.0)) : 0;
     var LDraw = b.l + r + extraL;
+    var absTh = Math.abs(b.thetaDeg * Math.PI / 180);
     var th = b.running && b.sim ? b.sim.theta : (b.thetaDeg * Math.PI / 180);
-    var bx = px + Math.sin(th) * LDraw * ppm;
-    var by = py + Math.cos(th) * LDraw * ppm;
-    var br = b.bob === 'foam' ? Math.max(13, r * ppm * 1.1) : Math.max(9.5, r * ppm * 1.15);
+    var bx, by, brScale = 1;
+    if (b.conical) {
+      var TCone = 2 * Math.PI * Math.sqrt((LDraw * Math.cos(absTh)) / PM.G);
+      var phase = b.running ? (2 * Math.PI * b.t / TCone) : 0;
+      var rOrbPx = Math.sin(absTh) * LDraw * ppm;
+      var yOrb = py + Math.cos(absTh) * LDraw * ppm;
+      ctx.save(); ctx.strokeStyle = 'rgba(18,169,196,0.45)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(px, yOrb, Math.max(6, rOrbPx), Math.max(3, Math.min(14, rOrbPx * 0.25)), 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      bx = px + rOrbPx * Math.cos(phase);
+      by = yOrb + Math.min(14, rOrbPx * 0.25) * Math.sin(phase);
+      brScale = 1 + 0.12 * Math.sin(phase);
+    } else {
+      bx = px + Math.sin(th) * LDraw * ppm;
+      by = py + Math.cos(th) * LDraw * ppm;
+    }
+    var br = (b.bob === 'foam' ? Math.max(13, r * ppm * 1.1) : Math.max(9.5, r * ppm * 1.15)) * brScale;
 
     // 摆线
     ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 1.6;
@@ -746,6 +767,7 @@
     ctx.beginPath(); ctx.moveTo(px0, mgY); ctx.lineTo(px1, mgY); ctx.stroke();
     ctx.restore();
     D.text(ctx, 'mg', px0 - 6, mgY + 4, { align: 'right', size: 10.5, color: '#64748B' });
+    D.text(ctx, 'F / N', px0 - 6, py0 - 6, { align: 'right', size: 10, weight: 700, color: '#4A5B73' });
     D.text(ctx, fMax.toFixed(3), px0 - 6, py0 + 8, { align: 'right', size: 9.5, color: '#94A3B8' });
     D.text(ctx, fMin.toFixed(3), px0 - 6, py1, { align: 'right', size: 9.5, color: '#94A3B8' });
     var tEnd = tr.length ? tr[tr.length - 1].t : 5.0;
@@ -831,7 +853,8 @@
     var b = this.b;
     return {
       l: b.l, d: this.curD(), bob: b.bob, pivot: b.pivot,
-      thetaDeg: b.thetaDeg, ideal: S.ideal, LMode: b.LMode,
+      thetaDeg: b.conical ? Math.max(12, Math.abs(b.thetaDeg)) : b.thetaDeg,
+      ideal: S.ideal, LMode: b.LMode, conical: !!b.conical,
       countOffset: b.countOffset || 0, timingPos: b.timingPos || 'low'
     };
   };
@@ -847,6 +870,7 @@
         return;
       }
       if (b.LMode !== 'l+r') { this.block('摆长应记为 L = l + d/2（悬点到球心）。', 'E3'); return; }
+      if (b.conical) { this.block('单摆应在竖直面内小角度往复摆动，不能做成水平圆周运动的圆锥摆。', 'E5'); return; }
       if (Math.abs(b.thetaDeg) > 5) {
         this.block('摆角应小于 5° 再释放。', 'E5');
         return;
@@ -857,7 +881,7 @@
     b.sim = PM.createState(opts);
     b.running = true;
     b.t = 0;
-    b.swActive = false; b.swCount = 0; b.lastCrossT = 0; b.autoTarget = 0; b.swBadStart = false;
+    b.swActive = false; b.swArmed = false; b.swCount = 0; b.lastCrossT = 0; b.autoTarget = 0; b.swBadStart = false;
     b.trace = [{ t: 0, theta: b.sim.theta, omega: 0, F: PM.tension(b.sim.theta, 0, b.params) }];
     b.peaks = [];
     this.setBanner(null);
@@ -881,11 +905,21 @@
     if (!b.running || b.swActive) return;
     var amp = Math.max(0.005, Math.abs(b.sim.theta0 || (b.thetaDeg * Math.PI / 180)));
     var offCenter = b.timingPos === 'high' || Math.abs(b.sim.theta) > Math.min(0.045, amp * 0.35);
-    if (this.guided() && offCenter) { ML.toast('请在摆球经过最低点时开始计时。', 'warn'); return; }
+    if (this.guided() && offCenter) {
+      if (b.timingPos !== 'high') {
+        b.swArmed = true;
+        ML.toast('已预备：摆球下次经过最低点时将自动开始计时', 'info');
+        this.renderStageActs();
+      } else {
+        ML.toast('请在摆球经过最低点时开始计时。', 'warn');
+      }
+      return;
+    }
     b.swActive = true;
     b.swStart = b.t;
     b.lastCrossT = b.t;
     b.swDir = b.sim.omega >= 0 ? 1 : -1;
+    b.swTurnSign = b.sim.theta >= 0 ? 1 : -1;
     b.swCount = 0;
     b.autoTarget = 0;
     b.swBadStart = offCenter;
@@ -909,10 +943,6 @@
     if (!nearLastCrossing && b.timingPos === 'low') b.swBadStart = true;
     var shownN = Math.max(1, b.swCount - (b.countOffset || 0));
     var dt = +(b.t - b.swStart).toFixed(1);
-    if (!S.ideal && b.swBadStart) {
-      var rErr = P.rng((seedCounter += 11)).gauss(0.16);
-      dt = Math.max(0.5, +(dt + rErr).toFixed(1));
-    }
     b.swActive = false;
     this.finishMeasurement(dt, shownN, 'stopwatch');
   };
@@ -934,9 +964,11 @@
     var b = this.b;
     if (b.peaks.length < 3) { ML.toast('等波形出现至少 3 个波峰再读取', 'warn'); return; }
     var n = b.peaks.length - 1;
-    var halfAvg = (b.peaks[n].t - b.peaks[0].t) / n;
+    var span = b.peaks[n].t - b.peaks[0].t;
+    var halfAvg = span / n;
     var T = 2 * halfAvg;
-    this.finishMeasurement(+(T * 10).toFixed(2), 10, 'sensor', T);
+    var nCyc = Math.max(1, Math.round(n / 2));
+    this.finishMeasurement(+span.toFixed(2), nCyc, 'sensor', T);
   };
 
   Bench.prototype.finishMeasurement = function (totalTime, nMeas, src, exactT) {
@@ -960,11 +992,13 @@
 
   Bench.prototype.detectTags = function () {
     var b = this.b, tags = [];
-    if (b.swBadStart || b.timingPos === 'high') tags.push('E1');
-    if (b.countOffset) tags.push('E2');
+    if (this.timing === 'stopwatch') {
+      if (b.swBadStart || b.timingPos === 'high') tags.push('E1');
+      if (b.countOffset) tags.push('E2');
+    }
     if (b.LMode !== 'l+r') tags.push('E3');
     if (b.pivot === 'loose') tags.push('E4');
-    if (Math.abs(b.thetaDeg) > 5.01) tags.push('E5');
+    if (Math.abs(b.thetaDeg) > 5.01 || b.conical) tags.push('E5');
     if (b.bob === 'foam') tags.push('E6');
     return tags;
   };
@@ -983,18 +1017,33 @@
     for (var i = 0; i < steps; i++) {
       var ev = PM.rk4Step(b.sim, b.params, hStep);
       b.t = b.sim.t;
+      if (b.conical) {
+        var absThC = Math.abs(b.thetaDeg * Math.PI / 180);
+        var TC = 2 * Math.PI * Math.sqrt((b.params.LEff * Math.cos(absThC)) / b.params.gEff);
+        if (b.autoTarget && b.t >= b.autoTarget * TC) {
+          var rawTC = b.autoTarget * TC;
+          var useTC = S.ideal ? Math.round(rawTC * 10) / 10 : Math.max(1, Math.round((rawTC + P.rng((seedCounter += 7)).gauss(0.035)) * 10) / 10);
+          this.finishMeasurement(useTC, 30, 'stopwatch');
+          return false;
+        }
+        continue;
+      }
       var useHigh = b.timingPos === 'high';
+      var turnSign = b.swTurnSign || 1;
       var hitEv = useHigh
-        ? (ev.highTurn && ev.highTurn.theta > 0 ? { t: ev.highTurn.t, dir: -1 } : null)
+        ? (ev.highTurn && (ev.highTurn.theta * turnSign > 0) ? { t: ev.highTurn.t, dir: -1 } : null)
         : ev.lowCross;
 
-      if (b.autoTarget && !b.swActive && hitEv && hitEv.dir === -1) {
+      if ((b.autoTarget || b.swArmed) && !b.swActive && hitEv && (b.swArmed || hitEv.dir === -1)) {
         b.swActive = true;
+        b.swArmed = false;
         b.swStart = hitEv.t;
         b.lastCrossT = hitEv.t;
-        b.swDir = -1;
+        b.swDir = hitEv.dir || -1;
+        b.swTurnSign = 1;
         b.swCount = 0;
         b.swBadStart = useHigh;
+        if (!b.autoTarget) ML.toast('已从最低点开始计时，请数全振动次数！', 'info');
         this.renderStageActs();
       } else if (b.swActive && hitEv && (useHigh || hitEv.dir === b.swDir)) {
         if (hitEv.t - b.swStart >= minGap && hitEv.t - (b.lastCrossT || b.swStart) >= minGap) {
@@ -1003,8 +1052,14 @@
           var realTarget = b.autoTarget + (b.countOffset || 0);
           if (b.autoTarget && b.swCount >= realTarget) {
             var rawT = hitEv.t - b.swStart;
-            var trial = PM.measureTrial(Object.assign({}, this.simOpts(), { nMeasured: 30, seed: (seedCounter += 7), roundStopwatch: true }));
-            var useT = S.ideal ? Math.round(rawT * 10) / 10 : trial.totalTime;
+            var pTrial = b.params;
+            var thAbs = Math.abs(b.thetaDeg * Math.PI / 180);
+            var vMaxT = Math.sqrt(Math.max(1e-6, 2 * pTrial.gEff * pTrial.LEff * (1 - Math.cos(thAbs))));
+            var aMaxT = Math.max(1e-4, pTrial.gEff * Math.sin(thAbs));
+            var sigPosT = useHigh ? Math.sqrt(2 * 0.0025 / aMaxT) : 0.0025 / vMaxT;
+            var sigEndT = Math.sqrt(sigPosT * sigPosT + 0.025 * 0.025);
+            var rndT = P.rng((seedCounter += 7));
+            var useT = S.ideal ? Math.round(rawT * 10) / 10 : Math.max(1, Math.round((rawT + rndT.gauss(sigEndT) - rndT.gauss(sigEndT)) * 10) / 10);
             this.finishMeasurement(useT, 30, 'stopwatch');
             return false;
           }
@@ -1018,7 +1073,11 @@
         if (b.trace.length > 520) b.trace.shift();
         var len = b.trace.length;
         if (len >= 3 && b.trace[len - 2].F > b.trace[len - 3].F && b.trace[len - 2].F >= b.trace[len - 1].F) {
-          b.peaks.push({ t: b.trace[len - 2].t, F: b.trace[len - 2].F });
+          var s0 = b.trace[len - 3], s1 = b.trace[len - 2], s2 = b.trace[len - 1];
+          var denPk = s0.F - 2 * s1.F + s2.F;
+          var dtS = 0.5 * (s2.t - s0.t);
+          var offPk = Math.abs(denPk) > 1e-12 ? 0.5 * (s0.F - s2.F) / denPk : 0;
+          b.peaks.push({ t: s1.t + P.clamp(offPk, -0.5, 0.5) * dtS, F: s1.F });
           if (b.peaks.length > 16) b.peaks.shift();
         }
       }
@@ -1084,9 +1143,9 @@
       chip('0.80', Math.abs(b.l - 0.80) < 0.01, function () { self.setLength(0.80); }, b.running),
       chip('1.10', Math.abs(b.l - 1.10) < 0.01, function () { self.setLength(1.10); }, b.running)));
     ctl.appendChild(row(h('span.side-l', '摆角 θ₀'),
-      chip('4°', Math.abs(Math.abs(b.thetaDeg) - 4) < 0.5, function () { self.setAngle(4); }, b.running),
-      chip('35°', Math.abs(Math.abs(b.thetaDeg) - 35) < 0.5, function () { self.setAngle(35); }, b.running),
-      h('span.muted', '（或舞台拖摆球）')));
+      chip('4°', !b.conical && Math.abs(Math.abs(b.thetaDeg) - 4) < 0.5, function () { b.conical = false; self.setAngle(4); }, b.running),
+      chip('35°', !b.conical && Math.abs(Math.abs(b.thetaDeg) - 35) < 0.5, function () { b.conical = false; self.setAngle(35); }, b.running),
+      chip('圆锥摆(18°)', !!b.conical, function () { b.conical = !b.conical; if (b.conical) b.thetaDeg = 18; self.updateDone(); self.stage.invalidate('fg'); self.renderSide(); }, b.running)));
     ctl.appendChild(row(h('span.side-l', '摆长记法'),
       chip('l + d/2', b.LMode === 'l+r', function () { self.setLMode('l+r'); }),
       chip('只记 l', b.LMode === 'l', function () { self.setLMode('l'); }),
@@ -1127,7 +1186,10 @@
       var tBox = h('div.ana-tags', { style: 'margin-top:4px' });
       if (freeTags.length) {
         freeTags.forEach(function (eid) {
-          if (ERR[eid]) tBox.appendChild(h('button.tag.err', { type: 'button', onclick: function () { openTry(eid); } }, '⚠ ' + ERR[eid].name));
+          if (ERR[eid]) {
+            var lblS = (eid === 'E5' && b.conical) ? '圆锥摆（周期偏小，g 偏大）' : ERR[eid].name;
+            tBox.appendChild(h('button.tag.err', { type: 'button', onclick: function () { openTry(eid); } }, '⚠ ' + lblS));
+          }
         });
       } else {
         tBox.appendChild(h('span.tag.ok', '✓ 当前参数与计时规范'));
@@ -1224,7 +1286,8 @@
     if (allTags.length) {
       tagBox.appendChild(h('span.tag.err', '⚠ 检测到操作偏差'));
       allTags.forEach(function (id) {
-        tagBox.appendChild(h('button.tag', { type: 'button', onclick: function () { openTry(id); } }, ERR[id].name + ' → 看看后果'));
+        var lbl = (id === 'E5' && b.conical) ? '圆锥摆（周期偏小，g 偏大）' : ERR[id].name;
+        tagBox.appendChild(h('button.tag', { type: 'button', onclick: function () { openTry(id); } }, lbl + ' → 看看后果'));
       });
     } else {
       tagBox.appendChild(h('span.tag.ok', '✓ 操作规范'));
@@ -1262,7 +1325,7 @@
           h('td', r.g.toFixed(2)));
       });
       leftCard.appendChild(h('div.tbl-wrap', h('table.dt.ana-tbl',
-        h('tr', h('th', '#'), h('th', '线长 l/cm'), h('th', '记录 L/cm'), h('th', 'T/s'), h('th', 'T²/s²'), h('th', '单组 g')),
+        h('tr', h('th', '#'), h('th', '线长 l/cm'), h('th', '记录 L/cm'), h('th', 'T/s'), h('th', 'T²/s²'), h('th', '单组 g / (m·s⁻²)')),
         trs)));
     }
 
@@ -1299,7 +1362,8 @@
           { pts: rC.map(function (x) { return x.pt; }), fit: true, color: '#25A870', label: 'l+r：g = ' + fC.gFit.toFixed(3) },
           { pts: rL.map(function (x) { return x.pt; }), fit: true, color: '#1661FF', dash: true, mark: 'x', label: '只用 l：g = ' + fL.gFit.toFixed(3) }
         ]);
-        rightCard.appendChild(h('div.cmp-note', { html: '三条拟合线<b>彼此平行</b>（斜率 k 几乎相等），纵截距分别为 +r、0、−r；用斜率求出的 g ≈ <b>' + fL.gFit.toFixed(3) + ' m/s²</b>（漏加球半径时图像法仍精确！）' }));
+        var gOk = Math.abs(fL.gFit - PM.G) / PM.G < 0.015;
+        rightCard.appendChild(h('div.cmp-note', { html: '三条拟合线<b>彼此平行</b>（斜率 k 相等），纵截距分别为 +r、0、−r；用斜率求出的 g = <b>' + fL.gFit.toFixed(3) + ' m/s²</b>（' + (gOk ? '漏加球半径时图像法仍精确！' : '当前受摆角/松动/阻力影响，斜率已偏离基准 9.80 m/s²') + '）。' }));
       } else {
         var curRows = mapRows(viewMode);
         var fitRes = PM.fitLT2(curRows);
@@ -1308,7 +1372,9 @@
         rightCard.appendChild(h('div.cmp-note', { html: '拟合直线方程：L = <b>' + fitRes.k.toFixed(4) + '</b> T² ' + (fitRes.b >= 0 ? '+ ' : '− ') + Math.abs(fitRes.b).toFixed(4) + '　｜　g = 4π²k = <b>' + fitRes.gFit.toFixed(3) + ' m/s²</b>（相对真实值 9.80 m/s² 偏差 ' + (fitDev >= 0 ? '+' : '') + fitDev.toFixed(2) + '%）' }));
       }
     } else {
-      rightCard.appendChild(h('div.cmp-note', '再记录至少 1 组不同摆长的数据（或点击右侧“快速采齐 5 组”），即可作 L − T² 拟合直线并由斜率求 g。'));
+      rightCard.appendChild(h('div.cmp-note', this.guided()
+        ? '请改变摆线长 l，再记录至少 1 组以上不同摆长的数据，即可作 L − T² 拟合直线并由斜率求 g。'
+        : '再记录至少 1 组不同摆长的数据（或点击右侧“快速采齐 5 组”），即可作 L − T² 拟合直线并由斜率求 g。'));
     }
 
     el.appendChild(h('div.ana-grid', leftCard, rightCard));
@@ -1410,7 +1476,7 @@
         var ls = [0.50, 0.65, 0.80, 0.95, 1.10];
         var pts = ls.map(function (l) {
           var T = PM.simulatePeriod({ l: l, d: PM.STEEL_D, thetaDeg: 4, ideal: true }).T;
-          return [T * T, sh.type === 'lt2-shift' ? l : l + PM.STEEL_D / 2 - 0.025];
+          return [T * T, sh.type === 'lt2-shift' ? l : l + PM.STEEL_D / 2 - 0.006];
         });
         ch.set([{ pts: pts, fit: true, color: '#1661FF', label: sh.type === 'lt2-shift' ? '以 l 作图（截距 < 0）' : '偏心摆球 L−T² 图' }]);
       } else if (sh.type === 'ft-curve') {
@@ -1561,7 +1627,7 @@
         var vMax = Math.sqrt(2 * p3.gEff * p3.LEff * (1 - Math.cos(th0)));
         var aMax = p3.gEff * Math.sin(th0);
         var dtLow = dx / vMax;
-        var dtHigh = Math.sqrt(2 * dx / aMax) * 1.8;
+        var dtHigh = Math.sqrt(2 * dx / aMax);
         var px = w * 0.30, py = 20, Lpx = hh - 52, ang = 0.40;
         ctx.strokeStyle = '#94A3B8'; ctx.setLineDash([4, 3]);
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + Lpx); ctx.stroke(); ctx.setLineDash([]);

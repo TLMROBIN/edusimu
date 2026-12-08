@@ -180,6 +180,12 @@ const pct = x => (x * 100).toFixed(4) + '%';
   check('7b questions.json 全题自检（≥8道、全verified、show/有效数字/表达式/作图）',
     qs.length >= 8 && qBad.length === 0 && g3p4 && g3p5,
     qBad.join('; ') || `共校验 ${qs.length} 题，快捷拼式=${g3p4 && g3p5}`);
+
+  // 8. 回归：E5 背板偏斜在理想空气条件下仍保持刮擦偏斜效应
+  const ptsTiltIdeal = [0.08, 0.14, 0.20, 0.28, 0.36].map(y => PR.launchChute({ plumbCalibrated: false, ideal: true }, 1).hitAtPlateY(y));
+  const anTiltIdeal = PR.analyzeOriginPts(ptsTiltIdeal, PR.G);
+  const v0Ref = PR.launchChute({ plumbCalibrated: true, ideal: true }, 1).v0;
+  check('8 E5 理想条件下背板偏斜与刮擦仍生效', rel(anTiltIdeal.v0Fit, v0Ref) > 0.05, `v0=${anTiltIdeal.v0Fit.toFixed(3)} vs ${v0Ref.toFixed(3)}`);
 }
 
 console.log(fails ? `\n${fails} 项未通过` : '\n全部通过');

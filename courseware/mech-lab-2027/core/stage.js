@@ -144,6 +144,7 @@
   }
   /** sources: canvas 数组；x,y 为 CSS 坐标（相对 host）；dpr 源画布像素比 */
   Magnifier.prototype.show = function (sources, x, y, dpr, label) {
+    if (document.querySelector('.ml-modal,.ml-sum:not([hidden])')) { this.hide(); return; }
     if (this.host && this.host.isConnected) this._connected = true;
     var s = this.size, z = this.zoom, d = ML.perf.dpr(), c = this.c, ctx = this.ctx;
     if (c.width !== Math.round(s * d)) { c.width = c.height = Math.round(s * d); }
@@ -156,7 +157,15 @@
     });
     ctx.strokeStyle = 'rgba(22,97,255,.55)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(s / 2, 0); ctx.lineTo(s / 2, s); ctx.stroke();
-    if (label) { ctx.fillStyle = 'rgba(16,35,63,.82)'; ctx.fillRect(0, s - 24, s, 24); ctx.fillStyle = '#fff'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, s / 2, s - 7); }
+    if (label) {
+      ctx.font = '600 11.5px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+      var pw = Math.min(s - 28, Math.max(64, ctx.measureText(label).width + 14)), px = (s - pw) / 2, py = s - 36;
+      ctx.fillStyle = 'rgba(16,35,63,.86)';
+      draw.rr(ctx, px, py, pw, 20, 10); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, s / 2, py + 10, pw - 8);
+      ctx.textBaseline = 'alphabetic';
+    }
     var r = this.host && this.host.getBoundingClientRect ? this.host.getBoundingClientRect() : { left: 0, top: 0 };
     var vx = r.left + x, vy = r.top + y;
     var top = vy - s - 80; if (top < 6) top = vy + 60;
@@ -174,5 +183,6 @@
     ring: function (ctx, x, y, r, color) { ctx.save(); ctx.strokeStyle = color || '#C7374B'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.7, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
   };
 
-  ML.stage = { Stage: Stage, Loop: Loop, pointer: pointer, Magnifier: Magnifier, draw: draw };
+  function hideMags() { mags.forEach(function (m) { m.hide(); }); }
+  ML.stage = { Stage: Stage, Loop: Loop, pointer: pointer, Magnifier: Magnifier, hideMags: hideMags, draw: draw };
 })(window.ML = window.ML || {});

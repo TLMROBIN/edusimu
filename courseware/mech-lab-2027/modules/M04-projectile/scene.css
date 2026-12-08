@@ -6,8 +6,8 @@
 .seg .chip{border:0;min-height:36px}
 .bench-banner{background:#FFF8EC;border:1px solid #F3D3A1;border-radius:var(--rs);padding:8px 14px;margin-bottom:8px;font-size:14px}
 .bench-row{display:grid;grid-template-columns:1fr 352px;gap:12px;align-items:start}
-.bench-stage{position:relative;height:min(62vh,510px);min-height:340px;background:#EAF1F8;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
-.bench-side{background:#fff;border-radius:var(--r);padding:12px 14px;max-height:min(62vh,510px);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+.bench-stage{position:relative;height:min(68vh,560px);min-height:340px;background:#EAF1F8;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.bench-side{background:#fff;border-radius:var(--r);padding:10px 12px;max-height:min(68vh,560px);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
 .side-ctl{flex:0 0 auto}
 .side-k{font-weight:700;font-size:13px;color:var(--cyan);margin:6px 0 4px;display:flex;justify-content:space-between;align-items:center}
 .side-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}
@@ -21,13 +21,13 @@
 .m04-readout{background:#F6F9FD;border:1px solid var(--line);border-radius:var(--rs);padding:6px 10px;font-size:13px;margin:4px 0;line-height:1.55}
 .m04-readout b{color:var(--blue)}
 .steps{padding-left:18px;margin:4px 0 0;flex:1 1 auto;overflow-y:auto}
-.steps li{margin-bottom:6px;font-size:13.5px;padding:4px 6px;border-radius:8px;border-left:3px solid transparent}
+.steps li{margin-bottom:3px;font-size:12.5px;padding:3px 6px;border-radius:8px;border-left:3px solid transparent}
 .steps li.ok .st-t{color:#17784F}
 .steps li.cur{background:#EEF4FF;border-left-color:var(--blue)}
 .steps li.cur .st-t{color:var(--blue)}
 .st-t{font-weight:700}
-.st-how{color:var(--ink2);font-size:12.5px}
-.st-why{color:var(--ink2);font-size:11px;margin-top:1px;line-height:1.35}
+.st-how{color:var(--ink2);font-size:12px}
+.st-why{color:var(--ink2);font-size:11px;margin-top:0;line-height:1.3}
 .link.sm{font-size:12.5px;min-height:32px;padding:2px 0}
 .muted{color:var(--ink2);font-size:13px}
 

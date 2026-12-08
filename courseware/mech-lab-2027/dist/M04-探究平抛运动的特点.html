@@ -39,7 +39,7 @@ button{font:inherit;color:inherit}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:999px;background:#FFF4E3;color:#9A5A00;border:1px solid #F3D3A1}
 .tag.err{background:#FDECEF;color:var(--err);border-color:#F2BFC8}
 .tag.ok{background:#E8F7F0;color:#17784F;border-color:#BCE6D2}
-.ml-toast{position:fixed;left:50%;top:58px;bottom:auto;transform:translate(-50%,-14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;display:flex;gap:8px;align-items:center;transition:all .2s;z-index:90;max-width:90vw}
+.ml-toast{position:fixed;left:50%;bottom:20px;top:auto;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;display:flex;gap:8px;align-items:center;transition:all .2s;z-index:100;max-width:90vw}
 .ml-toast.show{opacity:1;transform:translate(-50%,0)}
 .ml-toast b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--ink);font-size:12px}
 .ml-toast.ok b{background:var(--ok);color:#fff}.ml-toast.warn b{background:var(--warn);color:#fff}.ml-toast.err b{background:var(--err);color:#fff}
@@ -54,7 +54,9 @@ button{font:inherit;color:inherit}
 .mf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.25}
 .mf-n{border-bottom:1.2px solid currentColor;padding:0 3px}
 .mf-d{padding:0 3px}
-.msq-in{border-top:1.2px solid currentColor;padding:0 2px}
+.msq{display:inline-flex;align-items:stretch;vertical-align:middle}
+.msq-svg{width:0.72em;height:auto;align-self:stretch;flex:0 0 auto;display:block}
+.msq-in{display:inline-flex;align-items:center;border-top:1.4px solid currentColor;padding:1px 3px 0}
 .mbar{display:inline-block;border-top:1.4px solid currentColor;line-height:1.05;padding:1px 1px 0;margin:0 1px}
 /* 学·原理 */
 .learn{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:16px;max-width:1280px;margin:0 auto}
@@ -86,10 +88,11 @@ table.dt th,table.dt td{border:1px solid var(--line);padding:5px 9px;text-align:
 table.dt th{background:#F3F7FC;font-weight:600}
 @keyframes mlIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 /* 模态 + 试一试 */
-.ml-modal,.ml-sum{position:fixed;inset:0;background:rgba(16,35,63,.42);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.ml-modal,.ml-sum{position:fixed;inset:0;background:rgba(16,35,63,.42);display:flex;align-items:center;justify-content:center;z-index:95;padding:16px}
 .ml-sum[hidden]{display:none}
-.ml-modal-card,.ml-sum-card{background:#fff;border-radius:var(--r);width:min(1080px,100%);max-height:100%;overflow:auto;padding:18px 22px}
-.try-head,.ml-sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ml-modal-card,.ml-sum-card{background:#fff;border-radius:var(--r);width:min(1080px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;padding:18px 22px}
+.try-head,.ml-sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex:0 0 auto;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.try-body,.ml-sum-grid{flex:1 1 auto;min-height:0;overflow-y:auto}
 .try-head h2,.ml-sum-head h2{margin:0;font-size:20px}
 .try-k{font-size:12px;color:var(--cyan);font-weight:700}
 .try-beats{display:flex;gap:6px;list-style:none;padding:0;margin:12px 0}
@@ -187,8 +190,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
 .pq-actions{display:flex;gap:10px;margin-top:10px;font-family:var(--font)}
 .pq-result{font-family:var(--font);font-weight:700;margin-top:8px}
 .pq-result.ok{color:#17784F}.pq-result.some{color:#9A5A00}
-.ml-keypad{position:fixed;display:grid;width:326px;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#E9EEF5;padding:10px;border-radius:18px;z-index:70;box-shadow:0 4px 18px rgba(16,35,63,.2);overflow:auto;overscroll-behavior:contain}
-.kp-key{min-height:50px;border:0;border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.ml-keypad{position:fixed;display:grid;width:296px;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#E9EEF5;padding:8px;border-radius:16px;z-index:70;box-shadow:0 4px 18px rgba(16,35,63,.2);overflow:auto;overscroll-behavior:contain}
+.kp-key{min-height:44px;border:0;border-radius:10px;background:#fff;font-size:17px;cursor:pointer}
 .kp-key.primary{background:var(--blue);color:#fff;font-weight:700}
 @media (max-width:900px){.paper-sheet{padding:18px 16px;margin:8px 8px 260px}}
 
@@ -200,8 +203,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
 .seg .chip{border:0;min-height:36px}
 .bench-banner{background:#FFF8EC;border:1px solid #F3D3A1;border-radius:var(--rs);padding:8px 14px;margin-bottom:8px;font-size:14px}
 .bench-row{display:grid;grid-template-columns:1fr 352px;gap:12px;align-items:start}
-.bench-stage{position:relative;height:min(62vh,510px);min-height:340px;background:#EAF1F8;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
-.bench-side{background:#fff;border-radius:var(--r);padding:12px 14px;max-height:min(62vh,510px);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+.bench-stage{position:relative;height:min(68vh,560px);min-height:340px;background:#EAF1F8;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.bench-side{background:#fff;border-radius:var(--r);padding:10px 12px;max-height:min(68vh,560px);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
 .side-ctl{flex:0 0 auto}
 .side-k{font-weight:700;font-size:13px;color:var(--cyan);margin:6px 0 4px;display:flex;justify-content:space-between;align-items:center}
 .side-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}
@@ -215,13 +218,13 @@ table.dt th{background:#F3F7FC;font-weight:600}
 .m04-readout{background:#F6F9FD;border:1px solid var(--line);border-radius:var(--rs);padding:6px 10px;font-size:13px;margin:4px 0;line-height:1.55}
 .m04-readout b{color:var(--blue)}
 .steps{padding-left:18px;margin:4px 0 0;flex:1 1 auto;overflow-y:auto}
-.steps li{margin-bottom:6px;font-size:13.5px;padding:4px 6px;border-radius:8px;border-left:3px solid transparent}
+.steps li{margin-bottom:3px;font-size:12.5px;padding:3px 6px;border-radius:8px;border-left:3px solid transparent}
 .steps li.ok .st-t{color:#17784F}
 .steps li.cur{background:#EEF4FF;border-left-color:var(--blue)}
 .steps li.cur .st-t{color:var(--blue)}
 .st-t{font-weight:700}
-.st-how{color:var(--ink2);font-size:12.5px}
-.st-why{color:var(--ink2);font-size:11px;margin-top:1px;line-height:1.35}
+.st-how{color:var(--ink2);font-size:12px}
+.st-why{color:var(--ink2);font-size:11px;margin-top:0;line-height:1.3}
 .link.sm{font-size:12.5px;min-height:32px;padding:2px 0}
 .muted{color:var(--ink2);font-size:13px}
 
@@ -333,8 +336,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
 </style>
 </head>
 <body>
-<script type="application/json" id="ml-content">{"slug":"mech-lab-m04","title":"实验：探究平抛运动的特点","sub":"人教版 必修第二册 第五章 3","chapter":"必修第二册 第五章 3","methods":["化曲为直（正交分解）","对比实验（同时落地）","描迹法与平滑拟合","图像法（y-x² 与 y/x-x）","等间距三点法（Δy=gT²）","频闪照相法"],"learn":[{"id":"L1","title":"实验目的与“化曲为直”思路","widget":"decompose-demo","html":"<p><b>目的：<\/b>探究平抛运动在水平方向和竖直方向上的运动特点，描绘平抛运动的轨迹并求初速度 v₀。<\/p>","steps":["平抛运动的轨迹是一条抛物线。为了把复杂的曲线运动“<b>化曲为直<\/b>”，我们将其正交分解为<b>水平方向<\/b>和<b>竖直方向<\/b>两个分运动分别探究。","<b>水平方向猜想<\/b>：抛出后物体在水平方向不受外力（忽略空气阻力），猜想水平分运动是<b>匀速直线运动<\/b>（相等时间内水平位移相等）。","<b>竖直方向猜想<\/b>：抛出时竖直初速度为 0，只受重力作用，猜想竖直分运动是<b>自由落体运动<\/b>（连续相等时间内的位移差恒为 Δy = gT²）。"]},{"id":"L2","title":"探究竖直分运动：A/B 球同时落地","widget":"ab-demo","html":"<p>利用<b>平抛竖落仪<\/b>对比平抛运动与自由落体运动在竖直方向的下落规律。<\/p>","steps":["<b>实验做法<\/b>：使 A、B 两球处于<b>同一高度<\/b>，用小锤击打弹性金属片，使 A 球沿水平方向飞出（平抛），同时 B 球被松开自由下落（自由落体）。","<b>实验现象<\/b>：改变小锤击打力度（即改变 A 球初速度 v₀）或改变装置离地高度，每次听到的都是一声撞击声——A、B 两球总是<b>同时落地<\/b>。","<b>结论与辨析<\/b>：这说明平抛运动的竖直分运动是<b>自由落体运动<\/b>。注意：① 两球质量<b>不需要<\/b>相等；② 该装置<b>不能<\/b>证明水平方向是匀速直线运动。"]},{"id":"L3","title":"斜槽描迹法装置与操作要求","widget":"chute-check-demo","html":"<p>为了把平抛运动的完整轨迹记录下来并探究水平分运动，需要采用斜槽描迹法。<\/p>","steps":["<b>① 斜槽末端切线必须水平<\/b>：保证小球飞出时初速度沿水平方向。检验方法：把小球轻放在斜槽末端不同位置，小球能保持静止不滚动。","<b>② 背板平面必须竖直<\/b>：利用<b>重锤线<\/b>调整背板在竖直面内，并在白纸上沿重锤线标记竖直方向（y 轴），防止小球撞击背板或坐标系倾斜。","<b>③ 每次从斜槽同一位置由静止释放<\/b>：保证每次到达末端时平抛初速度相同、轨迹重合。<b>斜槽不需要绝对光滑<\/b>——只要释放位置相同，恒定摩擦每次做功相同，出槽速度依然不变。","<b>④ 挡板记录与连线<\/b>：上下移动接球挡板（<b>不必等间距<\/b>）记录多个印迹点，取下白纸后用<b>平滑曲线<\/b>连点，个别偏差较大的点应舍去（不要用折线硬连）。"]},{"id":"L4","title":"坐标原点：球心投影（y = R）","widget":"origin-demo","html":"<p>实验记录的不是小球下沿，而是小球离开斜槽时<b>球心<\/b>走过的轨迹！<\/p>","steps":["钢球有一定半径 R。小球在斜槽末端即将飞出时，球心位于斜槽末端边缘<b>正上方 R 处<\/b>。","因此建立坐标系时，坐标原点 O 必须选在小球出槽口时<b>球心在白纸上的投影点<\/b>（槽口正上方 R 处），而不是槽口末端下沿 O'。","若误以槽口下沿 O' 为原点，则测得的每个纵坐标都偏小 R（y' = y − R），导致 y'-x² 图像不过原点而出现截距 −R，直接套用 v₀ = x{{sqrt|{{frac|g|2y}}}} 也会偏大。"]},{"id":"L5","title":"求平抛初速度 v₀ 的两套方案","widget":"calc-methods-demo","html":"<p>根据轨迹上是否保留了抛出点 O，求初速度分为两套处理方案。<\/p>","steps":["<b>方案一：有抛出点 O<\/b>——由 x = v₀t、y = {{frac|1|2}}gt² 得轨迹方程 y = {{frac|g|2v₀²}}x²。任取离 O 较远的一点 (x, y) 得 v₀ = x{{sqrt|{{frac|g|2y}}}}；更精准的做法是描点作 <b>y-x² 图像<\/b>，若为过原点直线，由斜率 k = {{frac|g|2v₀²}} 得 v₀ = {{sqrt|{{frac|g|2k}}}}。","<b>方案二：无抛出点（已知一段轨迹）<\/b>——在轨迹上选取<b>水平间距相等<\/b>的连续三点 A、B、C（水平距离均为 x），因水平匀速，相邻时间间隔 T 相等；再由竖直方向 Δy = y<sub>BC<\/sub> − y<sub>AB<\/sub> = gT² 得 T = {{sqrt|{{frac|Δy|g}}}}，故 v₀ = {{frac|x|T}} = x{{sqrt|{{frac|g|Δy}}}}。","<b>切忌误用 1:3:5<\/b>：无抛出点时，轨迹首点 A 的竖直分速度 v<sub>Ay<\/sub> 一般不为零，<b>不能<\/b>把 y<sub>AB<\/sub>、y<sub>BC<\/sub> 当成 1:3 或套用 y = {{frac|1|2}}gt²！求中间点 B 的竖直分速度要用中间时刻速度 v<sub>By<\/sub> = {{frac|y<sub>AB<\/sub> + y<sub>BC<\/sub>|2T}}，合速度 v<sub>B<\/sub> = {{sqrt|v₀² + v<sub>By<\/sub>²}}。","<b>拓展（2026 北京卷）<\/b>：若遗忘抛出点而以轨迹上某点 O' 为原点作 <b>y/x - x<\/b> 图像，直线斜率 k = {{frac|g|2v₀²}}、纵截距 b = {{frac|v<sub>O'y<\/sub>|v₀}}，可反推抛出点在 O' 系中的坐标为 (−{{frac|b|2k}}, −{{frac|b²|4k}})。"]},{"id":"L6","title":"频闪照相法与双轨对比拓展","widget":"strobe-demo","html":"<p>人教版教材还给出了利用<b>频闪照相<\/b>或<b>双斜槽对比<\/b>一次性完成水平与竖直分运动探究的方案。<\/p>","steps":["<b>频闪照相法<\/b>：在暗室中用每隔相等时间 T 闪光一次的频闪相机拍摄小球平抛过程，<b>一次发射<\/b>即可在底片上得到等时间间隔的球影位置，避免多次释放的误差。","从频闪照片直接读取相邻水平间距 Δx（近似相等 ⇒ 验证水平匀速）和相邻竖直间距差 Δy = gT²（恒定 ⇒ 验证竖直自由落体），并可直接求 v₀ = {{frac|Δx|T}}。","<b>双斜槽水平对比法<\/b>：两个相同斜槽上下对齐固定，将两球从斜槽同一高度同时静止释放，上槽球平抛、下槽球沿光滑水平板匀速运动——两球总在竖直方向对齐并在落点相遇，直接证明水平分运动是匀速直线运动。"]}],"equipment":[{"id":"chute","name":"斜槽轨道（带定位挡片）","html":"末端必须调至<b>切线水平<\/b>（把小球轻放槽口不滚动）；斜槽上固定定位挡片，保证小球每次从<b>同一位置由静止<\/b>释放。"},{"id":"ball","name":"小钢球","html":"应选择<b>密度大、体积小<\/b>的小钢球（减小空气阻力的相对影响）；坐标原点在小球出槽口时<b>球心<\/b>（槽口正上方半径 R 处）的投影。"},{"id":"plumb","name":"重锤线","html":"靠重力自然竖直下垂，用来校准背板处于<b>竖直平面<\/b>内，并在取下白纸前据此标出竖直方向（y 轴）。"},{"id":"board","name":"竖直背板、坐标纸与复写纸","html":"用图钉把坐标纸（或白纸）与复写纸固定在竖直背板上；运动过程中小球不能碰擦背板，以免改变轨迹。"},{"id":"catcher","name":"可调接球挡板","html":"可上下移动（不必等间距）；钢球落到挡板上挤压复写纸，在坐标纸上留下清晰的轨迹印迹点。"},{"id":"hammer","name":"平抛竖落仪（小锤 + 弹性片）","html":"小锤击打弹性金属片时，A 球水平飞出（平抛）的同时 B 球被松开自由下落（自由落体），通过听落地声音判断是否同时落地。"}],"procedure":[{"id":"P1","title":"调平斜槽末端","how":"固定斜槽，把小球轻放在斜槽末端不同位置，调至小球<b>不滚动<\/b>（末端切线水平）。","why":"只有末端水平，小球离开槽口时的初速度才沿水平方向，才能做平抛运动。","errorId":"E1"},{"id":"P2","title":"重锤线调背板竖直","how":"用<b>重锤线<\/b>校准背板在竖直平面内，并在白纸上沿重锤线画出竖直向下的 y 轴。","why":"背板倾斜会导致小球碰擦背板或使建立的坐标系偏离竖直方向。","errorId":"E5"},{"id":"P3","title":"确定坐标原点（球心投影）","how":"在槽口末端正上方<b>球半径 R 处<\/b>标记小球飞出时球心的投影作为坐标原点 O。","why":"后续印迹点记录的是球心轨迹，若取槽口下沿 O' 会使 y 坐标系统偏小 R。","errorId":"E3"},{"id":"P4","title":"同一位置由静止释放","how":"使小球每次从斜槽上<b>同一位置由静止<\/b>滚下（斜槽无需绝对光滑）。","why":"保证每次飞出斜槽时的初速度相同，不同高度打出的点才能落在同一条抛物线上。","errorId":"E2"},{"id":"P5","title":"移动挡板记录多点","how":"上下移动挡板位置（不必等间距），在不同高度接住小球，记录至少 5 个印迹点。","why":"点太少难以准确拟合抛物线，不同高度充分分布能减小偶然误差。"},{"id":"P6","title":"平滑曲线连线","how":"取下白纸，用<b>平滑曲线<\/b>连接各点，个别明显偏离轨迹的点舍去。","why":"物理规律是连续光滑抛物线，舍去坏点、均匀分布在两侧可减小偶然误差。"},{"id":"P7","title":"y-x² 图像求初速度","how":"以 O 为原点测量各点坐标 (x, y)，描点作 y-x² 直线，由斜率 k = {{frac|g|2v₀²}} 求 v₀。","why":"图像法利用全部数据且能直观检验轨迹是否满足抛物线方程 y ∝ x²。"},{"id":"P8","title":"无抛出点用 Δy = gT²","how":"若只有轨迹中间一段，取水平等间距三点，用 Δy = gT² 求 T 和 v₀ = x/T（切勿套用 1:3:5）。","why":"轨迹首点竖直分速度不为零，不满足初速度为零的自由落体比例关系。","errorId":"E4"}],"errors":[{"id":"E1","name":"斜槽末端不水平（上翘 5°）","noteId":"P1","trigger":"把斜槽/金属片末端向上翘起 5°","config":{"tiltDeg":5},"observe":"对比装置 A 两球落地脉冲时间差 Δt，以及装置 B 的 y-x² 图像是否过原点直线。","consequence":"末端上翘 5° 时小球实际做<b>斜向上抛运动<\/b>：装置 A 中 A 球先微升再落，<b>比 B 球晚落地<\/b>（Δt ≈ +16 ms）；装置 B 的 y-x² 图线向下偏折、不再是过原点直线。","ask":{"stem":"若平抛竖落仪中弹性金属片略向上翘，导致平抛球初速度斜向上，则两球落地情况是？","options":["平抛球比自由落体球先落地","平抛球比自由落体球晚落地","两球依然同时落地","无法比较"],"answer":1,"quizId":"M04:try:E1"},"why":"初速度斜向上时，竖直方向具有向上的初速度分量（v₀ᵧ < 0），小球先上升到最高点再下落，空中总时间大于同高度自由落体时间，因此比自由落体球晚落地；同时轨迹方程含一次项 y = −x tanα + {{frac|g|2v₀²cos²α}}x²，不再满足 y ∝ x²。","questionIds":["G1","G2","G4"]},{"id":"E2","name":"每次从斜槽不同高度释放小球","noteId":"P4","trigger":"将释放模式切换为“每次随机高度”并连续发射 6 次","config":{"randomHeight":true},"observe":"观察白纸上 6 个印迹点能否落在同一条光滑抛物线上。","consequence":"每次释放高度不同，出槽初速度 v₀ 各不相同，印迹点分属于 6 条不同的抛物线——白纸上的点左右散乱，<b>无法连成一条平滑曲线<\/b>，y-x² 图像相关系数严重下降。","ask":{"stem":"为了保证白纸上多次记录的点位于同一条轨迹上，每次释放小球必须满足？","options":["必须用秒表记下每次滚动时间","斜槽必须绝对光滑无摩擦","从斜槽同一位置由静止释放","每次等间距移动接球挡板"],"answer":2,"quizId":"M04:try:E2"},"why":"描迹法靠多次重复实验拼出一条轨迹，前提是每次飞出的初速度 v₀ 大小和方向完全相同。只有每次从同一位置由静止释放，才能保证到达末端时的速度一致。","questionIds":["G3","G6"]},{"id":"E3","name":"坐标原点选在斜槽末端槽口（未加 R）","noteId":"P3","trigger":"把坐标原点从“球心投影 O”切换为“槽口下沿 O'”","config":{"originMode":"rim"},"observe":"对比两种原点选法下的 y-x² 图像截距，以及用单点公式 v₀ = x√(g/2y) 算出的结果。","consequence":"以槽口下沿 O' 为原点时，测得的纵坐标 y' 恒比真实值小一个球半径 R（y' = {{frac|g|2v₀²}}x² − R）：y'-x² 直线出现<b>纵截距 −R<\/b>；若仍用公式 v₀ = x{{sqrt|{{frac|g|2y'}}}} 计算，测得初速度<b>系统性偏大<\/b>（但图像斜率不变）。","ask":{"stem":"若误把斜槽末端槽口下沿当作原点（在球心正下方 R 处），某点横坐标 x 准确而纵坐标测为 y' = y − R，若直接代入 v₀ = x√(g/2y') 计算，结果比真实值？","options":["偏大","偏小","相等","无法确定"],"answer":0,"quizId":"M04:try:E3"},"why":"因 O' 比球心 O 低 R，所有 y' 都比真实下落高度 y 小了 R。由 v₀ = x√(g/2y') 可知，分母 y' 偏小会使算出的 v₀ 偏大；而作 y'-x² 图像时，斜率 k = g/(2v₀²) 不受平移截距影响，仍可求出准确的 v₀。","questionIds":["G2","G3"]},{"id":"E4","name":"无抛出点时误把首点当起点套用 1:3:5","noteId":"P8","trigger":"取轨迹中段三点 A、B、C，误把 A 点当作竖直初速度为零的点","config":{"assumeZeroV0":true},"observe":"比较中段轨迹相邻等时间竖直位移比 y<sub>AB<\/sub> : y<sub>BC<\/sub> 与 1 : 3，以及两种算法算出的 T 和 v₀。","consequence":"中段首点 A 的竖直分速度 v<sub>Ay<\/sub> ≠ 0，y<sub>AB<\/sub> : y<sub>BC<\/sub> 并不等于 1 : 3（如本组模拟为 1 : 1.40）；若错用 y<sub>AB<\/sub> = {{frac|1|2}}gT² 算时间 T，算出的 T <b>偏大<\/b>、初速度 v₀ = Δx/T <b>严重偏小<\/b>！","ask":{"stem":"未知抛出点，在轨迹上取水平等间距 Δx 的连续三点 A、B、C，测得 y<sub>AB<\/sub> = 15 cm、y<sub>BC<\/sub> = 25 cm（g = 10 m/s²），正确求时间间隔 T 的公式是？","options":["y<sub>AB<\/sub> = ½gT²","y<sub>BC<\/sub> − y<sub>AB<\/sub> = gT²","y<sub>AB<\/sub> : y<sub>BC<\/sub> = 1 : 3","y<sub>BC<\/sub> = ½g(2T)²"],"answer":1,"quizId":"M04:try:E4"},"why":"只要 A 不是抛出点，v<sub>Ay<\/sub> > 0，就不能用 ½gT² 或 1:3:5。应利用匀变速直线运动普遍规律 Δy = y<sub>BC<\/sub> − y<sub>AB<\/sub> = gT² 消去 v<sub>Ay<\/sub>，求出 T = √(Δy/g) 后再算 v₀ = Δx/T 和 v<sub>By<\/sub> = (y<sub>AB<\/sub> + y<sub>BC<\/sub>)/(2T)。","questionIds":["G7","Y2"]},{"id":"E5","name":"背板未用重锤线调竖直","noteId":"P2","trigger":"关闭重锤线校准（背板偏斜 6° 且小球易擦碰背板）","config":{"plumbCalibrated":false},"observe":"比较背板竖直校准与偏斜 6° 时记录的轨迹位置和 y-x² 拟合求得的初速度。","consequence":"背板在平面内偏斜 6° 会使坐标系轴向与真实重力方向不重合（x' 轴不再水平），加上小球撞击背板引入额外阻力，轨迹发生畸变、测得 v₀ 出现明显偏差（> 8%）。","ask":{"stem":"实验中固定白纸的背板为什么要利用重锤线调节至竖直平面内？","options":["使小球下落更快","避免小球飞行时撞击背板受额外阻力，并确保所画 y 轴沿竖直方向","为了增大斜槽的倾角","让重锤线帮助测量初速度"],"answer":1,"quizId":"M04:try:E5"},"why":"平抛运动轨迹在一个竖直平面内。若背板不竖直，既可能挡住或擦碰小球引入额外阻力改变轨迹，又会导致坐标纸上的 y 轴不沿重力方向，破坏水平与竖直分运动的独立分解。","questionIds":["G2","G5"]},{"id":"E6","name":"误区：认为斜槽轨道必须绝对光滑","noteId":"P4","trigger":"比较“光滑斜槽 (η=0.85)”与“较粗糙斜槽 (η=0.72)”同一高度多次释放","config":{"compareRough":true},"observe":"观察两条斜槽各自连续 5 次同位置释放的轨迹重合度以及 y-x² 拟合优度 R²。","consequence":"粗糙斜槽飞出的初速度确实比光滑斜槽小一些，但只要<b>每次从同一位置由静止释放<\/b>，5 次飞出的点<b>依然 100% 重合在同一条抛物线上<\/b>（R² > 0.999），完全不影响探究平抛运动特点！","ask":{"stem":"关于“探究平抛运动的特点”实验中斜槽轨道是否需要光滑，下列说法正确的是？","options":["必须绝对光滑，否则飞出后水平方向不做匀速运动","不需要绝对光滑，只要末端水平且每次从同一位置由静止释放即可","越粗糙越好，可以减小空气阻力","斜槽光滑与否不影响出槽初速度大小"],"answer":1,"quizId":"M04:try:E6"},"why":"小球离开斜槽末端后只在空中受重力，与斜槽是否粗糙毫无关系；而在斜槽上滑行时，只要轨道固定且每次从同一位置由静止释放，摩擦阻力做的功每次相同，到达末端的初速度 v₀ 就保持一致。","questionIds":[]}],"reverse":[{"id":"R1","show":{"type":"ab-pulse","config":{"tiltDeg":5}},"stem":"用平抛竖落仪做对比实验时，落地声音传感器采到两个明显分离的脉冲，且 A 球（平抛）比 B 球（自由落体）晚落地约 16 ms。最可能的原因是？","options":["弹性金属片略向上翘，A 球实际作斜向上抛运动","小锤击打力度太大，导致 A 球水平速度过大","A 球质量比 B 球大","两球离地高度太高"],"answer":[0],"replay":"E1","why":"正常水平抛出时竖直初速度为 0，不论击打力度（水平速度）和球的质量多大，A、B 都同时落地。A 比 B 晚落地说明 A 获得了向上的竖直初速度分量，即金属片末端略向上翘。","quizId":"M04:reverse:R1"},{"id":"R2","show":{"type":"scatter","config":{"randomHeight":true}},"stem":"某同学在坐标纸上共打了 6 个钢球印迹点，试图连线时发现各点左右散乱、完全无法用一条光滑抛物线穿过（如图）。最可能的原因是？","options":["斜槽轨道不够光滑","每次从斜槽不同高度由静止释放了钢球","上下移动挡板时没有等间距移动","小球直径测得偏大"],"answer":[1],"replay":"E2","why":"只要释放高度不同，每次飞出的水平初速度 v₀ 就不同，对应的抛物线开口宽窄 y = g x² / (2v₀²) 也不同，各点落在不同抛物线上从而散乱；移动挡板本身不需要等间距。","quizId":"M04:reverse:R2"},{"id":"R3","show":{"type":"yx-x","config":{"k":2.0,"b":0.4}},"stem":"（2026 北京卷思路）某同学忘了标记抛出点，改以轨迹上某点 O' 为原点建立坐标系，描点作出 y/x - x 图像为一条直线，斜率为 k、纵截距为 b。则真正抛出点在 O' 坐标系中的坐标为？","options":["(−{{frac|b|2k}}, −{{frac|b²|4k}})","({{frac|b|2k}}, {{frac|b²|4k}})","(−{{frac|b|k}}, −{{frac|b²|2k}})","(0, −{{frac|b²|2k}})"],"answer":[0],"replay":"E3","why":"设抛出点在 O' 系坐标为 (x₀, y₀)，因 O' 在轨迹上且 y₀ < 0, x₀ < 0，有 y − y₀ = k(x − x₀)²，且在 O'(0,0) 处满足 −y₀ = kx₀²。展开得 y = kx² − 2kx₀ x ⇒ {{frac|y|x}} = kx − 2kx₀。对比直线截距 b = −2kx₀ 得 x₀ = −{{frac|b|2k}}，进而 y₀ = −kx₀² = −{{frac|b²|4k}}。","quizId":"M04:reverse:R3"},{"id":"R4","show":{"type":"rough","config":{}},"stem":"某同学发现实验室的斜槽轨道生锈较粗糙，如果他仍把末端调水平，且每次从斜槽同一位置由静止释放钢球，能否描出一条重合良好的平抛轨迹？","options":["不能，斜槽粗糙会破坏平抛运动水平方向的匀速性","能，恒定摩擦只减小初速度大小，同一位置释放每次出槽速度仍相同","不能，必须在斜槽上涂抹润滑油到完全无摩擦","不能，摩擦会导致竖直方向不再是自由落体"],"answer":[1],"replay":"E6","why":"小球离开斜槽后只受重力，斜槽摩擦不会影响空中的水平匀速与竖直自由落体；同一位置静止释放保证每次在斜槽上损耗的能量相同，出槽初速度 v₀ 仍恒定，轨迹完全重合。","quizId":"M04:reverse:R4"}],"summary":{"principle":"平抛运动 = 水平方向<b>匀速直线运动<\/b>（x = v₀t）+ 竖直方向<b>自由落体运动<\/b>（y = {{frac|1|2}}gt²）。轨迹方程 y = {{frac|g|2v₀²}}x²；有抛出点 v₀ = x{{sqrt|{{frac|g|2y}}}}，无抛出点取水平等间距三点由 Δy = gT² 求 T 与 v₀ = {{frac|x|T}}。","steps":["装置 A（竖落仪）：同高度击打弹性金属片，听/测 A、B 是否同时落地","装置 B 调平：把小球轻放在斜槽末端不滚动（保证初速度水平）","调竖直：用重锤线校直背板并在白纸上标出 y 轴","定原点：取小球出槽口时<b>球心<\/b>在白纸上的投影（槽口正上方 R 处）","描轨迹：每次从斜槽<b>同一位置由静止<\/b>释放，移动挡板记录 5 个以上点","连线处理：平滑曲线连线（舍偏差大点），作 y-x² 图像或用 Δy = gT² 求 v₀"],"notes":[{"do":"斜槽末端切线必须水平","why":"否则初速度斜向上/斜向下，变成斜抛而不是平抛"},{"do":"用重锤线调背板竖直","why":"防止小球碰擦背板并保证 y 轴沿竖直方向"},{"do":"每次从斜槽同一位置由静止释放","why":"保证每次平抛初速度相同；斜槽无需绝对光滑"},{"do":"原点取槽口正上方球心投影（高 R 处）","why":"记录的是球心轨迹，误取槽口下沿会使 y 偏小 R、图像产生截距"},{"do":"用平滑曲线连线，不硬连坏点","why":"移动挡板不必等间距；拟合平滑抛物线减小偶然误差"}],"errors":["斜槽末端上翘：作斜向上抛运动，A 球晚于 B 球落地，y-x² 不再过原点","释放高度不同：每次 v₀ 不同，印迹散乱落不到同一抛物线上","原点选在槽口下沿：y 偏差 −R，单点公式算得 v₀ 偏大，y-x² 截距为 −R（斜率仍准）","未知抛出点套用 1:3:5：首点竖直速度不为 0，必须用 Δy = gT² 和 v<sub>By<\/sub> = (y<sub>AB<\/sub>+y<sub>BC<\/sub>)/2T"],"conclusions":["A/B 球同时落地只证明竖直分运动是自由落体，不能证明水平匀速","y-x² 图像斜率 k = {{frac|g|2v₀²}} ⇒ v₀ = {{sqrt|{{frac|g|2k}}}}","等水平间距三点：T = {{sqrt|{{frac|Δy|g}}}}，v₀ = {{frac|x|T}}，v<sub>By<\/sub> = {{frac|y<sub>AC<\/sub>|2T}}","y/x - x 直线（2026 北京卷）：斜率 k、截距 b ⇒ 抛出点 (−{{frac|b|2k}}, −{{frac|b²|4k}})"]}}</script>
-<script type="application/json" id="ml-questions">[{"id":"G1","source":"2026·全国卷·第22题","verified":true,"stem":"某同学利用如图所示装置探究平抛运动竖直方向分运动的特点：将小钢球 A、B 置于同一高度，用小锤击打弹性金属片，使 B 球沿水平方向飞出，同时 A 球被松开做自由落体运动。<svg viewBox=\"0 0 420 205\" width=\"420\" role=\"img\" aria-label=\"平抛竖落仪示意图\"><line x1=\"24\" y1=\"185\" x2=\"396\" y2=\"185\" stroke=\"#10233F\" stroke-width=\"2\"/><g stroke=\"#10233F\" stroke-width=\"1.2\"><line x1=\"40\" y1=\"185\" x2=\"32\" y2=\"195\"/><line x1=\"70\" y1=\"185\" x2=\"62\" y2=\"195\"/><line x1=\"100\" y1=\"185\" x2=\"92\" y2=\"195\"/><line x1=\"130\" y1=\"185\" x2=\"122\" y2=\"195\"/><line x1=\"160\" y1=\"185\" x2=\"152\" y2=\"195\"/><line x1=\"190\" y1=\"185\" x2=\"182\" y2=\"195\"/><line x1=\"220\" y1=\"185\" x2=\"212\" y2=\"195\"/><line x1=\"250\" y1=\"185\" x2=\"242\" y2=\"195\"/><line x1=\"280\" y1=\"185\" x2=\"272\" y2=\"195\"/><line x1=\"310\" y1=\"185\" x2=\"302\" y2=\"195\"/><line x1=\"340\" y1=\"185\" x2=\"332\" y2=\"195\"/><line x1=\"370\" y1=\"185\" x2=\"362\" y2=\"195\"/><\/g><rect x=\"48\" y=\"78\" width=\"72\" height=\"10\" fill=\"#4A5B73\" rx=\"2\"/><rect x=\"108\" y=\"16\" width=\"8\" height=\"42\" fill=\"#8E99A6\"/><rect x=\"114\" y=\"22\" width=\"4\" height=\"64\" fill=\"#10233F\"/><rect x=\"118\" y=\"78\" width=\"40\" height=\"8\" fill=\"#4A5B73\" rx=\"2\"/><path d=\"M56 20 L88 42 L81 51 L49 29 Z\" fill=\"#8E99A6\" stroke=\"#10233F\"/><line x1=\"54\" y1=\"25\" x2=\"30\" y2=\"12\" stroke=\"#7A5C3E\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"104\" cy=\"68\" r=\"10\" fill=\"#C9D1D9\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"88\" y=\"72\" font-size=\"13\" font-weight=\"700\" fill=\"#10233F\" text-anchor=\"end\">A<\/text><circle cx=\"130\" cy=\"68\" r=\"10\" fill=\"#1661FF\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"144\" y=\"62\" font-size=\"13\" font-weight=\"700\" fill=\"#1661FF\">B<\/text><line x1=\"104\" y1=\"78\" x2=\"104\" y2=\"175\" stroke=\"#25A870\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><path d=\"M140 68 Q250 72 308 175\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.8\" stroke-dasharray=\"5 4\"/><circle cx=\"104\" cy=\"175\" r=\"9\" fill=\"#E8F7F0\" stroke=\"#25A870\" stroke-width=\"1.5\" stroke-dasharray=\"3 2\"/><circle cx=\"308\" cy=\"175\" r=\"9\" fill=\"#EAF1FF\" stroke=\"#1661FF\" stroke-width=\"1.5\" stroke-dasharray=\"3 2\"/><text x=\"70\" y=\"13\" font-size=\"12\" fill=\"#10233F\">小锤<\/text><text x=\"126\" y=\"34\" font-size=\"12\" fill=\"#10233F\">弹性金属片<\/text><text x=\"104\" y=\"199\" font-size=\"11\" fill=\"#25A870\" text-anchor=\"middle\">自由落体<\/text><text x=\"308\" y=\"199\" font-size=\"11\" fill=\"#1661FF\" text-anchor=\"middle\">平抛<\/text><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"改变装置距地面的高度多次实验，每次均观察到两球同时落地，说明平抛运动在竖直方向上的分运动是","options":["自由落体运动","匀速直线运动","匀减速直线运动"],"answer":0,"explain":"无论高度如何变化，平抛球 B 与自由落体球 A 总是同时落地，说明两球在竖直方向上的运动规律完全相同，即平抛运动的竖直分运动是自由落体运动。","quizId":"M04:paper:G1:(1)"},{"label":"(2)","type":"text-choice","prompt":"保持高度不变，增加小锤击打弹性金属片的力度，观察到 B 球落地点更远，这说明 B 球的____增大，但两球仍同时落地。","options":["水平抛出初速度","下落加速度","空中运动时间"],"answer":0,"explain":"增加击打力度增大了 B 球的水平初速度 v₀，水平射程 x = v₀t 增大；而竖直高度不变，竖直分运动不受水平初速度影响，两球依然同时落地。","quizId":"M04:paper:G1:(2)"},{"label":"(3)","type":"choice","prompt":"假设某次实验发现 A 球比 B 球早落地，最可能的原因是此次实验中 B 球抛出方向____。","options":["斜向上","斜向下","严格水平且速度更大","严格水平且速度更小"],"answer":0,"replay":"E1","explain":"A 球做自由落体运动。若 B 球抛出方向<b>斜向上<\/b>，则 B 球竖直方向有向上的初速度分量，会先上升再下落，导致空中运动时间变长，从而 A 球比 B 球早落地。","quizId":"M04:paper:G1:(3)"}]},{"id":"G2","source":"2026·浙江1月选考·第14题","verified":true,"stem":"在“探究平抛运动的规律”实验中：<svg viewBox=\"0 0 640 200\" width=\"640\" role=\"img\" aria-label=\"2026浙江1月14题三图\"><g transform=\"translate(10,8)\"><rect x=\"0\" y=\"0\" width=\"190\" height=\"184\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"95\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 1：分运动对比装置<\/text><text x=\"48\" y=\"34\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">甲<\/text><rect x=\"22\" y=\"52\" width=\"24\" height=\"6\" fill=\"#4A5B73\"/><line x1=\"46\" y1=\"36\" x2=\"46\" y2=\"62\" stroke=\"#10233F\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"48\" r=\"4.5\" fill=\"#25A870\"/><circle cx=\"53\" cy=\"48\" r=\"4.5\" fill=\"#1661FF\"/><line x1=\"40\" y1=\"54\" x2=\"40\" y2=\"92\" stroke=\"#25A870\" stroke-dasharray=\"3 2\"/><path d=\"M56 48 Q78 52 86 92\" fill=\"none\" stroke=\"#1661FF\" stroke-dasharray=\"3 2\"/><line x1=\"18\" y1=\"94\" x2=\"92\" y2=\"94\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"140\" y=\"34\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">乙<\/text><path d=\"M104 38 L122 56 H140\" fill=\"none\" stroke=\"#8E99A6\" stroke-width=\"3\"/><path d=\"M104 82 L122 100 H180\" fill=\"none\" stroke=\"#8E99A6\" stroke-width=\"3\"/><circle cx=\"142\" cy=\"53\" r=\"4\" fill=\"#1661FF\"/><circle cx=\"142\" cy=\"97\" r=\"4\" fill=\"#25A870\"/><path d=\"M144 53 Q166 56 174 96\" fill=\"none\" stroke=\"#1661FF\" stroke-dasharray=\"3 2\"/><text x=\"95\" y=\"174\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">乙：双斜槽+光滑水平轨道<\/text><\/g><g transform=\"translate(216,8)\"><rect x=\"0\" y=\"0\" width=\"190\" height=\"184\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"95\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 2：斜槽描迹装置<\/text><rect x=\"54\" y=\"26\" width=\"114\" height=\"134\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.4\"/><path d=\"M14 40 L44 68 H68\" fill=\"none\" stroke=\"#596574\" stroke-width=\"4\"/><circle cx=\"22\" cy=\"42\" r=\"5\" fill=\"#1661FF\"/><line x1=\"68\" y1=\"68\" x2=\"68\" y2=\"154\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><line x1=\"56\" y1=\"122\" x2=\"164\" y2=\"136\" stroke=\"#D9B98C\" stroke-width=\"6\"/><path d=\"M68 64 Q112 72 136 128\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><circle cx=\"136\" cy=\"128\" r=\"3.5\" fill=\"#C7374B\"/><text x=\"95\" y=\"174\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">斜槽、背板与倾斜挡板<\/text><\/g><g transform=\"translate(422,8)\"><rect x=\"0\" y=\"0\" width=\"208\" height=\"184\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"104\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 3：坐标轨迹图<\/text><line x1=\"34\" y1=\"34\" x2=\"192\" y2=\"34\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"34\" y1=\"34\" x2=\"34\" y2=\"164\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"24\" y=\"34\" font-size=\"11\" fill=\"#10233F\">O<\/text><text x=\"186\" y=\"28\" font-size=\"11\" fill=\"#10233F\">x<\/text><text x=\"22\" y=\"164\" font-size=\"11\" fill=\"#10233F\">y<\/text><path d=\"M34 34 Q102 42 152 156\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"2\"/><circle cx=\"124\" cy=\"118\" r=\"3.5\" fill=\"#C7374B\"/><text x=\"116\" y=\"116\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#C7374B\">A(11.0,15.8)<\/text><circle cx=\"141\" cy=\"133\" r=\"3.8\" fill=\"#1661FF\"/><text x=\"148\" y=\"150\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\">B(11.8,19.6)<\/text><text x=\"104\" y=\"174\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">单位：cm（A 偏离曲线）<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"为探究平抛运动<b>水平方向<\/b>分运动的特点，应选用图 1 中的____装置。","options":["甲","乙"],"answer":1,"explain":"图 1 甲只能验证竖直分运动是自由落体；图 1 乙中两球从双斜槽同一高度静止释放，上槽球平抛、下槽球沿光滑水平面匀速运动，两球在下方相遇，可探究水平分运动为匀速直线运动。","quizId":"M04:paper:G2:(1)"},{"label":"(2)","type":"multi","prompt":"采用图 2 装置进行实验，下列说法正确的是____（多选）。","options":["调节装置使其背板竖直","调节斜槽使其末端切线水平","以斜槽的末端在白纸上的投影点为坐标原点","钢球在斜槽静止释放的高度应等间距下降"],"answer":[0,1],"replay":"E1","explain":"背板必须竖直（A 正确），斜槽末端切线必须水平（B 正确）。C 错：原点应取球离开槽口时<b>球心<\/b>在白纸上的投影（槽口正上方 R 处）；D 错：每次必须从斜槽<b>同一位置<\/b>由静止释放，才能保证初速度相同。","quizId":"M04:paper:G2:(2)"},{"label":"(3)","type":"text-choice","prompt":"如图 3，抛出点为坐标原点，A 点 (11.0 cm, 15.8 cm) 是记录的印迹，B 点 (11.8 cm, 19.6 cm) 是平滑曲线上的点，为得到小球的水平初速度，应取____点进行计算。","options":["A","B"],"answer":1,"explain":"描迹后已作出平滑曲线，应当选取落在平滑曲线上且离原点较远的点（B 点）来计算，舍去偏离曲线较远的偶然误差点 A。","quizId":"M04:paper:G2:(3)"},{"label":"(4)","type":"numeric","prompt":"取 g = 9.8 m/s²，由所选点坐标求得小球水平初速度 v₀ =（保留两位有效数字）","unit":"m/s","answer":0.59,"tol":0.01,"sig":2,"show":"0.59","explain":"取 B 点 (0.118 m, 0.196 m)，由 y = {{frac|1|2}}gt² 得 t = {{sqrt|{{frac|2 × 0.196|9.8}}}} = 0.20 s，则 v₀ = {{frac|x|t}} = {{frac|0.118|0.20}} m/s = 0.59 m/s。","quizId":"M04:paper:G2:(4)"}]},{"id":"G3","source":"2026·北京卷·第16题","verified":true,"score":10,"stem":"用如图 1 所示装置研究平抛运动。将白纸和复写纸固定在背板上，钢球沿斜槽轨道滑下后飞出，落在水平挡板上挤压出印迹，移动挡板重复实验留下一系列印迹。<svg viewBox=\"0 0 640 198\" width=\"640\" role=\"img\" aria-label=\"2026北京16题三图\"><g transform=\"translate(8,8)\"><rect x=\"60\" y=\"12\" width=\"136\" height=\"148\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.6\"/><rect x=\"68\" y=\"20\" width=\"120\" height=\"132\" fill=\"none\" stroke=\"#4A5B73\" stroke-dasharray=\"4 3\"/><path d=\"M8 32 L46 60 H74\" fill=\"none\" stroke=\"#8E99A6\" stroke-width=\"5\"/><circle cx=\"16\" cy=\"32\" r=\"6\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.4\"/><circle cx=\"74\" cy=\"53\" r=\"6\" fill=\"none\" stroke=\"#12A9C4\" stroke-width=\"1.4\" stroke-dasharray=\"3 2\"/><line x1=\"74\" y1=\"59\" x2=\"74\" y2=\"142\" stroke=\"#10233F\" stroke-width=\"1.3\"/><polygon points=\"74,148 70,138 78,138\" fill=\"#10233F\"/><rect x=\"54\" y=\"114\" width=\"148\" height=\"9\" fill=\"#D9B98C\" stroke=\"#10233F\"/><circle cx=\"172\" cy=\"108\" r=\"6\" fill=\"none\" stroke=\"#12A9C4\" stroke-width=\"1.4\" stroke-dasharray=\"3 2\"/><text x=\"128\" y=\"10\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\">背板与白纸<\/text><text x=\"34\" y=\"100\" font-size=\"11\" fill=\"#10233F\">重锤线<\/text><text x=\"186\" y=\"136\" font-size=\"11\" fill=\"#10233F\">挡板<\/text><text x=\"128\" y=\"178\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 1<\/text><\/g><g transform=\"translate(230,8)\"><line x1=\"24\" y1=\"24\" x2=\"170\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"24\" y1=\"24\" x2=\"24\" y2=\"156\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"14\" y=\"22\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">O<\/text><text x=\"164\" y=\"18\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">x<\/text><text x=\"12\" y=\"154\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">y<\/text><path d=\"M24 24 Q95 36 142 146\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"96\" y=\"178\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 2<\/text><\/g><g transform=\"translate(430,8)\"><line x1=\"34\" y1=\"146\" x2=\"184\" y2=\"146\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"34\" y1=\"146\" x2=\"34\" y2=\"18\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"20\" y=\"160\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">O'<\/text><text x=\"180\" y=\"160\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">x<\/text><text x=\"44\" y=\"28\" font-size=\"13\" font-style=\"italic\" fill=\"#10233F\">y/x<\/text><text x=\"22\" y=\"120\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">b<\/text><line x1=\"34\" y1=\"116\" x2=\"174\" y2=\"44\" stroke=\"#10233F\" stroke-width=\"1.8\"/><g stroke=\"#C7374B\" stroke-width=\"1.6\"><line x1=\"54\" y1=\"101\" x2=\"62\" y2=\"109\"/><line x1=\"62\" y1=\"101\" x2=\"54\" y2=\"109\"/><line x1=\"84\" y1=\"86\" x2=\"92\" y2=\"94\"/><line x1=\"92\" y1=\"86\" x2=\"84\" y2=\"94\"/><line x1=\"114\" y1=\"70\" x2=\"122\" y2=\"78\"/><line x1=\"122\" y1=\"70\" x2=\"114\" y2=\"78\"/><line x1=\"146\" y1=\"54\" x2=\"154\" y2=\"62\"/><line x1=\"154\" y1=\"54\" x2=\"146\" y2=\"62\"/><\/g><text x=\"108\" y=\"178\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 3<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"multi","prompt":"下列实验操作必要的是____（多选）。","options":["背板调节到竖直平面内","斜槽轨道的末端保持水平","等间距移动挡板"],"answer":[0,1],"replay":"E1","explain":"背板必须竖直（A 正确），斜槽末端切线必须保持水平（B 正确）；移动挡板是为了得到不同高度的印迹点，不必等间距移动（C 错）。","quizId":"M04:paper:G3:(1)"},{"label":"(2)","type":"choice","prompt":"实验操作时，钢球每次从同一个位置由静止释放，目的是____。","options":["使钢球每次从斜槽轨道的末端飞出的速度相同","减小钢球在斜槽上受到的摩擦力","使斜槽轨道的末端切线保持水平","使相邻印迹点间的水平距离一定相等"],"answer":0,"replay":"E2","explain":"多次释放才能描出多点轨迹，每次从同一位置静止释放可保证到达末端飞出时的初速度大小相同。","quizId":"M04:paper:G3:(2)"},{"label":"(3)","type":"choice","prompt":"如图 2，以抛出点为原点建立坐标系。已知竖直分运动为自由落体运动，为探究水平分运动规律，应在轨迹上怎样选点来确定“相等的时间间隔”？","options":["在 y 轴上从 O 起取纵坐标之比为 1 : 4 : 9 : … 的点，作水平线与轨迹相交","在 y 轴上从 O 起取纵坐标之比为 1 : 2 : 3 : … 的点，作水平线与轨迹相交","在轨迹上每隔相等的弧长取一个点","在 x 轴上取等间距的点，再作竖直线与轨迹相交"],"answer":0,"explain":"因为竖直方向满足 y = {{frac|1|2}}gt²，从抛出点 O 开始，当时间 t 取 T、2T、3T… 时，纵坐标 y₁ : y₂ : y₃ = 1 : 4 : 9 : …（即连续相等时间内的竖直位移之比为 1 : 3 : 5 : …），过这些纵坐标作水平线与轨迹的交点即对应相等的时间间隔。","quizId":"M04:paper:G3:(3)"},{"label":"(4)","type":"expr","prompt":"（第 4 问第 1 空）某同学以轨迹上某点 O' 为原点建立坐标系，作出的 y/x - x 图像斜率为 k、截距为 b（图 3）。则抛出点在 O' 坐标系中的横坐标","lhs":"x₀ =","vars":{"b":"b","k":"k"},"extra":["1","2","4"],"answer":"-b/(2*k)","show":"−b ÷ (2k)","explain":"设抛出点在 O' 系中为 (x₀, y₀)，轨迹满足 y − y₀ = k(x − x₀)²，且 O'(0, 0) 在轨迹上故 −y₀ = kx₀²。展开得 {{frac|y|x}} = kx − 2kx₀，对比截距 b = −2kx₀ 得 x₀ = −{{frac|b|2k}}。","quizId":"M04:paper:G3:(4)"},{"label":"(5)","type":"expr","prompt":"（第 4 问第 2 空）抛出点在 O' 坐标系中的纵坐标","lhs":"y₀ =","vars":{"b":"b","k":"k"},"extra":["1","2","4"],"answer":"-b^2/(4*k)","show":"−b² ÷ (4k)","explain":"由 −y₀ = kx₀² 与 x₀ = −{{frac|b|2k}} 代入，得 y₀ = −k(−{{frac|b|2k}})² = −{{frac|b²|4k}}。","quizId":"M04:paper:G3:(5)"}]},{"id":"G4","source":"2025·贵州卷·第11题","verified":true,"stem":"在“探究平抛运动的特点”实验中，某同学用高速摄像机录制小钢球平抛过程，提取每隔 T = 0.05 s 小钢球的位置，测得相邻两个位置的水平间距 Δx 和竖直间距 Δy 如下表所示：<table class=\"dt\"><tr><th>间隔序号<\/th><th>1<\/th><th>2<\/th><th>3<\/th><th>4<\/th><\/tr><tr><th>水平间距 Δx / m<\/th><td>0.0517<\/td><td>0.0514<\/td><td>0.0505<\/td><td>0.0504<\/td><\/tr><tr><th>竖直间距 Δy / m<\/th><td>0.0975<\/td><td>0.1217<\/td><td>0.1465<\/td><td>0.1704<\/td><\/tr><\/table>","parts":[{"label":"(1)","type":"text-choice","prompt":"安装器材时，固定斜槽轨道并使其末端","options":["水平","略向上翘","略向下倾"],"answer":0,"replay":"E1","explain":"只有斜槽末端切线水平，钢球飞出时初速度才沿水平方向，运动才是平抛运动。","quizId":"M04:paper:G4:(1)"},{"label":"(2)","type":"numeric","prompt":"充分利用数据算得小钢球水平方向速度大小为（保留 2 位小数）","unit":"m/s","answer":1.02,"tol":0.015,"sig":3,"show":"1.02","explain":"平均每段水平位移 {{bar|Δx}} = {{frac|0.0517 + 0.0514 + 0.0505 + 0.0504|4}} = 0.0510 m，故水平速度 vₓ = {{frac|0.0510|0.05}} m/s = 1.02 m/s。","quizId":"M04:paper:G4:(2)"},{"label":"(3)","type":"numeric","prompt":"利用逐差法算得小钢球竖直方向加速度大小为（保留 2 位小数）","unit":"m/s²","answer":9.77,"tol":0.02,"sig":3,"show":"9.77","explain":"四段逐差法：a = {{frac|(y₃ + y₄) − (y₁ + y₂)|4T²}} = {{frac|(0.1465 + 0.1704) − (0.0975 + 0.1217)|4 × 0.05²}} m/s² = 9.77 m/s²。","quizId":"M04:paper:G4:(3)"}]},{"id":"G5","source":"2025·天津卷·第9题","verified":true,"stem":"某实验小组探究平抛运动的特点：<br>（1）采用图 1 装置，在竖直背板上固定白纸和复写纸，钢球从斜槽末端水平飞出落在挡板上留下痕迹点。<br>（2）利用视频分析软件得到钢球平抛过程的水平位移和竖直位移随时间变化的图像如图 2 所示。<svg viewBox=\"0 0 600 220\" width=\"600\" role=\"img\" aria-label=\"2025天津9题实验图与位移时间图\"><g transform=\"translate(16,10)\"><rect x=\"50\" y=\"14\" width=\"140\" height=\"150\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.5\"/><path d=\"M4 22 L40 44 H76\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"5\"/><circle cx=\"16\" cy=\"24\" r=\"5\" fill=\"#8E99A6\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"46\" x2=\"74\" y2=\"164\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"62\" y1=\"46\" x2=\"62\" y2=\"154\" stroke=\"#4A5B73\" stroke-width=\"1.2\"/><rect x=\"72\" y=\"110\" width=\"94\" height=\"8\" fill=\"#D9B98C\" stroke=\"#10233F\"/><line x1=\"34\" y1=\"164\" x2=\"206\" y2=\"164\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"108\" y=\"196\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 1<\/text><\/g><g transform=\"translate(250,10)\"><rect x=\"58\" y=\"10\" width=\"256\" height=\"168\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.2\"/><g stroke=\"#DCE5F0\" stroke-width=\"1\"><line x1=\"58\" y1=\"34\" x2=\"314\" y2=\"34\"/><line x1=\"58\" y1=\"58\" x2=\"314\" y2=\"58\"/><line x1=\"58\" y1=\"82\" x2=\"314\" y2=\"82\"/><line x1=\"58\" y1=\"130\" x2=\"314\" y2=\"130\"/><line x1=\"58\" y1=\"154\" x2=\"314\" y2=\"154\"/><line x1=\"90\" y1=\"10\" x2=\"90\" y2=\"178\"/><line x1=\"122\" y1=\"10\" x2=\"122\" y2=\"178\"/><line x1=\"154\" y1=\"10\" x2=\"154\" y2=\"178\"/><line x1=\"186\" y1=\"10\" x2=\"186\" y2=\"178\"/><line x1=\"218\" y1=\"10\" x2=\"218\" y2=\"178\"/><line x1=\"250\" y1=\"10\" x2=\"250\" y2=\"178\"/><line x1=\"282\" y1=\"10\" x2=\"282\" y2=\"178\"/><\/g><line x1=\"58\" y1=\"106\" x2=\"314\" y2=\"106\" stroke=\"#4A5B73\" stroke-width=\"1.2\"/><g font-size=\"10.5\" fill=\"#10233F\" text-anchor=\"end\"><text x=\"53\" y=\"15\">0.8<\/text><text x=\"53\" y=\"38\">0.6<\/text><text x=\"53\" y=\"62\">0.4<\/text><text x=\"53\" y=\"86\">0.2<\/text><text x=\"53\" y=\"110\">0.0<\/text><text x=\"53\" y=\"134\">-0.2<\/text><text x=\"53\" y=\"158\">-0.4<\/text><text x=\"53\" y=\"181\">-0.6<\/text><\/g><g font-size=\"10\" fill=\"#10233F\" text-anchor=\"middle\"><text x=\"58\" y=\"191\">0.00<\/text><text x=\"122\" y=\"191\">0.10<\/text><text x=\"186\" y=\"191\">0.20<\/text><text x=\"250\" y=\"191\">0.30<\/text><text x=\"314\" y=\"191\">0.40<\/text><\/g><text x=\"186\" y=\"207\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\">时间 t / s<\/text><text x=\"18\" y=\"96\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\" transform=\"rotate(-90 18 96)\">位移 / m<\/text><line x1=\"58\" y1=\"106\" x2=\"282\" y2=\"22\" stroke=\"#1661FF\" stroke-width=\"2\"/><path d=\"M58 106 Q170 106 282 178\" fill=\"none\" stroke=\"#C7374B\" stroke-width=\"2\"/><g fill=\"#10233F\"><circle cx=\"58\" cy=\"106\" r=\"2.8\"/><circle cx=\"154\" cy=\"70\" r=\"3\"/><circle cx=\"250\" cy=\"34\" r=\"3\"/><circle cx=\"186\" cy=\"130\" r=\"3\"/><circle cx=\"282\" cy=\"178\" r=\"3\"/><\/g><text x=\"218\" y=\"40\" font-size=\"12\" font-weight=\"700\" fill=\"#1661FF\">甲<\/text><text x=\"236\" y=\"148\" font-size=\"12\" font-weight=\"700\" fill=\"#C7374B\">乙<\/text><text x=\"300\" y=\"16\" font-size=\"12\" font-weight=\"700\" fill=\"#10233F\">图 2<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"为正确研究钢球运动的规律，将白纸从背板上取下前还应根据____在白纸上标记竖直方向。","options":["铅垂线","斜槽末端","水平挡板"],"answer":0,"replay":"E5","explain":"应根据自然下垂的铅垂线（重锤线）在白纸上确定竖直方向（y 轴）。","quizId":"M04:paper:G5:(1)"},{"label":"(2)","type":"text-choice","prompt":"图 2 中图线____为水平位移随时间变化的图线。","options":["甲","乙"],"answer":0,"explain":"平抛运动水平方向做匀速直线运动，位移与时间成正比，x-t 图像是一条过原点的倾斜直线，即图线甲（图线乙为竖直方向 y-t 抛物线）。","quizId":"M04:paper:G5:(2)"},{"label":"(3)","type":"numeric","prompt":"由图 2 可得此次钢球做平抛运动的初速度大小为","unit":"m/s","answer":2,"tol":0.1,"show":"2","explain":"甲为 x-t 直线，从图上读出 t = 0.15 s 时 x = 0.30 m（或 t = 0.30 s 时 x = 0.60 m），直线斜率即为初速度 v₀ = {{frac|0.30|0.15}} m/s = 2 m/s（2.0 m/s 也可）。","quizId":"M04:paper:G5:(3)"}]},{"id":"G6","source":"2024·河北卷·第11(2)题","verified":true,"stem":"图 1 为探究平抛运动特点的装置，其斜槽位置固定且末端水平，固定坐标纸的背板处于竖直面内，钢球从斜槽滚下飞出后落在倾斜挡板上挤压复写纸留下印迹。多次释放钢球得到如图 2 所示的印迹，坐标纸的 y 轴对应竖直方向，坐标原点对应平抛起点。<svg viewBox=\"0 0 600 264\" width=\"600\" role=\"img\" aria-label=\"2024河北11题装置与方格印迹图\"><g transform=\"translate(10,16)\"><rect x=\"54\" y=\"14\" width=\"130\" height=\"164\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.5\"/><path d=\"M6 18 L44 46 H74\" fill=\"none\" stroke=\"#596574\" stroke-width=\"5\"/><circle cx=\"18\" cy=\"18\" r=\"6\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"70\" y1=\"52\" x2=\"70\" y2=\"172\" stroke=\"#8E99A6\" stroke-width=\"5\"/><line x1=\"166\" y1=\"52\" x2=\"166\" y2=\"172\" stroke=\"#8E99A6\" stroke-width=\"5\"/><polygon points=\"64,138 172,114 174,124 66,148\" fill=\"#E6EEF8\" stroke=\"#10233F\"/><line x1=\"34\" y1=\"178\" x2=\"204\" y2=\"178\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"119\" y=\"214\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 1<\/text><\/g><g transform=\"translate(256,16)\"><rect x=\"36\" y=\"14\" width=\"176\" height=\"220\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.2\"/><g stroke=\"#E3EAF3\" stroke-width=\"1\"><line x1=\"58\" y1=\"14\" x2=\"58\" y2=\"234\"/><line x1=\"80\" y1=\"14\" x2=\"80\" y2=\"234\"/><line x1=\"102\" y1=\"14\" x2=\"102\" y2=\"234\"/><line x1=\"124\" y1=\"14\" x2=\"124\" y2=\"234\"/><line x1=\"146\" y1=\"14\" x2=\"146\" y2=\"234\"/><line x1=\"168\" y1=\"14\" x2=\"168\" y2=\"234\"/><line x1=\"190\" y1=\"14\" x2=\"190\" y2=\"234\"/><line x1=\"36\" y1=\"36\" x2=\"212\" y2=\"36\"/><line x1=\"36\" y1=\"58\" x2=\"212\" y2=\"58\"/><line x1=\"36\" y1=\"80\" x2=\"212\" y2=\"80\"/><line x1=\"36\" y1=\"102\" x2=\"212\" y2=\"102\"/><line x1=\"36\" y1=\"124\" x2=\"212\" y2=\"124\"/><line x1=\"36\" y1=\"146\" x2=\"212\" y2=\"146\"/><line x1=\"36\" y1=\"168\" x2=\"212\" y2=\"168\"/><line x1=\"36\" y1=\"190\" x2=\"212\" y2=\"190\"/><line x1=\"36\" y1=\"212\" x2=\"212\" y2=\"212\"/><\/g><line x1=\"36\" y1=\"14\" x2=\"234\" y2=\"14\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"36\" y1=\"14\" x2=\"36\" y2=\"244\" stroke=\"#10233F\" stroke-width=\"1.6\"/><g font-size=\"10.5\" fill=\"#10233F\" text-anchor=\"middle\"><text x=\"36\" y=\"10\">0<\/text><text x=\"58\" y=\"10\">2<\/text><text x=\"80\" y=\"10\">4<\/text><text x=\"102\" y=\"10\">6<\/text><text x=\"124\" y=\"10\">8<\/text><text x=\"146\" y=\"10\">10<\/text><text x=\"168\" y=\"10\">12<\/text><text x=\"190\" y=\"10\">14<\/text><text x=\"212\" y=\"10\">16<\/text><text x=\"246\" y=\"18\">x/cm<\/text><\/g><g font-size=\"10.5\" fill=\"#10233F\" text-anchor=\"end\"><text x=\"31\" y=\"39\">2<\/text><text x=\"31\" y=\"61\">4<\/text><text x=\"31\" y=\"83\">6<\/text><text x=\"31\" y=\"105\">8<\/text><text x=\"31\" y=\"127\">10<\/text><text x=\"31\" y=\"149\">12<\/text><text x=\"31\" y=\"171\">14<\/text><text x=\"31\" y=\"193\">16<\/text><text x=\"31\" y=\"215\">18<\/text><text x=\"31\" y=\"237\">20<\/text><text x=\"24\" y=\"246\">y/cm<\/text><\/g><g fill=\"#10233F\"><circle cx=\"36\" cy=\"14\" r=\"3\"/><circle cx=\"62.4\" cy=\"18.4\" r=\"2.8\"/><circle cx=\"82.2\" cy=\"31.6\" r=\"2.8\"/><circle cx=\"102.0\" cy=\"51.4\" r=\"2.8\"/><circle cx=\"115.2\" cy=\"66.8\" r=\"2.8\"/><circle cx=\"124.0\" cy=\"75.6\" r=\"2.8\"/><circle cx=\"143.8\" cy=\"106.4\" r=\"2.8\"/><circle cx=\"154.8\" cy=\"135.0\" r=\"2.8\"/><circle cx=\"161.4\" cy=\"148.2\" r=\"2.8\"/><circle cx=\"174.6\" cy=\"170.2\" r=\"2.8\"/><circle cx=\"181.2\" cy=\"181.2\" r=\"2.8\"/><circle cx=\"183.4\" cy=\"201.0\" r=\"2.8\"/><circle cx=\"201.0\" cy=\"234.0\" r=\"3\"/><\/g><text x=\"124\" y=\"246\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 2（每大格 2 cm）<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"每次由静止释放钢球时，钢球在斜槽上的高度应","options":["相同","不同"],"answer":0,"replay":"E2","explain":"保证每次钢球离开斜槽末端的初速度相同，这样多次打出的印迹点才落在同一条轨迹上。","quizId":"M04:paper:G6:(1)"},{"label":"(2)","type":"choice","prompt":"根据图 2 印迹描绘钢球平抛轨迹时，正确的做法是____。","options":["用平滑曲线连接各点，使尽量多的点落在线上，个别偏差较大的点舍去","用折线将全部印迹点依次连接起来","只保留最下方的两个点直接连线"],"answer":0,"explain":"平抛轨迹是光滑抛物线，作图时应用平滑曲线拟合，偏差较大的坏点应舍去，其余点均匀分布在曲线两侧。","quizId":"M04:paper:G6:(2)"},{"label":"(3)","type":"numeric","prompt":"由图 2 轨迹算得钢球平抛初速度大小约为（g 取 9.8 m/s²，保留 2 位有效数字）","unit":"m/s","answer":0.72,"tol":0.04,"sig":2,"show":"0.72","explain":"平滑轨迹经过 (14.4 cm, 20.0 cm) 附近（或取 x = 10.0 cm, y ≈ 9.6 cm）：代入 v₀ = x{{sqrt|{{frac|g|2y}}}} ≈ 0.144 × {{sqrt|{{frac|9.8|0.40}}}} ≈ 0.71–0.72 m/s（官方评分参考范围为 0.69～0.76 m/s，填 0.71～0.74 均正确）。","quizId":"M04:paper:G6:(3)"}]},{"id":"G7","source":"2025·山东泰安模拟（大一轮复习课件）","verified":true,"stem":"某同学用图甲装置“探究平抛运动及其特点”，在小球 A、B 处于同一高度时用小锤轻击弹性金属片使 A 球水平飞出，同时 B 球被松开；再用描迹法得到图丙轨迹（a、b、c 为轨迹上三点）；另一同学以抛出点为原点作出 y-x² 图像如图丁所示。<svg viewBox=\"0 0 640 194\" width=\"640\" role=\"img\" aria-label=\"2025山东泰安模拟甲丙丁图\"><g transform=\"translate(10,8)\"><rect x=\"0\" y=\"0\" width=\"192\" height=\"178\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><line x1=\"18\" y1=\"146\" x2=\"174\" y2=\"146\" stroke=\"#10233F\" stroke-width=\"1.6\"/><rect x=\"24\" y=\"62\" width=\"34\" height=\"6\" fill=\"#4A5B73\"/><line x1=\"58\" y1=\"36\" x2=\"58\" y2=\"70\" stroke=\"#10233F\" stroke-width=\"2\"/><circle cx=\"51\" cy=\"54\" r=\"5.5\" fill=\"#25A870\"/><circle cx=\"66\" cy=\"54\" r=\"5.5\" fill=\"#1661FF\"/><text x=\"42\" y=\"48\" font-size=\"11\" font-weight=\"700\" fill=\"#25A870\">B<\/text><text x=\"74\" y=\"48\" font-size=\"11\" font-weight=\"700\" fill=\"#1661FF\">A<\/text><line x1=\"51\" y1=\"60\" x2=\"51\" y2=\"140\" stroke=\"#25A870\" stroke-dasharray=\"3 2\"/><path d=\"M68 54 Q112 62 134 140\" fill=\"none\" stroke=\"#1661FF\" stroke-dasharray=\"3 2\"/><text x=\"96\" y=\"168\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">甲<\/text><\/g><g transform=\"translate(220,8)\"><rect x=\"0\" y=\"0\" width=\"202\" height=\"178\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><line x1=\"42\" y1=\"24\" x2=\"186\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"42\" y1=\"24\" x2=\"42\" y2=\"148\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"172\" y=\"18\" font-size=\"11\" fill=\"#10233F\">x/cm<\/text><text x=\"18\" y=\"152\" font-size=\"11\" fill=\"#10233F\">y/cm<\/text><text x=\"34\" y=\"20\" font-size=\"10.5\" fill=\"#10233F\">0<\/text><text x=\"94\" y=\"18\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#10233F\">30<\/text><text x=\"146\" y=\"18\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#10233F\">60<\/text><text x=\"36\" y=\"60\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#10233F\">10<\/text><text x=\"36\" y=\"92\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#10233F\">20<\/text><text x=\"36\" y=\"124\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#10233F\">30<\/text><path d=\"M42 24 Q94 40 146 120\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"94\" y1=\"24\" x2=\"94\" y2=\"56\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><line x1=\"42\" y1=\"56\" x2=\"94\" y2=\"56\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><line x1=\"146\" y1=\"24\" x2=\"146\" y2=\"120\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><line x1=\"42\" y1=\"120\" x2=\"146\" y2=\"120\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><circle cx=\"42\" cy=\"24\" r=\"3.2\" fill=\"#C7374B\"/><circle cx=\"94\" cy=\"56\" r=\"3.2\" fill=\"#C7374B\"/><circle cx=\"146\" cy=\"120\" r=\"3.2\" fill=\"#C7374B\"/><text x=\"48\" y=\"38\" font-size=\"11\" font-weight=\"700\" fill=\"#10233F\">a<\/text><text x=\"96\" y=\"69\" font-size=\"11\" font-weight=\"700\" fill=\"#10233F\">b<\/text><text x=\"150\" y=\"132\" font-size=\"11\" font-weight=\"700\" fill=\"#10233F\">c<\/text><text x=\"101\" y=\"168\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">丙<\/text><\/g><g transform=\"translate(440,8)\"><rect x=\"0\" y=\"0\" width=\"190\" height=\"178\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><line x1=\"42\" y1=\"142\" x2=\"174\" y2=\"142\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"42\" y1=\"142\" x2=\"42\" y2=\"22\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"154\" y=\"156\" font-size=\"11\" fill=\"#10233F\">x²/m²<\/text><text x=\"48\" y=\"26\" font-size=\"11\" fill=\"#10233F\">y/m<\/text><line x1=\"42\" y1=\"142\" x2=\"162\" y2=\"34\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"42\" y1=\"56\" x2=\"138\" y2=\"56\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><line x1=\"138\" y1=\"56\" x2=\"138\" y2=\"142\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><circle cx=\"138\" cy=\"56\" r=\"3.2\" fill=\"#10233F\"/><text x=\"38\" y=\"60\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#10233F\">0.8<\/text><text x=\"138\" y=\"154\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#10233F\">0.04<\/text><text x=\"36\" y=\"154\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#10233F\">0<\/text><text x=\"95\" y=\"168\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">丁<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"用图甲装置实验时，观察到的现象是小球 A、B____落地；","options":["同时","先后"],"answer":0,"explain":"A 球平抛、B 球自由落体，在竖直方向运动规律完全相同，因此两球同时落地。","quizId":"M04:paper:G7:(1)"},{"label":"(2)","type":"text-choice","prompt":"上述现象说明平抛运动的竖直分运动是____运动。","options":["自由落体","匀速直线"],"answer":0,"explain":"与做自由落体运动的 B 球同时落地，说明平抛运动的竖直分运动是自由落体运动。","quizId":"M04:paper:G7:(2)"},{"label":"(3)","type":"numeric","prompt":"在图丙中，a、b、c 水平距离相等，重力加速度 g 取 10 m/s²，则小球初速度 v₀ =（保留两位有效数字）","unit":"m/s","answer":3,"tol":0.05,"sig":2,"show":"3.0","replay":"E4","explain":"ab、bc 水平距离均为 x = 0.30 m，运动时间相等设为 T。竖直方向 Δy = (30 − 10 − 10) × 10⁻² m = 0.10 m = gT²，得 T = 0.1 s，故 v₀ = {{frac|0.30|0.1}} m/s = 3.0 m/s。","quizId":"M04:paper:G7:(3)"},{"label":"(4)","type":"numeric","prompt":"图丁中直线过 (0.04 m², 0.8 m)，g 取 10 m/s²，则此小球平抛的初速度 v₀ =","unit":"m/s","answer":0.5,"tol":0.02,"show":"0.5","explain":"由 y = {{frac|g|2v₀²}}x² 得斜率 k = {{frac|g|2v₀²}} = {{frac|0.8|0.04}} = 20 m⁻¹，解得 v₀ = {{sqrt|{{frac|10|2 × 20}}}} = 0.5 m/s。","quizId":"M04:paper:G7:(4)"}]},{"id":"Y1","source":"原创","verified":true,"score":8,"stem":"某同学以平抛抛出点为原点建立坐标系，测出轨迹上 5 个点的坐标数据并算出对应 x² 如下表（取 g = 10 m/s²）：<table class=\"dt\"><tr><th>x² / m²<\/th><td>0.02<\/td><td>0.04<\/td><td>0.08<\/td><td>0.12<\/td><td>0.16<\/td><\/tr><tr><th>y / m<\/th><td>0.10<\/td><td>0.20<\/td><td>0.40<\/td><td>0.60<\/td><td>0.80<\/td><\/tr><\/table>","parts":[{"label":"(1)","type":"plot","prompt":"请在坐标纸上描出这 5 个点并调整拟合直线，作出 y-x² 图像：","x":[0,0.2],"y":[0,1.0],"xLabel":"x² / m²","yLabel":"y / m","snap":[0.01,0.05],"ptTol":[0.008,0.03],"points":[[0.02,0.1],[0.04,0.2],[0.08,0.4],[0.12,0.6],[0.16,0.8]],"slope":5.0,"tol":0.4,"lineInit":[[0,0],[0.16,0.5]],"explain":"5 个点共线且过原点，直线斜率 k = {{frac|0.80 − 0|0.16 − 0}} = 5.0 m⁻¹。","quizId":"M04:paper:Y1:(1)"},{"label":"(2)","type":"numeric","prompt":"由 y-x² 图像斜率算得小球平抛初速度 v₀ =（保留两位有效数字）","unit":"m/s","answer":1.0,"tol":0.05,"sig":2,"show":"1.0","explain":"由 y = {{frac|g|2v₀²}}x² 知斜率 k = {{frac|g|2v₀²}} = 5.0 m⁻¹，则 v₀ = {{sqrt|{{frac|10|2 × 5.0}}}} = 1.0 m/s。","quizId":"M04:paper:Y1:(2)"}]},{"id":"Y2","source":"原创","verified":true,"score":10,"stem":"如图所示为用频闪照相方法拍摄的小球平抛运动轨迹的一部分，图中背景方格的边长均为 L = 5.0 cm，A、B、C 为连续三个闪光时刻小球所处的位置（g 取 10 m/s²）。<svg viewBox=\"0 0 360 225\" width=\"360\" role=\"img\" aria-label=\"方格纸无抛出点频闪轨迹\"><g stroke=\"#C9D6E5\" stroke-width=\"1\"><line x1=\"40\" y1=\"20\" x2=\"260\" y2=\"20\"/><line x1=\"40\" y1=\"42\" x2=\"260\" y2=\"42\"/><line x1=\"40\" y1=\"64\" x2=\"260\" y2=\"64\"/><line x1=\"40\" y1=\"86\" x2=\"260\" y2=\"86\"/><line x1=\"40\" y1=\"108\" x2=\"260\" y2=\"108\"/><line x1=\"40\" y1=\"130\" x2=\"260\" y2=\"130\"/><line x1=\"40\" y1=\"152\" x2=\"260\" y2=\"152\"/><line x1=\"40\" y1=\"174\" x2=\"260\" y2=\"174\"/><line x1=\"40\" y1=\"196\" x2=\"260\" y2=\"196\"/><line x1=\"40\" y1=\"218\" x2=\"260\" y2=\"218\"/><line x1=\"40\" y1=\"20\" x2=\"40\" y2=\"218\"/><line x1=\"62\" y1=\"20\" x2=\"62\" y2=\"218\"/><line x1=\"84\" y1=\"20\" x2=\"84\" y2=\"218\"/><line x1=\"106\" y1=\"20\" x2=\"106\" y2=\"218\"/><line x1=\"128\" y1=\"20\" x2=\"128\" y2=\"218\"/><line x1=\"150\" y1=\"20\" x2=\"150\" y2=\"218\"/><line x1=\"172\" y1=\"20\" x2=\"172\" y2=\"218\"/><line x1=\"194\" y1=\"20\" x2=\"194\" y2=\"218\"/><line x1=\"216\" y1=\"20\" x2=\"216\" y2=\"218\"/><line x1=\"238\" y1=\"20\" x2=\"238\" y2=\"218\"/><line x1=\"260\" y1=\"20\" x2=\"260\" y2=\"218\"/><\/g><path d=\"M62 20 Q128 64 194 196\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\"/><circle cx=\"62\" cy=\"20\" r=\"4.5\" fill=\"#C7374B\"/><circle cx=\"128\" cy=\"86\" r=\"4.5\" fill=\"#C7374B\"/><circle cx=\"194\" cy=\"196\" r=\"4.5\" fill=\"#C7374B\"/><text x=\"48\" y=\"16\" font-size=\"13\" font-weight=\"700\" fill=\"#10233F\">A<\/text><text x=\"136\" y=\"82\" font-size=\"13\" font-weight=\"700\" fill=\"#10233F\">B<\/text><text x=\"202\" y=\"192\" font-size=\"13\" font-weight=\"700\" fill=\"#10233F\">C<\/text><path d=\"M272 20 V42\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"280\" y=\"35\" font-size=\"12\" fill=\"#10233F\">L = 5.0 cm<\/text><\/svg><div style=\"font-size:13px;color:#4A5B73\">（A→B 水平 3 格、竖直 3 格；B→C 水平 3 格、竖直 5 格）<\/div>","parts":[{"label":"(1)","type":"numeric","prompt":"相邻两次闪光的时间间隔 T =（保留两位有效数字）","unit":"s","answer":0.1,"tol":0.002,"sig":2,"show":"0.10","replay":"E4","explain":"竖直方向 Δy = y<sub>BC<\/sub> − y<sub>AB<\/sub> = (5L − 3L) = 2L = 0.10 m，由 Δy = gT² 得 T = {{sqrt|{{frac|0.10|10}}}} = 0.10 s。","quizId":"M04:paper:Y2:(1)"},{"label":"(2)","type":"numeric","prompt":"小球做平抛运动的初速度大小 v₀ =（保留两位有效数字）","unit":"m/s","answer":1.5,"tol":0.02,"sig":2,"show":"1.5","explain":"水平方向匀速运动，v₀ = {{frac|3L|T}} = {{frac|0.15|0.10}} m/s = 1.5 m/s。","quizId":"M04:paper:Y2:(2)"},{"label":"(3)","type":"numeric","prompt":"小球经过 B 点时的竖直分速度大小 v<sub>By<\/sub> =（保留两位有效数字）","unit":"m/s","answer":2.0,"tol":0.02,"sig":2,"show":"2.0","explain":"B 是 A 到 C 的中间时刻，v<sub>By<\/sub> = {{frac|y<sub>AC<\/sub>|2T}} = {{frac|8L|2T}} = {{frac|0.40|0.20}} m/s = 2.0 m/s。","quizId":"M04:paper:Y2:(3)"},{"label":"(4)","type":"numeric","prompt":"小球经过 B 点时的瞬时速度大小 v<sub>B<\/sub> =（保留两位有效数字）","unit":"m/s","answer":2.5,"tol":0.02,"sig":2,"show":"2.5","explain":"合速度 v<sub>B<\/sub> = {{sqrt|v₀² + v<sub>By<\/sub>²}} = {{sqrt|1.5² + 2.0²}} m/s = 2.5 m/s。","quizId":"M04:paper:Y2:(4)"},{"label":"(5)","type":"choice","prompt":"关于图中的 A 点，下列说法正确的是____。","options":["A 点不是抛出点，因为 y<sub>AB<\/sub> : y<sub>BC<\/sub> = 3 : 5，并非从静止开始的 1 : 3","A 点就是平抛运动的抛出点","用 y<sub>AB<\/sub> = ½gT² 算出的 T 与 Δy = gT² 相同"],"answer":0,"replay":"E4","explain":"因 y<sub>AB<\/sub> : y<sub>BC<\/sub> = 3 : 5 ≠ 1 : 3，可知在 A 点时竖直分速度 v<sub>Ay<\/sub> = v<sub>By<\/sub> − gT = 1.0 m/s ≠ 0，A 点不是抛出点，切勿错用 1 : 3 : 5 或 y<sub>AB<\/sub> = {{frac|1|2}}gT²。","quizId":"M04:paper:Y2:(5)"}]}]</script>
+<script type="application/json" id="ml-content">{"slug":"mech-lab-m04","title":"实验：探究平抛运动的特点","sub":"人教版 必修第二册 第五章 3","chapter":"必修第二册 第五章 3","methods":["化曲为直（正交分解）","对比实验（同时落地）","描迹法与平滑拟合","图像法（y-x² 与 y/x-x）","等间距三点法（Δy=gT²）","频闪照相法"],"learn":[{"id":"L1","title":"实验目的与“化曲为直”思路","widget":"decompose-demo","html":"<p><b>目的：<\/b>探究平抛运动在水平方向和竖直方向上的运动特点，描绘平抛运动的轨迹并求初速度 v₀。<\/p>","steps":["平抛运动的轨迹是一条抛物线。为了把复杂的曲线运动“<b>化曲为直<\/b>”，我们将其正交分解为<b>水平方向<\/b>和<b>竖直方向<\/b>两个分运动分别探究。","<b>水平方向猜想<\/b>：抛出后物体在水平方向不受外力（忽略空气阻力），猜想水平分运动是<b>匀速直线运动<\/b>（相等时间内水平位移相等）。","<b>竖直方向猜想<\/b>：抛出时竖直初速度为 0，只受重力作用，猜想竖直分运动是<b>自由落体运动<\/b>（连续相等时间内的位移差恒为 Δy = gT²）。"]},{"id":"L2","title":"探究竖直分运动：A/B 球同时落地","widget":"ab-demo","html":"<p>利用<b>平抛竖落仪<\/b>对比平抛运动与自由落体运动在竖直方向的下落规律。<\/p>","steps":["<b>实验做法<\/b>：使 A、B 两球处于<b>同一高度<\/b>，用小锤击打弹性金属片，使 A 球沿水平方向飞出（平抛），同时 B 球被松开自由下落（自由落体）。","<b>实验现象<\/b>：改变小锤击打力度（即改变 A 球初速度 v₀）或改变装置离地高度，每次听到的都是一声撞击声——A、B 两球总是<b>同时落地<\/b>。","<b>结论与辨析<\/b>：这说明平抛运动的竖直分运动是<b>自由落体运动<\/b>。注意：① 两球质量<b>不需要<\/b>相等；② 该装置<b>不能<\/b>证明水平方向是匀速直线运动。"]},{"id":"L3","title":"斜槽描迹法装置与操作要求","widget":"chute-check-demo","html":"<p>为了把平抛运动的完整轨迹记录下来并探究水平分运动，需要采用斜槽描迹法。<\/p>","steps":["<b>① 斜槽末端切线必须水平<\/b>：保证小球飞出时初速度沿水平方向。检验方法：把小球轻放在斜槽末端不同位置，小球能保持静止不滚动。","<b>② 背板平面必须竖直<\/b>：利用<b>重锤线<\/b>调整背板在竖直面内，并在白纸上沿重锤线标记竖直方向（y 轴），防止小球撞击背板或坐标系倾斜。","<b>③ 每次从斜槽同一位置由静止释放<\/b>：保证每次到达末端时平抛初速度相同、轨迹重合。<b>斜槽不需要绝对光滑<\/b>——只要释放位置相同，恒定摩擦每次做功相同，出槽速度依然不变。","<b>④ 挡板记录与连线<\/b>：上下移动接球挡板（<b>不必等间距<\/b>）记录多个印迹点，取下白纸后用<b>平滑曲线<\/b>连点，个别偏差较大的点应舍去（不要用折线硬连）。"]},{"id":"L4","title":"坐标原点：球心投影（y = R）","widget":"origin-demo","html":"<p>实验记录的不是小球下沿，而是小球离开斜槽时<b>球心<\/b>走过的轨迹！<\/p>","steps":["钢球有一定半径 R。小球在斜槽末端即将飞出时，球心位于斜槽末端边缘<b>正上方 R 处<\/b>。","因此建立坐标系时，坐标原点 O 必须选在小球出槽口时<b>球心在白纸上的投影点<\/b>（槽口正上方 R 处），而不是槽口末端下沿 O'。","若误以槽口下沿 O' 为原点，则测得的每个纵坐标都偏小 R（y' = y − R），导致 y'-x² 图像不过原点而出现截距 −R，直接套用 v₀ = x{{sqrt|{{frac|g|2y}}}} 也会偏大。"]},{"id":"L5","title":"求平抛初速度 v₀ 的两套方案","widget":"calc-methods-demo","html":"<p>根据轨迹上是否保留了抛出点 O，求初速度分为两套处理方案。<\/p>","steps":["<b>方案一：有抛出点 O<\/b>——由 x = v₀t、y = {{frac|1|2}}gt² 得轨迹方程 y = {{frac|g|2v₀²}}x²。任取离 O 较远的一点 (x, y) 得 v₀ = x{{sqrt|{{frac|g|2y}}}}；更精准的做法是描点作 <b>y-x² 图像<\/b>，若为过原点直线，由斜率 k = {{frac|g|2v₀²}} 得 v₀ = {{sqrt|{{frac|g|2k}}}}。","<b>方案二：无抛出点（已知一段轨迹）<\/b>——在轨迹上选取<b>水平间距相等<\/b>的连续三点 A、B、C（水平距离均为 x），因水平匀速，相邻时间间隔 T 相等；再由竖直方向 Δy = y<sub>BC<\/sub> − y<sub>AB<\/sub> = gT² 得 T = {{sqrt|{{frac|Δy|g}}}}，故 v₀ = {{frac|x|T}} = x{{sqrt|{{frac|g|Δy}}}}。","<b>切忌误用 1:3:5<\/b>：无抛出点时，轨迹首点 A 的竖直分速度 v<sub>Ay<\/sub> 一般不为零，<b>不能<\/b>把 y<sub>AB<\/sub>、y<sub>BC<\/sub> 当成 1:3 或套用 y = {{frac|1|2}}gt²！求中间点 B 的竖直分速度要用中间时刻速度 v<sub>By<\/sub> = {{frac|y<sub>AB<\/sub> + y<sub>BC<\/sub>|2T}}，合速度 v<sub>B<\/sub> = {{sqrt|v₀² + v<sub>By<\/sub>²}}。","<b>拓展（2026 北京卷）<\/b>：若遗忘抛出点而以轨迹上某点 O' 为原点作 <b>y/x - x<\/b> 图像，直线斜率 k = {{frac|g|2v₀²}}、纵截距 b = {{frac|v<sub>O'y<\/sub>|v₀}}，可反推抛出点在 O' 系中的坐标为 (−{{frac|b|2k}}, −{{frac|b²|4k}})。"]},{"id":"L6","title":"频闪照相法与双轨对比拓展","widget":"strobe-demo","html":"<p>人教版教材还给出了利用<b>频闪照相<\/b>或<b>双斜槽对比<\/b>一次性完成水平与竖直分运动探究的方案。<\/p>","steps":["<b>频闪照相法<\/b>：在暗室中用每隔相等时间 T 闪光一次的频闪相机拍摄小球平抛过程，<b>一次发射<\/b>即可在底片上得到等时间间隔的球影位置，避免多次释放的误差。","从频闪照片直接读取相邻水平间距 Δx（近似相等 ⇒ 验证水平匀速）和相邻竖直间距差 Δy = gT²（恒定 ⇒ 验证竖直自由落体），并可直接求 v₀ = {{frac|Δx|T}}。","<b>双斜槽水平对比法<\/b>：（真题对比拓展，实验台演示竖落仪与斜槽描迹/频闪）两个相同斜槽上下对齐固定，将两球从斜槽同一高度同时静止释放，上槽球平抛、下槽球沿光滑水平板匀速运动——两球总在竖直方向对齐并在落点相遇，直接证明水平分运动是匀速直线运动。"]}],"equipment":[{"id":"chute","name":"斜槽轨道（带定位挡片）","html":"末端必须调至<b>切线水平<\/b>（把小球轻放槽口不滚动）；斜槽上固定定位挡片，保证小球每次从<b>同一位置由静止<\/b>释放。"},{"id":"ball","name":"小钢球","html":"应选择<b>密度大、体积小<\/b>的小钢球（减小空气阻力的相对影响）；坐标原点在小球出槽口时<b>球心<\/b>（槽口正上方半径 R 处）的投影。"},{"id":"plumb","name":"重锤线","html":"靠重力自然竖直下垂，用来校准背板处于<b>竖直平面<\/b>内，并在取下白纸前据此标出竖直方向（y 轴）。"},{"id":"board","name":"竖直背板、坐标纸与复写纸","html":"用图钉把坐标纸（或白纸）与复写纸固定在竖直背板上；运动过程中小球不能碰擦背板，以免改变轨迹。"},{"id":"catcher","name":"可调接球挡板","html":"可上下移动（不必等间距）；钢球落到挡板上挤压复写纸，在坐标纸上留下清晰的轨迹印迹点。"},{"id":"hammer","name":"平抛竖落仪（小锤 + 弹性片）","html":"小锤击打弹性金属片时，A 球水平飞出（平抛）的同时 B 球被松开自由下落（自由落体），通过听落地声音判断是否同时落地。"}],"procedure":[{"id":"P1","title":"调平斜槽末端","how":"固定斜槽，把小球轻放在斜槽末端不同位置，调至小球<b>不滚动<\/b>（末端切线水平）。","why":"只有末端水平，小球离开槽口时的初速度才沿水平方向，才能做平抛运动。","errorId":"E1"},{"id":"P2","title":"重锤线调背板竖直","how":"用<b>重锤线<\/b>校准背板在竖直平面内，并在白纸上沿重锤线画出竖直向下的 y 轴。","why":"背板倾斜会导致小球碰擦背板或使建立的坐标系偏离竖直方向。","errorId":"E5"},{"id":"P3","title":"确定坐标原点（球心投影）","how":"在槽口末端正上方<b>球半径 R 处<\/b>标记小球飞出时球心的投影作为坐标原点 O。","why":"后续印迹点记录的是球心轨迹，若取槽口下沿 O' 会使 y 坐标系统偏小 R。","errorId":"E3"},{"id":"P4","title":"同一位置由静止释放","how":"使小球每次从斜槽上<b>同一位置由静止<\/b>滚下（斜槽无需绝对光滑）。","why":"保证每次飞出斜槽时的初速度相同，不同高度打出的点才能落在同一条抛物线上。","errorId":"E2"},{"id":"P5","title":"移动挡板记录多点","how":"上下移动挡板位置（不必等间距），在不同高度接住小球，记录至少 5 个印迹点。","why":"点太少难以准确拟合抛物线，不同高度充分分布能减小偶然误差。"},{"id":"P6","title":"平滑曲线连线","how":"取下白纸，用<b>平滑曲线<\/b>连接各点，个别明显偏离轨迹的点舍去。","why":"物理规律是连续光滑抛物线，舍去坏点、均匀分布在两侧可减小偶然误差。"},{"id":"P7","title":"y-x² 图像求初速度","how":"以 O 为原点测量各点坐标 (x, y)，描点作 y-x² 直线，由斜率 k = {{frac|g|2v₀²}} 求 v₀。","why":"图像法利用全部数据且能直观检验轨迹是否满足抛物线方程 y ∝ x²。"},{"id":"P8","title":"无抛出点用 Δy = gT²","how":"若只有轨迹中间一段，取水平等间距三点，用 Δy = gT² 求 T 和 v₀ = x/T（切勿套用 1:3:5）。","why":"轨迹首点竖直分速度不为零，不满足初速度为零的自由落体比例关系。","errorId":"E4"}],"errors":[{"id":"E1","name":"斜槽末端不水平（上翘 5°）","noteId":"P1","trigger":"把斜槽/金属片末端向上翘起 5°","config":{"tiltDeg":5},"observe":"对比装置 A 两球落地脉冲时间差 Δt，以及装置 B 的 y-x² 图像是否过原点直线。","consequence":"末端上翘 5° 时小球实际做<b>斜向上抛运动<\/b>：装置 A 中 A 球先微升再落，<b>比 B 球晚落地<\/b>（Δt ≈ +16 ms）；装置 B 的 y-x² 图线向下偏折、不再是过原点直线。","ask":{"stem":"若平抛竖落仪中弹性金属片略向上翘，导致平抛球初速度斜向上，则两球落地情况是？","options":["平抛球比自由落体球先落地","平抛球比自由落体球晚落地","两球依然同时落地","无法比较"],"answer":1,"quizId":"M04:try:E1"},"why":"初速度斜向上时，竖直方向具有向上的初速度分量（v₀ᵧ < 0），小球先上升到最高点再下落，空中总时间大于同高度自由落体时间，因此比自由落体球晚落地；同时轨迹方程含一次项 y = −x tanα + {{frac|g|2v₀²cos²α}}x²，不再满足 y ∝ x²。","questionIds":["G1","G2","G4"]},{"id":"E2","name":"每次从斜槽不同高度释放小球","noteId":"P4","trigger":"将释放模式切换为“每次随机高度”并连续发射 6 次","config":{"randomHeight":true},"observe":"观察白纸上 6 个印迹点能否落在同一条光滑抛物线上。","consequence":"每次释放高度不同，出槽初速度 v₀ 各不相同，印迹点分属于 6 条不同的抛物线——白纸上的点左右散乱，<b>无法连成一条平滑曲线<\/b>，y-x² 图像相关系数严重下降。","ask":{"stem":"为了保证白纸上多次记录的点位于同一条轨迹上，每次释放小球必须满足？","options":["必须用秒表记下每次滚动时间","斜槽必须绝对光滑无摩擦","从斜槽同一位置由静止释放","每次等间距移动接球挡板"],"answer":2,"quizId":"M04:try:E2"},"why":"描迹法靠多次重复实验拼出一条轨迹，前提是每次飞出的初速度 v₀ 大小和方向完全相同。只有每次从同一位置由静止释放，才能保证到达末端时的速度一致。","questionIds":["G3","G6"]},{"id":"E3","name":"坐标原点选在斜槽末端槽口（未加 R）","noteId":"P3","trigger":"把坐标原点从“球心投影 O”切换为“槽口下沿 O'”","config":{"originMode":"rim"},"observe":"对比两种原点选法下的 y-x² 图像截距，以及用单点公式 v₀ = x√(g/2y) 算出的结果。","consequence":"以槽口下沿 O' 为原点时，测得的纵坐标 y' 恒比真实值小一个球半径 R（y' = {{frac|g|2v₀²}}x² − R）：y'-x² 直线出现<b>纵截距 −R<\/b>；若仍用公式 v₀ = x{{sqrt|{{frac|g|2y'}}}} 计算，测得初速度<b>系统性偏大<\/b>（但图像斜率不变）。","ask":{"stem":"若误把斜槽末端槽口下沿当作原点（在球心正下方 R 处），某点横坐标 x 准确而纵坐标测为 y' = y − R，若直接代入 v₀ = x√(g/2y') 计算，结果比真实值？","options":["偏大","偏小","相等","无法确定"],"answer":0,"quizId":"M04:try:E3"},"why":"因 O' 比球心 O 低 R，所有 y' 都比真实下落高度 y 小了 R。由 v₀ = x√(g/2y') 可知，分母 y' 偏小会使算出的 v₀ 偏大；而作 y'-x² 图像时，斜率 k = g/(2v₀²) 不受平移截距影响，仍可求出准确的 v₀。","questionIds":["G2","G3"]},{"id":"E4","name":"无抛出点时误把首点当起点套用 1:3:5","noteId":"P8","trigger":"取轨迹中段三点 A、B、C，误把 A 点当作竖直初速度为零的点","config":{"assumeZeroV0":true},"observe":"比较中段轨迹相邻等时间竖直位移比 y<sub>AB<\/sub> : y<sub>BC<\/sub> 与 1 : 3，以及两种算法算出的 T 和 v₀。","consequence":"中段首点 A 的竖直分速度 v<sub>Ay<\/sub> ≠ 0，y<sub>AB<\/sub> : y<sub>BC<\/sub> 并不等于 1 : 3（如本组模拟为 1 : 1.40）；若错用 y<sub>AB<\/sub> = {{frac|1|2}}gT² 算时间 T，算出的 T <b>偏大<\/b>、初速度 v₀ = Δx/T <b>严重偏小<\/b>！","ask":{"stem":"未知抛出点，在轨迹上取水平等间距 Δx 的连续三点 A、B、C，测得 y<sub>AB<\/sub> = 15 cm、y<sub>BC<\/sub> = 25 cm（g = 10 m/s²），正确求时间间隔 T 的公式是？","options":["y<sub>AB<\/sub> = ½gT²","y<sub>BC<\/sub> − y<sub>AB<\/sub> = gT²","y<sub>AB<\/sub> : y<sub>BC<\/sub> = 1 : 3","y<sub>BC<\/sub> = ½g(2T)²"],"answer":1,"quizId":"M04:try:E4"},"why":"只要 A 不是抛出点，v<sub>Ay<\/sub> > 0，就不能用 ½gT² 或 1:3:5。应利用匀变速直线运动普遍规律 Δy = y<sub>BC<\/sub> − y<sub>AB<\/sub> = gT² 消去 v<sub>Ay<\/sub>，求出 T = √(Δy/g) 后再算 v₀ = Δx/T 和 v<sub>By<\/sub> = (y<sub>AB<\/sub> + y<sub>BC<\/sub>)/(2T)。","questionIds":["G7","Y2"]},{"id":"E5","name":"背板未用重锤线调竖直","noteId":"P2","trigger":"关闭重锤线校准（背板偏斜 6° 且小球易擦碰背板）","config":{"plumbCalibrated":false},"observe":"比较背板竖直校准与偏斜 6° 时记录的轨迹位置和 y-x² 拟合求得的初速度。","consequence":"背板在平面内偏斜 6° 会使坐标系轴向与真实重力方向不重合（x' 轴不再水平），加上小球撞击背板引入额外阻力，轨迹发生畸变、测得 v₀ 出现明显偏差（> 8%）。","ask":{"stem":"实验中固定白纸的背板为什么要利用重锤线调节至竖直平面内？","options":["使小球下落更快","避免小球飞行时撞击背板受额外阻力，并确保所画 y 轴沿竖直方向","为了增大斜槽的倾角","让重锤线帮助测量初速度"],"answer":1,"quizId":"M04:try:E5"},"why":"平抛运动轨迹在一个竖直平面内。若背板不竖直，既可能挡住或擦碰小球引入额外阻力改变轨迹，又会导致坐标纸上的 y 轴不沿重力方向，破坏水平与竖直分运动的独立分解。","questionIds":["G2","G5"]},{"id":"E6","name":"误区：认为斜槽轨道必须绝对光滑","noteId":"P4","trigger":"比较“光滑斜槽 (η=0.85)”与“较粗糙斜槽 (η=0.72)”同一高度多次释放","config":{"compareRough":true},"observe":"观察两条斜槽各自连续 5 次同位置释放的轨迹重合度以及 y-x² 拟合优度 R²。","consequence":"粗糙斜槽飞出的初速度确实比光滑斜槽小一些，但只要<b>每次从同一位置由静止释放<\/b>，5 次飞出的点<b>依然 100% 重合在同一条抛物线上<\/b>（R² > 0.999），完全不影响探究平抛运动特点！","ask":{"stem":"关于“探究平抛运动的特点”实验中斜槽轨道是否需要光滑，下列说法正确的是？","options":["必须绝对光滑，否则飞出后水平方向不做匀速运动","不需要绝对光滑，只要末端水平且每次从同一位置由静止释放即可","越粗糙越好，可以减小空气阻力","斜槽光滑与否不影响出槽初速度大小"],"answer":1,"quizId":"M04:try:E6"},"why":"小球离开斜槽末端后只在空中受重力，与斜槽是否粗糙毫无关系；而在斜槽上滚动时，只要轨道固定且每次从同一位置由静止释放，摩擦阻力做的功每次相同，到达末端的初速度 v₀ 就保持一致。","questionIds":[]}],"reverse":[{"id":"R1","show":{"type":"ab-pulse","config":{"tiltDeg":5}},"stem":"用平抛竖落仪做对比实验时，落地声音传感器采到两个明显分离的脉冲，且 A 球（平抛）比 B 球（自由落体）晚落地约 16 ms。最可能的原因是？","options":["弹性金属片略向上翘，A 球实际作斜向上抛运动","小锤击打力度太大，导致 A 球水平速度过大","A 球质量比 B 球大","两球离地高度太高"],"answer":[0],"replay":"E1","why":"正常水平抛出时竖直初速度为 0，不论击打力度（水平速度）和球的质量多大，A、B 都同时落地。A 比 B 晚落地说明 A 获得了向上的竖直初速度分量，即金属片末端略向上翘。","quizId":"M04:reverse:R1"},{"id":"R2","show":{"type":"scatter","config":{"randomHeight":true}},"stem":"某同学在坐标纸上共打了 6 个钢球印迹点，试图连线时发现各点左右散乱、完全无法用一条光滑抛物线穿过（如图）。最可能的原因是？","options":["斜槽轨道不够光滑","每次从斜槽不同高度由静止释放了钢球","上下移动挡板时没有等间距移动","小球直径测得偏大"],"answer":[1],"replay":"E2","why":"只要释放高度不同，每次飞出的水平初速度 v₀ 就不同，对应的抛物线开口宽窄 y = g x² / (2v₀²) 也不同，各点落在不同抛物线上从而散乱；移动挡板本身不需要等间距。","quizId":"M04:reverse:R2"},{"id":"R3","show":{"type":"yx-x","config":{"k":2.0,"b":0.4}},"stem":"（2026 北京卷思路）某同学忘了标记抛出点，改以轨迹上某点 O' 为原点建立坐标系，描点作出 y/x - x 图像为一条直线，斜率为 k、纵截距为 b。则真正抛出点在 O' 坐标系中的坐标为？","options":["(−{{frac|b|2k}}, −{{frac|b²|4k}})","({{frac|b|2k}}, {{frac|b²|4k}})","(−{{frac|b|k}}, −{{frac|b²|2k}})","(0, −{{frac|b²|2k}})"],"answer":[0],"replay":"E3","why":"设抛出点在 O' 系坐标为 (x₀, y₀)，因 O' 在轨迹上且 y₀ < 0, x₀ < 0，有 y − y₀ = k(x − x₀)²，且在 O'(0,0) 处满足 −y₀ = kx₀²。展开得 y = kx² − 2kx₀ x ⇒ {{frac|y|x}} = kx − 2kx₀。对比直线截距 b = −2kx₀ 得 x₀ = −{{frac|b|2k}}，进而 y₀ = −kx₀² = −{{frac|b²|4k}}。","quizId":"M04:reverse:R3"},{"id":"R4","show":{"type":"rough","config":{}},"stem":"某同学发现实验室的斜槽轨道生锈较粗糙，如果他仍把末端调水平，且每次从斜槽同一位置由静止释放钢球，能否描出一条重合良好的平抛轨迹？","options":["不能，斜槽粗糙会破坏平抛运动水平方向的匀速性","能，恒定摩擦只减小初速度大小，同一位置释放每次出槽速度仍相同","不能，必须在斜槽上涂抹润滑油到完全无摩擦","不能，摩擦会导致竖直方向不再是自由落体"],"answer":[1],"replay":"E6","why":"小球离开斜槽后只受重力，斜槽摩擦不会影响空中的水平匀速与竖直自由落体；同一位置静止释放保证每次在斜槽上损耗的能量相同，出槽初速度 v₀ 仍恒定，轨迹完全重合。","quizId":"M04:reverse:R4"}],"summary":{"principle":"平抛运动 = 水平方向<b>匀速直线运动<\/b>（x = v₀t）+ 竖直方向<b>自由落体运动<\/b>（y = {{frac|1|2}}gt²）。轨迹方程 y = {{frac|g|2v₀²}}x²；有抛出点 v₀ = x{{sqrt|{{frac|g|2y}}}}，无抛出点取水平等间距三点由 Δy = gT² 求 T 与 v₀ = {{frac|x|T}}。","steps":["装置 A（竖落仪）：同高度击打弹性金属片，听/测 A、B 是否同时落地","装置 B 调平：把小球轻放在斜槽末端不滚动（保证初速度水平）","调竖直：用重锤线校直背板并在白纸上标出 y 轴","定原点：取小球出槽口时<b>球心<\/b>在白纸上的投影（槽口正上方 R 处）","描轨迹：每次从斜槽<b>同一位置由静止<\/b>释放，移动挡板记录 5 个以上点","连线处理：平滑曲线连线（舍偏差大点），作 y-x² 图像或用 Δy = gT² 求 v₀"],"notes":[{"do":"斜槽末端切线必须水平","why":"否则初速度斜向上/斜向下，变成斜抛而不是平抛"},{"do":"用重锤线调背板竖直","why":"防止小球碰擦背板并保证 y 轴沿竖直方向"},{"do":"每次从斜槽同一位置由静止释放","why":"保证每次平抛初速度相同；斜槽无需绝对光滑"},{"do":"原点取槽口正上方球心投影（高 R 处）","why":"记录的是球心轨迹，误取槽口下沿会使 y 偏小 R、图像产生截距"},{"do":"用平滑曲线连线，不硬连坏点","why":"移动挡板不必等间距；拟合平滑抛物线减小偶然误差"}],"errors":["斜槽末端上翘：作斜向上抛运动，A 球晚于 B 球落地，y-x² 不再过原点","释放高度不同：每次 v₀ 不同，印迹散乱落不到同一抛物线上","原点选在槽口下沿：y 偏差 −R，单点公式算得 v₀ 偏大，y-x² 截距为 −R（斜率仍准）","未知抛出点套用 1:3:5：首点竖直速度不为 0，必须用 Δy = gT² 和 v<sub>By<\/sub> = (y<sub>AB<\/sub>+y<sub>BC<\/sub>)/2T"],"conclusions":["A/B 球同时落地只证明竖直分运动是自由落体，不能证明水平匀速","y-x² 图像斜率 k = {{frac|g|2v₀²}} ⇒ v₀ = {{sqrt|{{frac|g|2k}}}}","等水平间距三点：T = {{sqrt|{{frac|Δy|g}}}}，v₀ = {{frac|x|T}}，v<sub>By<\/sub> = {{frac|y<sub>AC<\/sub>|2T}}","y/x - x 直线（2026 北京卷）：斜率 k、截距 b ⇒ 抛出点 (−{{frac|b|2k}}, −{{frac|b²|4k}})"]}}</script>
+<script type="application/json" id="ml-questions">[{"id":"G1","source":"2026·全国卷·第22题","verified":true,"stem":"某同学利用如图所示装置探究平抛运动竖直方向分运动的特点：将小钢球 A、B 置于同一高度，用小锤击打弹性金属片，使 B 球沿水平方向飞出，同时 A 球被松开做自由落体运动。<svg viewBox=\"0 0 420 205\" width=\"420\" role=\"img\" aria-label=\"平抛竖落仪示意图\"><line x1=\"24\" y1=\"185\" x2=\"396\" y2=\"185\" stroke=\"#10233F\" stroke-width=\"2\"/><g stroke=\"#10233F\" stroke-width=\"1.2\"><line x1=\"40\" y1=\"185\" x2=\"32\" y2=\"195\"/><line x1=\"70\" y1=\"185\" x2=\"62\" y2=\"195\"/><line x1=\"100\" y1=\"185\" x2=\"92\" y2=\"195\"/><line x1=\"130\" y1=\"185\" x2=\"122\" y2=\"195\"/><line x1=\"160\" y1=\"185\" x2=\"152\" y2=\"195\"/><line x1=\"190\" y1=\"185\" x2=\"182\" y2=\"195\"/><line x1=\"220\" y1=\"185\" x2=\"212\" y2=\"195\"/><line x1=\"250\" y1=\"185\" x2=\"242\" y2=\"195\"/><line x1=\"280\" y1=\"185\" x2=\"272\" y2=\"195\"/><line x1=\"310\" y1=\"185\" x2=\"302\" y2=\"195\"/><line x1=\"340\" y1=\"185\" x2=\"332\" y2=\"195\"/><line x1=\"370\" y1=\"185\" x2=\"362\" y2=\"195\"/><\/g><rect x=\"48\" y=\"78\" width=\"72\" height=\"10\" fill=\"#4A5B73\" rx=\"2\"/><rect x=\"108\" y=\"16\" width=\"8\" height=\"42\" fill=\"#8E99A6\"/><rect x=\"114\" y=\"22\" width=\"4\" height=\"64\" fill=\"#10233F\"/><rect x=\"118\" y=\"78\" width=\"40\" height=\"8\" fill=\"#4A5B73\" rx=\"2\"/><path d=\"M56 20 L88 42 L81 51 L49 29 Z\" fill=\"#8E99A6\" stroke=\"#10233F\"/><line x1=\"54\" y1=\"25\" x2=\"30\" y2=\"12\" stroke=\"#7A5C3E\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"104\" cy=\"68\" r=\"10\" fill=\"#C9D1D9\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"88\" y=\"72\" font-size=\"13\" font-weight=\"700\" fill=\"#10233F\" text-anchor=\"end\">A<\/text><circle cx=\"130\" cy=\"68\" r=\"10\" fill=\"#1661FF\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"144\" y=\"62\" font-size=\"13\" font-weight=\"700\" fill=\"#1661FF\">B<\/text><line x1=\"104\" y1=\"78\" x2=\"104\" y2=\"175\" stroke=\"#25A870\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/><path d=\"M140 68 Q250 72 308 175\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.8\" stroke-dasharray=\"5 4\"/><circle cx=\"104\" cy=\"175\" r=\"9\" fill=\"#E8F7F0\" stroke=\"#25A870\" stroke-width=\"1.5\" stroke-dasharray=\"3 2\"/><circle cx=\"308\" cy=\"175\" r=\"9\" fill=\"#EAF1FF\" stroke=\"#1661FF\" stroke-width=\"1.5\" stroke-dasharray=\"3 2\"/><text x=\"70\" y=\"13\" font-size=\"12\" fill=\"#10233F\">小锤<\/text><text x=\"126\" y=\"34\" font-size=\"12\" fill=\"#10233F\">弹性金属片<\/text><text x=\"104\" y=\"199\" font-size=\"11\" fill=\"#25A870\" text-anchor=\"middle\">自由落体<\/text><text x=\"308\" y=\"199\" font-size=\"11\" fill=\"#1661FF\" text-anchor=\"middle\">平抛<\/text><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"改变装置距地面的高度多次实验，每次均观察到两球同时落地，说明平抛运动在竖直方向上的分运动是","options":["自由落体运动","匀速直线运动","匀减速直线运动"],"answer":0,"explain":"无论高度如何变化，平抛球 B 与自由落体球 A 总是同时落地，说明两球在竖直方向上的运动规律完全相同，即平抛运动的竖直分运动是自由落体运动。","quizId":"M04:paper:G1:(1)"},{"label":"(2)","type":"text-choice","prompt":"保持高度不变，增加小锤击打弹性金属片的力度，观察到 B 球落地点更远，这说明 B 球的____增大，但两球仍同时落地。","options":["水平抛出初速度","下落加速度","空中运动时间"],"answer":0,"explain":"增加击打力度增大了 B 球的水平初速度 v₀，水平射程 x = v₀t 增大；而竖直高度不变，竖直分运动不受水平初速度影响，两球依然同时落地。","quizId":"M04:paper:G1:(2)"},{"label":"(3)","type":"choice","prompt":"假设某次实验发现 A 球比 B 球早落地，最可能的原因是此次实验中 B 球抛出方向____。","options":["斜向上","斜向下","严格水平且速度更大","严格水平且速度更小"],"answer":0,"replay":"E1","explain":"A 球做自由落体运动。若 B 球抛出方向<b>斜向上<\/b>，则 B 球竖直方向有向上的初速度分量，会先上升再下落，导致空中运动时间变长，从而 A 球比 B 球早落地。","quizId":"M04:paper:G1:(3)"}]},{"id":"G2","source":"2026·浙江1月选考·第14题","verified":true,"stem":"在“探究平抛运动的规律”实验中：<svg viewBox=\"0 0 640 200\" width=\"640\" role=\"img\" aria-label=\"2026浙江1月14题三图\"><g transform=\"translate(10,8)\"><rect x=\"0\" y=\"0\" width=\"190\" height=\"184\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"95\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 1：分运动对比装置<\/text><text x=\"48\" y=\"34\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">甲<\/text><rect x=\"22\" y=\"52\" width=\"24\" height=\"6\" fill=\"#4A5B73\"/><line x1=\"46\" y1=\"36\" x2=\"46\" y2=\"62\" stroke=\"#10233F\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"48\" r=\"4.5\" fill=\"#25A870\"/><circle cx=\"53\" cy=\"48\" r=\"4.5\" fill=\"#1661FF\"/><line x1=\"40\" y1=\"54\" x2=\"40\" y2=\"92\" stroke=\"#25A870\" stroke-dasharray=\"3 2\"/><path d=\"M56 48 Q78 52 86 92\" fill=\"none\" stroke=\"#1661FF\" stroke-dasharray=\"3 2\"/><line x1=\"18\" y1=\"94\" x2=\"92\" y2=\"94\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"140\" y=\"34\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">乙<\/text><path d=\"M104 38 L122 56 H140\" fill=\"none\" stroke=\"#8E99A6\" stroke-width=\"3\"/><path d=\"M104 82 L122 100 H180\" fill=\"none\" stroke=\"#8E99A6\" stroke-width=\"3\"/><circle cx=\"142\" cy=\"53\" r=\"4\" fill=\"#1661FF\"/><circle cx=\"142\" cy=\"97\" r=\"4\" fill=\"#25A870\"/><path d=\"M144 53 Q166 56 174 96\" fill=\"none\" stroke=\"#1661FF\" stroke-dasharray=\"3 2\"/><text x=\"95\" y=\"174\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">双斜槽+光滑水平轨道<\/text><\/g><g transform=\"translate(216,8)\"><rect x=\"0\" y=\"0\" width=\"190\" height=\"184\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"95\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 2：斜槽描迹装置<\/text><rect x=\"54\" y=\"26\" width=\"114\" height=\"134\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.4\"/><path d=\"M14 40 L44 68 H68\" fill=\"none\" stroke=\"#596574\" stroke-width=\"4\"/><circle cx=\"22\" cy=\"42\" r=\"5\" fill=\"#1661FF\"/><line x1=\"68\" y1=\"68\" x2=\"68\" y2=\"154\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><line x1=\"56\" y1=\"122\" x2=\"164\" y2=\"136\" stroke=\"#D9B98C\" stroke-width=\"6\"/><path d=\"M68 64 Q112 72 136 128\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/><circle cx=\"136\" cy=\"128\" r=\"3.5\" fill=\"#C7374B\"/><text x=\"95\" y=\"174\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">斜槽、背板与倾斜挡板<\/text><\/g><g transform=\"translate(422,8)\"><rect x=\"0\" y=\"0\" width=\"208\" height=\"184\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"104\" y=\"16\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 3：坐标轨迹图<\/text><line x1=\"34\" y1=\"34\" x2=\"192\" y2=\"34\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"34\" y1=\"34\" x2=\"34\" y2=\"164\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"24\" y=\"34\" font-size=\"11\" fill=\"#10233F\">O<\/text><text x=\"186\" y=\"28\" font-size=\"11\" fill=\"#10233F\">x<\/text><text x=\"22\" y=\"164\" font-size=\"11\" fill=\"#10233F\">y<\/text><path d=\"M34 34 Q102 42 152 156\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"2\"/><circle cx=\"124\" cy=\"118\" r=\"3.5\" fill=\"#C7374B\"/><text x=\"116\" y=\"116\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#C7374B\">A(11.0,15.8)<\/text><circle cx=\"141\" cy=\"133\" r=\"3.8\" fill=\"#1661FF\"/><text x=\"154\" y=\"152\" font-size=\"10.5\" text-anchor=\"start\" fill=\"#1661FF\" font-weight=\"700\">B(11.8,19.6)<\/text><text x=\"104\" y=\"174\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">单位：cm<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"为探究平抛运动<b>水平方向<\/b>分运动的特点，应选用图 1 中的____装置。","options":["甲","乙"],"answer":1,"explain":"图 1 甲只能验证竖直分运动是自由落体；图 1 乙中两球从双斜槽同一高度静止释放，上槽球平抛、下槽球沿光滑水平面匀速运动，两球在下方相遇，可探究水平分运动为匀速直线运动。","quizId":"M04:paper:G2:(1)"},{"label":"(2)","type":"multi","prompt":"采用图 2 装置进行实验，下列说法正确的是____（多选）。","options":["调节装置使其背板竖直","调节斜槽使其末端切线水平","以斜槽的末端在白纸上的投影点为坐标原点","钢球在斜槽静止释放的高度应等间距下降"],"answer":[0,1],"replay":"E1","explain":"背板必须竖直（A 正确），斜槽末端切线必须水平（B 正确）。C 错：原点应取球离开槽口时<b>球心<\/b>在白纸上的投影（槽口正上方 R 处）；D 错：每次必须从斜槽<b>同一位置<\/b>由静止释放，才能保证初速度相同。","quizId":"M04:paper:G2:(2)"},{"label":"(3)","type":"text-choice","prompt":"如图 3，抛出点为坐标原点，A 点 (11.0 cm, 15.8 cm) 是记录的印迹，B 点 (11.8 cm, 19.6 cm) 是平滑曲线上的点，为得到小球的水平初速度，应取____点进行计算。","options":["A","B"],"answer":1,"explain":"描迹后已作出平滑曲线，应当选取落在平滑曲线上且离原点较远的点（B 点）来计算，舍去偏离曲线较远的偶然误差点 A。","quizId":"M04:paper:G2:(3)"},{"label":"(4)","type":"numeric","prompt":"取 g = 9.8 m/s²，由所选点坐标求得小球水平初速度 v₀ =（保留两位有效数字）","unit":"m/s","answer":0.59,"tol":0.01,"sig":2,"show":"0.59","explain":"取 B 点 (0.118 m, 0.196 m)，由 y = {{frac|1|2}}gt² 得 t = {{sqrt|{{frac|2 × 0.196|9.8}}}} = 0.20 s，则 v₀ = {{frac|x|t}} = {{frac|0.118|0.20}} m/s = 0.59 m/s。","quizId":"M04:paper:G2:(4)"}]},{"id":"G3","source":"2026·北京卷·第16题","verified":true,"score":10,"stem":"用如图 1 所示装置研究平抛运动。将白纸和复写纸固定在背板上，钢球沿斜槽轨道滑下后飞出，落在水平挡板上挤压出印迹，移动挡板重复实验留下一系列印迹。<svg viewBox=\"0 0 640 198\" width=\"640\" role=\"img\" aria-label=\"2026北京16题三图\"><g transform=\"translate(8,8)\"><rect x=\"60\" y=\"12\" width=\"136\" height=\"148\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.6\"/><rect x=\"68\" y=\"20\" width=\"120\" height=\"132\" fill=\"none\" stroke=\"#4A5B73\" stroke-dasharray=\"4 3\"/><path d=\"M8 32 L46 60 H74\" fill=\"none\" stroke=\"#8E99A6\" stroke-width=\"5\"/><circle cx=\"16\" cy=\"32\" r=\"6\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.4\"/><circle cx=\"74\" cy=\"53\" r=\"6\" fill=\"none\" stroke=\"#12A9C4\" stroke-width=\"1.4\" stroke-dasharray=\"3 2\"/><line x1=\"74\" y1=\"59\" x2=\"74\" y2=\"142\" stroke=\"#10233F\" stroke-width=\"1.3\"/><polygon points=\"74,148 70,138 78,138\" fill=\"#10233F\"/><rect x=\"54\" y=\"114\" width=\"148\" height=\"9\" fill=\"#D9B98C\" stroke=\"#10233F\"/><circle cx=\"172\" cy=\"108\" r=\"6\" fill=\"none\" stroke=\"#12A9C4\" stroke-width=\"1.4\" stroke-dasharray=\"3 2\"/><text x=\"128\" y=\"10\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\">背板与白纸<\/text><text x=\"34\" y=\"100\" font-size=\"11\" fill=\"#10233F\">重锤线<\/text><text x=\"186\" y=\"136\" font-size=\"11\" fill=\"#10233F\">挡板<\/text><text x=\"128\" y=\"178\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 1<\/text><\/g><g transform=\"translate(230,8)\"><line x1=\"24\" y1=\"24\" x2=\"170\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"24\" y1=\"24\" x2=\"24\" y2=\"156\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"14\" y=\"22\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">O<\/text><text x=\"164\" y=\"18\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">x<\/text><text x=\"12\" y=\"154\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">y<\/text><path d=\"M24 24 Q95 36 142 146\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"96\" y=\"178\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 2<\/text><\/g><g transform=\"translate(430,8)\"><line x1=\"34\" y1=\"146\" x2=\"184\" y2=\"146\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"34\" y1=\"146\" x2=\"34\" y2=\"18\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"20\" y=\"160\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">O'<\/text><text x=\"180\" y=\"160\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">x<\/text><text x=\"44\" y=\"28\" font-size=\"13\" font-style=\"italic\" fill=\"#10233F\">y/x<\/text><text x=\"22\" y=\"120\" font-size=\"12\" font-style=\"italic\" fill=\"#10233F\">b<\/text><line x1=\"34\" y1=\"116\" x2=\"174\" y2=\"44\" stroke=\"#10233F\" stroke-width=\"1.8\"/><g stroke=\"#C7374B\" stroke-width=\"1.6\"><line x1=\"54\" y1=\"101\" x2=\"62\" y2=\"109\"/><line x1=\"62\" y1=\"101\" x2=\"54\" y2=\"109\"/><line x1=\"84\" y1=\"86\" x2=\"92\" y2=\"94\"/><line x1=\"92\" y1=\"86\" x2=\"84\" y2=\"94\"/><line x1=\"114\" y1=\"70\" x2=\"122\" y2=\"78\"/><line x1=\"122\" y1=\"70\" x2=\"114\" y2=\"78\"/><line x1=\"146\" y1=\"54\" x2=\"154\" y2=\"62\"/><line x1=\"154\" y1=\"54\" x2=\"146\" y2=\"62\"/><\/g><text x=\"108\" y=\"178\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 3<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"multi","prompt":"下列实验操作必要的是____（多选）。","options":["背板调节到竖直平面内","斜槽轨道的末端保持水平","等间距移动挡板"],"answer":[0,1],"replay":"E1","explain":"背板必须竖直（A 正确），斜槽末端切线必须保持水平（B 正确）；移动挡板是为了得到不同高度的印迹点，不必等间距移动（C 错）。","quizId":"M04:paper:G3:(1)"},{"label":"(2)","type":"choice","prompt":"实验操作时，钢球每次从同一个位置由静止释放，目的是____。","options":["使钢球每次从斜槽轨道的末端飞出的速度相同","减小钢球在斜槽上受到的摩擦力","使斜槽轨道的末端切线保持水平","使相邻印迹点间的水平距离一定相等"],"answer":0,"replay":"E2","explain":"多次释放才能描出多点轨迹，每次从同一位置静止释放可保证到达末端飞出时的初速度大小相同。","quizId":"M04:paper:G3:(2)"},{"label":"(3)","type":"choice","prompt":"如图 2，以抛出点为原点建立坐标系。已知竖直分运动为自由落体运动，为探究水平分运动规律，应在轨迹上怎样选点来确定“相等的时间间隔”？","options":["在 y 轴上从 O 起取纵坐标之比为 1 : 4 : 9 : … 的点，作水平线与轨迹相交","在 y 轴上从 O 起取纵坐标之比为 1 : 2 : 3 : … 的点，作水平线与轨迹相交","在轨迹上每隔相等的弧长取一个点","在 x 轴上取等间距的点，再作竖直线与轨迹相交"],"answer":0,"explain":"因为竖直方向满足 y = {{frac|1|2}}gt²，从抛出点 O 开始，当时间 t 取 T、2T、3T… 时，纵坐标 y₁ : y₂ : y₃ = 1 : 4 : 9 : …（即连续相等时间内的竖直位移之比为 1 : 3 : 5 : …），过这些纵坐标作水平线与轨迹的交点即对应相等的时间间隔。","quizId":"M04:paper:G3:(3)"},{"label":"(4)","type":"expr","prompt":"（第 4 问第 1 空）某同学以轨迹上某点 O' 为原点建立坐标系，作出的 y/x - x 图像斜率为 k、截距为 b（图 3）。则抛出点在 O' 坐标系中的横坐标","lhs":"x₀ =","vars":{"b":"b","k":"k"},"extra":["1","2","4"],"answer":"-b/(2*k)","show":"−b ÷ (2k)","explain":"设抛出点在 O' 系中为 (x₀, y₀)，轨迹满足 y − y₀ = k(x − x₀)²，且 O'(0, 0) 在轨迹上故 −y₀ = kx₀²。展开得 {{frac|y|x}} = kx − 2kx₀，对比截距 b = −2kx₀ 得 x₀ = −{{frac|b|2k}}。","quizId":"M04:paper:G3:(4)"},{"label":"(5)","type":"expr","prompt":"（第 4 问第 2 空）抛出点在 O' 坐标系中的纵坐标","lhs":"y₀ =","vars":{"b":"b","k":"k"},"extra":["1","2","4"],"answer":"-b^2/(4*k)","show":"−b² ÷ (4k)","explain":"由 −y₀ = kx₀² 与 x₀ = −{{frac|b|2k}} 代入，得 y₀ = −k(−{{frac|b|2k}})² = −{{frac|b²|4k}}。","quizId":"M04:paper:G3:(5)"}]},{"id":"G4","source":"2025·贵州卷·第11题","verified":true,"stem":"在“探究平抛运动的特点”实验中，某同学用高速摄像机录制小钢球平抛过程，提取每隔 T = 0.05 s 小钢球的位置，测得相邻两个位置的水平间距 Δx 和竖直间距 Δy 如下表所示：<table class=\"dt\"><tr><th>间隔序号<\/th><th>1<\/th><th>2<\/th><th>3<\/th><th>4<\/th><\/tr><tr><th>水平间距 Δx / m<\/th><td>0.0517<\/td><td>0.0514<\/td><td>0.0505<\/td><td>0.0504<\/td><\/tr><tr><th>竖直间距 Δy / m<\/th><td>0.0975<\/td><td>0.1217<\/td><td>0.1465<\/td><td>0.1704<\/td><\/tr><\/table>","parts":[{"label":"(1)","type":"text-choice","prompt":"安装器材时，固定斜槽轨道并使其末端","options":["水平","略向上翘","略向下倾"],"answer":0,"replay":"E1","explain":"只有斜槽末端切线水平，钢球飞出时初速度才沿水平方向，运动才是平抛运动。","quizId":"M04:paper:G4:(1)"},{"label":"(2)","type":"numeric","prompt":"充分利用数据算得小钢球水平方向速度大小为（保留 2 位小数）","unit":"m/s","answer":1.02,"tol":0.015,"sig":3,"show":"1.02","explain":"平均每段水平位移 {{bar|Δx}} = {{frac|0.0517 + 0.0514 + 0.0505 + 0.0504|4}} = 0.0510 m，故水平速度 vₓ = {{frac|0.0510|0.05}} m/s = 1.02 m/s。","quizId":"M04:paper:G4:(2)"},{"label":"(3)","type":"numeric","prompt":"利用逐差法算得小钢球竖直方向加速度大小为（保留 2 位小数）","unit":"m/s²","answer":9.77,"tol":0.02,"sig":3,"show":"9.77","explain":"四段逐差法：a = {{frac|(y₃ + y₄) − (y₁ + y₂)|4T²}} = {{frac|(0.1465 + 0.1704) − (0.0975 + 0.1217)|4 × 0.05²}} m/s² = 9.77 m/s²。","quizId":"M04:paper:G4:(3)"}]},{"id":"G5","source":"2025·天津卷·第9题","verified":true,"stem":"某实验小组探究平抛运动的特点：<br>（1）采用图 1 装置，在竖直背板上固定白纸和复写纸，钢球从斜槽末端水平飞出落在挡板上留下痕迹点。<br>（2）利用视频分析软件得到钢球平抛过程的水平位移和竖直位移随时间变化的图像如图 2 所示。<svg viewBox=\"0 0 600 234\" width=\"600\" role=\"img\" aria-label=\"2025天津9题实验图与位移时间图\"><g transform=\"translate(16,10)\"><rect x=\"50\" y=\"14\" width=\"140\" height=\"150\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.5\"/><path d=\"M4 22 L40 44 H76\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"5\"/><circle cx=\"16\" cy=\"24\" r=\"5\" fill=\"#8E99A6\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"46\" x2=\"74\" y2=\"164\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"62\" y1=\"46\" x2=\"62\" y2=\"154\" stroke=\"#4A5B73\" stroke-width=\"1.2\"/><rect x=\"72\" y=\"110\" width=\"94\" height=\"8\" fill=\"#D9B98C\" stroke=\"#10233F\"/><line x1=\"34\" y1=\"164\" x2=\"206\" y2=\"164\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"108\" y=\"196\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 1<\/text><\/g><g transform=\"translate(250,10)\"><rect x=\"58\" y=\"10\" width=\"256\" height=\"168\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.2\"/><g stroke=\"#DCE5F0\" stroke-width=\"1\"><line x1=\"58\" y1=\"34\" x2=\"314\" y2=\"34\"/><line x1=\"58\" y1=\"58\" x2=\"314\" y2=\"58\"/><line x1=\"58\" y1=\"82\" x2=\"314\" y2=\"82\"/><line x1=\"58\" y1=\"130\" x2=\"314\" y2=\"130\"/><line x1=\"58\" y1=\"154\" x2=\"314\" y2=\"154\"/><line x1=\"90\" y1=\"10\" x2=\"90\" y2=\"178\"/><line x1=\"122\" y1=\"10\" x2=\"122\" y2=\"178\"/><line x1=\"154\" y1=\"10\" x2=\"154\" y2=\"178\"/><line x1=\"186\" y1=\"10\" x2=\"186\" y2=\"178\"/><line x1=\"218\" y1=\"10\" x2=\"218\" y2=\"178\"/><line x1=\"250\" y1=\"10\" x2=\"250\" y2=\"178\"/><line x1=\"282\" y1=\"10\" x2=\"282\" y2=\"178\"/><\/g><line x1=\"58\" y1=\"106\" x2=\"314\" y2=\"106\" stroke=\"#4A5B73\" stroke-width=\"1.2\"/><g font-size=\"10.5\" fill=\"#10233F\" text-anchor=\"end\"><text x=\"53\" y=\"15\">0.8<\/text><text x=\"53\" y=\"38\">0.6<\/text><text x=\"53\" y=\"62\">0.4<\/text><text x=\"53\" y=\"86\">0.2<\/text><text x=\"53\" y=\"110\">0.0<\/text><text x=\"53\" y=\"134\">-0.2<\/text><text x=\"53\" y=\"158\">-0.4<\/text><text x=\"53\" y=\"181\">-0.6<\/text><\/g><g font-size=\"10\" fill=\"#10233F\" text-anchor=\"middle\"><text x=\"58\" y=\"191\">0.00<\/text><text x=\"122\" y=\"191\">0.10<\/text><text x=\"186\" y=\"191\">0.20<\/text><text x=\"250\" y=\"191\">0.30<\/text><text x=\"314\" y=\"191\">0.40<\/text><\/g><text x=\"186\" y=\"207\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\">时间 t / s<\/text><text x=\"18\" y=\"96\" font-size=\"11\" text-anchor=\"middle\" fill=\"#10233F\" transform=\"rotate(-90 18 96)\">位移 / m<\/text><line x1=\"58\" y1=\"106\" x2=\"282\" y2=\"22\" stroke=\"#1661FF\" stroke-width=\"2\"/><path d=\"M58 106 Q170 106 282 178\" fill=\"none\" stroke=\"#C7374B\" stroke-width=\"2\"/><g fill=\"#10233F\"><circle cx=\"58\" cy=\"106\" r=\"2.8\"/><circle cx=\"154\" cy=\"70\" r=\"3\"/><circle cx=\"250\" cy=\"34\" r=\"3\"/><circle cx=\"186\" cy=\"130\" r=\"3\"/><circle cx=\"282\" cy=\"178\" r=\"3\"/><\/g><text x=\"218\" y=\"40\" font-size=\"12\" font-weight=\"700\" fill=\"#1661FF\">甲<\/text><text x=\"236\" y=\"148\" font-size=\"12\" font-weight=\"700\" fill=\"#C7374B\">乙<\/text><text x=\"186\" y=\"221\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 2<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"为正确研究钢球运动的规律，将白纸从背板上取下前还应根据____在白纸上标记竖直方向。","options":["铅垂线","斜槽末端","水平挡板"],"answer":0,"replay":"E5","explain":"应根据自然下垂的铅垂线（重锤线）在白纸上确定竖直方向（y 轴）。","quizId":"M04:paper:G5:(1)"},{"label":"(2)","type":"text-choice","prompt":"图 2 中图线____为水平位移随时间变化的图线。","options":["甲","乙"],"answer":0,"explain":"平抛运动水平方向做匀速直线运动，位移与时间成正比，x-t 图像是一条过原点的倾斜直线，即图线甲（图线乙为竖直方向 y-t 抛物线）。","quizId":"M04:paper:G5:(2)"},{"label":"(3)","type":"numeric","prompt":"由图 2 可得此次钢球做平抛运动的初速度大小为","unit":"m/s","answer":2,"tol":0.1,"show":"2","explain":"甲为 x-t 直线，从图上读出 t = 0.15 s 时 x = 0.30 m（或 t = 0.30 s 时 x = 0.60 m），直线斜率即为初速度 v₀ = {{frac|0.30|0.15}} m/s = 2 m/s（2.0 m/s 也可）。","quizId":"M04:paper:G5:(3)"}]},{"id":"G6","source":"2024·河北卷·第11(2)题","verified":true,"stem":"图 1 为探究平抛运动特点的装置，其斜槽位置固定且末端水平，固定坐标纸的背板处于竖直面内，钢球从斜槽滚下飞出后落在倾斜挡板上挤压复写纸留下印迹。多次释放钢球得到如图 2 所示的印迹，坐标纸的 y 轴对应竖直方向，坐标原点对应平抛起点。<svg viewBox=\"0 0 600 264\" width=\"600\" role=\"img\" aria-label=\"2024河北11题装置与方格印迹图\"><g transform=\"translate(10,16)\"><rect x=\"54\" y=\"14\" width=\"130\" height=\"164\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.5\"/><path d=\"M6 18 L44 46 H74\" fill=\"none\" stroke=\"#596574\" stroke-width=\"5\"/><circle cx=\"18\" cy=\"18\" r=\"6\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"70\" y1=\"52\" x2=\"70\" y2=\"172\" stroke=\"#8E99A6\" stroke-width=\"5\"/><line x1=\"166\" y1=\"52\" x2=\"166\" y2=\"172\" stroke=\"#8E99A6\" stroke-width=\"5\"/><polygon points=\"64,138 172,114 174,124 66,148\" fill=\"#E6EEF8\" stroke=\"#10233F\"/><line x1=\"34\" y1=\"178\" x2=\"204\" y2=\"178\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"119\" y=\"214\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 1<\/text><\/g><g transform=\"translate(256,16)\"><rect x=\"36\" y=\"14\" width=\"176\" height=\"220\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.2\"/><g stroke=\"#E3EAF3\" stroke-width=\"1\"><line x1=\"58\" y1=\"14\" x2=\"58\" y2=\"234\"/><line x1=\"80\" y1=\"14\" x2=\"80\" y2=\"234\"/><line x1=\"102\" y1=\"14\" x2=\"102\" y2=\"234\"/><line x1=\"124\" y1=\"14\" x2=\"124\" y2=\"234\"/><line x1=\"146\" y1=\"14\" x2=\"146\" y2=\"234\"/><line x1=\"168\" y1=\"14\" x2=\"168\" y2=\"234\"/><line x1=\"190\" y1=\"14\" x2=\"190\" y2=\"234\"/><line x1=\"36\" y1=\"36\" x2=\"212\" y2=\"36\"/><line x1=\"36\" y1=\"58\" x2=\"212\" y2=\"58\"/><line x1=\"36\" y1=\"80\" x2=\"212\" y2=\"80\"/><line x1=\"36\" y1=\"102\" x2=\"212\" y2=\"102\"/><line x1=\"36\" y1=\"124\" x2=\"212\" y2=\"124\"/><line x1=\"36\" y1=\"146\" x2=\"212\" y2=\"146\"/><line x1=\"36\" y1=\"168\" x2=\"212\" y2=\"168\"/><line x1=\"36\" y1=\"190\" x2=\"212\" y2=\"190\"/><line x1=\"36\" y1=\"212\" x2=\"212\" y2=\"212\"/><\/g><line x1=\"36\" y1=\"14\" x2=\"234\" y2=\"14\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"36\" y1=\"14\" x2=\"36\" y2=\"244\" stroke=\"#10233F\" stroke-width=\"1.6\"/><g font-size=\"10.5\" fill=\"#10233F\" text-anchor=\"middle\"><text x=\"36\" y=\"10\">0<\/text><text x=\"58\" y=\"10\">2<\/text><text x=\"80\" y=\"10\">4<\/text><text x=\"102\" y=\"10\">6<\/text><text x=\"124\" y=\"10\">8<\/text><text x=\"146\" y=\"10\">10<\/text><text x=\"168\" y=\"10\">12<\/text><text x=\"190\" y=\"10\">14<\/text><text x=\"212\" y=\"10\">16<\/text><text x=\"246\" y=\"18\">x/cm<\/text><\/g><g font-size=\"10.5\" fill=\"#10233F\" text-anchor=\"end\"><text x=\"31\" y=\"39\">2<\/text><text x=\"31\" y=\"61\">4<\/text><text x=\"31\" y=\"83\">6<\/text><text x=\"31\" y=\"105\">8<\/text><text x=\"31\" y=\"127\">10<\/text><text x=\"31\" y=\"149\">12<\/text><text x=\"31\" y=\"171\">14<\/text><text x=\"31\" y=\"193\">16<\/text><text x=\"31\" y=\"215\">18<\/text><text x=\"31\" y=\"237\">20<\/text><text x=\"24\" y=\"246\">y/cm<\/text><\/g><g fill=\"#10233F\"><circle cx=\"36\" cy=\"14\" r=\"3\"/><circle cx=\"62.4\" cy=\"18.4\" r=\"2.8\"/><circle cx=\"82.2\" cy=\"31.6\" r=\"2.8\"/><circle cx=\"102.0\" cy=\"51.4\" r=\"2.8\"/><circle cx=\"115.2\" cy=\"66.8\" r=\"2.8\"/><circle cx=\"124.0\" cy=\"75.6\" r=\"2.8\"/><circle cx=\"143.8\" cy=\"106.4\" r=\"2.8\"/><circle cx=\"154.8\" cy=\"135.0\" r=\"2.8\"/><circle cx=\"161.4\" cy=\"148.2\" r=\"2.8\"/><circle cx=\"174.6\" cy=\"170.2\" r=\"2.8\"/><circle cx=\"181.2\" cy=\"181.2\" r=\"2.8\"/><circle cx=\"183.4\" cy=\"201.0\" r=\"2.8\"/><circle cx=\"201.0\" cy=\"234.0\" r=\"3\"/><\/g><text x=\"124\" y=\"246\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#10233F\">图 2（每大格 2 cm）<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"每次由静止释放钢球时，钢球在斜槽上的高度应","options":["相同","不同"],"answer":0,"replay":"E2","explain":"保证每次钢球离开斜槽末端的初速度相同，这样多次打出的印迹点才落在同一条轨迹上。","quizId":"M04:paper:G6:(1)"},{"label":"(2)","type":"choice","prompt":"根据图 2 印迹描绘钢球平抛轨迹时，正确的做法是____。","options":["用平滑曲线连接各点，使尽量多的点落在线上，个别偏差较大的点舍去","用折线将全部印迹点依次连接起来","只保留最下方的两个点直接连线"],"answer":0,"explain":"平抛轨迹是光滑抛物线，作图时应用平滑曲线拟合，偏差较大的坏点应舍去，其余点均匀分布在曲线两侧。","quizId":"M04:paper:G6:(2)"},{"label":"(3)","type":"numeric","prompt":"由图 2 轨迹算得钢球平抛初速度大小约为（g 取 9.8 m/s²，保留 2 位有效数字）","unit":"m/s","answer":0.72,"tol":0.04,"sig":2,"show":"0.72","explain":"平滑轨迹经过 (14.4 cm, 20.0 cm) 附近（或取 x = 10.0 cm, y ≈ 9.6 cm）：代入 v₀ = x{{sqrt|{{frac|g|2y}}}} ≈ 0.144 × {{sqrt|{{frac|9.8|0.40}}}} ≈ 0.71–0.72 m/s（官方评分参考范围为 0.69～0.76 m/s，填 0.71～0.74 均正确）。","quizId":"M04:paper:G6:(3)"}]},{"id":"G7","source":"2025·山东泰安模拟（大一轮复习课件）","verified":true,"stem":"某同学用图甲装置“探究平抛运动及其特点”，在小球 A、B 处于同一高度时用小锤轻击弹性金属片使 A 球水平飞出，同时 B 球被松开；再用描迹法得到图丙轨迹（a、b、c 为轨迹上三点）；另一同学以抛出点为原点作出 y-x² 图像如图丁所示。<svg viewBox=\"0 0 640 194\" width=\"640\" role=\"img\" aria-label=\"2025山东泰安模拟甲丙丁图\"><g transform=\"translate(10,8)\"><rect x=\"0\" y=\"0\" width=\"192\" height=\"178\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><line x1=\"18\" y1=\"146\" x2=\"174\" y2=\"146\" stroke=\"#10233F\" stroke-width=\"1.6\"/><rect x=\"24\" y=\"62\" width=\"34\" height=\"6\" fill=\"#4A5B73\"/><line x1=\"58\" y1=\"36\" x2=\"58\" y2=\"70\" stroke=\"#10233F\" stroke-width=\"2\"/><circle cx=\"51\" cy=\"54\" r=\"5.5\" fill=\"#25A870\"/><circle cx=\"66\" cy=\"54\" r=\"5.5\" fill=\"#1661FF\"/><text x=\"42\" y=\"48\" font-size=\"11\" font-weight=\"700\" fill=\"#25A870\">B<\/text><text x=\"74\" y=\"48\" font-size=\"11\" font-weight=\"700\" fill=\"#1661FF\">A<\/text><line x1=\"51\" y1=\"60\" x2=\"51\" y2=\"140\" stroke=\"#25A870\" stroke-dasharray=\"3 2\"/><path d=\"M68 54 Q112 62 134 140\" fill=\"none\" stroke=\"#1661FF\" stroke-dasharray=\"3 2\"/><text x=\"96\" y=\"168\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">甲<\/text><\/g><g transform=\"translate(220,8)\"><rect x=\"0\" y=\"0\" width=\"202\" height=\"178\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><line x1=\"42\" y1=\"24\" x2=\"186\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"42\" y1=\"24\" x2=\"42\" y2=\"148\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"172\" y=\"18\" font-size=\"11\" fill=\"#10233F\">x/cm<\/text><text x=\"18\" y=\"152\" font-size=\"11\" fill=\"#10233F\">y/cm<\/text><text x=\"34\" y=\"20\" font-size=\"10.5\" fill=\"#10233F\">0<\/text><text x=\"94\" y=\"18\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#10233F\">30<\/text><text x=\"146\" y=\"18\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#10233F\">60<\/text><text x=\"36\" y=\"60\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#10233F\">10<\/text><text x=\"36\" y=\"92\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#10233F\">20<\/text><text x=\"36\" y=\"124\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#10233F\">30<\/text><path d=\"M42 24 Q94 40 146 120\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"94\" y1=\"24\" x2=\"94\" y2=\"56\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><line x1=\"42\" y1=\"56\" x2=\"94\" y2=\"56\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><line x1=\"146\" y1=\"24\" x2=\"146\" y2=\"120\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><line x1=\"42\" y1=\"120\" x2=\"146\" y2=\"120\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><circle cx=\"42\" cy=\"24\" r=\"3.2\" fill=\"#C7374B\"/><circle cx=\"94\" cy=\"56\" r=\"3.2\" fill=\"#C7374B\"/><circle cx=\"146\" cy=\"120\" r=\"3.2\" fill=\"#C7374B\"/><text x=\"48\" y=\"38\" font-size=\"11\" font-weight=\"700\" fill=\"#10233F\">a<\/text><text x=\"96\" y=\"69\" font-size=\"11\" font-weight=\"700\" fill=\"#10233F\">b<\/text><text x=\"150\" y=\"132\" font-size=\"11\" font-weight=\"700\" fill=\"#10233F\">c<\/text><text x=\"101\" y=\"168\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">丙<\/text><\/g><g transform=\"translate(440,8)\"><rect x=\"0\" y=\"0\" width=\"190\" height=\"178\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><line x1=\"42\" y1=\"142\" x2=\"174\" y2=\"142\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"42\" y1=\"142\" x2=\"42\" y2=\"22\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"154\" y=\"156\" font-size=\"11\" fill=\"#10233F\">x²/m²<\/text><text x=\"48\" y=\"26\" font-size=\"11\" fill=\"#10233F\">y/m<\/text><line x1=\"42\" y1=\"142\" x2=\"162\" y2=\"34\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"42\" y1=\"56\" x2=\"138\" y2=\"56\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><line x1=\"138\" y1=\"56\" x2=\"138\" y2=\"142\" stroke=\"#4A5B73\" stroke-dasharray=\"3 2\"/><circle cx=\"138\" cy=\"56\" r=\"3.2\" fill=\"#10233F\"/><text x=\"38\" y=\"60\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#10233F\">0.8<\/text><text x=\"138\" y=\"154\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#10233F\">0.04<\/text><text x=\"36\" y=\"154\" font-size=\"10.5\" text-anchor=\"end\" fill=\"#10233F\">0<\/text><text x=\"95\" y=\"168\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">丁<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"用图甲装置实验时，观察到的现象是小球 A、B____落地；","options":["同时","先后"],"answer":0,"explain":"A 球平抛、B 球自由落体，在竖直方向运动规律完全相同，因此两球同时落地。","quizId":"M04:paper:G7:(1)"},{"label":"(2)","type":"text-choice","prompt":"上述现象说明平抛运动的竖直分运动是____运动。","options":["自由落体","匀速直线"],"answer":0,"explain":"与做自由落体运动的 B 球同时落地，说明平抛运动的竖直分运动是自由落体运动。","quizId":"M04:paper:G7:(2)"},{"label":"(3)","type":"numeric","prompt":"在图丙中，a、b、c 水平距离相等，重力加速度 g 取 10 m/s²，则小球初速度 v₀ =（保留两位有效数字）","unit":"m/s","answer":3,"tol":0.05,"sig":2,"show":"3.0","replay":"E4","explain":"ab、bc 水平距离均为 x = 0.30 m，运动时间相等设为 T。竖直方向 Δy = (30 − 10 − 10) × 10⁻² m = 0.10 m = gT²，得 T = 0.1 s，故 v₀ = {{frac|0.30|0.1}} m/s = 3.0 m/s。","quizId":"M04:paper:G7:(3)"},{"label":"(4)","type":"numeric","prompt":"图丁中直线过 (0.04 m², 0.8 m)，g 取 10 m/s²，则此小球平抛的初速度 v₀ =","unit":"m/s","answer":0.5,"tol":0.02,"show":"0.5","explain":"由 y = {{frac|g|2v₀²}}x² 得斜率 k = {{frac|g|2v₀²}} = {{frac|0.8|0.04}} = 20 m⁻¹，解得 v₀ = {{sqrt|{{frac|10|2 × 20}}}} = 0.5 m/s。","quizId":"M04:paper:G7:(4)"}]},{"id":"Y1","source":"原创","verified":true,"score":8,"stem":"某同学以平抛抛出点为原点建立坐标系，测出轨迹上 5 个点的坐标数据并算出对应 x² 如下表（取 g = 10 m/s²）：<table class=\"dt\"><tr><th>x² / m²<\/th><td>0.02<\/td><td>0.04<\/td><td>0.08<\/td><td>0.12<\/td><td>0.16<\/td><\/tr><tr><th>y / m<\/th><td>0.10<\/td><td>0.20<\/td><td>0.40<\/td><td>0.60<\/td><td>0.80<\/td><\/tr><\/table>","parts":[{"label":"(1)","type":"plot","prompt":"请在坐标纸上描出这 5 个点并调整拟合直线，作出 y-x² 图像：","x":[0,0.2],"y":[0,1.0],"xLabel":"x² / m²","yLabel":"y / m","slopeUnit":"m⁻¹","snap":[0.01,0.05],"ptTol":[0.008,0.03],"points":[[0.02,0.1],[0.04,0.2],[0.08,0.4],[0.12,0.6],[0.16,0.8]],"slope":5.0,"tol":0.4,"lineInit":[[0,0],[0.16,0.5]],"explain":"5 个点共线且过原点，直线斜率 k = {{frac|0.80 − 0|0.16 − 0}} = 5.0 m⁻¹。","quizId":"M04:paper:Y1:(1)"},{"label":"(2)","type":"numeric","prompt":"由 y-x² 图像斜率算得小球平抛初速度 v₀ =（保留两位有效数字）","unit":"m/s","answer":1.0,"tol":0.05,"sig":2,"show":"1.0","explain":"由 y = {{frac|g|2v₀²}}x² 知斜率 k = {{frac|g|2v₀²}} = 5.0 m⁻¹，则 v₀ = {{sqrt|{{frac|10|2 × 5.0}}}} = 1.0 m/s。","quizId":"M04:paper:Y1:(2)"}]},{"id":"Y2","source":"原创","verified":true,"score":10,"stem":"如图所示为用频闪照相方法拍摄的小球平抛运动轨迹的一部分，图中背景方格的边长均为 L = 5.0 cm，A、B、C 为连续三个闪光时刻小球所处的位置（g 取 10 m/s²）。<svg viewBox=\"0 0 360 225\" width=\"360\" role=\"img\" aria-label=\"方格纸无抛出点频闪轨迹\"><g stroke=\"#C9D6E5\" stroke-width=\"1\"><line x1=\"40\" y1=\"20\" x2=\"260\" y2=\"20\"/><line x1=\"40\" y1=\"42\" x2=\"260\" y2=\"42\"/><line x1=\"40\" y1=\"64\" x2=\"260\" y2=\"64\"/><line x1=\"40\" y1=\"86\" x2=\"260\" y2=\"86\"/><line x1=\"40\" y1=\"108\" x2=\"260\" y2=\"108\"/><line x1=\"40\" y1=\"130\" x2=\"260\" y2=\"130\"/><line x1=\"40\" y1=\"152\" x2=\"260\" y2=\"152\"/><line x1=\"40\" y1=\"174\" x2=\"260\" y2=\"174\"/><line x1=\"40\" y1=\"196\" x2=\"260\" y2=\"196\"/><line x1=\"40\" y1=\"218\" x2=\"260\" y2=\"218\"/><line x1=\"40\" y1=\"20\" x2=\"40\" y2=\"218\"/><line x1=\"62\" y1=\"20\" x2=\"62\" y2=\"218\"/><line x1=\"84\" y1=\"20\" x2=\"84\" y2=\"218\"/><line x1=\"106\" y1=\"20\" x2=\"106\" y2=\"218\"/><line x1=\"128\" y1=\"20\" x2=\"128\" y2=\"218\"/><line x1=\"150\" y1=\"20\" x2=\"150\" y2=\"218\"/><line x1=\"172\" y1=\"20\" x2=\"172\" y2=\"218\"/><line x1=\"194\" y1=\"20\" x2=\"194\" y2=\"218\"/><line x1=\"216\" y1=\"20\" x2=\"216\" y2=\"218\"/><line x1=\"238\" y1=\"20\" x2=\"238\" y2=\"218\"/><line x1=\"260\" y1=\"20\" x2=\"260\" y2=\"218\"/><\/g><path d=\"M62 20 Q128 64 194 196\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\"/><circle cx=\"62\" cy=\"20\" r=\"4.5\" fill=\"#C7374B\"/><circle cx=\"128\" cy=\"86\" r=\"4.5\" fill=\"#C7374B\"/><circle cx=\"194\" cy=\"196\" r=\"4.5\" fill=\"#C7374B\"/><text x=\"48\" y=\"16\" font-size=\"13\" font-weight=\"700\" fill=\"#10233F\">A<\/text><text x=\"136\" y=\"82\" font-size=\"13\" font-weight=\"700\" fill=\"#10233F\">B<\/text><text x=\"202\" y=\"192\" font-size=\"13\" font-weight=\"700\" fill=\"#10233F\">C<\/text><path d=\"M272 20 V42\" stroke=\"#10233F\" stroke-width=\"1.4\"/><text x=\"280\" y=\"35\" font-size=\"12\" fill=\"#10233F\">L = 5.0 cm<\/text><\/svg><div style=\"font-size:13px;color:#4A5B73\">（A→B 水平 3 格、竖直 3 格；B→C 水平 3 格、竖直 5 格）<\/div>","parts":[{"label":"(1)","type":"numeric","prompt":"相邻两次闪光的时间间隔 T =（保留两位有效数字）","unit":"s","answer":0.1,"tol":0.002,"sig":2,"show":"0.10","replay":"E4","explain":"竖直方向 Δy = y<sub>BC<\/sub> − y<sub>AB<\/sub> = (5L − 3L) = 2L = 0.10 m，由 Δy = gT² 得 T = {{sqrt|{{frac|0.10|10}}}} = 0.10 s。","quizId":"M04:paper:Y2:(1)"},{"label":"(2)","type":"numeric","prompt":"小球做平抛运动的初速度大小 v₀ =（保留两位有效数字）","unit":"m/s","answer":1.5,"tol":0.02,"sig":2,"show":"1.5","explain":"水平方向匀速运动，v₀ = {{frac|3L|T}} = {{frac|0.15|0.10}} m/s = 1.5 m/s。","quizId":"M04:paper:Y2:(2)"},{"label":"(3)","type":"numeric","prompt":"小球经过 B 点时的竖直分速度大小 v<sub>By<\/sub> =（保留两位有效数字）","unit":"m/s","answer":2.0,"tol":0.02,"sig":2,"show":"2.0","explain":"B 是 A 到 C 的中间时刻，v<sub>By<\/sub> = {{frac|y<sub>AC<\/sub>|2T}} = {{frac|8L|2T}} = {{frac|0.40|0.20}} m/s = 2.0 m/s。","quizId":"M04:paper:Y2:(3)"},{"label":"(4)","type":"numeric","prompt":"小球经过 B 点时的瞬时速度大小 v<sub>B<\/sub> =（保留两位有效数字）","unit":"m/s","answer":2.5,"tol":0.02,"sig":2,"show":"2.5","explain":"合速度 v<sub>B<\/sub> = {{sqrt|v₀² + v<sub>By<\/sub>²}} = {{sqrt|1.5² + 2.0²}} m/s = 2.5 m/s。","quizId":"M04:paper:Y2:(4)"},{"label":"(5)","type":"choice","prompt":"关于图中的 A 点，下列说法正确的是____。","options":["A 点不是抛出点，因为 y<sub>AB<\/sub> : y<sub>BC<\/sub> = 3 : 5，并非从静止开始的 1 : 3","A 点就是平抛运动的抛出点","用 y<sub>AB<\/sub> = ½gT² 算出的 T 与 Δy = gT² 相同"],"answer":0,"replay":"E4","explain":"因 y<sub>AB<\/sub> : y<sub>BC<\/sub> = 3 : 5 ≠ 1 : 3，可知在 A 点时竖直分速度 v<sub>Ay<\/sub> = v<sub>By<\/sub> − gT = 1.0 m/s ≠ 0，A 点不是抛出点，切勿错用 1 : 3 : 5 或 y<sub>AB<\/sub> = {{frac|1|2}}gT²。","quizId":"M04:paper:Y2:(5)"}]}]</script>
 <script type="application/json" id="edusimu-quiz-manifest">{"version":1,"questions":[{"id":"M04:paper:G1:(1)","title":"2026·全国卷·第22题(1) 改变装置距地面的高度多次实验，每次均观察到两球同时落地，说明平抛运动在竖直方向上的分运动是","type":"choice","maxScore":1,"options":["A. 自由落体运动","B. 匀速直线运动","C. 匀减速直线运动"],"answer":"A"},{"id":"M04:paper:G1:(2)","title":"2026·全国卷·第22题(2) 保持高度不变，增加小锤击打弹性金属片的力度，观察到 B 球落地点更远，这说明 B 球的____增大，但两球仍同时落地。","type":"choice","maxScore":1,"options":["A. 水平抛出初速度","B. 下落加速度","C. 空中运动时间"],"answer":"A"},{"id":"M04:paper:G1:(3)","title":"2026·全国卷·第22题(3) 假设某次实验发现 A 球比 B 球早落地，最可能的原因是此次实验中 B 球抛出方向____。","type":"choice","maxScore":1,"options":["A. 斜向上","B. 斜向下","C. 严格水平且速度更大","D. 严格水平且速度更小"],"answer":"A"},{"id":"M04:paper:G2:(1)","title":"2026·浙江1月选考·第14题(1) 为探究平抛运动水平方向分运动的特点，应选用图 1 中的____装置。","type":"choice","maxScore":1,"options":["A. 甲","B. 乙"],"answer":"B"},{"id":"M04:paper:G2:(2)","title":"2026·浙江1月选考·第14题(2) 采用图 2 装置进行实验，下列说法正确的是____（多选）。","type":"multi","maxScore":1,"options":["A. 调节装置使其背板竖直","B. 调节斜槽使其末端切线水平","C. 以斜槽的末端在白纸上的投影点为坐标原点","D. 钢球在斜槽静止释放的高度应等间距下降"],"answer":"A、B"},{"id":"M04:paper:G2:(3)","title":"2026·浙江1月选考·第14题(3) 如图 3，抛出点为坐标原点，A 点 (11.0 cm, 15.8 cm) 是记录的印迹，B 点 (11.8 cm, 19.6 cm) 是平滑曲线上的点，为得到小球的水平初速度，应取____点进行计算。","type":"choice","maxScore":1,"options":["A. A","B. B"],"answer":"B"},{"id":"M04:paper:G2:(4)","title":"2026·浙江1月选考·第14题(4) 取 g = 9.8 m/s²，由所选点坐标求得小球水平初速度 v₀ =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.59"},{"id":"M04:paper:G3:(1)","title":"2026·北京卷·第16题(1) 下列实验操作必要的是____（多选）。","type":"multi","maxScore":1,"options":["A. 背板调节到竖直平面内","B. 斜槽轨道的末端保持水平","C. 等间距移动挡板"],"answer":"A、B"},{"id":"M04:paper:G3:(2)","title":"2026·北京卷·第16题(2) 实验操作时，钢球每次从同一个位置由静止释放，目的是____。","type":"choice","maxScore":1,"options":["A. 使钢球每次从斜槽轨道的末端飞出的速度相同","B. 减小钢球在斜槽上受到的摩擦力","C. 使斜槽轨道的末端切线保持水平","D. 使相邻印迹点间的水平距离一定相等"],"answer":"A"},{"id":"M04:paper:G3:(3)","title":"2026·北京卷·第16题(3) 如图 2，以抛出点为原点建立坐标系。已知竖直分运动为自由落体运动，为探究水平分运动规律，应在轨迹上怎样选点来确定“相等的时间间隔”？","type":"choice","maxScore":1,"options":["A. 在 y 轴上从 O 起取纵坐标之比为 1 : 4 : 9 : … 的点，作水平线与轨迹相交","B. 在 y 轴上从 O 起取纵坐标之比为 1 : 2 : 3 : … 的点，作水平线与轨迹相交","C. 在轨迹上每隔相等的弧长取一个点","D. 在 x 轴上取等间距的点，再作竖直线与轨迹相交"],"answer":"A"},{"id":"M04:paper:G3:(4)","title":"2026·北京卷·第16题(4) （第 4 问第 1 空）某同学以轨迹上某点 O' 为原点建立坐标系，作出的 y/x - x 图像斜率为 k、截距为 b（图 3）。则抛出点在 O' 坐标系中的横坐标","type":"expr","maxScore":1,"answer":"−b ÷ (2k)"},{"id":"M04:paper:G3:(5)","title":"2026·北京卷·第16题(5) （第 4 问第 2 空）抛出点在 O' 坐标系中的纵坐标","type":"expr","maxScore":1,"answer":"−b² ÷ (4k)"},{"id":"M04:paper:G4:(1)","title":"2025·贵州卷·第11题(1) 安装器材时，固定斜槽轨道并使其末端","type":"choice","maxScore":1,"options":["A. 水平","B. 略向上翘","C. 略向下倾"],"answer":"A"},{"id":"M04:paper:G4:(2)","title":"2025·贵州卷·第11题(2) 充分利用数据算得小钢球水平方向速度大小为（保留 2 位小数）","type":"numeric","maxScore":1,"answer":"1.02"},{"id":"M04:paper:G4:(3)","title":"2025·贵州卷·第11题(3) 利用逐差法算得小钢球竖直方向加速度大小为（保留 2 位小数）","type":"numeric","maxScore":1,"answer":"9.77"},{"id":"M04:paper:G5:(1)","title":"2025·天津卷·第9题(1) 为正确研究钢球运动的规律，将白纸从背板上取下前还应根据____在白纸上标记竖直方向。","type":"choice","maxScore":1,"options":["A. 铅垂线","B. 斜槽末端","C. 水平挡板"],"answer":"A"},{"id":"M04:paper:G5:(2)","title":"2025·天津卷·第9题(2) 图 2 中图线____为水平位移随时间变化的图线。","type":"choice","maxScore":1,"options":["A. 甲","B. 乙"],"answer":"A"},{"id":"M04:paper:G5:(3)","title":"2025·天津卷·第9题(3) 由图 2 可得此次钢球做平抛运动的初速度大小为","type":"numeric","maxScore":1,"answer":"2"},{"id":"M04:paper:G6:(1)","title":"2024·河北卷·第11(2)题(1) 每次由静止释放钢球时，钢球在斜槽上的高度应","type":"choice","maxScore":1,"options":["A. 相同","B. 不同"],"answer":"A"},{"id":"M04:paper:G6:(2)","title":"2024·河北卷·第11(2)题(2) 根据图 2 印迹描绘钢球平抛轨迹时，正确的做法是____。","type":"choice","maxScore":1,"options":["A. 用平滑曲线连接各点，使尽量多的点落在线上，个别偏差较大的点舍去","B. 用折线将全部印迹点依次连接起来","C. 只保留最下方的两个点直接连线"],"answer":"A"},{"id":"M04:paper:G6:(3)","title":"2024·河北卷·第11(2)题(3) 由图 2 轨迹算得钢球平抛初速度大小约为（g 取 9.8 m/s²，保留 2 位有效数字）","type":"numeric","maxScore":1,"answer":"0.72"},{"id":"M04:paper:G7:(1)","title":"2025·山东泰安模拟（大一轮复习课件）(1) 用图甲装置实验时，观察到的现象是小球 A、B____落地；","type":"choice","maxScore":1,"options":["A. 同时","B. 先后"],"answer":"A"},{"id":"M04:paper:G7:(2)","title":"2025·山东泰安模拟（大一轮复习课件）(2) 上述现象说明平抛运动的竖直分运动是____运动。","type":"choice","maxScore":1,"options":["A. 自由落体","B. 匀速直线"],"answer":"A"},{"id":"M04:paper:G7:(3)","title":"2025·山东泰安模拟（大一轮复习课件）(3) 在图丙中，a、b、c 水平距离相等，重力加速度 g 取 10 m/s²，则小球初速度 v₀ =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"3"},{"id":"M04:paper:G7:(4)","title":"2025·山东泰安模拟（大一轮复习课件）(4) 图丁中直线过 (0.04 m², 0.8 m)，g 取 10 m/s²，则此小球平抛的初速度 v₀ =","type":"numeric","maxScore":1,"answer":"0.5"},{"id":"M04:paper:Y1:(1)","title":"原创(1) 请在坐标纸上描出这 5 个点并调整拟合直线，作出 y-x² 图像：","type":"plot","maxScore":1,"answer":"参考斜率 5.0"},{"id":"M04:paper:Y1:(2)","title":"原创(2) 由 y-x² 图像斜率算得小球平抛初速度 v₀ =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"1.0"},{"id":"M04:paper:Y2:(1)","title":"原创(1) 相邻两次闪光的时间间隔 T =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.1"},{"id":"M04:paper:Y2:(2)","title":"原创(2) 小球做平抛运动的初速度大小 v₀ =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"1.5"},{"id":"M04:paper:Y2:(3)","title":"原创(3) 小球经过 B 点时的竖直分速度大小 vBy =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"2.0"},{"id":"M04:paper:Y2:(4)","title":"原创(4) 小球经过 B 点时的瞬时速度大小 vB =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"2.5"},{"id":"M04:paper:Y2:(5)","title":"原创(5) 关于图中的 A 点，下列说法正确的是____。","type":"choice","maxScore":1,"options":["A. A 点不是抛出点，因为 y<sub>AB<\/sub> : y<sub>BC<\/sub> = 3 : 5，并非从静止开始的 1 : 3","B. A 点就是平抛运动的抛出点","C. 用 y<sub>AB<\/sub> = ½gT² 算出的 T 与 Δy = gT² 相同"],"answer":"A"},{"id":"M04:try:E1","title":"试一试 · 斜槽末端不水平（上翘 5°） · 若平抛竖落仪中弹性金属片略向上翘，导致平抛球初速度斜向上，则两球落地情况是？","type":"choice","maxScore":1,"options":["A. 平抛球比自由落体球先落地","B. 平抛球比自由落体球晚落地","C. 两球依然同时落地","D. 无法比较"],"answer":"B"},{"id":"M04:try:E2","title":"试一试 · 每次从斜槽不同高度释放小球 · 为了保证白纸上多次记录的点位于同一条轨迹上，每次释放小球必须满足？","type":"choice","maxScore":1,"options":["A. 必须用秒表记下每次滚动时间","B. 斜槽必须绝对光滑无摩擦","C. 从斜槽同一位置由静止释放","D. 每次等间距移动接球挡板"],"answer":"C"},{"id":"M04:try:E3","title":"试一试 · 坐标原点选在斜槽末端槽口（未加 R） · 若误把斜槽末端槽口下沿当作原点（在球心正下方 R 处），某点横坐标 x 准确而纵坐标测为 y' = y − R，若直接代入 v₀ = x√(g/2y') 计算，结果比真实值？","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 相等","D. 无法确定"],"answer":"A"},{"id":"M04:try:E4","title":"试一试 · 无抛出点时误把首点当起点套用 1:3:5 · 未知抛出点，在轨迹上取水平等间距 Δx 的连续三点 A、B、C，测得 yAB = 15 cm、yBC = 25 cm（g = 10 m/s²），正确求时间间隔 T 的公式是？","type":"choice","maxScore":1,"options":["A. y<sub>AB<\/sub> = ½gT²","B. y<sub>BC<\/sub> − y<sub>AB<\/sub> = gT²","C. y<sub>AB<\/sub> : y<sub>BC<\/sub> = 1 : 3","D. y<sub>BC<\/sub> = ½g(2T)²"],"answer":"B"},{"id":"M04:try:E5","title":"试一试 · 背板未用重锤线调竖直 · 实验中固定白纸的背板为什么要利用重锤线调节至竖直平面内？","type":"choice","maxScore":1,"options":["A. 使小球下落更快","B. 避免小球飞行时撞击背板受额外阻力，并确保所画 y 轴沿竖直方向","C. 为了增大斜槽的倾角","D. 让重锤线帮助测量初速度"],"answer":"B"},{"id":"M04:try:E6","title":"试一试 · 误区：认为斜槽轨道必须绝对光滑 · 关于“探究平抛运动的特点”实验中斜槽轨道是否需要光滑，下列说法正确的是？","type":"choice","maxScore":1,"options":["A. 必须绝对光滑，否则飞出后水平方向不做匀速运动","B. 不需要绝对光滑，只要末端水平且每次从同一位置由静止释放即可","C. 越粗糙越好，可以减小空气阻力","D. 斜槽光滑与否不影响出槽初速度大小"],"answer":"B"},{"id":"M04:reverse:R1","title":"结果反推 · 用平抛竖落仪做对比实验时，落地声音传感器采到两个明显分离的脉冲，且 A 球（平抛）比 B 球（自由落体）晚落地约 16 ms。最可能的原因是？","type":"choice","maxScore":1,"options":["A. 弹性金属片略向上翘，A 球实际作斜向上抛运动","B. 小锤击打力度太大，导致 A 球水平速度过大","C. A 球质量比 B 球大","D. 两球离地高度太高"],"answer":"A"},{"id":"M04:reverse:R2","title":"结果反推 · 某同学在坐标纸上共打了 6 个钢球印迹点，试图连线时发现各点左右散乱、完全无法用一条光滑抛物线穿过（如图）。最可能的原因是？","type":"choice","maxScore":1,"options":["A. 斜槽轨道不够光滑","B. 每次从斜槽不同高度由静止释放了钢球","C. 上下移动挡板时没有等间距移动","D. 小球直径测得偏大"],"answer":"B"},{"id":"M04:reverse:R3","title":"结果反推 · （2026 北京卷思路）某同学忘了标记抛出点，改以轨迹上某点 O' 为原点建立坐标系，描点作出 y/x - x 图像为一条直线，斜率为 k、纵截距为 b。则真正抛出点在 O' 坐标系中的坐标为？","type":"choice","maxScore":1,"options":["A. (−{{frac|b|2k}}, −{{frac|b²|4k}})","B. ({{frac|b|2k}}, {{frac|b²|4k}})","C. (−{{frac|b|k}}, −{{frac|b²|2k}})","D. (0, −{{frac|b²|2k}})"],"answer":"A"},{"id":"M04:reverse:R4","title":"结果反推 · 某同学发现实验室的斜槽轨道生锈较粗糙，如果他仍把末端调水平，且每次从斜槽同一位置由静止释放钢球，能否描出一条重合良好的平抛轨迹？","type":"choice","maxScore":1,"options":["A. 不能，斜槽粗糙会破坏平抛运动水平方向的匀速性","B. 能，恒定摩擦只减小初速度大小，同一位置释放每次出槽速度仍相同","C. 不能，必须在斜槽上涂抹润滑油到完全无摩擦","D. 不能，摩擦会导致竖直方向不再是自由落体"],"answer":"B"}]}</script>
 <script>
 /* ==== ml.js ==== */
@@ -495,7 +498,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     do {
       prev = s;
       s = s.replace(/\{\{frac\|([^{}|]*)\|([^{}]*)\}\}/g, function (_, a, b) { return frac(a, b); })
-        .replace(/\{\{sqrt\|([^{}]*)\}\}/g, function (_, a) { return '<span class="msq">√<span class="msq-in">' + a + '</span></span>'; })
+        .replace(/\{\{sqrt\|([^{}]*)\}\}/g, function (_, a) { return '<span class="msq"><svg class="msq-svg" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1.2 13.5 L4.4 22.5 L10 0.8 L12 0.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="msq-in">' + a + '</span></span>'; })
         .replace(/\{\{bar\|([^{}]*)\}\}/g, '<span class="mbar">$1</span>');
     } while (s !== prev);
     return s;
@@ -716,6 +719,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
   }
   /** sources: canvas 数组；x,y 为 CSS 坐标（相对 host）；dpr 源画布像素比 */
   Magnifier.prototype.show = function (sources, x, y, dpr, label) {
+    if (document.querySelector('.ml-modal,.ml-sum:not([hidden])')) { this.hide(); return; }
     if (this.host && this.host.isConnected) this._connected = true;
     var s = this.size, z = this.zoom, d = ML.perf.dpr(), c = this.c, ctx = this.ctx;
     if (c.width !== Math.round(s * d)) { c.width = c.height = Math.round(s * d); }
@@ -728,7 +732,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
     });
     ctx.strokeStyle = 'rgba(22,97,255,.55)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(s / 2, 0); ctx.lineTo(s / 2, s); ctx.stroke();
-    if (label) { ctx.fillStyle = 'rgba(16,35,63,.82)'; ctx.fillRect(0, s - 24, s, 24); ctx.fillStyle = '#fff'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, s / 2, s - 7); }
+    if (label) {
+      ctx.font = '600 11.5px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+      var pw = Math.min(s - 28, Math.max(64, ctx.measureText(label).width + 14)), px = (s - pw) / 2, py = s - 36;
+      ctx.fillStyle = 'rgba(16,35,63,.86)';
+      draw.rr(ctx, px, py, pw, 20, 10); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, s / 2, py + 10, pw - 8);
+      ctx.textBaseline = 'alphabetic';
+    }
     var r = this.host && this.host.getBoundingClientRect ? this.host.getBoundingClientRect() : { left: 0, top: 0 };
     var vx = r.left + x, vy = r.top + y;
     var top = vy - s - 80; if (top < 6) top = vy + 60;
@@ -746,7 +758,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ring: function (ctx, x, y, r, color) { ctx.save(); ctx.strokeStyle = color || '#C7374B'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.7, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
   };
 
-  ML.stage = { Stage: Stage, Loop: Loop, pointer: pointer, Magnifier: Magnifier, draw: draw };
+  function hideMags() { mags.forEach(function (m) { m.hide(); }); }
+  ML.stage = { Stage: Stage, Loop: Loop, pointer: pointer, Magnifier: Magnifier, hideMags: hideMags, draw: draw };
 })(window.ML = window.ML || {});
 
 /* ==== chart.js ==== */
@@ -791,7 +804,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
     return [r.x[0] + (px - p.l) / w * (r.x[1] - r.x[0]), r.y[0] + (p.t + hh - py) / hh * (r.y[1] - r.y[0])];
   };
   Chart.prototype._draw = function (ctx, w, hh) {
-    var self = this, o = this.opts, p = this.pad; this.r = this._range();
+    var self = this, o = this.opts, p = this.pad;
+    var leg = this.series.filter(function (s) { return !!s.label; });
+    p.t = leg.length > 2 ? 42 : leg.length ? 28 : 14;
+    this.r = this._range();
     var r = this.r, sx = niceStep(r.x[1] - r.x[0]), sy = niceStep(r.y[1] - r.y[0]);
     var x0 = p.l, y0 = hh - p.b, x1 = w - p.r, y1 = p.t;
     // 坐标纸细格
@@ -848,21 +864,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
     });
     if (this.state) this._drawEdit(ctx);
     ctx.restore();
-    var leg = this.series.filter(function (s) { return !!s.label; });
     if (leg.length) {
       ctx.font = '500 12px "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
-      var maxW = 0;
-      leg.forEach(function (s) { maxW = Math.max(maxW, ctx.measureText(s.label).width); });
-      var boxW = Math.min(x1 - x0 - 8, maxW + 30);
-      var legH = leg.length * 18 + 6;
-      var pos = o.legendPos || 'tr';
-      var lx = pos === 'tl' ? (x0 + 8) : Math.max(x0 + 4, x1 - boxW - 4);
-      var ly = pos === 'br' ? Math.max(y1 + 4, y0 - legH - 4) : (pos === 'tl' ? y1 + 22 : y1 + 4);
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.fillRect(lx - 4, ly - 2, boxW + 4, legH);
+      var lx = x0 + 2, ly = 6;
       leg.forEach(function (s) {
+        var tw = ctx.measureText(s.label).width;
+        if (lx + 24 + tw > x1 && lx > x0 + 2) { lx = x0 + 2; ly += 15; }
         ctx.fillStyle = s.color || '#1661FF'; ctx.fillRect(lx, ly + 5, 14, 3);
-        D.text(ctx, s.label, lx + 20, ly + 11, { size: 12, color: '#10233F' }); ly += 18;
+        D.text(ctx, s.label, lx + 18, ly + 11, { size: 11.5, color: '#10233F' });
+        lx += 28 + tw;
       });
     }
     this.notes.forEach(function (n) { var q = self.toPx(n.x, n.y); D.text(ctx, n.text, q[0], q[1], { size: 12, color: n.color || '#10233F', align: n.align || 'left', weight: 600 }); });
@@ -883,8 +893,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
       [a, b].forEach(function (q) { ctx.fillStyle = 'rgba(18,169,196,.18)'; ctx.beginPath(); ctx.arc(q[0], q[1], 14, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#12A9C4'; ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, Math.PI * 2); ctx.fill(); });
     }
     // 实时显示直线斜率与最近操作点坐标
-    var k = this.slope(), info = [];
-    if (isFinite(k)) info.push('直线斜率 k = ' + (Math.abs(k) < 1e-12 ? '0' : (ML.math && ML.math.sig ? ML.math.sig(k, 3) : k.toFixed(2))));
+    var k = this.slope(), info = [], unitStr = (this.opts.edit && this.opts.edit.slopeUnit) || this.opts.slopeUnit || '';
+    if (isFinite(k)) info.push('直线斜率 k = ' + (Math.abs(k) < 1e-12 ? '0' : (ML.math && ML.math.sig ? ML.math.sig(k, 3) : k.toFixed(2))) + (unitStr ? ' ' + unitStr : ''));
     if (this.lastPt) info.push('点 (' + this.lastPt[0].toFixed(2) + ', ' + this.lastPt[1].toFixed(2) + ')');
     if (info.length) {
       var msg = info.join('  |  '), tx = this.pad.l + 8, ty = this.pad.t + 22;
@@ -1271,9 +1281,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
         var ptsCount = chart.state && chart.state.pts ? chart.state.pts.length : 0;
         var needCount = pt.points ? pt.points.length : 0;
         var last = chart.lastPt ? '　最近点：(' + chart.lastPt[0].toFixed(2) + ', ' + chart.lastPt[1].toFixed(2) + ')' : '';
-        plotStatus.textContent = '已描点：' + ptsCount + (needCount ? ' / ' + needCount : '') + ' 个　当前直线斜率 k ≈ ' + (isFinite(k) ? M.sig(k, 3) : '—') + last;
+        var unitTag = pt.slopeUnit ? ' ' + pt.slopeUnit : '';
+        plotStatus.textContent = '已描点：' + ptsCount + (needCount ? ' / ' + needCount : '') + ' 个　当前直线斜率 k ≈ ' + (isFinite(k) ? M.sig(k, 3) + unitTag : '—') + last;
       }
-      var chart = new ML.Chart(body, { paper: true, x: pt.x, y: pt.y, xLabel: pt.xLabel, yLabel: pt.yLabel, height: 300, edit: { snap: pt.snap, maxPoints: pt.points.length + 4, onChange: function () { updatePlotStatus(); changed(); } } });
+      var chart = new ML.Chart(body, { paper: true, x: pt.x, y: pt.y, xLabel: pt.xLabel, yLabel: pt.yLabel, slopeUnit: pt.slopeUnit, height: 300, edit: { snap: pt.snap, slopeUnit: pt.slopeUnit, maxPoints: pt.points.length + 4, onChange: function () { updatePlotStatus(); changed(); } } });
       body.appendChild(plotStatus);
       body.appendChild(h('div.pp-tip', '点坐标纸描点（可拖动微调位置，轻点已有点删除）；拖动两个青色手柄调整直线，使尽量多的点落在线上，其余点均匀分布在两侧。'));
       chart.setState(saved || null);
@@ -1342,6 +1353,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ML.bus.emit('tab', t.id);
     this.main.scrollTop = 0;
     if (t.id === 'bench') this.fitBench(this.panels[t.id]);
+    if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
   };
   Shell.prototype.fitBench = function (panel) {
     if (this.benchFit || !window.ResizeObserver) return;
@@ -1376,6 +1388,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     this.sumEl.hidden = !on;
     if (this._escSum) { document.removeEventListener('keydown', this._escSum); this._escSum = null; }
     if (on) {
+      if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
       this._escSum = function (e) { if (e.key === 'Escape') self.summary(false); };
       document.addEventListener('keydown', this._escSum);
     }
@@ -1426,14 +1439,17 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var widgetVisible = !references && hasWidget && shown === last;
       caption.textContent = '第 ' + (idx + 1) + ' / ' + pages.length + ' 页' +
         (references ? ' · 方法与器材' : last ? ' · ' + (shown === 0 ? '概览' : widgetVisible ? '互动演示' : '步骤 ' + shown + ' / ' + steps.length) : '');
-      intro.hidden = references || shown !== 0;
+      intro.hidden = references;
       widgetBox.hidden = !widgetVisible;
       refs.hidden = !references;
       ML.clear(stepBox);
-      if (!references && shown > 0 && shown <= steps.length) {
-        stepBox.appendChild(h('div.learn-step', { html: M.tex(steps[shown - 1]) }));
+      if (!references && shown > 0) {
+        var maxStep = Math.min(shown, steps.length);
+        for (var si = 0; si < maxStep; si++) {
+          stepBox.appendChild(h('div.learn-step', { html: M.tex(steps[si]) }));
+        }
       }
-      viewport.scrollTop = 0;
+      viewport.scrollTop = widgetVisible ? viewport.scrollHeight : 0;
       ML.clear(bar);
       if (methods.length || (equipment && equipment.length)) {
         bar.appendChild(h('button.btn.learn-ref-btn', { type: 'button', onclick: function () {
@@ -1448,6 +1464,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (shown < last) {
         bar.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { shown++; renderStep(); } },
           shown === steps.length && hasWidget ? '互动演示' : '下一步（' + shown + '/' + steps.length + '）'));
+        if (shown === steps.length && hasWidget && idx < pages.length - 1) {
+          bar.appendChild(h('button.btn', { type: 'button', onclick: function () { go(idx + 1); } }, '下一页'));
+        }
       } else if (idx < pages.length - 1) {
         bar.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { go(idx + 1); } }, '下一页'));
       } else if (opts.onFinish) {
@@ -1486,10 +1505,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
     };
     activeTryClose = close;
     document.addEventListener('keydown', onKey);
+    if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
     tryEl = h('div.ml-modal', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '试一试：' + err.name },
       h('div.ml-modal-card.try',
         h('div.try-head', h('div', h('div.try-k', '试一试'), h('h2', err.name)), h('button.btn', { type: 'button', onclick: close }, '关闭')),
-        beatEl, msg, area, qa));
+        h('div.try-body', beatEl, msg, area, qa)));
     document.body.appendChild(tryEl);
     function setBeat(i) { bi = i; ML.$$('li', beatEl).forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('done', k < i); }); }
     setBeat(0);
@@ -1499,6 +1519,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     area.appendChild(h('div.try-ready', runBtn));
     runBtn.onclick = function () {
       setBeat(1); ML.clear(area);
+      area.appendChild(h('div.try-ready', h('span.tag', '正在按物理模型运行模拟，请观察变化…')));
       cleanup = adapter.compare(err, area, function () {
         if (closed || !tryEl || !area.isConnected) return;
         setBeat(2);
@@ -1555,6 +1576,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         if (!sel.length) { ML.toast('先选一个原因', 'warn'); return; }
         if (card.classList.contains('done')) return;
         card.classList.add('done');
+        submit.hidden = true;
         var ans = [].concat(c.answer), ok = ans.slice().sort().join() === sel.slice().sort().join();
         ML.quiz.submit(c.quizId, sel, ok, c);
         btns.forEach(function (b, j) { b.classList.toggle('right', ans.indexOf(j) >= 0); b.classList.toggle('wrong', sel.indexOf(j) >= 0 && ans.indexOf(j) < 0); });
@@ -1562,7 +1584,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         out.appendChild(h('div.try-reveal' + (ok ? '.ok' : ''), h('b', ok ? '✓ 正确。' : '答案见绿色选项。'), h('p', { html: M.tex(c.why) }),
           h('div.try-actions',
             c.replay ? h('button.btn.primary', { type: 'button', onclick: function () { adapter.replay(c.replay); } }, '去实验台复现') : null,
-            h('button.btn', { type: 'button', onclick: function () { card.classList.remove('done'); sel = []; btns.forEach(function (b) { b.classList.remove('on', 'right', 'wrong'); }); ML.clear(out); } }, '重做'))));
+            h('button.btn', { type: 'button', onclick: function () { card.classList.remove('done'); submit.hidden = false; sel = []; btns.forEach(function (b) { b.classList.remove('on', 'right', 'wrong'); }); ML.clear(out); } }, '重做'))));
       } }, '提交');
       card.appendChild(h('div.pq-actions', submit));
     });
@@ -1601,15 +1623,19 @@ table.dt th{background:#F3F7FC;font-weight:600}
   function accel(p) {
     p = withDefaults(p);
     if (p.mode === 'drop') {
-      var mBob = p.bob === 'wood' ? 0.040 : p.bob === 'al' ? 0.100 : (p.M !== DEFAULTS.M ? p.M : 0.300);
+      var mBob = p.bobMass != null ? p.bobMass : (p.bob === 'wood' ? 0.040 : p.bob === 'al' ? 0.100 : (p.M !== DEFAULTS.M ? p.M : 0.300));
       var gLoc = p.g != null ? p.g : G;
       var fT = (p.ideal || !p.threaded || p.timer === 'none') ? 0 : (p.timer === 'spark' ? 0.008 : 0.035);
       var fA = p.ideal ? 0 : (p.bob === 'wood' ? 0.045 : p.bob === 'al' ? 0.025 : 0.020);
-      return (mBob * gLoc - fT - fA) / mBob;
+      var fSkew = (!p.ideal && p.tapeSkew) ? 0.12 : 0;
+      return (mBob * gLoc - fT - fA - fSkew) / mBob;
     }
     var r = resist(p), th = p.theta * Math.PI / 180;
-    if (p.m === 0 && p.v0 > 0) return (p.M * G * Math.sin(th) - r.mu * p.M * G * Math.cos(th) - r.fTape) / p.M;
-    return (p.m * G + p.M * G * Math.sin(th) - r.mu * p.M * G * Math.cos(th) - r.fTape) / (p.M + p.m);
+    var fDrive = p.m * G + p.M * G * Math.sin(th);
+    var fRes = r.mu * p.M * G * Math.cos(th) + r.fTape;
+    if (p.v0 <= 0 && fDrive <= fRes) return 0;
+    if (p.m === 0 && p.v0 > 0) return (p.M * G * Math.sin(th) - fRes) / p.M;
+    return (fDrive - fRes) / (p.M + p.m);
   }
   function tension(p) {
     p = withDefaults(p);
@@ -1669,8 +1695,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
           else tEnd = t1 + 0.12;
         }
       } else if (p.caught) {
-        s1 = L - 0.02; t1 = tr + Math.sqrt(2 * s1 / a); v1 = a * (t1 - tr);
-        b = v1 * v1 / (2 * 0.02); tEnd = t1 + v1 / b;
+        var brakeDist = p.mode === 'drop' ? 0.02 : 0.05;
+        s1 = L - brakeDist; t1 = tr + Math.sqrt(2 * s1 / a); v1 = a * (t1 - tr);
+        b = v1 * v1 / (2 * brakeDist); tEnd = t1 + v1 / b;
       } else {
         s1 = L; t1 = tr + Math.sqrt(2 * L / a); v1 = a * (t1 - tr); tEnd = t1 + 0.12;
       }
@@ -1689,7 +1716,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (p.caught) return Math.max(0, v1 - b * (t - t1));
       return 0;
     }
-    var tOff = tEnd + 0.2, dots = [], times = [];
+    var tOff = tEnd + (p.caught && p.mode !== 'drop' ? 0.02 : 0.2), dots = [], times = [];
     if (pc.prints && p.threaded && isFinite(tp) && isFinite(tOff)) {
       var jitter = p.ideal ? 0 : 0.05e-3;
       for (var k = 0; tp + k * T0 <= tOff + 1e-9; k++) {
@@ -1714,7 +1741,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var step = 1e-4, pos = [0], segs = [];
     if (opts.method === 'segment') {
       for (i = 1; i < D.length; i++) {
-        var x = D[i] - D[i - 1] + (ideal ? 0 : rnd.gauss(0.15e-3 * Math.SQRT2) + rnd.gauss(0.20e-3));
+        var x = D[i] - D[i - 1] + (ideal ? 0 : rnd.gauss(0.15e-3 * Math.SQRT2));
         x = P.roundTo(x, step); segs.push(x); pos.push(pos[i - 1] + x);
       }
     } else {
@@ -1951,7 +1978,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (okVal) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '读数正确！', errorId: null };
       return {
         ok: false, okVal: false, okSig: dec === wantDec, code: 'E_VAL', errorId: null,
-        msg: '刻度位置与读数不符（参考 ' + (unit === 'cm' ? d.cmStr + ' cm' : d.mmStr + ' mm') + '），请用放大镜对齐核对。'
+        msg: '刻度位置与读数不符（读数偏' + (vMm < d.lengthMm ? '小' : '大') + '），请用放大镜对齐末端刻线核对。'
       };
     }
   };
@@ -2072,9 +2099,12 @@ table.dt th{background:#F3F7FC;font-weight:600}
         }
       }
       if (Math.abs(Math.abs(vMm - d.trueMm) - 0.5) <= tolMm + 1e-9) {
+        var halfMsg = vMm < d.trueMm
+          ? (d.halfExposed ? '漏加了 0.5 mm 半毫米刻线！' : '固定刻度少读了 0.5 mm，请核对整毫米与半毫米刻线！')
+          : (!d.halfExposed ? '半毫米刻线尚未露出，多加了 0.5 mm！' : '固定刻度多读了 0.5 mm，请核对整毫米与半毫米刻线！');
         return {
           ok: false, okVal: false, okSig: dec === wantDec, code: 'E_MIC_HALF', errorId: 'E3',
-          msg: (vMm < d.trueMm ? '漏加了 0.5 mm 半毫米刻线！' : '半毫米刻线尚未露出，多加了 0.5 mm！') + '可结合可动刻度是否刚过 0 线判断。'
+          msg: halfMsg + '可结合可动刻度是否刚过 0 线判断。'
         };
       }
       var okVal = Math.abs(vMm - d.trueMm) <= tolMm + 1e-9;
@@ -2142,7 +2172,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (okVal) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '读数正确！', errorId: null };
       return {
         ok: false, okVal: false, okSig: dec === 2, code: 'E_VAL', errorId: null,
-        msg: '请看清 0.1 N 刻度并估读一位（参考 ' + d.trueStr + ' N）。'
+        msg: '请看清 0.1 N 刻度并估读一位（读数偏' + (v < d.trueN ? '小' : '大') + '，应保留两位小数）。'
       };
     }
   };
@@ -2153,7 +2183,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var q = +(Math.round(totalSec * 10) / 10).toFixed(1);
       var minInt = Math.floor((q + 1e-9) / 60);
       var remSec = +(q - minInt * 60).toFixed(1);
-      var halfPassed = remSec >= 30.0 - 1e-9;
+      var halfPassed = remSec > 30.0 + 1e-9;
       var handSec = +(halfPassed ? remSec - 30 : remSec).toFixed(1);
       return {
         totalSec: q, minInt: minInt, remSec: remSec, halfPassed: halfPassed,
@@ -2166,10 +2196,17 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var v = parseNum(inputStr);
       if (!isFinite(v)) return badInput(inputStr);
       var dec = decPlaces(inputStr);
-      if (Math.abs(Math.abs(v - d.totalSec) - 30) <= 0.15) {
+      var diff = v - d.totalSec;
+      if (Math.abs(diff + 30) <= 0.15) {
         return {
           ok: false, okVal: false, okSig: dec === 1, code: 'E_SW_HALF', errorId: 'E6',
-          msg: d.halfPassed ? '小表盘分针已过半分钟线，大表盘应读 30～60 s 内圈（需要加 30 s）！' : '小表盘分针未过半分钟线，大表盘应读 0～30 s 外圈（不应加 30 s）！'
+          msg: '读数少了 30 s！' + (d.halfPassed ? '小表盘分针已过半分钟线，大表盘应读 30～60 s 内圈（需要加 30 s）！' : '请核对小表盘分钟数，勿少读 0.5 min（30 s）！')
+        };
+      }
+      if (Math.abs(diff - 30) <= 0.15) {
+        return {
+          ok: false, okVal: false, okSig: dec === 1, code: 'E_SW_HALF', errorId: 'E6',
+          msg: '读数多了 30 s！' + (!d.halfPassed ? '小表盘分针未过半分钟线，大表盘应读 0～30 s 外圈（不应加 30 s）！' : '请核对小表盘分钟数，勿重复再加 30 s！')
         };
       }
       if (d.minInt >= 1) {
@@ -2255,7 +2292,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     for (var c = minCm; c <= maxCm; c++) {
       D.text(ctx, String(c), X(c * 10), ry + 34, { align: 'center', size: 12, weight: 700 });
     }
-    D.text(ctx, 'cm', rx + rw + 4, ry + 34, { align: 'right', size: 11, color: '#4A5B73' });
+    D.text(ctx, 'cm', rx + rw, ry + 48, { align: 'right', size: 11, color: '#4A5B73' });
 
     // 末端局部放大窗（右上）
     var zx = Math.max(rx, w - 210), zy = 12, zw = 192, zh = Math.min(82, ry - 44);
@@ -2291,11 +2328,13 @@ table.dt th{background:#F3F7FC;font-weight:600}
       D.text(ctx, '起点在 ' + (startMm / 10).toFixed(2) + ' cm，需做差！', ox0 + 28, ry + rh + 20, { size: 12, weight: 700, color: '#C7374B' });
     } else if (st.sightShiftMm) {
       var sx = X(d.endMm + st.sightShiftMm);
+      var eyeY = 18;
+      var eyeX = ox1 - (sx - ox1) * ((oy - eyeY) / (ry + 12 - oy));
       ctx.save(); ctx.setLineDash([4, 3]);
-      drawLine(ctx, ox1 + st.sightShiftMm * pxPerMm * 2.2, 22, ox1, oy, '#C7374B', 1.6);
+      drawLine(ctx, eyeX, eyeY, ox1, oy, '#C7374B', 1.6);
       drawLine(ctx, ox1, oy, sx, ry + 12, '#C7374B', 1.6);
       ctx.restore();
-      D.text(ctx, '斜视（未正对刻度线）', ox1 + 10, 26, { size: 12, weight: 700, color: '#C7374B' });
+      D.text(ctx, '斜视（未正对刻度线）', Math.max(ox1 + 10, eyeX + 8), 26, { size: 12, weight: 700, color: '#C7374B' });
     }
     D.text(ctx, '分度值 1 mm · 估读到 0.1 mm（0.01 cm）', 14, hh - 10, { size: 12, color: '#4A5B73' });
   }
@@ -2337,15 +2376,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
       D.text(ctx, String(c), mX(c * 10), beamY + (compact ? 10 : 13), { align: 'center', size: 10, weight: 700 });
     }
 
-    // 被测圆柱（夹在两外量爪之间）
-    var objW = d.q * topPxPerMm, objY = beamY + beamH + objOff;
+    // 被测圆柱（夹在两外量爪之间，避开游标框下缘）
+    var vBoxBot = compact ? 15 : 20;
+    var objY = beamY + beamH + Math.max(objOff, vBoxBot + 3), objW = d.q * topPxPerMm;
     ctx.fillStyle = D.grad(ctx, jawX, objY, jawX + objW, objY, ['#E69B2D', '#F5C469', '#C87E1A']);
     ctx.fillRect(jawX, objY, objW, objH);
     ctx.strokeStyle = '#9A5A00'; ctx.strokeRect(jawX, objY, objW, objH);
 
     // 可动游标框（左边缘在 d.q - 2.0 mm，游标 0 刻线在 d.q mm）
-    var vLeft = mX(d.q - 2.2), vRight = mX(d.q + (div === 10 ? 11 : div === 20 ? 21 : 51));
-    var vBoxBot = compact ? 15 : 20;
+    var vLeft = mX(Math.max(0, d.q - 2.0)), vRight = mX(d.q + (div === 10 ? 11 : div === 20 ? 21 : 51));
     ctx.fillStyle = D.grad(ctx, 0, beamY + beamH - 2, 0, beamY + beamH + vBoxBot + 4, ['#DCE4EC', '#AEB9C6']);
     ctx.beginPath();
     ctx.moveTo(mX(d.q), beamY + beamH + jawDrop); ctx.lineTo(mX(d.q) + 16, beamY + beamH + jawInner);
@@ -2362,18 +2401,22 @@ table.dt th{background:#F3F7FC;font-weight:600}
       D.text(ctx, '这是游标框左边缘（不是 0 线）', vLeft - 8, beamY + beamH + (compact ? 31 : 34), { size: 11, weight: 700, color: '#C7374B' });
     }
 
-    // 下半部分：高倍率刻度放大阅读窗（能清晰分辨 50 分度 0.02 mm）
+    // 下半部分：高倍率刻度放大阅读窗（50 分度支持局部高倍观察窗）
     var zy = compact ? Math.max(Math.round(hh * 0.48), beamY + beamH + 36) : Math.round(hh * 0.45);
     var zh = hh - zy - (compact ? 22 : 26), zx = 14, zw = w - 28;
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#B9C8DA'; ctx.lineWidth = 1.4;
     D.rr(ctx, zx, zy, zw, zh, 12); ctx.fill(); ctx.stroke();
-    D.text(ctx, '局部放大（' + div + ' 分度 · 精度 ' + d.step + ' mm）', zx + 12, zy + 17, { size: 12, weight: 700, color: '#1661FF' });
+    var divNote = div === 50 ? '（每大格 0.1 mm = 5 小格）' : '（' + div + ' 分度 · 精度 ' + d.step + ' mm）';
+    D.text(ctx, '局部放大' + divNote, zx + 12, zy + 17, { size: 12, weight: 700, color: '#1661FF' });
 
     ctx.save();
     ctx.beginPath(); D.rr(ctx, zx + 4, zy + 22, zw - 8, zh - 26, 8); ctx.clip();
     var vernLen = div === 10 ? 9 : div === 20 ? 19 : 49;
-    var winSpan = Math.max(18, vernLen + 9);
-    var winMinMm = Math.max(0, Math.floor(d.q) - 4);
+    var useLoupe = div === 50 && st.loupeCenter != null;
+    var winSpan = useLoupe ? 14 : Math.max(18, vernLen + 9);
+    var winMinMm = useLoupe
+      ? Math.max(0, d.markPosMm(Math.max(0, Math.min(50, st.loupeCenter))) - winSpan / 2)
+      : Math.max(0, Math.floor(d.q) - 4);
     var zScale = (zw - 36) / winSpan;
     var zX = function (mm) { return zx + 18 + (mm - winMinMm) * zScale; };
     var midY = zy + 22 + (zh - 26) * 0.48;
@@ -2403,10 +2446,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var vx = zX(d.markPosMm(i));
       var isMajor = div === 10 ? true : (div === 20 ? i % 2 === 0 : i % 5 === 0);
       var isAlign = st.hintAlign && i === d.k;
-      var vLen = i === 0 || i === div ? 22 : (i % 5 === 0 ? 18 : 11);
+      var vLen = (i === 0 || i === div) ? 22 : (div === 20 ? (i % 2 === 0 ? 17 : 10) : (i % 5 === 0 ? 18 : 11));
       drawLine(ctx, vx, midY, vx, midY + vLen, isAlign ? '#25A870' : (i === 0 ? '#1661FF' : '#10233F'), isAlign || i === 0 ? 1.8 : 1);
-      if (isMajor && (div !== 50 || i % 10 === 0 || i === 5)) {
-        var lbl = div === 50 ? String(i / 5) : String(i);
+      if (isMajor) {
+        var lbl = div === 50 ? (i === 50 ? '0' : String(i / 5)) : String(i);
         D.text(ctx, lbl, vx, midY + 35, { align: 'center', size: div === 50 ? 10.5 : 11, weight: i === 0 ? 700 : 500, color: i === 0 ? '#1661FF' : '#10233F' });
       }
     }
@@ -2422,7 +2465,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     }
     ctx.restore();
 
-    D.text(ctx, '主尺读到游标 0 刻线左侧整毫米；拖动量爪或右侧按钮调长度，按住看放大镜', 14, hh - 8, { size: 12, color: '#4A5B73' });
+    D.text(ctx, (st.interactive && !st.locked) ? '主尺读到游标 0 刻线左侧整毫米；可拖动量爪调长度，按住看放大镜' : '主尺读到游标 0 刻线左侧整毫米；对照对齐刻线读出小数部分', 14, hh - 8, { size: 12, color: '#4A5B73' });
   }
 
   /* =====================================================================
@@ -2433,11 +2476,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var pxPerMm = opts.pxPerMm || 28;
     var sleeveW = w * 0.56, zeroX = x + 16;
     var datumY = y + hh * 0.50;
-    var thimbleX = Math.max(zeroX, zeroX + dispMm * pxPerMm);
+    var thimbleX = dispMm < 0 ? Math.max(x + 8, zeroX + dispMm * pxPerMm) : zeroX + dispMm * pxPerMm;
     if (thimbleX > x + sleeveW - 18) {
       var shiftMm = (thimbleX - (x + sleeveW - 18)) / pxPerMm;
       zeroX -= shiftMm * pxPerMm;
-      thimbleX = Math.max(zeroX, zeroX + dispMm * pxPerMm);
+      thimbleX = zeroX + dispMm * pxPerMm;
     }
 
     ctx.save();
@@ -2451,17 +2494,17 @@ table.dt th{background:#F3F7FC;font-weight:600}
     drawLine(ctx, x, datumY + 36, thimbleX, datumY + 36, '#8E99A6', 1);
     drawLine(ctx, Math.min(x, zeroX - 4), datumY, thimbleX, datumY, '#10233F', 1.4);
 
-    // 整毫米（上）与 0.5 mm（下）
-    var maxM = Math.ceil((thimbleX - zeroX) / pxPerMm) + 1;
+    // 整毫米（上）与 0.5 mm（下）— 严格按 dispMm 判定露头，避免 0.5 px 提前露出
+    var maxM = Math.max(0, Math.floor(dispMm + 1e-9));
     var halfExp = (Math.floor((dispMm + 1e-9) / 0.5) % 2) === 1;
     for (var m = 0; m <= maxM; m++) {
       var mx = zeroX + m * pxPerMm;
-      if (mx <= thimbleX + 0.5 && mx >= x + 4) {
+      if (m <= dispMm + 1e-9 && mx >= x + 4 && mx <= thimbleX + 0.05) {
         drawLine(ctx, mx, datumY, mx, datumY - (m % 5 === 0 ? 18 : 12), '#10233F', m % 5 === 0 ? 1.5 : 1.1);
         if (m % 5 === 0) D.text(ctx, String(m), mx, datumY - 22, { align: 'center', size: 11, weight: 700 });
       }
       var hx = zeroX + (m + 0.5) * pxPerMm;
-      if (hx <= thimbleX + 0.5 && hx >= x + 4) {
+      if (m + 0.5 <= dispMm + 1e-9 && hx >= x + 4 && hx <= thimbleX + 0.05) {
         var isHalfMark = opts.markHalf && halfExp && Math.abs(m - Math.floor(dispMm)) < 0.01;
         drawLine(ctx, hx, datumY, hx, datumY + 13, isHalfMark ? '#C7374B' : '#10233F', isHalfMark ? 2 : 1.1);
         if (isHalfMark) D.ring(ctx, hx, datumY + 7, 13, '#C7374B');
@@ -2469,7 +2512,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     }
     if (opts.markHalf && !halfExp && dispMm > 0) {
       D.ring(ctx, thimbleX - 6, datumY + 8, 13, '#C7374B');
-      D.text(ctx, '半mm未露', Math.max(x + 34, thimbleX - 18), datumY + 28, { align: 'center', size: 10.5, weight: 700, color: '#C7374B' });
+      D.text(ctx, '半mm未露', Math.max(x + 62, thimbleX - 14), datumY + 28, { align: 'right', size: 10.5, weight: 700, color: '#C7374B' });
     }
 
     // 可动刻度锥面套筒
@@ -2518,9 +2561,13 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ctx.fillStyle = D.grad(ctx, 0, axisY - 12, 0, axisY + 12, ['#D9B98C', '#C49F6B']);
     ctx.beginPath(); ctx.arc((anvilX + spinX) / 2, axisY, gapW / 2, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#8E6B38'; ctx.stroke();
-    ctx.fillStyle = '#C9D1D9'; ctx.fillRect(spinX, axisY - 6, 48, 12); ctx.strokeStyle = '#6E7B8A'; ctx.strokeRect(spinX, axisY - 6, 48, 12);
+    var sleeveFixedX = anvilX + 74;
+    ctx.fillStyle = '#C9D1D9'; ctx.fillRect(spinX, axisY - 6, Math.max(12, sleeveFixedX - spinX + 18), 12); ctx.strokeStyle = '#6E7B8A'; ctx.strokeRect(spinX, axisY - 6, Math.max(12, sleeveFixedX - spinX + 18), 12);
+    ctx.fillStyle = D.grad(ctx, 0, axisY - 13, 0, axisY + 13, ['#E6ECF2', '#B8C3CF']);
+    ctx.fillRect(sleeveFixedX, axisY - 13, 44, 26); ctx.strokeRect(sleeveFixedX, axisY - 13, 44, 26);
+    var thimbleMoveX = sleeveFixedX + Math.max(10, Math.min(36, d.trueMm * 2.2));
     ctx.fillStyle = D.grad(ctx, 0, axisY - 16, 0, axisY + 16, ['#DCE4EC', '#9AA7B5']);
-    ctx.fillRect(spinX + 46, axisY - 16, 62, 32); ctx.strokeRect(spinX + 46, axisY - 16, 62, 32);
+    ctx.fillRect(thimbleMoveX, axisY - 16, 46, 32); ctx.strokeRect(thimbleMoveX, axisY - 16, 46, 32);
 
     var compact = hh < 270;
     // 零误差参考小窗（若存在零误差）
@@ -2566,8 +2613,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
     }
     var py = yOf(Math.max(0, Math.min(5, d.dispN)));
     drawLine(ctx, cx - 22, py, cx + 18, py, '#C7374B', 2.4);
-    drawLine(ctx, cx, by + bh, cx, by + bh + 18, '#6E7B8A', 2.5);
-    ctx.fillStyle = '#8E99A6'; ctx.fillRect(cx - 14, by + bh + 16, 28, 16);
+    var ext = Math.max(0, Math.min(5, d.dispN)) * 4;
+    drawLine(ctx, cx, by + bh, cx, by + bh + 12 + ext, '#6E7B8A', 2.5);
+    ctx.fillStyle = '#8E99A6'; ctx.fillRect(cx - 14, by + bh + 10 + ext, 28, 16);
     D.text(ctx, '0–5 N', cx, by + 16, { align: 'center', size: 11, weight: 700, color: '#4A5B73' });
 
     // 右侧：指针处高倍率放大窗
@@ -2593,7 +2641,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     drawLine(ctx, scaleX - 42, zpy, scaleX + 18, zpy, '#C7374B', 2.6);
     ctx.fillStyle = '#C7374B'; ctx.beginPath(); ctx.moveTo(scaleX - 42, zpy - 6); ctx.lineTo(scaleX - 30, zpy); ctx.lineTo(scaleX - 42, zpy + 6); ctx.closePath(); ctx.fill();
     ctx.restore();
-    D.text(ctx, '拖动挂钩或右侧按钮改变拉力', 14, hh - 8, { size: 12, color: '#4A5B73' });
+    D.text(ctx, (st.interactive && !st.locked) ? '拖动挂钩或右侧按钮改变拉力' : '读数时先看分度值，再对照指针所在刻度', 14, hh - 8, { size: 12, color: '#4A5B73' });
   }
 
   /* =====================================================================
@@ -2617,9 +2665,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
     for (var i = 0; i < 300; i++) {
       var ang = (i / 300) * Math.PI * 2 - Math.PI / 2;
       var maj = i % 10 === 0, mid = i % 5 === 0;
-      if (R < 90 && !maj && i % 2 !== 0) continue;
       var rOut = R - 4, rIn = rOut - (maj ? 10 : mid ? 7 : 4);
-      drawLine(ctx, cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn, cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut, '#10233F', maj ? 1.3 : 0.7);
+      drawLine(ctx, cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn, cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut, '#10233F', maj ? 1.3 : (R < 90 ? 0.55 : 0.7));
       if (maj && i % 20 === 0) {
         var s0 = i / 10;
         D.text(ctx, String(s0 === 0 ? 30 : s0), cx + Math.cos(ang) * (R - 20), cy + Math.sin(ang) * (R - 20) + 4, { align: 'center', size: 10.5, weight: 700 });
@@ -2636,6 +2683,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var isInt = i % 2 === 0;
       drawLine(ctx, sx + Math.cos(ma) * (sr - (isInt ? 6 : 4)), sy + Math.sin(ma) * (sr - (isInt ? 6 : 4)), sx + Math.cos(ma) * (sr - 1), sy + Math.sin(ma) * (sr - 1), isInt ? '#10233F' : '#C7374B', isInt ? 1.2 : 1);
     }
+    D.text(ctx, '15', sx, sy - sr + 12, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
+    D.text(ctx, '5', sx + sr * 0.55, sy + 2, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
+    D.text(ctx, '10', sx - sr * 0.55, sy + 2, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
     var mAng = (d.minPos / 15) * Math.PI * 2 - Math.PI / 2;
     drawLine(ctx, sx, sy, sx + Math.cos(mAng) * (sr - 5), sy + Math.sin(mAng) * (sr - 5), '#C7374B', 2);
 
@@ -2698,7 +2748,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
   function GaugeBench(container, opts) {
     var self = this; opts = opts || {};
     this.opts = opts;
-    this.st = Object.assign({ type: 'caliper', valMm: 19.0, div: 10, trueMm: 6.860, zeroErrMm: 0, lengthMm: 24.5, startMm: 0, trueForceN: 3.70, zeroOffsetN: 0, totalSec: 54.0 }, opts.state || {});
+    this.st = Object.assign({ interactive: true, type: 'caliper', valMm: 19.0, div: 10, trueMm: 6.860, zeroErrMm: 0, lengthMm: 24.5, startMm: 0, trueForceN: 3.70, zeroOffsetN: 0, totalSec: 54.0 }, opts.state || {});
     this.el = h('div.ml-gauge');
     this.el.style.height = (opts.height || 340) + 'px';
     container.appendChild(this.el);
@@ -2761,16 +2811,18 @@ table.dt th{background:#F3F7FC;font-weight:600}
   var G_DEF = P.G || 9.80;
   var BALL_R = 0.015; // 小钢球半径 1.50 cm
 
-  function integrateTrail(vx0, vy0, g, drag, maxT, maxY) {
+  function integrateTrail(vx0, vy0, g, drag, maxT, maxY, scrapeA) {
     var dt = 1 / 480, t = 0, x = 0, y = 0, vx = vx0, vy = vy0;
+    scrapeA = scrapeA || 0;
     var pts = [{ t: 0, x: 0, y: 0, vx: vx, vy: vy }];
     while (t < maxT && y <= maxY + 0.05) {
-      var spd = Math.hypot(vx, vy);
-      var ax = -drag * spd * vx;
-      var ay = g - drag * spd * vy;
+      var spd = Math.hypot(vx, vy) || 1e-9;
+      var ax = -drag * spd * vx - scrapeA * (vx / spd);
+      var ay = g - drag * spd * vy - scrapeA * (vy / spd);
       var vxMid = vx + 0.5 * ax * dt, vyMid = vy + 0.5 * ay * dt;
-      var spdMid = Math.hypot(vxMid, vyMid);
-      var axMid = -drag * spdMid * vxMid, ayMid = g - drag * spdMid * vyMid;
+      var spdMid = Math.hypot(vxMid, vyMid) || 1e-9;
+      var axMid = -drag * spdMid * vxMid - scrapeA * (vxMid / spdMid);
+      var ayMid = g - drag * spdMid * vyMid - scrapeA * (vyMid / spdMid);
       x += vxMid * dt; y += vyMid * dt;
       vx += axMid * dt; vy += ayMid * dt;
       t += dt;
@@ -2829,7 +2881,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         };
       };
     } else {
-      var drag = 0.012;
+      var drag = 0.0020;
       var maxT = Math.sqrt(2 * H / g) + 0.35;
       var trA = integrateTrail(vx0, vy0, g, drag, maxT, H);
       var trB = integrateTrail(0, 0, g, drag, maxT, H);
@@ -2876,7 +2928,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     params = params || {};
     var g = params.g || G_DEF;
     var hDrop = params.randomHeight ? (0.10 + rng() * 0.20) : P.clamp(params.hDrop != null ? params.hDrop : 0.18, 0.06, 0.35);
-    var eta = params.chuteRough ? 0.72 : 0.85;
+    var eta = params.chuteRough ? 0.72 : Math.sqrt(5 / 7);
     var vBase = eta * Math.sqrt(2 * g * hDrop);
     var v0 = params.ideal ? vBase : vBase * (1 + P.clamp(rng.gauss(0.003), -0.008, 0.008));
     return { v0: v0, hDrop: hDrop, eta: eta };
@@ -2902,10 +2954,13 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var offsetY = originMode === 'rim' ? -R : 0;
 
     var maxY = 0.52, maxT = 0.45;
-    var trail = ideal ? null : integrateTrail(vx0, vy0, g, plumbCalibrated ? 0.010 : 0.095, maxT, maxY);
+    var dragB = ideal ? 0 : 0.0020;
+    var scrapeA = plumbCalibrated ? 0 : 0.28;
+    var useTrail = !ideal || scrapeA > 0;
+    var trail = useTrail ? integrateTrail(vx0, vy0, g, dragB, maxT, maxY, scrapeA) : null;
 
     function worldAtT(t) {
-      if (ideal) {
+      if (!useTrail) {
         return { t: t, x: vx0 * t, y: vy0 * t + 0.5 * g * t * t, vx: vx0, vy: vy0 + g * t };
       }
       return interpTrail(trail, 't', t, 1);
@@ -2924,7 +2979,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     function hitAtPlateY(plateY) {
       var targetY = P.clamp(plateY, 0.015, 0.46);
       var tHit, wPt;
-      if (ideal) {
+      if (!useTrail) {
         var disc = vy0 * vy0 + 2 * g * targetY;
         if (disc < 0) return { valid: false };
         tHit = (-vy0 + Math.sqrt(disc)) / g;
@@ -3228,7 +3283,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var waveH = 88, floorY = Math.max(80, hh - waveH - 22), topPad = 56;
     var ppm = Math.max(40, Math.min((floorY - topPad) / 1.50, (w - 140) / 1.45));
     var pivotX = Math.max(110, w * 0.24);
-    var launchY = Math.max(topPad, floorY - this.stA.H * ppm);
+    var launchY = Math.max(topPad, floorY - 11 - this.stA.H * ppm);
     return { w: w, h: hh, waveH: waveH, floorY: floorY, ppm: ppm, pivotX: pivotX, launchY: launchY };
   };
 
@@ -3297,8 +3352,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
         D.text(ctx, String(cxIdx), posX, -4, { align: 'center', size: 10, color: dark ? '#9FB3CC' : '#4A5B73' });
       }
     }
+    var oyOff = sb.originMode === 'rim' ? PR.BALL_R * b.ppm : 0;
     for (var cyIdx = 0; cyIdx <= maxCmY; cyIdx++) {
-      var posY = cyIdx * step1, majY = cyIdx % 5 === 0;
+      var posY = oyOff + cyIdx * step1, majY = cyIdx % 5 === 0;
+      if (posY > b.boardH + 1) break;
       ctx.strokeStyle = dark
         ? (majY ? 'rgba(132,181,255,0.28)' : 'rgba(132,181,255,0.10)')
         : (majY ? 'rgba(18,169,196,0.32)' : 'rgba(18,169,196,0.11)');
@@ -3309,7 +3366,6 @@ table.dt th{background:#F3F7FC;font-weight:600}
       }
     }
     // x / y 轴
-    var oyOff = sb.originMode === 'rim' ? PR.BALL_R * b.ppm : 0;
     ctx.strokeStyle = dark ? '#7CF0B4' : '#10233F'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(0, oyOff); ctx.lineTo(b.boardW + 6, oyOff); ctx.moveTo(0, oyOff); ctx.lineTo(0, b.boardH + 6); ctx.stroke();
     D.text(ctx, 'x/cm', b.boardW + 6, oyOff + 14, { align: 'right', size: 11, weight: 700, color: dark ? '#7CF0B4' : '#10233F' });
@@ -3321,7 +3377,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ctx.beginPath(); ctx.arc(0, 0, rPx, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = sb.originMode === 'center' ? '#1661FF' : '#C7374B';
     ctx.beginPath(); ctx.arc(0, oyOff, 4, 0, Math.PI * 2); ctx.fill();
-    D.text(ctx, sb.originMode === 'center' ? 'O(球心)' : "O'(槽口偏R)", 8, oyOff - 4, {
+    D.text(ctx, sb.originMode === 'center' ? 'O(球心)' : "O'(槽口偏R)", 8, oyOff + 14, {
       size: 11, weight: 700, color: sb.originMode === 'center' ? '#1661FF' : '#C7374B'
     });
     ctx.restore();
@@ -3353,8 +3409,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
     });
 
     // 斜槽轨道
-    var tiltRad = -sb.tiltDeg * Math.PI / 180; // 正角度向上翘
-    var endTipX = exitX, endTipY = exitY + Math.tan(tiltRad) * 28;
+    var tiltRad = -sb.tiltDeg * Math.PI / 180; // 正角度向上翘（在 Canvas y 向下坐标系中负 y）
+    var endTipX = exitX, endTipY = exitY + Math.tan(tiltRad) * flatLen;
     ctx.strokeStyle = sb.chuteRough ? '#7A5C3E' : '#4A5B73';
     ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -3405,8 +3461,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
     this.hot.push({ id: 'handleH', x: px - 68, y: ly + 14, w: 46, h: 46, label: '调高度 H' });
     D.text(ctx, 'H = ' + sa.H.toFixed(2) + ' m', px - 64, ly + 40, { align: 'right', size: 12, weight: 700, color: '#10233F' });
 
-    // 弹性金属片（倾斜显示）
-    var plateAngle = (sa.running ? 0.14 : 0) + (-sa.tiltDeg * Math.PI / 180);
+    // 弹性金属片（倾斜显示：Canvas 顺时针为正，向左上方摆动为负角）
+    var plateAngle = (sa.running ? -0.18 : 0) + (-sa.tiltDeg * Math.PI / 180);
     ctx.save();
     ctx.translate(px + 6, ly - 24);
     ctx.rotate(plateAngle);
@@ -3414,8 +3470,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ctx.fillRect(-2, 0, 5, 36);
     ctx.restore();
 
-    // 小锤
-    var hamRot = sa.running || sa.done ? 0.42 : -0.35;
+    // 小锤（右挥击打，故从正角向负角摆动）
+    var hamRot = sa.running || sa.done ? -0.50 : 0.42;
     ctx.save();
     ctx.translate(px - 22, ly - 32);
     ctx.rotate(hamRot);
@@ -3500,7 +3556,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       for (i = 0; i < pts.length; i++) {
         var sp = pts[i], sx = sp.x * b.ppm, sy = oyOff + sp.y * b.ppm;
         ctx.strokeStyle = 'rgba(124,240,180,0.45)'; ctx.setLineDash([2, 2]); ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, sy); ctx.moveTo(0, sy); ctx.lineTo(sx, sy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx, oyOff); ctx.lineTo(sx, sy); ctx.moveTo(0, sy); ctx.lineTo(sx, sy); ctx.stroke();
         ctx.setLineDash([]);
         drawBall(ctx, sx, sy, 6.5, '#FFFFFF', '#84B5FF');
         D.text(ctx, String(i), sx + 9, sy - 6, { size: 10.5, weight: 700, color: '#7CF0B4' });
@@ -3510,7 +3566,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
 
     // 水平接球挡板（可拖动）
     if (sb.subMode === 'catcher') {
-      var pyPlate = b.oy + sb.plateY * b.ppm;
+      var pyPlate = b.oy + sb.plateY * b.ppm + Math.max(6, PR.BALL_R * b.ppm);
       ctx.fillStyle = D.grad(ctx, 0, pyPlate, 0, pyPlate + 10, ['#E6CBA2', '#B8915C']);
       D.rr(ctx, b.ox - 6, pyPlate, b.boardW + 16, 10, 3); ctx.fill();
       ctx.strokeStyle = '#7A5C3E'; ctx.lineWidth = 1.2; ctx.stroke();
@@ -3529,22 +3585,23 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var dropPx = sb.hDrop * b.ppm * 0.72;
     var slopeLen = Math.min(b.ox - 24, 150), flatLen = 46;
     var startX = exitX - flatLen - slopeLen * 0.78, startY = exitY - dropPx;
+    var tipY = exitY + Math.tan(-sb.tiltDeg * Math.PI / 180) * flatLen;
+    var launchOy = tipY - rExit;
 
     if (this.levelTest) {
       var lt = this.levelTest;
       var tiltRad = -sb.tiltDeg * Math.PI / 180;
-      var lx = exitX - 18 + lt.s * Math.cos(tiltRad);
+      var sClamped = P.clamp(lt.s, -flatLen * 0.55, flatLen * 0.45);
+      var lx = exitX - flatLen * 0.45 + sClamped * Math.cos(tiltRad);
       var ly = exitY + (lx - (exitX - flatLen)) * Math.tan(tiltRad) - rBall;
       drawBall(ctx, lx, ly, rBall, '#F1F5F9', '#64748B');
-      D.text(ctx, sb.tiltDeg === 0 ? '轻放静止 → 末端水平 ✓' : '小球滚落 → 末端不水平!', exitX + 16, exitY - 20, {
+      D.text(ctx, sb.tiltDeg === 0 ? '轻放静止 → 末端水平 ✓' : (sb.tiltDeg > 0 ? '小球向内滚回 → 末端上翘!' : '小球向外滚出 → 末端下倾!'), exitX + 16, exitY - 20, {
         size: 12, weight: 700, color: sb.tiltDeg === 0 ? '#17784F' : '#C7374B'
       });
     } else if (sb.ball) {
       var bl = sb.ball;
       if (bl.phase === 'chute') {
         var u = bl.u, bx0, by0;
-        var tipRad = -sb.tiltDeg * Math.PI / 180;
-        var tipY = exitY + Math.tan(tipRad) * 28;
         if (u < 0.72) {
           var f = u / 0.72;
           bx0 = startX + 16 + f * (exitX - flatLen - startX - 16);
@@ -3553,13 +3610,12 @@ table.dt th{background:#F3F7FC;font-weight:600}
         } else {
           var f2 = (u - 0.72) / 0.28;
           bx0 = exitX - flatLen + f2 * flatLen;
-          var flatEndOff = (bx0 > exitX - 28 && sb.tiltDeg !== 0) ? ((bx0 - (exitX - 28)) / 28) * (tipY - exitY) : 0;
-          by0 = exitY + flatEndOff - rBall;
+          by0 = exitY + f2 * (tipY - exitY) - rBall;
         }
         drawBall(ctx, bx0, by0, rBall, '#F1F5F9', '#64748B');
       } else {
         var wPt = bl.launch.worldAtT(bl.t);
-        drawBall(ctx, b.ox + wPt.x * b.ppm, b.oy + wPt.y * b.ppm, rBall, '#F1F5F9', '#64748B');
+        drawBall(ctx, b.ox + wPt.x * b.ppm, launchOy + wPt.y * b.ppm, rBall, '#F1F5F9', '#64748B');
       }
     } else {
       // 静止在挡片处
@@ -3651,7 +3707,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       this.doneB.P1 = true;
       ML.toast('轻放检验：小球静止在斜槽末端，说明末端切线水平 ✓', 'ok');
     } else {
-      ML.toast('轻放检验：小球沿倾斜末端滚出，请先调回 0° 水平！', 'warn');
+      ML.toast(sb.tiltDeg > 0 ? '轻放检验：末端上翘，小球向斜槽内侧滚回，请调回 0° 水平！' : '轻放检验：末端下倾，小球沿末端向外滚出，请调回 0° 水平！', 'warn');
     }
     this.renderSide();
   };
@@ -3767,7 +3823,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
     if (this.levelTest) {
       var lt = this.levelTest;
       lt.t += dt;
-      if (this.stB.tiltDeg !== 0) lt.s += Math.sign(this.stB.tiltDeg) * (-1) * 40 * dt;
+      if (this.stB.tiltDeg !== 0) {
+        var aRoll = (5 / 7) * PR.G * Math.sin(-this.stB.tiltDeg * Math.PI / 180) * 180;
+        lt.v = (lt.v || 0) + aRoll * dt;
+        lt.s += lt.v * dt;
+      }
       this.stage.invalidate('fg');
       if (lt.t > 0.75) { lt.done = true; return false; }
       return true;
@@ -3777,7 +3837,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     if (!bl) return false;
     var spd = this.speed;
     if (bl.phase === 'chute') {
-      bl.u += dt * 1.9 * spd;
+      bl.u = Math.min(1, Math.pow(bl.tChute = (bl.tChute || 0) + dt * spd * 1.45, 1.55));
       if (bl.u >= 1) { bl.phase = 'air'; bl.t = 0; }
       this.stage.invalidate('fg');
       return true;
@@ -3902,6 +3962,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
         if (self.guided()) { self.block('斜槽末端必须保持水平，不能上翘。', 'E1'); return; }
         sb.tiltDeg = 5; self.levelTest = null; clearRecorded(); self.stage.invalidate(); self.renderSide();
       }),
+      chip('下倾−5°', sb.tiltDeg === -5, function () {
+        if (self.guided()) { self.block('斜槽末端必须保持水平，不能下倾。', 'E1'); return; }
+        sb.tiltDeg = -5; self.levelTest = null; clearRecorded(); self.stage.invalidate(); self.renderSide();
+      }),
       chip('轻放检验', false, function () { self.testLevel(); })));
     ctl.appendChild(row(h('span.side-l', '释放高度'),
       chip('同一位置', !sb.randomHeight, function () { sb.randomHeight = false; clearRecorded(); self.stage.invalidate(); self.renderSide(); }),
@@ -3938,7 +4002,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       h('button.btn.primary', { type: 'button', disabled: busy, onclick: function () { self.fireB(false); } }, sb.subMode === 'strobe' ? '频闪发射' : '释放小球'),
       sb.subMode === 'catcher' && !this.guided()
         ? h('button.btn', { type: 'button', disabled: busy || sb.dots.length >= 5, onclick: function () { self.fillFive(); } }, '自由演示：补齐 5 点')
-        : sb.subMode === 'strobe' ? h('button.btn', { type: 'button', disabled: !sb.strobePts, onclick: function () { sb.analyzed = true; self.renderAnalysis(); } }, '分析频闪') : null,
+        : sb.subMode === 'strobe' ? h('button.btn', { type: 'button', disabled: busy || !sb.strobePts, onclick: function () { sb.analyzed = true; self.renderAnalysis(); } }, '分析频闪') : null,
       sb.subMode === 'catcher'
         ? h('button.btn.cyan', { type: 'button', disabled: self.guided() ? !self.enoughCatcherHeights() : sb.dots.length < 5, onclick: function () { sb.analyzed = true; self.doneB.P6 = true; self.doneB.P7 = true; self.stage.invalidate('fg'); self.renderSide(); self.renderAnalysis(); } }, '平滑连线与分析')
         : null,
@@ -4019,7 +4083,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       });
       ch.set([{ pts: cPts, fit: true, color: '#1661FF', label: '拟合 k=' + (isFinite(an.fit.k) ? an.fit.k.toFixed(2) : '—') + ' m⁻¹' }]);
       fitBox.appendChild(h('div.formula', {
-        html: '拟合直线斜率 k = <b>' + (isFinite(an.fit.k) ? an.fit.k.toFixed(3) : '—') + ' m⁻¹</b>，截距 b = <b>' + (isFinite(an.fit.b) ? (an.fit.b * 100).toFixed(2) : '—') + ' cm</b>，R² = ' + (isFinite(an.fit.r2) ? an.fit.r2.toFixed(4) : '—') + '<br>' +
+        html: '拟合直线斜率 k = <b>' + (isFinite(an.fit.k) ? an.fit.k.toFixed(3) : '—') + ' m⁻¹</b>，截距 b = <b>' + (isFinite(an.fit.b) ? an.fit.b.toFixed(4) : '—') + ' m</b>（' + (isFinite(an.fit.b) ? (an.fit.b * 100).toFixed(2) : '—') + ' cm），R² = ' + (isFinite(an.fit.r2) ? an.fit.r2.toFixed(4) : '—') + '<br>' +
           '图像斜率求得 v₀ = ' + M.tex('{{sqrt|{{frac|g|2k}}}}') + ' = <b>' + (isFinite(an.v0Fit) ? an.v0Fit.toFixed(3) : '—') + ' m/s</b>　｜　单点公式均值 v₀ = <b>' + (isFinite(an.v0SingleMean) ? an.v0SingleMean.toFixed(3) : '—') + ' m/s</b>' +
           (!sb.randomHeight ? ' <span class="muted">（斜槽理论 v₀ = ' + trueV0.toFixed(3) + ' m/s）</span>' : '')
       }));
@@ -4045,15 +4109,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
           html: '⚠ 错用 y<sub>AB</sub> = ½gT²：y<sub>BC</sub>:y<sub>AB</sub> = ' + tri.ratioBC_AB.toFixed(2) + ' ≠ 3（并非 1:3:5），错算得 T = ' + tri.Twrong.toFixed(4) + ' s，v₀ = ' + tri.v0Wrong.toFixed(3) + ' m/s（偏差过大）！'
         }));
       }
-      var ch2 = new ML.Chart(fitBox, { xLabel: '间隔序号', yLabel: 'Δx 或 Δy / cm', height: 210 });
+      var ch2 = new ML.Chart(fitBox, { xLabel: '间隔序号', yLabel: '分位移 / cm', height: 210 });
       var dxs = [], dys = [];
       for (var j = 1; j < pts.length; j++) {
         dxs.push([j, (pts[j].x - pts[j - 1].x) * 100]);
         dys.push([j, (pts[j].y - pts[j - 1].y) * 100]);
       }
       ch2.set([
-        { pts: dxs, fit: true, color: '#1661FF', label: '水平间距 Δx（近似恒定）' },
-        { pts: dys, fit: true, color: '#25A870', label: '竖直间距 Δy（线性递增）' }
+        { pts: dxs, fit: true, color: '#1661FF', label: '水平分位移 xᵢ（近似恒定）' },
+        { pts: dys, fit: true, color: '#25A870', label: '竖直分位移 yᵢ（相邻差 Δy 恒定）' }
       ]);
     }
     el.appendChild(h('div.ana-grid', tblBox, fitBox));
@@ -4204,16 +4268,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
         var ch = new ML.Chart(vis, { xLabel: 'x / cm', yLabel: 'y / cm', height: 190, paper: true, x: [0, 56], y: [0, 44] });
         ch.set([{ pts: pts, color: '#C7374B', mark: 'x', label: '实测 6 个印迹点' }]);
       } else if (sh.type === 'yx-x') {
-        var chY = PR.launchChute({ hDrop: 0.18, ideal: true }, 1);
-        var oP = chY.worldAtT(0.08);
-        var shifted = [0.12, 0.17, 0.22, 0.27, 0.32].map(function (t) {
-          var w = chY.worldAtT(t);
-          return { x: w.x - oP.x, y: w.y - oP.y };
-        });
-        var yxRes = PR.yxLine(shifted, PR.G);
-        var yxPts = shifted.map(function (p) { return [p.x, p.y / p.x]; });
-        var ch2 = new ML.Chart(vis, { xLabel: 'x / m', yLabel: '(y/x) / 无量纲', height: 190, paper: true, x: [0, 0.42], y: [0, 1.6] });
-        ch2.set([{ pts: yxPts, fit: true, color: '#1661FF', label: 'y/x = kx + b (k=' + yxRes.k.toFixed(2) + ', b=' + yxRes.b.toFixed(2) + ')' }]);
+        var kCfg = (sh.config && sh.config.k) || 2.0, bCfg = (sh.config && sh.config.b) || 0.40;
+        var xsY = [0.05, 0.10, 0.15, 0.20, 0.25];
+        var yxPts = xsY.map(function (xv) { return [xv, kCfg * xv + bCfg]; });
+        var ch2 = new ML.Chart(vis, { xLabel: 'x / m', yLabel: '(y/x) / 无量纲', height: 190, paper: true, x: [0, 0.30], y: [0, 1.2] });
+        ch2.set([{ pts: yxPts, fit: true, color: '#1661FF', label: 'y/x = kx + b (k=' + kCfg.toFixed(2) + ', b=' + bCfg.toFixed(2) + ')' }]);
       } else if (sh.type === 'rough') {
         var lRg = PR.launchChute({ chuteRough: true, ideal: false }, 5);
         var rPts = [0.06, 0.12, 0.18, 0.26, 0.34].map(function (yy) { var p = lRg.hitAtPlateY(yy); return [p.x * 100, p.y * 100]; });
@@ -4522,7 +4581,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
           var note = PROC[e.noteId];
           var card = h('div.err-card' + ((S.done || {})[e.id] ? '.done' : ''),
             h('div.err-name', ((S.done || {})[e.id] ? '✓ ' : '') + e.name),
-            note ? h('div.err-note', { html: '<b>注意事项：</b>' + M.tex(note.how) }) : null,
+            (e.id.indexOf('M') === 0 || !note) ? h('div.err-note', { html: '<b>现象/结论：</b>' + M.tex(e.consequence) }) : h('div.err-note', { html: '<b>注意事项：</b>' + M.tex(note.how) }),
             h('button.btn.primary.sm', { type: 'button', onclick: function () { openTry(e.id); } }, '试一试'));
           cardMap[e.id] = card; grid.appendChild(card);
         });

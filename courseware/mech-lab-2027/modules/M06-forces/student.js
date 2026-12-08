@@ -20,22 +20,39 @@
     ctx.lineTo(b.x - ux * hl + uy * hl * 0.44, b.y - uy * hl - ux * hl * 0.44);
     ctx.closePath(); ctx.fill();
   }
-  function meter(ctx, knotPx, handPx, label, active, valueText) {
+  function meter(ctx, knotPx, handPx, label, active, valueText, opts) {
+    opts = opts || {};
     var dx = handPx.x - knotPx.x, dy = handPx.y - knotPx.y, len = Math.hypot(dx, dy) || 1;
-    var ux = dx / len, uy = dy / len, hook = { x: knotPx.x + ux * 24, y: knotPx.y + uy * 24 };
-    var bodyLen = Math.max(38, len - 42), ang = Math.atan2(dy, dx);
+    var ux = dx / len, uy = dy / len, strPx = opts.stringLen || 24;
+    var bodyLen = 78, ringOff = 12;
+    var caseEnd = Math.max(strPx + 14, len - ringOff);
+    var caseStart = Math.max(strPx + 6, caseEnd - bodyLen);
+    var rodTip = { x: knotPx.x + ux * strPx, y: knotPx.y + uy * strPx };
+    var caseOrigin = { x: knotPx.x + ux * caseStart, y: knotPx.y + uy * caseStart };
+    var ang = Math.atan2(dy, dx);
+    if (opts.liftDeg > 0) {
+      ctx.save(); ctx.strokeStyle = 'rgba(16,35,63,0.18)'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(caseOrigin.x + 4, caseOrigin.y + 10); ctx.lineTo(handPx.x + 4, handPx.y + 10); ctx.stroke(); ctx.restore();
+    }
     ctx.strokeStyle = '#34465C'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(knotPx.x, knotPx.y); ctx.lineTo(hook.x, hook.y); ctx.stroke();
-    ctx.save(); ctx.translate(hook.x, hook.y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(knotPx.x, knotPx.y); ctx.lineTo(rodTip.x, rodTip.y); ctx.stroke();
+    ctx.strokeStyle = '#8E99A6'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(rodTip.x, rodTip.y); ctx.lineTo(caseOrigin.x, caseOrigin.y); ctx.stroke();
+    ctx.save(); ctx.translate(caseOrigin.x, caseOrigin.y); ctx.rotate(ang);
     ctx.fillStyle = active ? '#EAF1FF' : '#F8FAFC'; ctx.strokeStyle = active ? '#1661FF' : '#52677F'; ctx.lineWidth = 1.6;
     D.rr(ctx, 0, -12, bodyLen, 24, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#FFF'; ctx.strokeStyle = '#9AABC0'; D.rr(ctx, 12, -7, Math.max(18, bodyLen - 30), 14, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFF'; ctx.strokeStyle = '#9AABC0'; D.rr(ctx, 10, -7, bodyLen - 22, 14, 2); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = '#73859A'; ctx.lineWidth = 1;
-    for (var i = 0; i <= 10; i++) { var x = 16 + i * Math.max(1, (bodyLen - 38) / 10); ctx.beginPath(); ctx.moveTo(x, -6); ctx.lineTo(x, i % 5 ? -1 : 2); ctx.stroke(); }
+    var scaleW = bodyLen - 28;
+    for (var i = 0; i <= 10; i++) { var x = 13 + i * (scaleW / 10); ctx.beginPath(); ctx.moveTo(x, -6); ctx.lineTo(x, i % 2 ? -2 : 2); ctx.stroke(); }
+    var ptrFrac = P.clamp((opts.dispN != null ? opts.dispN : 2.0) / 5.0, 0, 1);
+    var ptrX = 13 + ptrFrac * scaleW;
     ctx.strokeStyle = '#C7374B'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(bodyLen + 8, 0, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ptrX, -6); ctx.lineTo(ptrX, 6); ctx.stroke();
+    ctx.strokeStyle = '#C7374B'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(bodyLen + 8, 0, 8, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
-    D.text(ctx, label, (hook.x + handPx.x) / 2, (hook.y + handPx.y) / 2 - 20, { align: 'center', size: 12, weight: 700, color: '#10233F' });
+    D.text(ctx, label + (opts.liftDeg > 0 ? ' (抬起' + opts.liftDeg + '°)' : ''), (rodTip.x + handPx.x) / 2, (rodTip.y + handPx.y) / 2 - 20, { align: 'center', size: 12, weight: 700, color: opts.liftDeg > 0 ? '#C7374B' : '#10233F' });
     if (valueText) D.text(ctx, valueText, handPx.x, handPx.y - 18, { align: 'center', size: 11.5, weight: 700, color: '#1661FF' });
   }
   function initialLive(angles) {
@@ -109,9 +126,9 @@
       st.single = initialLive([15]); st.single.knot = { x: 0.025, y: 0.145 };
       st.single.hands = [{ x: 0.061, y: 0.280 }]; st.single.vel = { x: 0, y: 0 };
     }
-    if (id === 'plot' && !st.plot) this.resetPlot(st.plotScale || 1);
+    if (id === 'plot' && !st.plot) this.resetPlot(st.plotScale || 0.5);
     ML.$$('.chip', this.stageChips).forEach(function (c) { c.classList.toggle('on', c.dataset.v === id); });
-    if (!silent) this.setBanner(null);
+    this.setBanner(null);
     this.stage.invalidate(); this.renderStageActs(); this.renderSide();
     if ((id === 'two' || id === 'single') && !this.live().frozen) this.loop.start();
   };
@@ -132,19 +149,28 @@
   StudentBench.prototype.xy = function (g, p) { return { x: g.ax + p.x * g.ppm, y: g.ay + p.y * g.ppm }; };
   StudentBench.prototype.meters = function (g, p) { return { x: (p.x - g.ax) / g.ppm, y: (p.y - g.ay) / g.ppm }; };
   StudentBench.prototype.drawBg = function (ctx, w, hh) {
-    ctx.fillStyle = '#EAF1F8'; ctx.fillRect(0, 0, w, hh); var g = this.geo(w, hh);
+    ctx.fillStyle = '#EAF1F8'; ctx.fillRect(0, 0, w, hh);
+    if (w < 80 || hh < 80) return;
+    var g = this.geo(w, hh);
     ctx.fillStyle = '#D2AE7B'; D.rr(ctx, g.bx, g.by, g.bw, g.bh, 10); ctx.fill();
     ctx.fillStyle = '#FFF'; D.rr(ctx, g.px, g.py, g.pw, g.ph, 4); ctx.fill(); ctx.strokeStyle = '#CBD5E1'; ctx.stroke();
     if (this.stageId === 'cal') return;
     ctx.save(); ctx.strokeStyle = 'rgba(18,169,196,.13)'; ctx.lineWidth = 0.8;
     var step = 0.01 * g.ppm;
-    for (var x = g.ax; x < g.px + g.pw; x += step) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
-    for (x = g.ax - step; x > g.px; x -= step) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
-    for (var y = g.ay; y < g.py + g.ph; y += step) { ctx.beginPath(); ctx.moveTo(g.px, y); ctx.lineTo(g.px + g.pw, y); ctx.stroke(); }
+    if (step > 2) {
+      for (var x = g.ax; x < g.px + g.pw; x += step) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
+      for (x = g.ax - step; x > g.px; x -= step) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
+      for (var y = g.ay; y < g.py + g.ph; y += step) { ctx.beginPath(); ctx.moveTo(g.px, y); ctx.lineTo(g.px + g.pw, y); ctx.stroke(); }
+    }
     ctx.restore();
     var A = this.xy(g, { x: 0, y: 0 });
     if (this.stageId === 'plot') {
       D.text(ctx, '白纸作图区（浅蓝网格每格 1 cm）', g.px + g.pw - 12, g.py + 18, { align: 'right', size: 11.5, color: '#4A5B73' });
+      var oPlot = this.xy(g, this.plotOrigin());
+      for (var cm = 2; cm <= 10; cm += 2) {
+        var pyCm = oPlot.y + cm * 0.01 * g.ppm;
+        if (pyCm < g.py + g.ph - 8) D.text(ctx, cm + ' cm', g.px + 6, pyCm + 4, { size: 10, color: '#64748B' });
+      }
       return;
     }
     var O = this.xy(g, this.st.target); ctx.strokeStyle = '#12A9C4'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
@@ -162,13 +188,17 @@
     var l = this.live(), k = this.xy(g, l.knot), A = this.xy(g, { x: 0, y: 0 }), atO = dist(l.knot, st.target) <= TOL_O;
     ctx.strokeStyle = '#7A5C3E'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(k.x, k.y); ctx.stroke();
     var f = FF.pullForces(l.knot, l.hands);
+    var strLen = this.stageId === 'two' && st.markDist < 0.05 ? 14 : 26;
     for (var i = 0; i < l.hands.length; i++) {
-      var hp = this.xy(g, l.hands[i]), val = this.mode === 'demo' ? f.meters[i].mag.toFixed(2) + ' N' : '';
-      meter(ctx, k, hp, this.stageId === 'two' ? (i ? 'F₂（乙）' : 'F₁（甲）') : 'F′', this._dragId === 'h' + i, val);
+      var hp = this.xy(g, l.hands[i]), lift = this.stageId === 'two' ? st.liftDeg : 0;
+      var zero = this.stageId === 'two' ? (i ? st.zeroErr2 : st.zeroErr1) : 0;
+      var disp = f.meters[i].mag / Math.max(0.2, Math.cos(lift * Math.PI / 180)) - (lift ? 0.06 : 0) + zero;
+      var val = this.mode === 'demo' ? disp.toFixed(2) + ' N' : '';
+      meter(ctx, k, hp, this.stageId === 'two' ? (i ? 'F₂（乙）' : 'F₁（甲）') : 'F′', this._dragId === 'h' + i, val, { stringLen: strLen, dispN: disp, liftDeg: lift });
       if (!l.frozen) this.hot.push({ id: 'h' + i, x: hp.x - 25, y: hp.y - 25, w: 50, h: 50 });
     }
     ctx.fillStyle = atO ? '#25A870' : '#E69B2D'; ctx.beginPath(); ctx.arc(k.x, k.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#10233F'; ctx.stroke();
-    D.text(ctx, l.frozen ? '已定格：可读数、描点' : atO ? '已到 O；松手待稳定后定格' : '分别拖动测力计拉环，协调位置与拉力', k.x + 11, k.y - 8, { size: 11.5, weight: 700, color: atO ? '#17784F' : '#9A5A00' });
+    D.text(ctx, l.frozen ? '已定格：可读数、描点' : atO ? '已到 O；松手待稳定后定格' : (this.stageId === 'single' ? '拖动测力计拉环，将结点拉回 O 点' : '分别拖动测力计拉环，协调位置与拉力'), g.px + g.pw - 12, g.py + 18, { align: 'right', size: 11.5, weight: 700, color: atO ? '#17784F' : '#9A5A00' });
     if (this.stageId === 'two') this.drawMarks(ctx, g);
     if (f.meters.some(function (m) { return m.mag > 5; })) D.text(ctx, '⚠ 超过 5 N 量程，请减小拉力或调整夹角', g.px + g.pw / 2, g.py + g.ph - 12, { align: 'center', size: 12, weight: 700, color: '#C7374B' });
   };
@@ -176,8 +206,8 @@
     var st = this.st, c = { x: g.px + g.pw / 2, y: g.py + g.ph / 2 };
     D.text(ctx, '分别调零后，左右拖动拉环对拉；两表应示数相同', c.x, g.py + 30, { align: 'center', size: 13, weight: 700 });
     var span = 120 + st.calPullN * 18;
-    meter(ctx, { x: c.x - 8, y: c.y }, { x: c.x - span, y: c.y }, '甲表', this._dragId === 'cal0', (st.calPullN + st.zeroErr1).toFixed(2) + ' N');
-    meter(ctx, { x: c.x + 8, y: c.y }, { x: c.x + span, y: c.y }, '乙表', this._dragId === 'cal1', (st.calPullN + st.zeroErr2).toFixed(2) + ' N');
+    meter(ctx, { x: c.x + 2, y: c.y }, { x: c.x - span, y: c.y }, '甲表', this._dragId === 'cal0', (st.calPullN + st.zeroErr1).toFixed(2) + ' N', { dispN: st.calPullN + st.zeroErr1 });
+    meter(ctx, { x: c.x - 2, y: c.y }, { x: c.x + span, y: c.y }, '乙表', this._dragId === 'cal1', (st.calPullN + st.zeroErr2).toFixed(2) + ' N', { dispN: st.calPullN + st.zeroErr2 });
     this.hot.push({ id: 'cal0', x: c.x - span - 24, y: c.y - 24, w: 48, h: 48 }, { id: 'cal1', x: c.x + span - 24, y: c.y - 24, w: 48, h: 48 });
   };
   StudentBench.prototype.drawMarks = function (ctx, g) {
@@ -204,24 +234,32 @@
       move: function (p, a) {
         if (a.pressed) { self.showMag(p); return; }
         if (!drag) return; var g = self.geo(self.stage.w, self.stage.h), st = self.st;
-        if (drag.indexOf('cal') === 0) { st.calPullN = P.clamp(st.calPullN + (p.x - start.x) * (drag === 'cal0' ? -0.012 : 0.012), 0.5, 4.5); if (Math.abs(st.calPullN - 2) > 0.05) st.calPulled = true; start = p; self.stage.invalidate('fg'); self.updateStatus(); return; }
+        if (drag.indexOf('cal') === 0) { st.calPullN = P.clamp(st.calPullN + (p.x - start.x) * (drag === 'cal0' ? -0.012 : 0.012), 0.0, 4.5); if (Math.abs(st.calPullN - 2) > 0.05) st.calPulled = true; start = p; self.stage.invalidate('fg'); self.updateStatus(); return; }
         var i = +drag.slice(1), l = self.live(), q = self.meters(g, p);
         if (self.stageId === 'two') q.x = i ? Math.max(l.knot.x + 0.025, q.x) : Math.min(l.knot.x - 0.025, q.x);
-        q.x = P.clamp(q.x, -0.20, 0.20); q.y = P.clamp(Math.max(l.knot.y + 0.025, q.y), 0.08, 0.36);
+        q.x = P.clamp(q.x, -0.20, 0.20); q.y = P.clamp(Math.max(l.knot.y + 0.025, q.y), 0.08, 0.42);
         l.hands[i] = q; self.stage.invalidate('fg'); self.updateStatus();
       },
       press: function (p) { self.showMag(p); },
+      hover: function (p) { if (self.stageId === 'plot' && self.st.plotTool && !self.st.plotRecorded) { self._hoverPt = p; self.stage.invalidate('fg'); } else if (self._hoverPt) { self._hoverPt = null; self.stage.invalidate('fg'); } },
       up: function () { drag = null; self._dragId = null; self.mag.hide(); self.stage.invalidate('fg'); }
     });
   };
   StudentBench.prototype.showMag = function (p) {
-    var f = this.stageId === 'two' || this.stageId === 'single' ? FF.pullForces(this.live().knot, this.live().hands) : null;
-    var lbl = f ? f.meters.map(function (m, i) { return (i ? 'F₂ ' : 'F₁ ') + m.mag.toFixed(2) + ' N'; }).join(' | ') : '3× 放大';
+    var st = this.st, f = this.stageId === 'two' || this.stageId === 'single' ? FF.pullForces(this.live().knot, this.live().hands) : null;
+    var lbl = '3× 放大';
+    if (f) {
+      if (this.guided()) lbl = '3× 放大（请从表盘刻度估读）';
+      else lbl = f.meters.map(function (m, i) {
+        var name = this.stageId === 'two' ? (i ? 'F₂ ' : 'F₁ ') : 'F′ ';
+        return name + m.mag.toFixed(2) + ' N';
+      }.bind(this)).join(' | ');
+    }
     this.mag.show([this.stage.layer('bg').canvas, this.stage.layer('fg').canvas], p.x, p.y, this.stage.dpr, lbl);
   };
   StudentBench.prototype.updateStatus = function () {
     if (!this.statusEl) return;
-    if (this.stageId === 'cal') { this.statusEl.textContent = '甲表调零：' + (this.st.zeroSet[0] ? '✓' : '未完成') + '；乙表调零：' + (this.st.zeroSet[1] ? '✓' : '未完成') + '。对拉中两表真实拉力相同。'; return; }
+    if (this.stageId === 'cal') { this.statusEl.textContent = '甲表调零：' + (this.st.zeroSet[0] ? '✓' : '未完成') + '；乙表调零：' + (this.st.zeroSet[1] ? '✓' : '未完成') + '。互勾对拉时两表受相等拉力（因此示数非零且应相等）；调零是空载归零。'; return; }
     if (this.stageId === 'plot') { this.statusEl.textContent = this.st.plotRecorded ? '本组作图已记录。可改变拉力与夹角，再完成一组。' : '请选统一标度，依次画力线段、平行辅助线、对角线 F 和实际 F′。'; return; }
     var l = this.live(); if (!l) return;
     var dx = (l.knot.x - this.st.target.x) * 100, dy = (l.knot.y - this.st.target.y) * 100, speed = Math.hypot(l.vel.x, l.vel.y);
@@ -230,7 +268,7 @@
   StudentBench.prototype.freezeLive = function (force) {
     var l = this.live(); if (!l || l.frozen) return false;
     if (this.guided() && !force) {
-      if (dist(l.knot, this.st.target) > TOL_O) { this.block('结点还没到 O 点。请同时调整两只测力计，不要只改一个方向。'); return false; }
+      if (dist(l.knot, this.st.target) > TOL_O) { this.block(this.stageId === 'single' ? '结点还没拉回 O 点。请拖动测力计拉环将结点拉回到 O 点！' : '结点还没到 O 点。请同时调整两只测力计，不要只改一个方向。'); return false; }
       if (Math.hypot(l.vel.x, l.vel.y) > 0.015) { this.block('结点仍在运动，请保持双手不动，等结点稳定后再定格。'); return false; }
     }
     l.frozen = true; l.vel = { x: 0, y: 0 }; l.snap = cp(l); this.loop.stop(); this.stage.invalidate('fg'); this.renderStageActs(); this.renderSide();
@@ -244,14 +282,15 @@
       st.singleRecorded = false; st.single = null; st.singleRead = null; st.singleDirRecorded = false;
       this.done.P2 = this.done.P4 = this.done.P5 = false;
     } else { st.singleRead = null; st.singleDirRecorded = false; st.singleRecorded = false; this.done.P5 = false; }
-    this.done.P6 = false; this.resetPlot(st.plotScale || 1);
+    this.done.P6 = false; this.resetPlot(st.plotScale || 0.5);
     this.renderStageActs(); this.renderSide(); this.loop.start();
   };
   StudentBench.prototype.openRead = function (idx) {
     var self = this, st = this.st, l = this.live();
     if (!l.frozen || !l.snap) { this.block('先保持测力计不动，等结点稳定后点击“定格并读数”。'); return; }
     var f = FF.pullForces(l.snap.knot, l.snap.hands), m = f.meters[idx];
-    var base = m.mag / Math.max(0.2, Math.cos(st.liftDeg * Math.PI / 180)) + (st.liftDeg ? 0.10 : 0);
+    var lift = this.stageId === 'two' ? st.liftDeg : 0;
+    var base = m.mag / Math.max(0.2, Math.cos(lift * Math.PI / 180)) - (lift ? 0.06 : 0);
     var zero = this.stageId === 'two' ? (idx ? st.zeroErr2 : st.zeroErr1) : 0;
     var old = document.querySelector('.ml-dyn-modal'); if (old) old.remove();
     var inp = h('input.cal-inp', { type: 'text', placeholder: '估读到 0.01 N', 'aria-label': '输入测力计读数' });
@@ -259,8 +298,11 @@
     var modal;
     function close() { if (modal) modal.remove(); }
     function verify() {
-      var res = ML.gauges.dynamometer.diagnose(inp.value, base, { zeroOffsetN: zero, tolN: 0.02 });
-      fb.className = 'cal-fb ' + (res.ok ? 'ok' : 'bad'); fb.textContent = (res.ok ? '✓ ' : '✕ ') + res.msg;
+      var res = self.mode !== 'guided' && Math.abs(zero) > 1e-6
+        ? ML.gauges.dynamometer.diagnose(inp.value, base + zero, { zeroOffsetN: 0, tolN: 0.02 })
+        : ML.gauges.dynamometer.diagnose(inp.value, base, { zeroOffsetN: zero, tolN: 0.02 });
+      fb.className = 'cal-fb ' + (res.ok ? 'ok' : 'bad');
+      fb.textContent = (res.ok ? '✓ ' : '✕ ') + (res.ok && Math.abs(zero) > 1e-6 ? '已按未调零表盘直接读数（含零误差 ' + (zero >= 0 ? '+' : '') + zero.toFixed(2) + ' N）。' : res.msg);
       if (res.ok) {
         var val = ML.math.parseNum(inp.value);
         if (self.stageId === 'two') st.twoRead[idx] = val; else st.singleRead = val;
@@ -286,7 +328,8 @@
       var i = tool === 'P1' ? 0 : 1, hp = this.xy(g, l.hands[i]), vx = hp.x - k.x, vy = hp.y - k.y, len = Math.hypot(vx, vy);
       var along = ((p.x - k.x) * vx + (p.y - k.y) * vy) / len;
       var cross = Math.abs((p.x - k.x) * vy - (p.y - k.y) * vx) / len;
-      if (along < 38 || along > len - 12 || cross > 10) { ML.toast('描点要落在对应细绳方向上，并离 O 适当远。', 'warn'); return; }
+      var minAlong = st.markDist < 0.05 ? 16 : 38;
+      if (along < minAlong || along > len - 12 || cross > 10) { ML.toast('描点要落在对应细绳方向上，并离 O 适当远。', 'warn'); return; }
       st.marks[tool] = q;
     }
     st.markTool = null; this.stage.invalidate('fg'); this.renderStageActs(); this.renderSide();
@@ -338,7 +381,7 @@
         if (self.guided() && !st.calPulled) { self.block('请拖动拉环改变对拉力度，比较两表读数。'); return; }
         st.calDone = true; self.done.P1 = true; self.setStage('two', true);
       }, '.primary');
-      if (this.mode !== 'guided') btn('注入甲表 +0.30 N 零误差', function () { st.zeroErr1 = 0.30; st.zeroSet[0] = false; self.stage.invalidate('fg'); });
+      if (this.mode !== 'guided') btn('注入甲表 +0.40 N 零误差', function () { st.zeroErr1 = 0.40; st.zeroSet[0] = false; self.stage.invalidate('fg'); });
       return;
     }
     if (this.stageId === 'two' || this.stageId === 'single') {
@@ -389,13 +432,13 @@
     } else if (this.stageId === 'plot') {
       ctl.appendChild(h('div.side-k', '④ 选标度并亲手作图'));
       ctl.appendChild(h('div.side-tip', '先选统一标度。点击“画 F₁”后在白纸上点箭头终点；再画 F₂。随后分别从两个端点作平行线，交出顶点，最后连接对角线并画 F′。'));
-      ctl.appendChild(row('统一标度', [0.5, 1, 2].map(function (v) { var b = chip('1 cm = ' + v.toFixed(1) + ' N', function () { self.resetPlot(v); }); if ((st.plotScale || 1) === v) b.classList.add('on'); return b; })));
+      ctl.appendChild(row('统一标度', [0.5, 1, 2].map(function (v) { var b = chip('1 cm = ' + v.toFixed(1) + ' N', function () { self.resetPlot(v); }); if ((st.plotScale || 0.5) === v) b.classList.add('on'); return b; })));
       if (st.twoRead[0] != null) ctl.appendChild(h('div.m06-readout', '实验记录：F₁＝' + st.twoRead[0].toFixed(2) + ' N，F₂＝' + st.twoRead[1].toFixed(2) + ' N；F′＝' + (st.singleRead == null ? '未读' : st.singleRead.toFixed(2) + ' N') + '。请按标度自行计算线段长度。'));
     }
     ctl.appendChild(this.statusEl); side.appendChild(ctl);
     side.appendChild(h('div.side-acts', h('button.btn', { type: 'button', onclick: function () { self.resetExperiment(false); } }, '重置本组'), h('button.btn', { type: 'button', onclick: function () { self.newTrial(); } }, '换新一组')));
     if (this.guided()) {
-      var ol = h('ol.steps', C.procedure.map(function (p) { var ok = !!self.done[p.id]; return h('li' + (ok ? '.ok' : ''), h('div.st-t', (ok ? '✓ ' : '○ ') + p.title), h('div.st-how', p.how)); }));
+      var ol = h('ol.steps', C.procedure.map(function (p) { var ok = !!self.done[p.id]; return h('li' + (ok ? '.ok' : ''), h('div.st-t', (ok ? '✓ ' : '○ ') + p.title), h('div.st-how', { html: ML.math.tex(p.how) })); }));
       side.appendChild(h('div.side-k', '实验步骤（实际操作后打勾）')); side.appendChild(ol);
     } else side.appendChild(h('div.side-tip', this.mode === 'demo' ? '教师演示可使用自动按钮；切回学生实验会清空当前演示记录。' : '自由探究不会限制错误操作，可观察未调零、抬起、结点偏移等后果。'));
     this.updateStatus();
@@ -403,12 +446,24 @@
   StudentBench.prototype.demoTwo = function (angles) {
     var st = this.st, a = angles || [35, 45], l = st.two;
     l.knot = cp(st.target); l.vel = { x: 0, y: 0 }; l.hands = FF.equilibriumHands(st.target, a[0], a[1]); l.frozen = false;
-    st.paperFixed = true; st.parallelChecked = true; this.freezeLive(true);
+    st.paperFixed = true; st.parallelChecked = st.liftDeg === 0; this.freezeLive(true);
     var f = FF.pullForces(l.knot, l.hands);
-    st.twoRead = f.meters.map(function (m, i) { return +(m.mag / Math.cos(st.liftDeg * Math.PI / 180) + (st.liftDeg ? 0.10 : 0) + (i ? st.zeroErr2 : st.zeroErr1)).toFixed(2); });
+    var rnd = P.rng((this.trials.length + 1) * 37 + (st.markDist < 0.05 ? 9 : 3));
+    st.twoRead = f.meters.map(function (m, i) {
+      var val = m.mag / Math.cos(st.liftDeg * Math.PI / 180) - (st.liftDeg ? 0.06 : 0) + (i ? st.zeroErr2 : st.zeroErr1);
+      if (!S.ideal) val += rnd.gauss(0.010);
+      return +val.toFixed(2);
+    });
     st.marks.O = cp(l.knot);
-    st.marks.P1 = { x: l.knot.x + (l.hands[0].x - l.knot.x) * 0.55, y: l.knot.y + (l.hands[0].y - l.knot.y) * 0.55 };
-    st.marks.P2 = { x: l.knot.x + (l.hands[1].x - l.knot.x) * 0.55, y: l.knot.y + (l.hands[1].y - l.knot.y) * 0.55 };
+    var dMark = st.markDist || 0.120;
+    function markPt(hand) {
+      var dx = hand.x - l.knot.x, dy = hand.y - l.knot.y, L = Math.hypot(dx, dy) || 1;
+      var ux = dx / L, uy = dy / L;
+      var lat = (!S.ideal || dMark < 0.05) ? rnd.gauss(0.0015) : 0;
+      return { x: l.knot.x + ux * dMark - uy * lat, y: l.knot.y + uy * dMark + ux * lat };
+    }
+    st.marks.P1 = markPt(l.hands[0]);
+    st.marks.P2 = markPt(l.hands[1]);
     this.stage.invalidate('fg'); this.renderStageActs(); this.renderSide();
   };
   StudentBench.prototype.demoSingle = function () {
@@ -428,7 +483,7 @@
     return !!(st.twoRecorded && st.singleRecorded && st.marks.O && st.marks.P1 && st.marks.P2 &&
       st.twoRead[0] != null && st.twoRead[1] != null && st.singleRead != null && st.single && st.single.snap);
   };
-  StudentBench.prototype.plotMetersPerNewton = function () { return 0.01 / (this.st.plotScale || 1); };
+  StudentBench.prototype.plotMetersPerNewton = function () { return 0.01 / (this.st.plotScale || 0.5); };
   StudentBench.prototype.vectorData = function () {
     var st = this.st, angles = this.measuredAngles(), singleF = FF.pullForces(st.single.snap.knot, st.single.snap.hands).meters[0];
     var actualAngle = Math.atan2(singleF.ux, singleF.uy);
@@ -462,9 +517,12 @@
       var t = ((plot.F2.x - plot.F1.x) * v.y - (plot.F2.y - plot.F1.y) * v.x) / cross;
       expected = { x: plot.F1.x + t * u.x, y: plot.F1.y + t * u.y };
     }
-    var tol = P.clamp(dist(start, expected) * g.ppm * 0.16, 3, 10);
-    if (dist(q, expected) * g.ppm > tol || dist(q, start) * g.ppm < 2) {
-      ML.toast('长度、方向或交点不合适。请按读数、方向点和所选标度检查。', 'warn'); return;
+    var tol = P.clamp(dist(start, expected) * g.ppm * 0.16, 6, 14);
+    if (dist(q, start) * g.ppm < 2) { ML.toast('线段过短，请沿方向线点在终点处。', 'warn'); return; }
+    if (dist(q, expected) * g.ppm > tol) {
+      var expLen = dist(start, expected) * 100, gotLen = dist(start, q) * 100;
+      var msgLen = Math.abs(gotLen - expLen) > 0.4 ? ('长度偏差（当前约 ' + gotLen.toFixed(1) + ' cm，应约 ' + expLen.toFixed(1) + ' cm）') : '方向或交点偏离参考线';
+      ML.toast(msgLen + '，请微调点击位置。', 'warn'); return;
     }
     if (tool === 'F1' || tool === 'F2') plot.para1 = plot.para2 = plot.diag = null;
     if (tool === 'para1' || tool === 'para2') plot.diag = null;
@@ -473,7 +531,7 @@
   StudentBench.prototype.drawPlot = function (ctx, g) {
     var st = this.st, o = this.xy(g, this.plotOrigin()), p = st.plot;
     ctx.fillStyle = '#10233F'; ctx.beginPath(); ctx.arc(o.x, o.y, 4, 0, Math.PI * 2); ctx.fill(); D.text(ctx, 'O', o.x - 10, o.y + 4, { align: 'right', size: 12, weight: 700 });
-    D.text(ctx, '标度：1 cm = ' + (st.plotScale || 1).toFixed(1) + ' N', g.px + g.pw - 14, g.py + 38, { align: 'right', size: 12, weight: 700, color: '#1661FF' });
+    D.text(ctx, '标度：1 cm = ' + (st.plotScale || 0.5).toFixed(1) + ' N', g.px + g.pw - 14, g.py + 38, { align: 'right', size: 12, weight: 700, color: '#1661FF' });
     var self = this;
     if (this.hasPlotData()) {
       var dirs = this.vectorData(), origin = this.plotOrigin();
@@ -489,8 +547,23 @@
     ['F1', 'F2', 'actual'].forEach(function (id) { if (!p[id]) return; var e = self.xy(g, p[id]); arrow(ctx, o, e, id === 'F1' ? '#12A9C4' : id === 'F2' ? '#E07B24' : '#25A870', 2.4); D.text(ctx, id === 'actual' ? 'F′' : id, e.x + 7, e.y + 8, { size: 12, weight: 700 }); });
     if (p.para1 && p.F1) { var a = this.xy(g, p.F1), b = this.xy(g, p.para1); ctx.strokeStyle = '#64748B'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); }
     if (p.para2 && p.F2) { var a2 = this.xy(g, p.F2), b2 = this.xy(g, p.para2); ctx.strokeStyle = '#64748B'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(a2.x, a2.y); ctx.lineTo(b2.x, b2.y); ctx.stroke(); ctx.setLineDash([]); }
-    if (p.diag) arrow(ctx, o, this.xy(g, p.diag), '#1661FF', 2.6);
+    if (p.diag) { var dEnd = this.xy(g, p.diag); arrow(ctx, o, dEnd, '#1661FF', 2.6); D.text(ctx, 'F', dEnd.x - 10, dEnd.y + 8, { align: 'right', size: 12, weight: 700, color: '#1661FF' }); }
+    if (st.two && st.two.snap && FF.pullForces(st.two.snap.knot, st.two.snap.hands).meters.some(function (m) { return m.mag > 5; })) {
+      D.text(ctx, '⚠ 分力已超 5.0 N 量程上限，数据无效！', o.x, g.py + g.ph - 14, { align: 'center', size: 12, weight: 700, color: '#C7374B' });
+    }
     if (!p.F1) D.text(ctx, '学生作图：选择下方工具，再点击白纸上的线段终点', o.x, o.y + 32, { align: 'center', size: 12, weight: 700, color: '#4A5B73' });
+    if (st.plotTool && this._hoverPt && !st.plotRecorded) {
+      var hq = this.meters(g, this._hoverPt), oM = this.plotOrigin(), hs = oM;
+      if (st.plotTool === 'para1' && p.F1) hs = p.F1;
+      if (st.plotTool === 'para2' && p.F2) hs = p.F2;
+      var expH = this.plotExpected(st.plotTool);
+      if (st.plotTool === 'para1' || st.plotTool === 'para2') expH = { x: (p.F1 ? p.F1.x : oM.x) + (p.F2 ? p.F2.x : oM.x) - oM.x, y: (p.F1 ? p.F1.y : oM.y) + (p.F2 ? p.F2.y : oM.y) - oM.y };
+      var sp = this.xy(g, hs), ep = this._hoverPt, snapOk = dist(hq, expH) * g.ppm <= P.clamp(dist(hs, expH) * g.ppm * 0.16, 6, 14);
+      ctx.save(); ctx.strokeStyle = snapOk ? '#25A870' : '#12A9C4'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(ep.x, ep.y); ctx.stroke(); ctx.restore();
+      var lenCm = dist(hs, hq) * 100, ang = Math.atan2(hq.x - hs.x, hq.y - hs.y) * 180 / Math.PI;
+      D.text(ctx, lenCm.toFixed(1) + ' cm (' + (lenCm * (st.plotScale || 0.5)).toFixed(2) + ' N, ' + ang.toFixed(0) + '°)' + (snapOk ? ' ✓ 可点' : ''), ep.x + 10, ep.y - 8, { size: 11, weight: 700, color: snapOk ? '#17784F' : '#0E8CA3' });
+    }
   };
   StudentBench.prototype.demoPlot = function () {
     if (!this.hasPlotData() || this.st.plotRecorded) return;
@@ -526,7 +599,8 @@
       return h('tr', [r.idx, r.theta1.toFixed(1) + '°/' + r.theta2.toFixed(1) + '°', r.F1.toFixed(2), r.F2.toFixed(2), r.F_th.toFixed(2), r.F_act.toFixed(2), r.relErrPct.toFixed(1) + '%', r.angDiff.toFixed(1) + '°'].map(function (x) { return h('td', String(x)); }));
     }))));
     var last = this.trials[this.trials.length - 1];
-    el.appendChild(h('div.cmp-note', last.relErrPct < 4 && last.angDiff < 3 ? '✓ 你作出的对角线 F 与单拉 F′ 在误差允许范围内基本重合。' : '⚠ 两条合力偏差较大，请检查读数、描点、标度、平行线和单拉是否回到同一 O。'));
+    var tagStr = last.tags && last.tags.length ? '（检测到：' + last.tags.join('、') + '）' : '';
+    el.appendChild(h('div.cmp-note', (!last.overRange && last.relErrPct < 4 && last.angDiff < 3) ? '✓ 你作出的对角线 F 与单拉 F′ 在误差允许范围内基本重合。' : '⚠ 两条合力偏差较大或存在量程/操作问题' + tagStr + '，请检查调零、平行、描点与是否回到同一 O。'));
     el.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { self.newTrial(); } }, '改变拉力与夹角，再做一组'));
     if (scroll) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -539,7 +613,7 @@
   };
   StudentBench.prototype.applyReplay = function (errId, err) {
     this.setMode('free', true); this.resetExperiment(true); this.setStage('cal', true); var st = this.st;
-    if (errId === 'E2') { st.zeroErr1 = st.zeroErr2 = 0.30; this.stage.invalidate('fg'); this.renderSide(); }
+    if (errId === 'E2') { st.zeroErr1 = 0.40; st.zeroErr2 = 0; st.calPullN = 2.0; this.stage.invalidate('fg'); this.renderSide(); }
     else {
       st.calDone = true; this.setStage('two', true);
       if (errId === 'E3') st.liftDeg = 22;
@@ -549,8 +623,10 @@
       if (errId === 'E1') {
         var l = st.single; l.frozen = false; l.snap = null;
         l.knot = { x: 0.008, y: FF.Y_O + 0.014 }; l.vel = { x: 0, y: 0 };
-        l.hands = [{ x: 0.008, y: l.knot.y + FF.METER_REST + FF.rubberBandForce(l.knot.x, l.knot.y).mag / FF.METER_K }];
-        this.freezeLive(true); st.singleRead = FF.rubberBandForce(l.knot.x, l.knot.y).mag;
+        var band1 = FF.rubberBandForce(l.knot.x, l.knot.y), L1 = Math.hypot(l.knot.x, l.knot.y) || 1;
+        var d1 = FF.METER_REST + band1.mag / FF.METER_K;
+        l.hands = [{ x: l.knot.x + (l.knot.x / L1) * d1, y: l.knot.y + (l.knot.y / L1) * d1 }];
+        this.freezeLive(true); st.singleRead = band1.mag;
       }
       this.saveSingle(); this.demoPlot();
     }

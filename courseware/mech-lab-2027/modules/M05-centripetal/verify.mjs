@@ -20,15 +20,21 @@ const check = (name, ok, info) => {
 const rel = (x, y) => Math.abs(x - y) / Math.abs(y);
 const pct = x => (x * 100).toFixed(4) + '%';
 
-// 1. 装置 A 控制变量比值与组合比值校验
+// 1. 装置 A 控制变量比值、标准三层水平塔轮及组合比值校验
 {
-  const sBase = MC.simulateA({ mL: 'al', mR: 'al', slotL: 'inner', stepL: 0, stepR: 0, wCrank: 6.0, ideal: true }, 1);
-  const sM = MC.simulateA({ mL: 'steel', mR: 'al', slotL: 'inner', stepL: 0, stepR: 0, wCrank: 6.0, ideal: true }, 1);
-  const sR = MC.simulateA({ mL: 'al', mR: 'al', slotL: 'outer', stepL: 0, stepR: 0, wCrank: 6.0, ideal: true }, 1);
+  const sBase = MC.simulateA({ mL: 'al', mR: 'al', slotL: 'inner', tier: 0, wCrank: 6.0, ideal: true }, 1);
+  const sM = MC.simulateA({ mL: 'steel', mR: 'al', slotL: 'inner', tier: 0, wCrank: 6.0, ideal: true }, 1);
+  const sR = MC.simulateA({ mL: 'al', mR: 'al', slotL: 'outer', tier: 0, wCrank: 6.0, ideal: true }, 1);
+  const sTier1 = MC.simulateA({ mL: 'al', mR: 'al', slotL: 'inner', tier: 1, wCrank: 6.0, ideal: true }, 1);
+  const sTier2 = MC.simulateA({ mL: 'al', mR: 'al', slotL: 'inner', tier: 2, wCrank: 6.0, ideal: true }, 1);
   const sW21 = MC.simulateA({ mL: 'al', mR: 'al', slotL: 'inner', stepL: 1, stepR: 0, wCrank: 6.0, ideal: true }, 1);
   const sW31 = MC.simulateA({ mL: 'al', mR: 'al', slotL: 'inner', stepL: 2, stepR: 0, wCrank: 6.0, ideal: true }, 1);
-  const sComb = MC.simulateA({ mL: 'steel', mR: 'al', slotL: 'outer', stepL: 0, stepR: 1, wCrank: 6.0, ideal: true }, 1);
+  const sComb = MC.simulateA({ mL: 'steel', mR: 'al', slotL: 'outer', tier: 1, wCrank: 6.0, ideal: true }, 1);
 
+  const okTiers = MC.PULLEY_TIERS.length === 3
+    && MC.PULLEY_TIERS.every(t => Math.abs((t.RL + t.RR) - 0.060) < 1e-9)
+    && rel(sTier1.ratioF, 4.0) < 0.001
+    && rel(sTier2.ratioF, 9.0) < 0.001;
   const okBase = rel(sBase.divL, 1.0) < 0.001 && rel(sBase.divR, 1.0) < 0.001;
   const okRatios = rel(sM.ratioF, 2.0) < 0.001
     && rel(sR.ratioF, 2.0) < 0.001
@@ -36,9 +42,9 @@ const pct = x => (x * 100).toFixed(4) + '%';
     && rel(sW31.ratioF, 1 / 9) < 0.001
     && rel(sComb.ratioF, 16.0) < 0.001;
 
-  check('1 装置 A 基准与控制变量比值（2.000, 2.000, 0.2500, 1/9, 16.00）误差 < 0.1%',
-    okBase && okRatios,
-    `base=${sBase.divL.toFixed(3)}, Fm=${sM.ratioF.toFixed(4)}, Fr=${sR.ratioF.toFixed(4)}, 2:1=${sW21.ratioF.toFixed(4)}, 3:1=${sW31.ratioF.toFixed(4)}, comb=${sComb.ratioF.toFixed(3)}`);
+  check('1 装置 A 标准三层塔轮 (RL+RR=6cm) 与控制变量比值（1, 2, 4, 9, 16）误差 < 0.1%',
+    okTiers && okBase && okRatios,
+    `base=${sBase.divL.toFixed(3)}, Fm=${sM.ratioF.toFixed(4)}, Fr=${sR.ratioF.toFixed(4)}, tier1=${sTier1.ratioF.toFixed(3)}, tier2=${sTier2.ratioF.toFixed(3)}, comb=${sComb.ratioF.toFixed(3)}`);
 }
 
 // 2. 装置 A 误差模型：皮带打滑 E3、手摇不稳 E4、零偏+滞回 E5
@@ -83,12 +89,20 @@ const pct = x => (x * 100).toFixed(4) + '%';
   const fFric = MC.fitSensor(rowsFric, 'omega2');
   const w02Theo = MC.F_STATIC / (m * r);
 
+  const rowsMis = MC.sweepB({ m, r, d, flagMisalign: true, ideal: true }, [4, 5, 6, 7, 8, 9, 10], 5);
+  const fMis = MC.fitSensor(rowsMis, 'omega2');
+  const rFlag = r + MC.FLAG_OFFSET_M;
+  const kMisTheo = m * r * Math.pow(r / rFlag, 2);
+
   check('3a 装置 B 理想拟合 F-ω² 与 F-1/Δt² 斜率误差 < 0.1%',
     rel(fW2.k, m * r) < 0.001 && Math.abs(fW2.b) < 1e-9 && rel(fDt.k, m * d * d / r) < 0.001 && rel(fM.k, 36 * r) < 0.001 && rel(fR.k, m * 36) < 0.001,
     `k_w2=${fW2.k.toFixed(5)} vs ${(m * r).toFixed(5)}, k_dt=${fDt.k.toExponential(4)}`);
   check('3b E6 导轨静摩擦产生精确正横截距 fStatic/(mr)=8.0 且斜率 mr 不变',
     sLowFric.F === 0 && rel(fFric.k, m * r) < 0.001 && rel(fFric.xIntercept, w02Theo) < 0.001,
     `k=${fFric.k.toFixed(5)}, xInt=${fFric.xIntercept.toFixed(4)} vs ${w02Theo.toFixed(4)}, F(ω=2)=${sLowFric.F}`);
+  check('3c E2 遮光条外偏 +2cm 时 F-ω² 过原点且斜率等于 mr(r/rFlag)²（误差 < 0.1%）',
+    Math.abs(fMis.b) < 1e-9 && rel(fMis.k, kMisTheo) < 0.001,
+    `b=${fMis.b.toExponential(2)}, k=${fMis.k.toFixed(5)} vs ${kMisTheo.toFixed(5)}`);
 }
 
 // 4. 2024 海南卷圆盘小圆柱模型校验
@@ -165,6 +179,16 @@ const pct = x => (x * 100).toFixed(4) + '%';
   check('5b questions.json 全题自检（8道、全verified、有效数字/表达式/作图/拼式）',
     qs.length >= 8 && qBad.length === 0 && e1 && e2 && e3 && e4,
     qBad.join('; ') || `共校验 ${qs.length} 题，拼式=${e1 && e2 && e3 && e4}`);
+
+  // 6. 回归：E4 手摇不稳产生比值偏差；E6 库仑静摩擦起滑 ω₀² 与质量 m 无关
+  const uSamp = MC.sampleA({ wCrank: 6.0, unsteadyCrank: true, ideal: false }, 25, 11);
+  const rRatioMax = Math.max(...uSamp.samples.map(s => Math.abs(s.divL / Math.max(1e-6, s.divR) - 1)));
+  const rM50 = MC.sweepB({ m: 0.050, r: 0.080, trackFriction: true, ideal: true }, [4, 5, 6, 7, 8, 9, 10], 5);
+  const fM50 = MC.fitSensor(rM50, 'omega2');
+  const w02M50 = (0.12 / (0.100 * 9.80)) * 9.80 / 0.080;
+  check('6 E4 存在比值起伏且 E6 剔除死区后 k=mr、ω₀²=μg/r 与 m 无关',
+    rRatioMax > 0.05 && rel(fM50.k, 0.050 * 0.080) < 0.001 && rel(fM50.xIntercept, w02M50) < 0.001,
+    `maxRatioDev=${pct(rRatioMax)}, k=${fM50.k.toFixed(5)}, ω₀²=${fM50.xIntercept.toFixed(2)} vs ${w02M50.toFixed(2)}`);
 }
 
 console.log(fails ? `\n${fails} 项未通过` : '\n全部通过');

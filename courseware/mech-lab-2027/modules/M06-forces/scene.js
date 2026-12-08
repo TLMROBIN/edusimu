@@ -115,18 +115,18 @@
     var rng = P.rng(seed || 19);
     var liftDeg = params.liftDeg != null ? params.liftDeg : 0;
     var cosLift = Math.max(0.2, Math.cos(liftDeg * Math.PI / 180));
-    var fCase = params.fCase != null ? params.fCase : (liftDeg > 0 ? 0.10 : 0);
+    var fCase = params.fCase != null ? params.fCase : (liftDeg > 0 ? 0.06 : 0);
     var zeroErr1 = params.zeroErr1 != null ? params.zeroErr1 : 0;
     var zeroErr2 = params.zeroErr2 != null ? params.zeroErr2 : 0;
-    var zeroErrS = params.zeroErrS != null ? params.zeroErrS : 0;
+    var zeroErrS = params.zeroErrS != null ? params.zeroErrS : ((zeroErr1 && zeroErr2) ? zeroErr2 : 0);
     var markDist = params.markDist != null ? params.markDist : 0.120;
     var sigmaPos = ideal ? 0 : (params.sigmaPos != null ? params.sigmaPos : 0.0015);
     var sigmaForce = ideal ? 0 : (params.sigmaForce != null ? params.sigmaForce : 0.010);
 
     var F1True = two.F1;
     var F2True = two.F2;
-    var F1Read = F1True / cosLift + fCase + zeroErr1 + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
-    var F2Read = F2True / cosLift + fCase + zeroErr2 + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
+    var F1Read = F1True / cosLift - fCase + zeroErr1 + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
+    var F2Read = F2True / cosLift - fCase + zeroErr2 + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
 
     var dAng1 = sigmaPos > 0 ? Math.atan2(rng.gauss(sigmaPos), markDist) * 180 / Math.PI : 0;
     var dAng2 = sigmaPos > 0 ? Math.atan2(rng.gauss(sigmaPos), markDist) * 180 / Math.PI : 0;
@@ -147,7 +147,7 @@
     var liftS = params.liftSingleDeg != null ? params.liftSingleDeg : 0;
     var cosLiftS = Math.max(0.2, Math.cos(liftS * Math.PI / 180));
     var fCaseS = liftS > 0 ? (params.fCase != null ? params.fCase : 0.10) : 0;
-    var magAct = bandAct.mag / cosLiftS + fCaseS + zeroErrS + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
+    var magAct = bandAct.mag / cosLiftS - fCaseS + zeroErrS + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
     var dAngS = sigmaPos > 0 ? Math.atan2(rng.gauss(sigmaPos), markDist) * 180 / Math.PI : 0;
     var angAct = bandAct.angleDeg + dAngS;
     var rAct = angAct * Math.PI / 180;
@@ -579,9 +579,11 @@
     ctx.beginPath(); D.rr(ctx, g.px + 1, g.py + 1, g.pw - 2, g.ph - 2, 4); ctx.clip();
     var step2 = 0.02 * g.ppm;
     ctx.strokeStyle = 'rgba(18,169,196,0.12)'; ctx.lineWidth = 0.8;
-    for (var x = g.ax; x < g.px + g.pw; x += step2) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
-    for (x = g.ax - step2; x > g.px; x -= step2) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
-    for (var y = g.ay; y < g.py + g.ph; y += step2) { ctx.beginPath(); ctx.moveTo(g.px, y); ctx.lineTo(g.px + g.pw, y); ctx.stroke(); }
+    if (step2 > 2) {
+      for (var x = g.ax; x < g.px + g.pw; x += step2) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
+      for (x = g.ax - step2; x > g.px; x -= step2) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
+      for (var y = g.ay; y < g.py + g.ph; y += step2) { ctx.beginPath(); ctx.moveTo(g.px, y); ctx.lineTo(g.px + g.pw, y); ctx.stroke(); }
+    }
 
     // 标准 AO 参考虚线与目标 O 点圆圈
     var oPt = this.toPx(g, 0, FF.Y_O);
@@ -1096,7 +1098,9 @@
     drawArrow(ctx, ax, oy, ax + f1x, oy + f1y, '#12A9C4', 1.8, 7);
     drawArrow(ctx, ax, oy, ax + f2x, oy + f2y, '#E07B24', 1.8, 7);
     drawArrow(ctx, ax, oy, ax + fax, oy + fay, '#25A870', 2.6, 8);
+    D.text(ctx, "F'", ax + fax - 10, oy + fay + 14, { align: 'right', size: 12.5, weight: 700, color: '#17784F' });
     drawArrow(ctx, ax, oy, ax + f1x + f2x, oy + f1y + f2y, badNote ? '#C7374B' : '#1661FF', 2.2, 8);
+    D.text(ctx, 'F', ax + f1x + f2x + 10, oy + f1y + f2y + 14, { size: 12.5, weight: 700, color: badNote ? '#C7374B' : '#1661FF' });
 
     D.text(ctx, '理论 F = ' + res.F_theory.mag.toFixed(2) + ' N', w - 12, 48, { align: 'right', size: 12, weight: 700, color: badNote ? '#C7374B' : '#1661FF' });
     D.text(ctx, "实际 F' = " + res.F_actual.mag.toFixed(2) + ' N', w - 12, 68, { align: 'right', size: 12, weight: 700, color: '#17784F' });
@@ -1119,7 +1123,7 @@
         var wG = h('div.try-stage-wrap'), wB = h('div.try-stage-wrap');
         split.appendChild(wG); split.appendChild(wB); area.appendChild(split);
         var sG = new ML.stage.Stage(wG, { layers: ['bg'] }), sB = new ML.stage.Stage(wB, { layers: ['bg'] });
-        var tagMsg = err.id === 'E1' ? '⚠ 单拉偏移 1.6 cm：F\' 变为 4.71 N' : err.id === 'E2' ? '⚠ 零误差 +0.30 N：F 偏大至 4.46 N' : '⚠ 抬起 22°+摩擦：F > F\' (+11.7%)';
+        var tagMsg = err.id === 'E1' ? '⚠ 单拉偏移 1.6 cm：F\' 变为 4.71 N' : err.id === 'E2' ? '⚠ 甲表零偏 +0.40 N：F 偏大至 ' + resBad.F_theory.mag.toFixed(2) + ' N' : '⚠ 抬起 22°：F=' + resBad.F_theory.mag.toFixed(2) + ' N > F\'';
         sG.on('bg', function (ctx, w, hh) { drawVectorCompare(ctx, w, hh, resGood, '正确操作（理想参照）', null); });
         sB.on('bg', function (ctx, w, hh) { drawVectorCompare(ctx, w, hh, resBad, '错误：' + err.name, tagMsg); });
         area.appendChild(h('div.cmp-note', { html: '物理模型实测：正确操作大小误差 0.0%；错误操作导致理论 F 与实际 F\' 相差 <b>' + (resBad.relMagErr * 100).toFixed(1) + '%</b>，方向偏离 <b>' + resBad.angleDiffDeg.toFixed(1) + '°</b>。' }));
@@ -1172,10 +1176,10 @@
       if (sh.type === 'diagram-ff' || sh.type === 'diagram-lift') {
         var isLift = sh.type === 'diagram-lift';
         var res = isLift
-          ? FF.solveExperiment({ liftDeg: 22, fCase: 0.10, ideal: true }, 1)
+          ? FF.solveExperiment({ liftDeg: 22, fCase: 0.06, ideal: true }, 1)
           : FF.solveExperiment({ theta1Deg: 35, theta2Deg: 45, zeroErr1: 0.12, zeroErr2: -0.04, ideal: true }, 1);
         stg.on('bg', function (ctx, w, hh) {
-          drawVectorCompare(ctx, w, hh, res, isLift ? '结果：F = 4.47 N 明显大于 F\' = 4.00 N' : '白纸作图结果：F 与 F\' 对照', null);
+          drawVectorCompare(ctx, w, hh, res, isLift ? '结果：F = ' + res.F_theory.mag.toFixed(2) + ' N 明显大于 F\' = 4.00 N' : '白纸作图结果：F 与 F\' 对照', null);
         });
       } else if (sh.type === 'dynamic-tri') {
         stg.on('bg', function (ctx, w, hh) {
@@ -1250,12 +1254,12 @@
         D.text(ctx, 'A', ax + 10, ay + 4, { size: 12, weight: 700 });
         D.text(ctx, '同一结点 O', ax - 10, oy + 4, { align: 'right', size: 12, weight: 700, color: '#17784F' });
         if (mode === 'two') {
-          drawArrow(ctx, ax, oy, ax - 54, oy + 72, '#12A9C4', 2.4, 8);
-          drawArrow(ctx, ax, oy, ax + 64, oy + 62, '#E07B24', 2.4, 8);
+          drawArrow(ctx, ax, oy, ax - 46, oy + 44, '#12A9C4', 2.4, 8);
+          drawArrow(ctx, ax, oy, ax + 46, oy + 38, '#E07B24', 2.4, 8);
           D.text(ctx, 'F₁、F₂ 共同把橡皮条拉长 8.0 cm 到 O', ax, hh - 10, { align: 'center', size: 12, weight: 700, color: '#1661FF' });
         } else {
           drawArrow(ctx, ax, oy, ax, oy + 82, '#25A870', 2.8, 9);
-          D.text(ctx, "F' 单独拉橡皮条到同一 O 点（作用效果完全等效）", ax, hh - 10, { align: 'center', size: 12, weight: 700, color: '#17784F' });
+          D.text(ctx, "F' 单独拉橡皮条到同一 O 点（矢量和相等，效果等效）", ax, hh - 10, { align: 'center', size: 12, weight: 700, color: '#17784F' });
         }
       });
       function setM(m, idx) { mode = m; ML.$$('.chip', bar).forEach(function (c, i) { c.classList.toggle('on', i === idx); }); stg.invalidate('bg'); }
@@ -1303,10 +1307,38 @@
         h('button.chip.on', { type: 'button', onclick: function () { selO('lift', 0); } }, '抬起 22° vs 平行'),
         h('button.chip', { type: 'button', onclick: function () { selO('mark', 1); } }, '短绳 2.5 cm vs 长绳'),
         h('button.chip', { type: 'button', onclick: function () { selO('ang', 2); } }, '夹角 145° 超量程'));
-      var noteO = h('div.cmp-note');
-      box.appendChild(barO); box.appendChild(noteO);
+      var wrapO = h('div.m06-w-stage.short'), noteO = h('div.cmp-note');
+      box.appendChild(barO); box.appendChild(wrapO); box.appendChild(noteO);
+      var stgO = new ML.stage.Stage(wrapO, { layers: ['bg'] });
+      stgO.on('bg', function (ctx, w, hh) {
+        ctx.fillStyle = '#F8FBFF'; ctx.fillRect(0, 0, w, hh);
+        if (modeO === 'lift') {
+          ctx.fillStyle = '#D9B98C'; ctx.fillRect(24, hh - 34, w - 48, 12);
+          ctx.fillStyle = '#10233F'; ctx.beginPath(); ctx.arc(70, hh - 36, 4, 0, Math.PI * 2); ctx.fill();
+          drawArrow(ctx, 70, hh - 36, 220, hh - 36, '#25A870', 2.4, 8);
+          D.text(ctx, '水平 F水平', 145, hh - 42, { align: 'center', size: 11.5, weight: 700, color: '#17784F' });
+          drawArrow(ctx, 70, hh - 36, 220, hh - 96, '#C7374B', 2.4, 8);
+          D.text(ctx, '抬起 α = 22°：F读 ≈ F水平 / cos α > F水平', 228, hh - 94, { size: 11.5, weight: 700, color: '#C7374B' });
+        } else if (modeO === 'mark') {
+          var ox = 56, oy = hh / 2;
+          ctx.fillStyle = '#10233F'; ctx.beginPath(); ctx.arc(ox, oy, 4, 0, Math.PI * 2); ctx.fill();
+          D.text(ctx, 'O', ox - 10, oy + 4, { align: 'right', size: 12, weight: 700 });
+          ctx.strokeStyle = '#94A3B8'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(w - 40, oy); ctx.stroke(); ctx.setLineDash([]);
+          var xShort = ox + 55, xLong = ox + 220;
+          ctx.fillStyle = '#C7374B'; ctx.beginPath(); ctx.arc(xShort, oy - 12, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#C7374B'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(xShort + 100, oy - 34); ctx.stroke();
+          D.text(ctx, '短绳 2.5 cm：偏 1.5 mm → 角误差 3.44°', xShort + 10, oy - 38, { size: 11.5, weight: 700, color: '#C7374B' });
+          ctx.fillStyle = '#25A870'; ctx.beginPath(); ctx.arc(xLong, oy + 12, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#25A870'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(xLong + 30, oy + 14); ctx.stroke();
+          D.text(ctx, '长绳 12 cm：偏 1.5 mm → 角误差仅 0.72°', xLong - 40, oy + 34, { size: 11.5, weight: 700, color: '#17784F' });
+        } else {
+          var rA2 = FF.twoForceEquilibrium(FF.F_EQ_STD, 72.5, 72.5);
+          drawVectorCompare(ctx, w, hh, { F1Read: rA2.F1, F2Read: rA2.F2, theta1Meas: 72.5, theta2Meas: 72.5, F_actual: { mag: 4.00, angleDeg: 0 }, F_theory: { mag: 4.00, angleDeg: 0 }, relMagErr: 0, angleDiffDeg: 0 }, '夹角 145° 时分力 F₁ = F₂ = ' + rA2.F1.toFixed(2) + ' N > 5.0 N 量程', null);
+        }
+      });
       function selO(m, idx) {
         modeO = m; ML.$$('.chip', barO).forEach(function (c, i) { c.classList.toggle('on', i === idx); });
+        stgO.invalidate('bg');
         if (m === 'lift') {
           var rL = FF.solveExperiment({ liftDeg: 22, fCase: 0.10, ideal: true }, 1);
           noteO.innerHTML = '抬起 22° 并产生 0.10 N 摩擦时，平行四边形合力 F = <b>' + rL.F_theory.mag.toFixed(2) + ' N</b> > 单拉 F\' = <b>' + rL.F_actual.mag.toFixed(2) + ' N</b>（偏差 +' + (rL.relMagErr * 100).toFixed(1) + '%）。';

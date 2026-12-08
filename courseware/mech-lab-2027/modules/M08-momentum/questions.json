@@ -46,9 +46,9 @@
   },
   {
     "id": "Q2",
-    "source": "2024·北京卷·第16题",
+    "source": "2024·北京卷·第16题（节选）",
     "verified": true,
-    "score": 10,
+    "score": 8,
     "stem": "如图甲所示，让两个小球在斜槽末端碰撞来验证动量守恒定律。<svg viewBox=\"0 0 520 175\" width=\"520\" role=\"img\" aria-label=\"2024北京卷第16题图甲\"><rect x=\"24\" y=\"78\" width=\"160\" height=\"10\" fill=\"#D9B98C\" stroke=\"#10233F\"/><rect x=\"112\" y=\"88\" width=\"14\" height=\"62\" fill=\"#fff\" stroke=\"#10233F\"/><rect x=\"54\" y=\"62\" width=\"8\" height=\"16\" fill=\"#8E6B38\" stroke=\"#10233F\"/><path d=\"M24 22 Q70 72 135 72 H208\" fill=\"none\" stroke=\"#10233F\" stroke-width=\"3\"/><circle cx=\"56\" cy=\"40\" r=\"7\" fill=\"#C9D1D9\" stroke=\"#10233F\"/><text x=\"67\" y=\"40\" font-size=\"13\" font-style=\"italic\">m₁</text><text x=\"46\" y=\"25\" font-size=\"13\" font-style=\"italic\">S</text><circle cx=\"208\" cy=\"64\" r=\"7\" fill=\"none\" stroke=\"#12A9C4\" stroke-width=\"1.8\" stroke-dasharray=\"3 2\"/><text x=\"218\" y=\"52\" font-size=\"13\" font-style=\"italic\">m₂</text><line x1=\"208\" y1=\"72\" x2=\"208\" y2=\"148\" stroke=\"#10233F\"/><polygon points=\"208,150 204,142 212,142\" fill=\"#10233F\"/><path d=\"M212 64 Q268 70 310 150\" fill=\"none\" stroke=\"#12A9C4\" stroke-width=\"1.6\" stroke-dasharray=\"5 3\"/><path d=\"M212 64 Q295 70 360 150\" fill=\"none\" stroke=\"#12A9C4\" stroke-width=\"1.6\" stroke-dasharray=\"5 3\"/><path d=\"M212 64 Q360 70 462 150\" fill=\"none\" stroke=\"#12A9C4\" stroke-width=\"1.6\" stroke-dasharray=\"5 3\"/><line x1=\"50\" y1=\"150\" x2=\"496\" y2=\"150\" stroke=\"#10233F\" stroke-width=\"2\"/><g font-size=\"13\" text-anchor=\"middle\" fill=\"#10233F\"><text x=\"208\" y=\"168\" font-style=\"italic\">O</text><text x=\"310\" y=\"168\" font-style=\"italic\">M</text><text x=\"360\" y=\"168\" font-style=\"italic\">P</text><text x=\"462\" y=\"168\" font-style=\"italic\">N</text><text x=\"255\" y=\"172\">甲</text></g></svg>",
     "parts": [
       {
@@ -88,17 +88,6 @@
         "answer": "m1*OM+m2*ON",
         "show": "m₁·OM + m₂·ON",
         "explain": "三球平抛下落高度相同、飞行时间相等，由 v = x/t 可得 m₁·OP = m₁·OM + m₂·ON。"
-      },
-      {
-        "label": "(3)",
-        "type": "expr",
-        "prompt": "受上述实验启发，某同学改用如图丙所示的双摆方案：两等长轻绳将半径相同、质量分别为 m 和 M（m < M）的小球 1、2 悬于等高的 O、O′ 点（OO′ 等于球直径）。将小球 1 拉至 A 点静止释放，在最低点 B 与静止于 C 点的小球 2 正碰；碰后小球 1 向左反弹至 A′，小球 2 向右摆至 D。测得弦长 AB = l₁、A′B = l₂、CD = l₃。则满足以下关系即可验证动量守恒：<svg viewBox=\"0 0 360 175\" width=\"360\" role=\"img\" aria-label=\"2024北京卷第16题图丙双摆碰撞\"><line x1=\"156\" y1=\"16\" x2=\"240\" y2=\"16\" stroke=\"#10233F\" stroke-width=\"2\"/><circle cx=\"188\" cy=\"16\" r=\"2.2\" fill=\"#10233F\"/><circle cx=\"212\" cy=\"16\" r=\"2.2\" fill=\"#10233F\"/><line x1=\"188\" y1=\"16\" x2=\"188\" y2=\"128\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"212\" y1=\"16\" x2=\"212\" y2=\"128\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"188\" y1=\"16\" x2=\"95.2\" y2=\"78.6\" stroke=\"#12A9C4\" stroke-dasharray=\"4 3\"/><line x1=\"188\" y1=\"16\" x2=\"135.4\" y2=\"114.9\" stroke=\"#12A9C4\" stroke-dasharray=\"4 3\"/><line x1=\"212\" y1=\"16\" x2=\"281\" y2=\"104.3\" stroke=\"#12A9C4\" stroke-dasharray=\"4 3\"/><path d=\"M95.2 78.6 A112 112 0 0 0 188 128\" fill=\"none\" stroke=\"#12A9C4\" stroke-dasharray=\"4 3\"/><path d=\"M212 128 A112 112 0 0 0 281 104.3\" fill=\"none\" stroke=\"#12A9C4\" stroke-dasharray=\"4 3\"/><circle cx=\"95.2\" cy=\"78.6\" r=\"12\" fill=\"#fff\" stroke=\"#12A9C4\" stroke-dasharray=\"3 2\"/><circle cx=\"135.4\" cy=\"114.9\" r=\"12\" fill=\"#fff\" stroke=\"#12A9C4\" stroke-dasharray=\"3 2\"/><circle cx=\"281\" cy=\"104.3\" r=\"12\" fill=\"#fff\" stroke=\"#12A9C4\" stroke-dasharray=\"3 2\"/><circle cx=\"188\" cy=\"128\" r=\"12\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.6\"/><circle cx=\"212\" cy=\"128\" r=\"12\" fill=\"#fff\" stroke=\"#10233F\" stroke-width=\"1.6\"/><g font-size=\"12\" text-anchor=\"middle\" fill=\"#10233F\"><text x=\"188\" y=\"132\">1</text><text x=\"212\" y=\"132\">2</text><text x=\"175\" y=\"114\" font-style=\"italic\">m</text><text x=\"227\" y=\"114\" font-style=\"italic\">M</text><text x=\"188\" y=\"154\" font-style=\"italic\">B</text><text x=\"212\" y=\"154\" font-style=\"italic\">C</text><text x=\"76\" y=\"76\" font-style=\"italic\">A</text><text x=\"118\" y=\"131\" font-style=\"italic\">A′</text><text x=\"299\" y=\"114\" font-style=\"italic\">D</text><text x=\"188\" y=\"11\" font-style=\"italic\">O</text><text x=\"216\" y=\"11\" font-style=\"italic\">O′</text><text x=\"200\" y=\"170\">丙</text></g></svg>",
-        "lhs": "m·l₁ =",
-        "vars": { "m": "m", "M": "M", "l2": "l₂", "l3": "l₃" },
-        "extra": ["1", "2"],
-        "answer": "M*l3-m*l2",
-        "show": "M·l₃ − m·l₂",
-        "explain": "设绳长为 L，摆角为 θ，由几何关系知摆起高度 h = L(1 − cosθ) = 2L·sin²(θ/2)，而弦长 l = 2L·sin(θ/2)，故 h = {{frac|l²|2L}}。由机械能守恒 v = {{sqrt|2gh}} = l{{sqrt|{{frac|g|L}}}} ∝ l。规定向右为正方向，小球 1 碰后向左反弹速度取负号，得 m l₁ = −m l₂ + M l₃。"
       }
     ]
   },
@@ -328,10 +317,10 @@
         "type": "expr",
         "prompt": "第一组测出小球 A、B 的质量记为 m<sub>A</sub>、m<sub>B</sub>，测得 O、M、P、N 各点间距如图丙所示，则验证两小球碰撞过程中动量守恒的最简表达式为 m<sub>A</sub>x₂ = ____（用 m<sub>B</sub>、x₁、x₂、x₃ 表示）。<svg viewBox=\"0 0 460 112\" width=\"460\" role=\"img\" aria-label=\"2026广州期中图丙落点间距与图丁螺旋测微器\"><g transform=\"translate(12,18)\"><rect x=\"0\" y=\"6\" width=\"292\" height=\"72\" fill=\"#FBFAF5\" stroke=\"#10233F\"/><circle cx=\"30\" cy=\"54\" r=\"2.5\" fill=\"#10233F\"/><circle cx=\"114\" cy=\"54\" r=\"2.5\" fill=\"#10233F\"/><circle cx=\"114\" cy=\"54\" r=\"15\" fill=\"none\" stroke=\"#1661FF\"/><circle cx=\"190\" cy=\"54\" r=\"2.5\" fill=\"#10233F\"/><circle cx=\"190\" cy=\"54\" r=\"15\" fill=\"none\" stroke=\"#1661FF\"/><circle cx=\"252\" cy=\"54\" r=\"2.5\" fill=\"#10233F\"/><circle cx=\"252\" cy=\"54\" r=\"15\" fill=\"none\" stroke=\"#1661FF\"/><line x1=\"30\" y1=\"24\" x2=\"30\" y2=\"44\" stroke=\"#10233F\"/><line x1=\"114\" y1=\"24\" x2=\"114\" y2=\"38\" stroke=\"#10233F\"/><line x1=\"190\" y1=\"24\" x2=\"190\" y2=\"38\" stroke=\"#10233F\"/><line x1=\"252\" y1=\"24\" x2=\"252\" y2=\"38\" stroke=\"#10233F\"/><line x1=\"30\" y1=\"30\" x2=\"252\" y2=\"30\" stroke=\"#10233F\"/><g font-size=\"12\" fill=\"#10233F\" text-anchor=\"middle\"><text x=\"72\" y=\"24\" font-style=\"italic\">x₁</text><text x=\"152\" y=\"24\" font-style=\"italic\">x₂</text><text x=\"221\" y=\"24\" font-style=\"italic\">x₃</text><text x=\"42\" y=\"66\" font-style=\"italic\">O</text><text x=\"134\" y=\"70\" font-style=\"italic\">M</text><text x=\"210\" y=\"70\" font-style=\"italic\">P</text><text x=\"272\" y=\"70\" font-style=\"italic\">N</text><text x=\"146\" y=\"92\">丙</text></g></g><g transform=\"translate(324,10)\"><rect x=\"10\" y=\"14\" width=\"60\" height=\"68\" fill=\"#F3F7FC\" stroke=\"#10233F\"/><polygon points=\"70,14 92,0 92,96 70,82\" fill=\"#E8EEF5\" stroke=\"#10233F\"/><line x1=\"10\" y1=\"48\" x2=\"70\" y2=\"48\" stroke=\"#10233F\" stroke-width=\"1.4\"/><g stroke=\"#10233F\" stroke-width=\"1\"><line x1=\"22\" y1=\"48\" x2=\"22\" y2=\"33\"/><line x1=\"29\" y1=\"48\" x2=\"29\" y2=\"36\"/><line x1=\"36\" y1=\"48\" x2=\"36\" y2=\"36\"/><line x1=\"43\" y1=\"48\" x2=\"43\" y2=\"36\"/><line x1=\"50\" y1=\"48\" x2=\"50\" y2=\"36\"/><line x1=\"57\" y1=\"48\" x2=\"57\" y2=\"33\"/><line x1=\"64\" y1=\"48\" x2=\"64\" y2=\"36\"/><line x1=\"25.5\" y1=\"48\" x2=\"25.5\" y2=\"60\"/><line x1=\"32.5\" y1=\"48\" x2=\"32.5\" y2=\"60\"/><line x1=\"39.5\" y1=\"48\" x2=\"39.5\" y2=\"60\"/><line x1=\"46.5\" y1=\"48\" x2=\"46.5\" y2=\"60\"/><line x1=\"53.5\" y1=\"48\" x2=\"53.5\" y2=\"60\"/><line x1=\"60.5\" y1=\"48\" x2=\"60.5\" y2=\"60\"/><line x1=\"67.5\" y1=\"48\" x2=\"67.5\" y2=\"60\"/><line x1=\"70\" y1=\"28\" x2=\"78\" y2=\"28\"/><line x1=\"70\" y1=\"33\" x2=\"75\" y2=\"33\"/><line x1=\"70\" y1=\"38\" x2=\"75\" y2=\"38\"/><line x1=\"70\" y1=\"43\" x2=\"75\" y2=\"43\"/><line x1=\"70\" y1=\"48\" x2=\"76\" y2=\"48\" stroke-width=\"1.3\"/><line x1=\"70\" y1=\"53\" x2=\"78\" y2=\"53\"/><line x1=\"70\" y1=\"58\" x2=\"75\" y2=\"58\"/><line x1=\"70\" y1=\"63\" x2=\"75\" y2=\"63\"/><line x1=\"70\" y1=\"68\" x2=\"75\" y2=\"68\"/><line x1=\"70\" y1=\"73\" x2=\"75\" y2=\"73\"/><line x1=\"70\" y1=\"78\" x2=\"78\" y2=\"78\"/></g><g font-size=\"11\" fill=\"#10233F\"><text x=\"22\" y=\"27\" text-anchor=\"middle\">0</text><text x=\"57\" y=\"27\" text-anchor=\"middle\">5</text><text x=\"81\" y=\"32\">40</text><text x=\"81\" y=\"57\">35</text><text x=\"81\" y=\"81\">30</text><text x=\"51\" y=\"104\" text-anchor=\"middle\">丁</text></g></g></svg>",
         "lhs": "m<sub>A</sub>x₂ =",
-        "vars": { "mB": "m_B", "x1": "x₁", "x2": "x₂", "x3": "x₃" },
+        "vars": { "mB": "mB", "x1": "x₁", "x2": "x₂", "x3": "x₃" },
         "extra": ["1", "2"],
         "answer": "mB*(x1+x2+x3)",
-        "show": "m_B(x₁ + x₂ + x₃)",
+        "show": "mB(x₁ + x₂ + x₃)",
         "explain": "由图丙知 OP = x₁ + x₂，OM = x₁，ON = x₁ + x₂ + x₃。代入 m<sub>A</sub>·OP = m<sub>A</sub>·OM + m<sub>B</sub>·ON，化简消去 m<sub>A</sub>x₁ 得 m<sub>A</sub>x₂ = m<sub>B</sub>(x₁ + x₂ + x₃)。"
       },
       {
@@ -348,7 +337,7 @@
       {
         "label": "(3)",
         "type": "expr",
-        "prompt": "第二组测得滑块 P、Q 质量为 m₁、m₂，左、右遮光板宽度为 d₁、d₂。烧断细线弹簧将两滑块弹开，通过光电门的时间分别为 t₁、t₂，则动量守恒满足 m₁{{frac|d₁|t₁}} = ____（等价于 m₁{{frac|d₁|t₁}} − m₂{{frac|d₂|t₂}} = 0）。",
+        "prompt": "第二组测得滑块 P、Q 质量为 m₁、m₂，左、右遮光板宽度为 d₁、d₂。烧断细线弹簧将两滑块弹开，通过光电门的时间分别为 t₁、t₂，则动量守恒满足 m₁{{frac|d₁|t₁}} = ____。",
         "lhs": "m₁ d₁ / t₁ =",
         "vars": { "m2": "m₂", "d2": "d₂", "t2": "t₂" },
         "extra": ["1", "2"],

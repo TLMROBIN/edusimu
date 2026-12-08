@@ -69,7 +69,7 @@
       if (okVal) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '读数正确！', errorId: null };
       return {
         ok: false, okVal: false, okSig: dec === wantDec, code: 'E_VAL', errorId: null,
-        msg: '刻度位置与读数不符（参考 ' + (unit === 'cm' ? d.cmStr + ' cm' : d.mmStr + ' mm') + '），请用放大镜对齐核对。'
+        msg: '刻度位置与读数不符（读数偏' + (vMm < d.lengthMm ? '小' : '大') + '），请用放大镜对齐末端刻线核对。'
       };
     }
   };
@@ -190,9 +190,12 @@
         }
       }
       if (Math.abs(Math.abs(vMm - d.trueMm) - 0.5) <= tolMm + 1e-9) {
+        var halfMsg = vMm < d.trueMm
+          ? (d.halfExposed ? '漏加了 0.5 mm 半毫米刻线！' : '固定刻度少读了 0.5 mm，请核对整毫米与半毫米刻线！')
+          : (!d.halfExposed ? '半毫米刻线尚未露出，多加了 0.5 mm！' : '固定刻度多读了 0.5 mm，请核对整毫米与半毫米刻线！');
         return {
           ok: false, okVal: false, okSig: dec === wantDec, code: 'E_MIC_HALF', errorId: 'E3',
-          msg: (vMm < d.trueMm ? '漏加了 0.5 mm 半毫米刻线！' : '半毫米刻线尚未露出，多加了 0.5 mm！') + '可结合可动刻度是否刚过 0 线判断。'
+          msg: halfMsg + '可结合可动刻度是否刚过 0 线判断。'
         };
       }
       var okVal = Math.abs(vMm - d.trueMm) <= tolMm + 1e-9;
@@ -260,7 +263,7 @@
       if (okVal) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '读数正确！', errorId: null };
       return {
         ok: false, okVal: false, okSig: dec === 2, code: 'E_VAL', errorId: null,
-        msg: '请看清 0.1 N 刻度并估读一位（参考 ' + d.trueStr + ' N）。'
+        msg: '请看清 0.1 N 刻度并估读一位（读数偏' + (v < d.trueN ? '小' : '大') + '，应保留两位小数）。'
       };
     }
   };
@@ -271,7 +274,7 @@
       var q = +(Math.round(totalSec * 10) / 10).toFixed(1);
       var minInt = Math.floor((q + 1e-9) / 60);
       var remSec = +(q - minInt * 60).toFixed(1);
-      var halfPassed = remSec >= 30.0 - 1e-9;
+      var halfPassed = remSec > 30.0 + 1e-9;
       var handSec = +(halfPassed ? remSec - 30 : remSec).toFixed(1);
       return {
         totalSec: q, minInt: minInt, remSec: remSec, halfPassed: halfPassed,
@@ -284,10 +287,17 @@
       var v = parseNum(inputStr);
       if (!isFinite(v)) return badInput(inputStr);
       var dec = decPlaces(inputStr);
-      if (Math.abs(Math.abs(v - d.totalSec) - 30) <= 0.15) {
+      var diff = v - d.totalSec;
+      if (Math.abs(diff + 30) <= 0.15) {
         return {
           ok: false, okVal: false, okSig: dec === 1, code: 'E_SW_HALF', errorId: 'E6',
-          msg: d.halfPassed ? '小表盘分针已过半分钟线，大表盘应读 30～60 s 内圈（需要加 30 s）！' : '小表盘分针未过半分钟线，大表盘应读 0～30 s 外圈（不应加 30 s）！'
+          msg: '读数少了 30 s！' + (d.halfPassed ? '小表盘分针已过半分钟线，大表盘应读 30～60 s 内圈（需要加 30 s）！' : '请核对小表盘分钟数，勿少读 0.5 min（30 s）！')
+        };
+      }
+      if (Math.abs(diff - 30) <= 0.15) {
+        return {
+          ok: false, okVal: false, okSig: dec === 1, code: 'E_SW_HALF', errorId: 'E6',
+          msg: '读数多了 30 s！' + (!d.halfPassed ? '小表盘分针未过半分钟线，大表盘应读 0～30 s 外圈（不应加 30 s）！' : '请核对小表盘分钟数，勿重复再加 30 s！')
         };
       }
       if (d.minInt >= 1) {

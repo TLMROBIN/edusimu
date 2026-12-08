@@ -63,13 +63,13 @@
     var v1Launch = v1After;
     if (rebound) {
       var backNoise = ideal ? 0 : rnd.gauss(0.05);
-      v1Launch = Math.max(0.06, Math.abs(v1After) * 0.52 + backNoise);
+      v1Launch = ideal ? Math.abs(v1After) : Math.max(0.06, Math.abs(v1After) * 0.52 + backNoise);
     }
 
     var lM = projectileLand(v1Launch, H, tiltDeg);
     var lN = projectileLand(v2After, H, tiltDeg);
     var latSigma = ideal ? 0 : (jitter ? 0.006 : 0.0024);
-    var mx = Math.max(0.01, lM.x + (ideal ? 0 : rnd.gauss(rebound ? 0.012 : latSigma)));
+    var mx = (!ideal || lM.x > 1e-6) ? Math.max(0.01, lM.x + (ideal ? 0 : rnd.gauss(rebound ? 0.012 : latSigma))) : 0;
     var my = ideal ? 0 : rnd.gauss(rebound ? 0.008 : latSigma);
     var nx = Math.max(0.02, lN.x + (ideal ? 0 : rnd.gauss(latSigma)));
     var ny = ideal ? 0 : rnd.gauss(latSigma);
@@ -261,10 +261,10 @@
     var v2Post = ((1 + eCol) * m1 / (m1 + m2)) * v1AtC;
 
     var dt2Post = Infinity, dt1Post = Infinity;
-    var v2MeasPost = 0, v1MeasPost = 0;
+    var v2MeasPost = 0, v1MeasPost = 0, reversedToGate1 = false;
 
     if (airMode === 'inelastic') {
-      var vCombEntry = speedAfterDisp(v2Post, a1, (xG2 - xC) - d1 / 2);
+      var vCombEntry = speedAfterDisp(v2Post, a1, (xG2 - xContact) - d1 / 2);
       dt2Post = jitterDt(gateTransitTime(vCombEntry, a1, d1));
       v2MeasPost = isFinite(dt2Post) ? d1 / dt2Post : 0;
       v1MeasPost = v2MeasPost;
@@ -275,7 +275,15 @@
       if (v1Post > 1e-4) {
         var v1EntryG2 = speedAfterDisp(v1Post, a1, (xG2 - xContact) - d1 / 2);
         dt1Post = jitterDt(gateTransitTime(v1EntryG2, a1, d1));
-        v1MeasPost = isFinite(dt1Post) ? d1 / dt1Post : 0;
+        if (isFinite(dt1Post)) {
+          v1MeasPost = d1 / dt1Post;
+        } else if (a1 < -1e-6) {
+          var xPeak = xContact + (v1Post * v1Post) / (2 * (-a1));
+          var aBack1 = G * Math.sin(rad) - mu * G * Math.cos(rad);
+          var v1RetEntry = speedAfterDisp(0, aBack1, (xPeak - xG1) - d1 / 2);
+          dt1Post = jitterDt(gateTransitTime(v1RetEntry, aBack1, d1));
+          if (isFinite(dt1Post)) { v1MeasPost = -(d1 / dt1Post); reversedToGate1 = true; }
+        }
       } else if (v1Post < -1e-4) {
         var aBack = G * Math.sin(rad) - mu * G * Math.cos(rad);
         var v1RebEntry = speedAfterDisp(Math.abs(v1Post), aBack, (xContact - xG1) - d1 / 2);
@@ -297,7 +305,7 @@
       airMode: airMode, m1: m1, m2: m2, d1: d1, d2: d2, tiltDeg: tiltDeg,
       a: a1, axBack: -G * Math.sin(rad) + mu * G * Math.cos(rad),
       v0: v0, tContact: tContact, xContact: xContact, v1AtC: v1AtC, v1Post: v1Post, v2Post: v2Post,
-      dt1: dt1Pre, dt2: dt2Post, dt1Post: dt1Post,
+      dt1: dt1Pre, dt2: dt2Post, dt1Post: dt1Post, reversedToGate1: reversedToGate1,
       v1: v1MeasPre, v1Out: v1MeasPost, v2: v2MeasPost,
       pBefore: pBefore, pAfter: pAfter,
       relErr: pBefore ? (pAfter - pBefore) / pBefore : 0,
@@ -359,16 +367,28 @@
       h('button.chip', { type: 'button', onclick: function () { setPreset(6.860, 'micrometer'); } }, '预设 6.860 mm'));
     var box = h('div');
     var info = h('div.cmp-note');
+    var inp = h('input.cal-inp', { type: 'text', value: '', placeholder: '请按刻度读数并输入', 'aria-label': '输入遮光片宽度读数（mm）', style: { width: '140px', padding: '6px 10px', border: '1.5px solid var(--line)', borderRadius: '10px', fontSize: '15px' } });
+    var fb = h('div.cal-fb', { style: { fontSize: '13px', marginTop: '6px' } }, '');
     var adoptBtn = h('button.btn.primary', { type: 'button', onclick: function () {
-      var v = gb.value(), t = st.type; close(); if (onAdopt) onAdopt(v, t);
-    } }, '采用此遮光片宽度 d');
+      var v = gb.value(), t = st.type;
+      var res = t === 'caliper'
+        ? ML.gauges.caliper.diagnose(inp.value, v, { div: 10, unit: 'mm' })
+        : ML.gauges.micrometer.diagnose(inp.value, v, { zeroErrMm: 0, unit: 'mm' });
+      fb.className = 'cal-fb ' + (res.ok ? 'ok' : 'bad');
+      fb.style.color = res.ok ? '#17784F' : '#C7374B';
+      fb.textContent = (res.ok ? '✓ ' : '✕ ') + res.msg;
+      if (res.ok) {
+        setTimeout(function () { close(); if (onAdopt) onAdopt(v, t); }, 260);
+      }
+    } }, '核对并采用读数 d');
     modal = h('div.ml-modal', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '测量遮光片宽度 d', onclick: function (e) { if (e.target === modal) close(); } },
       h('div.ml-modal-card.gauge-modal-card',
-        h('div.try-head', h('div', h('div.try-k', '仪器读数复用'), h('h2', '测量遮光片宽度 d（拖动或长按看放大镜）')), h('button.btn', { type: 'button', onclick: close }, '关闭')),
-        sw, box, info, h('div.try-actions', adoptBtn)));
+        h('div.try-head', h('div', h('div.try-k', '仪器读数复用'), h('h2', '测量遮光片宽度 d（拖动量爪/微分筒或长按看放大镜）')), h('button.btn', { type: 'button', onclick: close }, '关闭')),
+        sw, box, info,
+        h('div.side-row', h('span', '测得宽度 d ='), inp, h('span', 'mm'), adoptBtn), fb));
     document.body.appendChild(modal);
     document.addEventListener('keydown', onKey);
-    var gb = new ML.gaugesView.GaugeBench(box, { height: 270, state: st, onChange: updateInfo });
+    var gb = new ML.gaugesView.GaugeBench(box, { height: 250, state: st, onChange: updateInfo });
     function syncChips(t) {
       var cs = ML.$$('.chip', sw);
       if (cs[0]) cs[0].classList.toggle('on', t === 'caliper');
@@ -380,10 +400,10 @@
       st.valMm = sCur.valMm != null ? sCur.valMm : st.valMm;
       st.trueMm = sCur.trueMm != null ? sCur.trueMm : st.trueMm;
       syncChips(st.type);
-      var val = gb.value();
       info.innerHTML = st.type === 'caliper'
-        ? '游标卡尺（不估读）：当前遮光片宽度 d = <b>' + val.toFixed(1) + ' mm</b>（' + (val / 10).toFixed(2) + ' cm）'
-        : '螺旋测微器（估读到 0.001 mm）：当前遮光片宽度 d = <b>' + val.toFixed(3) + ' mm</b>';
+        ? '10 分度游标卡尺（<b>不估读</b>，精确到 0.1 mm，保留 1 位小数）。请读出后填入下方核对。'
+        : '螺旋测微器（<b>估读到 0.001 mm</b>，保留 3 位小数）。请读出后填入下方核对。';
+      fb.textContent = '';
     }
     function switchType(t) { st.type = t; syncChips(t); gb.set({ type: t }); updateInfo(); }
     function setPreset(val, t) {
@@ -693,9 +713,9 @@
           var p2 = drawArc(res.v2Launch, '#12A9C4', res.tN);
           drawSphere(p2.x, p2.y, b2, 'm₂');
           if (res.rebound && dt < 0.28) {
-            // 反弹回滚动画：向斜槽倒退再滚回
+            // 反弹回滚动画：沿水平槽面退回再滚回
             var frac = Math.sin((dt / 0.28) * Math.PI);
-            drawSphere(endX - frac * 42, endY - rBall - frac * 14, b1, '反弹!');
+            drawSphere(endX - 2 * rBall - frac * 38, endY - rBall, b1, '反弹!');
           } else {
             var dt1 = res.rebound ? Math.max(0, dt - 0.28) : dt;
             var rad2 = (ch.tiltDeg || 0) * Math.PI / 180;
@@ -707,10 +727,14 @@
           }
         }
       } else {
-        // 沿斜槽滑下阶段
+        // 沿斜槽曲线滑下阶段（二次曲线贴合斜槽，末端接触在 endX - 2*rBall）
         var u = Math.min(1, a.t / a.tCol);
-        var sx = topStartX + 16 + (endX - (topStartX + 16)) * u * u;
-        var sy = (topStartY + 10) * (1 - u * u) + (endY - rBall) * (u * u);
+        var p0x = topStartX + 16, p0y = topStartY + 4;
+        var p1x = topStartX + 46, p1y = endY - rBall;
+        var p2x = ch.hasM2 ? endX - 2 * rBall : endX, p2y = endY - rBall;
+        var omt = 1 - u;
+        var sx = omt * omt * p0x + 2 * omt * u * p1x + u * u * p2x;
+        var sy = omt * omt * p0y + 2 * omt * u * p1y + u * u * p2y;
         drawSphere(sx, sy, b1, 'm₁');
         if (ch.hasM2) drawSphere(endX, endY - rBall, b2, 'm₂');
       }
@@ -736,12 +760,12 @@
       });
       if (circle) {
         var cx = g.X(circle.cx), cy = g.paperMidY + circle.cy * scaleY;
-        var radPx = Math.max(8, circle.r * g.pxPerM);
+        var rad = Math.max(8, circle.r * g.pxPerM);
         ctx.strokeStyle = col; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(cx, cy, radPx, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
         // 十字圆心
         ctx.beginPath(); ctx.moveTo(cx - 5, cy); ctx.lineTo(cx + 5, cy); ctx.moveTo(cx, cy - 5); ctx.lineTo(cx, cy + 5); ctx.stroke();
-        D.text(ctx, lbl + ' (' + fmtCm(circle.dist) + 'cm)', cx, cy - radPx - 5, { align: 'center', size: 11.5, weight: 700, color: col });
+        D.text(ctx, lbl + ' (' + fmtCm(circle.dist) + 'cm)', cx, cy - rad - 5, { align: 'center', size: 11.5, weight: 700, color: col });
       }
     }
     plotDots(ch.pDots, '#1661FF', ch.P, 'P');
@@ -813,7 +837,7 @@
       D.text(ctx, '光电门 1：Δt₁ = ' + t1s, bx + 14, yMain, { size: 14, color: '#7CF0B4', weight: 700, maxW: bw * 0.46 });
       D.text(ctx, '光电门 2：Δt₂ = ' + t2s, bx + bw * 0.51, yMain, { size: 14, color: '#7CF0B4', weight: 700, maxW: bw * 0.46 });
       if (hasPost && bh >= 62) {
-        var pDir = r.v1Post < -1e-4 ? '反弹过门1' : Math.abs(r.v1Post) <= 1e-4 ? '碰后静止' : '追随过门2';
+        var pDir = r.reversedToGate1 ? '上滑折返过门1' : r.v1Post < -1e-4 ? '反弹过门1' : Math.abs(r.v1Post) <= 1e-4 ? '碰后静止' : '追随过门2';
         var t1p = isFinite(r.dt1Post) ? (r.dt1Post * 1000).toFixed(2) + ' ms' : '∞（静止）';
         D.text(ctx, '碰后滑块 P（' + pDir + '）：Δt₁′ = ' + t1p, bx + 14, by + 62, { size: 12, color: '#A3D9FF', weight: 600, maxW: bw - 28 });
       }
@@ -1018,7 +1042,15 @@
       at.anim = { t: 0, end: 1.0, mode: 'spring', x1: AIR.spring1, x2: AIR.spring2, done: false };
     } else {
       this.done.P8 = true;
-      at.anim = { t: 0, end: 1.45, mode: mode, x1: AIR.start, x2: AIR.target, done: false };
+      var tPost = 1.1;
+      if (mode === 'inelastic' && res.v2Post > 0.02) tPost = 0.36 / res.v2Post;
+      else if (mode === 'elastic') {
+        var t2Need = res.v2Post > 0.02 ? 0.28 / res.v2Post : 0.8;
+        var t1Need = res.v1Post > 0.02 ? Math.min(2.2, 0.36 / res.v1Post) : (res.v1Post < -0.02 ? 0.32 / Math.abs(res.v1Post) : 0.5);
+        tPost = Math.max(t2Need, t1Need);
+      }
+      var endDyn = Math.max(1.45, Math.min(3.6, (res.tContact || 0.45) + tPost + 0.12));
+      at.anim = { t: 0, end: endDyn, mode: mode, x1: AIR.start, x2: AIR.target, done: false };
     }
     this.renderSide();
     this.loop.start();
@@ -1119,7 +1151,7 @@
       h('button.chip' + (Math.abs(ch.H - 0.50) < 0.05 ? '.on' : ''), { type: 'button', onclick: function () { ch.H = Math.abs(ch.H - 0.50) < 0.05 ? 0.800 : 0.500; self.clearDots(); self.stage.invalidate(); self.renderSide(); } }, '高 H=' + ch.H.toFixed(2) + 'm')));
 
     ctl.appendChild(h('div.side-acts',
-      h('button.btn', { type: 'button', onclick: function () { self.shoot(1); } }, '打 1 发'),
+      h('button.btn', { type: 'button', disabled: !!ch.anim, onclick: function () { self.shoot(1); } }, ch.anim ? '发射中…' : '打 1 发'),
       !this.guided() ? h('button.btn.primary', { type: 'button', onclick: function () { self.shoot(10); } }, '自由演示：连打 10 发') : null,
       h('button.btn.cyan', { type: 'button', onclick: function () { self.fitCircles(); } }, this.guided() ? '用圆规定 P/M/N 圆心' : '画最小圆定圆心'),
       h('button.btn', { type: 'button', onclick: function () { self.clearDots(); } }, '清空落点')));
@@ -1136,7 +1168,7 @@
         : (okMom ? '✓ 动量守恒成立' : '✕ 偏差过大（检查 m₁>m₂ 或释放位置）');
       ctl.appendChild(h('div.res-card.' + (okMom ? 'ok' : 'bad'), { html:
         '<div class="res-row"><span>OP = <b>' + fmtCm(ch.P.dist) + '</b> cm</span><span>OM = <b>' + fmtCm(ch.M.dist) + '</b> cm</span><span>ON = <b>' + fmtCm(ch.N.dist) + '</b> cm</span></div>' +
-        '<div class="res-row"><span>m₁·OP = <b>' + (chk.pBefore * 1000).toFixed(2) + '</b></span><span>m₁·OM+m₂·ON = <b>' + (chk.pAfter * 1000).toFixed(2) + '</b> g·m</span></div>' +
+        '<div class="res-row"><span>m₁·OP = <b>' + chk.pBefore.toFixed(4) + '</b> kg·m</span><span>m₁·OM+m₂·ON = <b>' + chk.pAfter.toFixed(4) + '</b> kg·m</span></div>' +
         '<div>偏差：<b>' + fmtPct(chk.relErr) + '</b>　OP+OM=' + fmtCm(chk.elSum) + ' vs ON=' + fmtCm(ch.N.dist) + 'cm' +
         '<br><span class="res-badge ' + (okMom ? 'ok' : 'bad') + '">' + momText + '</span> ' +
         '<span class="res-badge ' + (okEl ? 'ok' : 'bad') + '">' + (okEl ? '✓ 弹性碰撞' : '非弹性/斜抛失真') + '</span></div>' }));
@@ -1212,7 +1244,8 @@
         tags.appendChild(h('button.tag.' + (isOk ? 'ok' : 'err'), { type: 'button', onclick: function () { if (errId) openTry(errId); } }, txt));
       }
       if (this.scheme === 'chute') {
-        if (ch.hasM2 && BALL_TYPES[ch.m1].m <= BALL_TYPES[ch.m2].m) addTag('⚠ m₁ ≤ m₂ 入射球反弹（E1）', 'E1', false);
+        if (ch.hasM2 && BALL_TYPES[ch.m1].m < BALL_TYPES[ch.m2].m) addTag('⚠ m₁ < m₂ 入射球反弹（E1）', 'E1', false);
+        else if (ch.hasM2 && BALL_TYPES[ch.m1].m === BALL_TYPES[ch.m2].m) addTag('⚠ m₁ = m₂ 入射球停住（建议 m₁ > m₂）', 'E1', false);
         if (ch.releaseJitter) addTag('⚠ 释放位置不固定（E2）', 'E2', false);
         if (ch.tiltDeg !== 0) addTag('⚠ 斜槽末端不水平 +' + ch.tiltDeg + '°（E3）', 'E3', false);
         if ((ch.pDots.length > 0 && ch.pDots.length < 3) || (ch.mDots.length > 0 && ch.mDots.length < 3)) addTag('⚠ 单次未画最小圆（E4）', 'E4', false);
@@ -1257,9 +1290,10 @@
           ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ox + d.x * pxPerM, cy + d.y * 200, 2.3, 0, Math.PI * 2); ctx.fill();
         });
         if (circle) {
+          var rad2 = Math.max(7, circle.r * pxPerM);
           ctx.strokeStyle = col; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.arc(ox + circle.cx * pxPerM, cy + circle.cy * 200, Math.max(7, circle.r * pxPerM), 0, Math.PI * 2); ctx.stroke();
-          D.text(ctx, tag, ox + circle.cx * pxPerM, cy - Math.max(9, circle.r * pxPerM) - 4, { align: 'center', size: 11, weight: 700, color: col });
+          ctx.beginPath(); ctx.arc(ox + circle.cx * pxPerM, cy + circle.cy * 200, rad2, 0, Math.PI * 2); ctx.stroke();
+          D.text(ctx, tag, ox + circle.cx * pxPerM, cy - rad2 - 4, { align: 'center', size: 11, weight: 700, color: col });
         }
       };
       drawCluster(row.s.pDots, row.s.P, '#1661FF', 'P');
@@ -1284,7 +1318,7 @@
         var cg = PH.chuteCheck(0.045, 0.015, gCol.P.dist, gCol.M.dist, gCol.N.dist);
         var cb = PH.chuteCheck(0.015, 0.045, bCol.P.dist, bCol.M.dist, bCol.N.dist);
         area.appendChild(h('table.dt.cmp-table',
-          h('tr', h('th', '条件'), h('th', 'm₁·OP'), h('th', 'm₁·OM + m₂·ON'), h('th', '相对偏差')),
+          h('tr', h('th', '条件'), h('th', 'm₁·OP / (g·m)'), h('th', 'm₁·OM + m₂·ON / (g·m)'), h('th', '相对偏差')),
           h('tr', h('td', '正确（45g 撞 15g）'), h('td', (cg.pBefore * 1000).toFixed(2)), h('td', (cg.pAfter * 1000).toFixed(2)), h('td', fmtPct(cg.relErr))),
           h('tr.hl', h('td', '错误（15g 撞 45g）'), h('td', (cb.pBefore * 1000).toFixed(2)), h('td', (cb.pAfter * 1000).toFixed(2)), h('td', fmtPct(cb.relErr)))));
         setTimeout(done, 250);
@@ -1384,7 +1418,7 @@
           ctx.fillStyle = '#4E84EB'; D.rr(ctx, xc - 22, yc - 24, 44, 18, 3); ctx.fill();
           D.text(ctx, '← 小车向左减速（左高右低）', xc, yc + 22, { align: 'center', size: 12, weight: 700, color: '#C7374B' });
         });
-        vis.appendChild(h('div.cmp-note', { html: '小车由右向左通过：光电门 A（右）<b>Δt<sub>A</sub> = ' + sh.dtA.toFixed(2) + ' ms</b>　→　光电门 B（左）<b>Δt<sub>B</sub> = ' + sh.dtB.toFixed(2) + ' ms</b>（模型参考 a = ' + rTilt.a.toFixed(2) + ' m/s²，向左减速，应调高右端）' }));
+        vis.appendChild(h('div.cmp-note', { html: '小车由右向左通过：光电门 A（右）<b>Δt<sub>A</sub> = ' + sh.dtA.toFixed(2) + ' ms</b>　→　光电门 B（左）<b>Δt<sub>B</sub> = ' + sh.dtB.toFixed(2) + ' ms</b>（请由 Δt 变化判断小车是否在匀速运动及哪端偏高）' }));
       } else if (sh.type === 'elastic-dots') {
         var sEl = PH.chuteCollide({ m1: 0.045, m2: 0, ideal: true });
         var cEl = PH.chuteCollide({ m1: 0.045, m2: 0.015, e: 1.0, ideal: true });
@@ -1408,11 +1442,11 @@
           var wP = sEl.xP * pxM, wM = cEl.xM * pxM, wN = cEl.xN * pxM;
           ctx.fillStyle = '#1661FF'; ctx.fillRect(ox, 66, wP, 13);
           ctx.fillStyle = '#9A5A00'; ctx.fillRect(ox + wP, 66, wM, 13);
-          D.text(ctx, 'OP + OM = ' + fmtCm(sEl.xP + cEl.xM) + ' cm', ox + (wP + wM) / 2, 76, { align: 'center', size: 10.5, weight: 700, color: '#fff' });
+          D.text(ctx, 'OP = ' + fmtCm(sEl.xP) + ' cm, OM = ' + fmtCm(cEl.xM) + ' cm', ox + (wP + wM) / 2, 76, { align: 'center', size: 10.5, weight: 700, color: '#fff' });
           ctx.fillStyle = '#17784F'; ctx.fillRect(ox, 86, wN, 13);
-          D.text(ctx, 'ON = ' + fmtCm(cEl.xN) + ' cm（两段总长精确相等）', ox + wN / 2, 96, { align: 'center', size: 10.5, weight: 700, color: '#fff' });
+          D.text(ctx, 'ON = ' + fmtCm(cEl.xN) + ' cm', ox + wN / 2, 96, { align: 'center', size: 10.5, weight: 700, color: '#fff' });
         });
-        vis.appendChild(h('div.cmp-note', { html: 'O —— M (<b>' + fmtCm(cEl.xM) + ' cm</b>) —— P (<b>' + fmtCm(sEl.xP) + ' cm</b>) —— N (<b>' + fmtCm(cEl.xN) + ' cm</b>)，满足 <b>OP + OM = ON</b>' }));
+        vis.appendChild(h('div.cmp-note', { html: 'O —— M (<b>' + fmtCm(cEl.xM) + ' cm</b>) —— P (<b>' + fmtCm(sEl.xP) + ' cm</b>) —— N (<b>' + fmtCm(cEl.xN) + ' cm</b>)' }));
         vis.appendChild(h('div.try-actions', h('button.btn.sm', { type: 'button', onclick: function () {
           shell.go('bench');
           bench.setMode('free', true);
@@ -1443,7 +1477,7 @@
           D.text(ctx, (r.ekRatio * 100).toFixed(1) + '% = m₁/(m₁+m₂)', bx + wKeep / 2, 88, { align: 'center', size: 11, weight: 700, color: '#fff' });
           D.text(ctx, '损耗 ' + ((1 - r.ekRatio) * 100).toFixed(1) + '%', bx + wKeep + (barW - wKeep) / 2, 88, { align: 'center', size: 10.5, weight: 700, color: '#C7374B' });
         });
-        vis.appendChild(h('div.cmp-note', { html: '碰前动能 Eₖ₀（100%）→ 粘连后总动能 Eₖ′（<b>' + (r.ekRatio * 100).toFixed(1) + '%</b>，当 m₁=200 g, m₂=100 g 时为 2/3）' }));
+        vis.appendChild(h('div.cmp-note', { html: '碰前动能 Eₖ₀（100%）→ 粘连后总动能 Eₖ′（<b>' + (r.ekRatio * 100).toFixed(1) + '%</b>）' }));
         vis.appendChild(h('div.try-actions', h('button.btn.sm', { type: 'button', onclick: function () {
           shell.go('bench');
           bench.setMode('free', true);
@@ -1551,8 +1585,7 @@
       var tab = 0;
       var sw = h('div.side-row',
         h('button.chip.on', { type: 'button', onclick: function () { setT(0); } }, '① 斜槽平抛法'),
-        h('button.chip', { type: 'button', onclick: function () { setT(1); } }, '② 气垫导轨光电门'),
-        h('button.chip', { type: 'button', onclick: function () { setT(2); } }, '③ 双摆弦长法'));
+        h('button.chip', { type: 'button', onclick: function () { setT(1); } }, '② 气垫导轨光电门'));
       var stWrap = h('div.m08-w-stage');
       box.appendChild(sw); box.appendChild(stWrap);
       var stg = new ML.stage.Stage(stWrap, { layers: ['bg'] });
@@ -1575,7 +1608,7 @@
           D.text(ctx, 'P', xP, 168, { align: 'center', weight: 700, color: '#1661FF' });
           D.text(ctx, 'N', xN, 168, { align: 'center', weight: 700, color: '#17784F' });
           D.text(ctx, '同高度 t 相等 ⇒ v ∝ 射程', w - 20, 32, { align: 'right', size: 12.5, weight: 700, color: '#1661FF' });
-        } else if (tab === 1) {
+        } else {
           ctx.fillStyle = '#C9D1D9'; ctx.fillRect(40, 120, w - 80, 14);
           ctx.fillStyle = '#3B4B60'; ctx.fillRect(w * 0.28, 62, 10, 58); ctx.fillRect(w * 0.72, 62, 10, 58);
           ctx.fillStyle = '#1661FF'; ctx.fillRect(w * 0.36, 98, 46, 20);
@@ -1584,26 +1617,6 @@
           D.text(ctx, '光电门1 (Δt₁)', w * 0.28, 52, { align: 'center', size: 12, weight: 700 });
           D.text(ctx, '光电门2 (Δt₂)', w * 0.72, 52, { align: 'center', size: 12, weight: 700 });
           D.text(ctx, 'v = d / Δt', w / 2, 158, { align: 'center', size: 13, weight: 700, color: '#1661FF' });
-        } else {
-          var ox = w * 0.48, oy = 24, L = 104, rB = 11;
-          ctx.strokeStyle = '#10233F'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ox - 28, oy); ctx.lineTo(ox + 50, oy); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy + L); ctx.moveTo(ox + 22, oy); ctx.lineTo(ox + 22, oy + L); ctx.stroke();
-          var ax = ox - L * Math.sin(0.95), ay = oy + L * Math.cos(0.95);
-          var dx = ox + 22 + L * Math.sin(0.72), dy = oy + L * Math.cos(0.72);
-          ctx.setLineDash([4, 3]); ctx.strokeStyle = '#12A9C4';
-          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ax, ay); ctx.moveTo(ox + 22, oy); ctx.lineTo(dx, dy); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.fillStyle = '#fff'; ctx.strokeStyle = '#12A9C4';
-          ctx.beginPath(); ctx.arc(ax, ay, rB, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.arc(dx, dy, rB, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.strokeStyle = '#10233F';
-          ctx.beginPath(); ctx.arc(ox, oy + L, rB, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.arc(ox + 22, oy + L, rB, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          D.text(ctx, 'A', ax - 16, ay + 4, { align: 'center', size: 11.5, weight: 700, color: '#0E8CA3' });
-          D.text(ctx, 'B', ox, oy + L + 23, { align: 'center', size: 11.5, weight: 700 });
-          D.text(ctx, 'C', ox + 22, oy + L + 23, { align: 'center', size: 11.5, weight: 700 });
-          D.text(ctx, 'D', dx + 16, dy + 4, { align: 'center', size: 11.5, weight: 700, color: '#0E8CA3' });
-          D.text(ctx, '弦长 l₁, l₂, l₃ ⇒ v ∝ l', w / 2, 168, { align: 'center', size: 13, weight: 700, color: '#1661FF' });
         }
       });
       function setT(i) {

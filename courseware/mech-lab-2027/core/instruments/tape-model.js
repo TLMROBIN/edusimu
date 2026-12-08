@@ -27,15 +27,19 @@
   function accel(p) {
     p = withDefaults(p);
     if (p.mode === 'drop') {
-      var mBob = p.bob === 'wood' ? 0.040 : p.bob === 'al' ? 0.100 : (p.M !== DEFAULTS.M ? p.M : 0.300);
+      var mBob = p.bobMass != null ? p.bobMass : (p.bob === 'wood' ? 0.040 : p.bob === 'al' ? 0.100 : (p.M !== DEFAULTS.M ? p.M : 0.300));
       var gLoc = p.g != null ? p.g : G;
       var fT = (p.ideal || !p.threaded || p.timer === 'none') ? 0 : (p.timer === 'spark' ? 0.008 : 0.035);
       var fA = p.ideal ? 0 : (p.bob === 'wood' ? 0.045 : p.bob === 'al' ? 0.025 : 0.020);
-      return (mBob * gLoc - fT - fA) / mBob;
+      var fSkew = (!p.ideal && p.tapeSkew) ? 0.12 : 0;
+      return (mBob * gLoc - fT - fA - fSkew) / mBob;
     }
     var r = resist(p), th = p.theta * Math.PI / 180;
-    if (p.m === 0 && p.v0 > 0) return (p.M * G * Math.sin(th) - r.mu * p.M * G * Math.cos(th) - r.fTape) / p.M;
-    return (p.m * G + p.M * G * Math.sin(th) - r.mu * p.M * G * Math.cos(th) - r.fTape) / (p.M + p.m);
+    var fDrive = p.m * G + p.M * G * Math.sin(th);
+    var fRes = r.mu * p.M * G * Math.cos(th) + r.fTape;
+    if (p.v0 <= 0 && fDrive <= fRes) return 0;
+    if (p.m === 0 && p.v0 > 0) return (p.M * G * Math.sin(th) - fRes) / p.M;
+    return (fDrive - fRes) / (p.M + p.m);
   }
   function tension(p) {
     p = withDefaults(p);
@@ -95,8 +99,9 @@
           else tEnd = t1 + 0.12;
         }
       } else if (p.caught) {
-        s1 = L - 0.02; t1 = tr + Math.sqrt(2 * s1 / a); v1 = a * (t1 - tr);
-        b = v1 * v1 / (2 * 0.02); tEnd = t1 + v1 / b;
+        var brakeDist = p.mode === 'drop' ? 0.02 : 0.05;
+        s1 = L - brakeDist; t1 = tr + Math.sqrt(2 * s1 / a); v1 = a * (t1 - tr);
+        b = v1 * v1 / (2 * brakeDist); tEnd = t1 + v1 / b;
       } else {
         s1 = L; t1 = tr + Math.sqrt(2 * L / a); v1 = a * (t1 - tr); tEnd = t1 + 0.12;
       }
@@ -115,7 +120,7 @@
       if (p.caught) return Math.max(0, v1 - b * (t - t1));
       return 0;
     }
-    var tOff = tEnd + 0.2, dots = [], times = [];
+    var tOff = tEnd + (p.caught && p.mode !== 'drop' ? 0.02 : 0.2), dots = [], times = [];
     if (pc.prints && p.threaded && isFinite(tp) && isFinite(tOff)) {
       var jitter = p.ideal ? 0 : 0.05e-3;
       for (var k = 0; tp + k * T0 <= tOff + 1e-9; k++) {
@@ -140,7 +145,7 @@
     var step = 1e-4, pos = [0], segs = [];
     if (opts.method === 'segment') {
       for (i = 1; i < D.length; i++) {
-        var x = D[i] - D[i - 1] + (ideal ? 0 : rnd.gauss(0.15e-3 * Math.SQRT2) + rnd.gauss(0.20e-3));
+        var x = D[i] - D[i - 1] + (ideal ? 0 : rnd.gauss(0.15e-3 * Math.SQRT2));
         x = P.roundTo(x, step); segs.push(x); pos.push(pos[i - 1] + x);
       }
     } else {

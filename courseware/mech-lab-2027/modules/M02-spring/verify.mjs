@@ -183,6 +183,12 @@ const pct = x => (x * 100).toFixed(4) + '%';
   check('8b questions.json 全题自检（9道、全verified、show/有效数字/表达式/作图）',
     qs.length >= 9 && qBad.length === 0 && y2p1 && y2p2,
     qBad.join('; ') || `共校验 ${qs.length} 题，快捷拼式=${y2p1 && y2p2}`);
+
+  // 9. 回归：超限卸载直线斜率严格等于 k
+  const spU = SP.getSpring('std');
+  const fPeak = 4.90, x4 = SP.elongation(spU, 4.41, fPeak).xTotal, x0 = SP.elongation(spU, 0, fPeak).xTotal;
+  const kUnload = 4.41 / (x4 - x0);
+  check('9 超弹性限度后卸载直线斜率严格等于 k（无折线）', rel(kUnload, spU.k) < 1e-6, `k_unload=${kUnload.toFixed(3)} vs k=${spU.k}`);
 }
 
 console.log(fails ? `\n${fails} 项未通过` : '\n全部通过');

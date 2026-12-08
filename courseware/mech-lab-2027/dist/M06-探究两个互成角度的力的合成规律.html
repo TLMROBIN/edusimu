@@ -39,7 +39,7 @@ button{font:inherit;color:inherit}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:999px;background:#FFF4E3;color:#9A5A00;border:1px solid #F3D3A1}
 .tag.err{background:#FDECEF;color:var(--err);border-color:#F2BFC8}
 .tag.ok{background:#E8F7F0;color:#17784F;border-color:#BCE6D2}
-.ml-toast{position:fixed;left:50%;top:58px;bottom:auto;transform:translate(-50%,-14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;display:flex;gap:8px;align-items:center;transition:all .2s;z-index:90;max-width:90vw}
+.ml-toast{position:fixed;left:50%;bottom:20px;top:auto;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;display:flex;gap:8px;align-items:center;transition:all .2s;z-index:100;max-width:90vw}
 .ml-toast.show{opacity:1;transform:translate(-50%,0)}
 .ml-toast b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--ink);font-size:12px}
 .ml-toast.ok b{background:var(--ok);color:#fff}.ml-toast.warn b{background:var(--warn);color:#fff}.ml-toast.err b{background:var(--err);color:#fff}
@@ -54,7 +54,9 @@ button{font:inherit;color:inherit}
 .mf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.25}
 .mf-n{border-bottom:1.2px solid currentColor;padding:0 3px}
 .mf-d{padding:0 3px}
-.msq-in{border-top:1.2px solid currentColor;padding:0 2px}
+.msq{display:inline-flex;align-items:stretch;vertical-align:middle}
+.msq-svg{width:0.72em;height:auto;align-self:stretch;flex:0 0 auto;display:block}
+.msq-in{display:inline-flex;align-items:center;border-top:1.4px solid currentColor;padding:1px 3px 0}
 .mbar{display:inline-block;border-top:1.4px solid currentColor;line-height:1.05;padding:1px 1px 0;margin:0 1px}
 /* 学·原理 */
 .learn{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:16px;max-width:1280px;margin:0 auto}
@@ -86,10 +88,11 @@ table.dt th,table.dt td{border:1px solid var(--line);padding:5px 9px;text-align:
 table.dt th{background:#F3F7FC;font-weight:600}
 @keyframes mlIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 /* 模态 + 试一试 */
-.ml-modal,.ml-sum{position:fixed;inset:0;background:rgba(16,35,63,.42);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.ml-modal,.ml-sum{position:fixed;inset:0;background:rgba(16,35,63,.42);display:flex;align-items:center;justify-content:center;z-index:95;padding:16px}
 .ml-sum[hidden]{display:none}
-.ml-modal-card,.ml-sum-card{background:#fff;border-radius:var(--r);width:min(1080px,100%);max-height:100%;overflow:auto;padding:18px 22px}
-.try-head,.ml-sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ml-modal-card,.ml-sum-card{background:#fff;border-radius:var(--r);width:min(1080px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;padding:18px 22px}
+.try-head,.ml-sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex:0 0 auto;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.try-body,.ml-sum-grid{flex:1 1 auto;min-height:0;overflow-y:auto}
 .try-head h2,.ml-sum-head h2{margin:0;font-size:20px}
 .try-k{font-size:12px;color:var(--cyan);font-weight:700}
 .try-beats{display:flex;gap:6px;list-style:none;padding:0;margin:12px 0}
@@ -187,8 +190,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
 .pq-actions{display:flex;gap:10px;margin-top:10px;font-family:var(--font)}
 .pq-result{font-family:var(--font);font-weight:700;margin-top:8px}
 .pq-result.ok{color:#17784F}.pq-result.some{color:#9A5A00}
-.ml-keypad{position:fixed;display:grid;width:326px;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#E9EEF5;padding:10px;border-radius:18px;z-index:70;box-shadow:0 4px 18px rgba(16,35,63,.2);overflow:auto;overscroll-behavior:contain}
-.kp-key{min-height:50px;border:0;border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.ml-keypad{position:fixed;display:grid;width:296px;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#E9EEF5;padding:8px;border-radius:16px;z-index:70;box-shadow:0 4px 18px rgba(16,35,63,.2);overflow:auto;overscroll-behavior:contain}
+.kp-key{min-height:44px;border:0;border-radius:10px;background:#fff;font-size:17px;cursor:pointer}
 .kp-key.primary{background:var(--blue);color:#fff;font-weight:700}
 @media (max-width:900px){.paper-sheet{padding:18px 16px;margin:8px 8px 260px}}
 
@@ -210,7 +213,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
 .side-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}
 .side-l{font-size:12.5px;color:var(--ink2);min-width:48px}
 .side-v{min-width:46px;text-align:center;font-size:13px}
-.bench-side .chip{min-height:30px;padding:0 9px;font-size:12.5px}
+.bench-side .chip{min-height:30px;padding:0 9px;font-size:12.5px;white-space:nowrap}
 .side-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0 4px}
 .side-acts .btn{min-height:36px;padding:0 10px;font-size:13px}
 .side-acts .btn.full{grid-column:span 2}
@@ -347,9 +350,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
 </style>
 </head>
 <body>
-<script type="application/json" id="ml-content">{"slug":"mech-lab-m06","title":"实验：探究两个互成角度的力的合成规律","sub":"人教版 必修第一册 第三章 4","chapter":"必修第一册 第三章 4","methods":["等效替代法","作图法（力的图示）","平行四边形定则","多角度重复验证","矢量三角形动态分析"],"learn":[{"id":"L1","title":"实验目的与“等效替代法”","widget":"equiv-demo","html":"<p><b>目的：<\/b>探究两个互成角度的力 F₁、F₂ 与它们的合力 F 之间满足的合成规律（平行四边形定则）。<\/p>","steps":["<b>等效替代思想<\/b>：如果用两个互成角度的力 F₁、F₂ 共同拉橡皮条，与只用一个力 F' 单独拉同一根橡皮条，产生的<b>作用效果完全相同<\/b>，那么 F' 就是 F₁ 和 F₂ 的合力。","<b>如何保证作用效果相同<\/b>：在同一次实验中，两次拉伸必须使橡皮条的固定端 A 不动，且橡皮条和细绳的<b>结点每次都到达同一位置 O<\/b>（即橡皮条伸长的长度和方向完全一致）。","<b>同次固定、不同次可变<\/b>：在<b>同一次<\/b>实验（两拉对比单拉）中，结点 O 位置绝对不能变；但在换用不同角度和大小进行<b>下一次<\/b>重复实验时，结点 O 的位置可以改变。"]},{"id":"L2","title":"理论值 F 与实际值 F' 的区分","widget":"ffprime-demo","html":"<p>实验最后会在白纸上同时画出两个合力箭头：平行四边形对角线 <b>F<\/b>（理论值）与单计实测拉力 <b>F'<\/b>（实际值）。<\/p>","steps":["<b>理论值 F<\/b>：根据记录的 F₁、F₂ 大小和方向，按统一标度利用<b>平行四边形定则<\/b>作出的对角线。由于测力计读数、描点及平行线作图存在误差，F 的方向<b>不一定<\/b>严格沿着橡皮条方向。","<b>实际值 F'<\/b>：用<b>一只<\/b>弹簧测力计单独把结点拉回到 O 点时的拉力。因为 F' 直接与橡皮条的弹力二力平衡，所以 F' 的方向<b>必定沿着橡皮条伸长方向 AO<\/b>。","<b>考题审题提醒<\/b>：部分真题会互换字母记号（如记作图合力为 F'、单拉实际值为 F），做题时务必看清图注与文字，抓住“<b>单只测力计直接拉到 O 点的力必定沿 AO 方向<\/b>”这一物理本质！"]},{"id":"L3","title":"弹簧测力计水平对拉校准与读数","widget":"dyn-demo","html":"<p>本实验通过两只 0–5 N 弹簧测力计测量分力与合力，使用前必须调零并对拉校准，读数时必须估读。<\/p>","steps":["<b>调零与水平对拉检验<\/b>：实验在水平木板上进行，应让弹簧测力计<b>水平放置调零<\/b>。把两只测力计挂钩互勾后沿水平方向对拉，根据牛顿第三定律，两表示数应严格相等；若始终差一恒定数值，说明至少有一只未正确调零。","<b>最小分度与估读<\/b>：实验室常用 0–5 N 弹簧测力计最小分度为 <b>0.1 N<\/b>，按照“十分度估读到下一位”原则，通常须估读到 <b>0.01 N<\/b>（若试题明确要求保留一位小数则按题设保留）。","<b>正视读数<\/b>：读数时视线要<b>正对刻度盘且垂直于刻度线<\/b>，避免仰视或俯视带来视差。"]},{"id":"L4","title":"力的图示作图法规范","widget":"diagram-demo","html":"<p>不能只画“力的示意图”，必须严格按照<b>同一标度<\/b>画出“力的图示”，才能定量验证平行四边形定则。<\/p>","steps":["<b>选定统一标度<\/b>：例如取 <b>1 cm 代表 1.0 N<\/b>（标度应使线段长度适中，一般 3～6 cm 较清晰），在同一次作图中 F₁、F₂、F、F' 必须共用同一标度。","<b>规范线条与箭头<\/b>：力的作用线画<b>实线<\/b>且长度严格按标度截取，末端画<b>箭头<\/b>（箭头尖端落在长度终点处）；平行四边形的邻边对边辅助线必须画<b>虚线<\/b>。","<b>三角板平移法作对边<\/b>：用两块三角板配合（靠尺+推尺）严格作 F₁、F₂ 邻边的平行虚线交出对角线顶点，比较 F 与 F' 的大小相对误差与方向偏角。"]},{"id":"L5","title":"关键操作要领与误差来源","widget":"ops-demo","html":"<p>看似简单的木板拉橡皮条实验，每一步操作背后都有严格的力学与几何依据。<\/p>","steps":["<b>① 与木板平面平行<\/b>：测力计、细绳套和橡皮条都必须与木板保持平行（不抬起也不摩擦卡壳）。若向上抬起角度 α，测力计读数 F<sub>读<\/sub> = {{frac|F<sub>水平<\/sub>|cos α}} + f<sub>摩擦<\/sub> 偏大，导致作出的理论合力 F 明显大于实际值 F'。","<b>② 细绳套适当长、描点适当远<\/b>：过短的细绳或离 O 点过近（如 2.5 cm）的铅笔点，微小位置偏差 Δs 会造成很大的角度误差 Δθ ≈ {{frac|Δs|d}}；细绳长且在远端描点（10～12 cm）可将角度误差减小到约五分之一。","<b>③ 两分力夹角适宜（60°～120°）<\/b>：夹角过大（如 145°）时为平衡同一橡皮条拉力，分力迅速增大极易超过 5 N 量程；夹角过小（如 18°）时平行四边形过于狭长，微小作图线偏斜会被 {{frac|1|sin α}} 放大。"]},{"id":"L6","title":"三力动态平衡矢量三角形","widget":"dynamic-demo","html":"<p>当结点 O 位置不变时，橡皮条的拉力 F<sub>eq<\/sub> 大小和方向都恒定；若同时保持 F₁ 方向不变而转动 F₂，三力构成封闭的动态矢量三角形。<\/p>","steps":["<b>几何作图模型<\/b>：在矢量三角形中，合力矢 F<sub>eq<\/sub> 的长度和方向固定，分力 F₁ 射线方向固定，分力 F₂ 的矢量末端必须落在 F₁ 所在直线上。","<b>垂直时 F₂ 最小<\/b>：点到直线的距离以<b>垂线段最短<\/b>。当旋转 F₂ 使 <b>F₂ ⊥ F₁<\/b>（即 θ₁ + θ₂ = 90°）时，F₂ 达到极小值 F<sub>2,min<\/sub> = F<sub>eq<\/sub> sin θ₁；若未垂直就读数，F₂ 必定偏大。","<b>夹角变化规律<\/b>：若初始两分力夹角 α < 90° 且继续逆时针增大 α 至钝角，F₂ 大小会<b>先减小后增大<\/b>，而 F₁ 大小随 θ₂ 增大而持续增大。"]}],"equipment":[{"id":"board","name":"方木板、白纸与图钉","html":"用图钉把白纸平整固定在水平放置的方木板上（实验过程中白纸不可相对木板移动）。"},{"id":"band","name":"橡皮条与细绳套","html":"橡皮条一端用图钉固定在 A 点，另一端系两根<b>适当长<\/b>的细绳套（不可过短，也不必严格等长）。"},{"id":"dyn","name":"两只弹簧测力计（0–5 N）","html":"最小分度 0.1 N（估读到 0.01 N）。使用前需水平调零并用两表水平对拉校验示数一致。"},{"id":"ruler","name":"三角板与刻度尺","html":"用刻度尺按统一标度截取线段长度，用两块三角板推拉平移作出平行四边形的平行虚线。"},{"id":"pencil","name":"铅笔（描点与作图）","html":"每次记录结点 O 位置和沿细绳方向离 O 较远的点（描点时竖直向下轻点，避免拉动细绳）。"},{"id":"level","name":"水平仪（拓展）","html":"2026 年考题引入：使用前先用水平仪检验实验台面是否水平，保证两表与纸面处于同一水平面内。"}],"procedure":[{"id":"P1","title":"测力计调零与水平对拉","how":"将两只 0–5 N 弹簧测力计水平放置调零，挂钩互勾后水平对拉检验示数是否相等。","why":"消除零点误差，确保弹簧测力计处于同一精度基准且无卡壳故障。","errorId":"E2"},{"id":"P2","title":"固定白纸与橡皮条、选择适宜夹角","how":"用图钉把白纸固定在方木板上，橡皮条一端固定于 A 点，两细绳套夹角选在 60°～120° 之间拉至结点 O。","why":"夹角过大易使分力超 5 N 量程，过小则平行四边形狭长、作图误差显著放大。","errorId":"E5"},{"id":"P3","title":"保持与木板平面平行","how":"拉伸过程中使弹簧测力计、细绳套与橡皮条始终贴近并平行于木板平面。","why":"若向上抬起，竖直分力不贡献水平形变却增大表读数，且易导致弹簧指针刮擦外壳。","errorId":"E3"},{"id":"P4","title":"沿长细绳远端描点与正视读数","how":"记录结点 O 位置，正视刻度盘读出 F₁、F₂（估读到 0.01 N），并用铅笔沿细绳在离 O 较远处描点 P₁、P₂。","why":"描点距离 d 越大，同样铅笔偏差引起的方向角误差 Δθ ≈ Δs/d 越小。","errorId":"E4"},{"id":"P5","title":"单只测力计拉到同一位置 O","how":"改用一只弹簧测力计钩住一根细绳套，把橡皮条结点拉到<b>与刚才完全重合的 O 点<\/b>，记下 F' 大小和方向。","why":"只有结点到达同一位置 O，橡皮条的形变大小和方向才完全一致，F' 才与 (F₁, F₂) 等效。","errorId":"E1"},{"id":"P6","title":"按标度作图对比 F 与 F'","how":"选定标度（如 1 cm = 1.0 N），用实线带箭头画出 F₁、F₂，用虚线作平行四边形求理论合力 F，再画出实际合力 F'。","why":"在误差允许范围内检验平行四边形对角线 F 与单拉实际值 F' 的大小和方向是否重合。"},{"id":"P7","title":"改变分力大小与夹角多组验证","how":"改变两分力大小和夹角（无需 90° 或等大，可改变新 O 点位置）重复实验多组验证。","why":"排除特殊角巧合，确认平行四边形定则对任意夹角与不等分力普适成立。","errorId":"E6"}],"errors":[{"id":"E1","name":"单计拉橡皮条时未拉到同一结点 O","noteId":"P5","trigger":"改用单只测力计时将结点多拉或偏移（dx = +0.8 cm, dy = +1.4 cm）","config":{"knotOffset":{"dx":0.008,"dy":0.014}},"observe":"观察橡皮条长度与最终画出的理论合力 F 和单拉实际值 F' 的大小与方向差距。","consequence":"单拉结点偏离 O 点 1.6 cm 后，橡皮条形变改变，单计拉力 F' 变成 4.71 N 并偏转 2.6°，与双力合成理论值 F = 4.00 N 产生<b>超过 15%<\/b> 的严重偏差，等效替代前提失效。","ask":{"stem":"“探究两个互成角度的力的合成规律”实验中，先后用两个力与一个力拉橡皮条时必须把结点拉到同一位置 O，原因是？","options":["保证两只测力计弹簧伸长量相同","保证两次拉橡皮条产生的作用效果（形变大小与方向）完全相同","使两分力的夹角恰好等于 90°","减小测力计外壳与木板间的摩擦"],"answer":1,"quizId":"M06:try:E1"},"why":"本实验采用等效替代法。只有将橡皮条结点拉到同一位置 O，橡皮条的伸长量和拉伸方向才完全一致，才能认为单个力 F' 与两个力 F₁、F₂ 共同作用的效果等效。","questionIds":["G1","Y1"]},{"id":"E2","name":"弹簧测力计使用前未调零","noteId":"P1","trigger":"未水平调零（设两只测力计均存在 +0.30 N 零点正误差）","config":{"zeroErr1":0.3,"zeroErr2":0.3},"observe":"对比未调零前后对拉示数，以及所作平行四边形理论合力 F 与实际值 F' 的大小偏差。","consequence":"两分力读数各系统偏大 +0.30 N，导致平行四边形合成得到的理论合力 F = 4.46 N，比实际值 F' = 4.00 N 系统偏大 <b>+11.5%<\/b>（且分力不对称时还会导致方向偏斜）。","ask":{"stem":"将甲、乙两只测力计水平勾在一起对拉校准，若无论拉力多大，甲表读数始终比乙表大 0.20 N，最可能的原因是？","options":["两只测力计内弹簧的劲度系数不同","对拉时速度过快未达到平衡","使用前至少有一只测力计未正确调零","两根细绳套长度不相等"],"answer":2,"quizId":"M06:try:E2"},"why":"水平对拉时两表所受拉力和弹力大小严格相等。若读数始终差一个恒定值，必定是至少有一只测力计在无载荷时指针未对准零刻线（存在零点误差）。","questionIds":["G7"]},{"id":"E3","name":"测力计与细绳未与木板平行（抬起 22°）","noteId":"P3","trigger":"将两测力计及细绳向斜上方抬起 22°（同时产生 0.10 N 壳体摩擦）","config":{"liftDeg":22,"fCase":0.1},"observe":"对比测力计读数及白纸平面内平行四边形合成合力 F 与单拉 F' 的大小关系。","consequence":"只有沿木板平面的水平分力平衡橡皮条，测力计实际示数放大为 F<sub>读<\/sub> = F<sub>true<\/sub>/cos 22° + 0.10 N，所作理论合力 F = 4.47 N 显著<b>大于<\/b>单拉实际值 F' = 4.00 N（偏大 +11.7%）。","ask":{"stem":"若拉两根细绳时测力计和细绳明显向上抬离木板平面（倾斜角约 22°），而作图时仍把表盘读数当作木板平面内的分力，最终作出的理论合力 F 与规范单拉时的实际值 F' 相比？","options":["F 明显偏大（F > F'）","F 明显偏小（F < F'）","F 与 F' 仍严格相等","仅方向改变、大小完全不变"],"answer":0,"quizId":"M06:try:E3"},"why":"结点在木板平面内平衡时，斜向上拉力的水平分力 F<sub>读<\/sub> cos θ 才等于平面内的真实分力 F<sub>true<\/sub>，故读数本身比平面分力偏大（且容易蹭卡外壳产生额外摩擦），致使由读数作出的平行四边形合力 F 显著偏大。","questionIds":["G1","G5"]},{"id":"E4","name":"细绳套过短、描点离 O 点太近","noteId":"P4","trigger":"把细绳套缩短为 2.5 cm（对比规范长细绳 12.0 cm）连续采样 12 组","config":{"markDist":0.025},"observe":"比较短细绳（2.5 cm）与长细绳（12.0 cm）在相同铅笔描点抖动下的方向散度与合成误差。","consequence":"铅笔描点仅 1.5 mm 的随机偏移在 2.5 cm 距离下会造成约 3.4° 的角度误差（是 12.0 cm 长绳的 <b>4.8 倍<\/b>），导致多次重复作出的合力 F 方向和大小剧烈分散。","ask":{"stem":"为了减小记录分力方向时带来的误差，本实验中关于细绳套与描点的正确做法是？","options":["细绳套越短越好，且尽量在紧靠 O 点处描点","细绳套适当长一些，且沿细绳方向在离 O 点较远处描点","两根细绳套必须裁剪得绝对等长","可用弹性极强的橡皮筋代替细绳套"],"answer":1,"quizId":"M06:try:E4"},"why":"两点确定一条直线时，两标记点间距 d 越大，固定位置偏差 Δs 引发的角偏差 Δθ ≈ Δs/d 就越小；两根细绳套只需适当长（不需等长），且不可用有明显伸缩的橡皮筋代替细绳。","questionIds":["Y1"]},{"id":"E5","name":"两分力夹角过大（145°）或过小（18°）","noteId":"P2","trigger":"将两分力总夹角分别调至极端值 145°（72.5°+72.5°）和 18°（9°+9°）","config":{"theta1Deg":72.5,"theta2Deg":72.5},"observe":"查看 145° 时两弹簧测力计读数是否超出 5.0 N 量程，以及 18° 时狭长平行四边形的误差灵敏度。","consequence":"当夹角达到 145° 时，为维持 4.00 N 等效拉力，两分力骤增至 <b>6.65 N > 5.0 N<\/b> 直接超量程打底；而夹角小至 18° 时平行四边形极为狭长，微小作图偏斜会被 1/sin 18° ≈ 3.2 倍放大。","ask":{"stem":"某同学固定橡皮条结点 O 拉力为 4.00 N，使用的弹簧测力计量程为 0～5 N。若将两分力对称拉成 145° 夹角，此时两测力计示数将？","options":["约为 2.00 N，读数更精确","约为 4.00 N，恰好接近满量程","约为 6.65 N，严重超出 5 N 量程","等于 0 N"],"answer":2,"quizId":"M06:try:E5"},"why":"两等大分力夹角为 α 时有 F₁ = F₂ = {{frac|F<sub>eq<\/sub>|2 cos(α/2)}}。α = 145° 时 cos 72.5° ≈ 0.3007，F₁ ≈ 6.65 N 远超 5 N 量程；而 α 过小时三角作图交点对角线极其敏感，故教材建议夹角选在 60°～120° 之间。","questionIds":["G3","Y2"]},{"id":"E6","name":"误区：认为两分力夹角必须 90° 或必须等大","noteId":"P7","trigger":"设置非对称、非直角分力（θ₁ = 30°，θ₂ = 50°，总夹角 80°）","config":{"theta1Deg":30,"theta2Deg":50},"observe":"观察不等大分力（F₁ = 3.11 N, F₂ = 2.03 N）按平行四边形合成的结果是否与单拉 F' 一致。","consequence":"当 θ₁ = 30°、θ₂ = 50° 时，两分力大小明显不等、夹角也不是直角，但理论合力 F 与单拉 F' 大小相对误差 <b>< 0.5%<\/b>，平行四边形定则依然精确成立！","ask":{"stem":"关于“探究两个互成角度的力的合成规律”实验中分力大小与夹角的要求，下列说法正确的是？","options":["两分力大小必须相等，夹角必须严格取 90°","两分力夹角不必取 90°、大小也不必相等，只要大小与夹角适当且多组重复即可","两根细绳套长度必须严格相等","不同次实验中结点 O 的位置绝对不能改变"],"answer":1,"quizId":"M06:try:E6"},"why":"实验旨在验证任意互成角度的两力合成规律。刻意取 90° 或等大反而局限于特殊情况；只需保证同一次实验中结点 O 位置不变、夹角适中（60°～120°）并更换多组不等力角度重复验证即可。","questionIds":["Y1"]}],"reverse":[{"id":"R1","show":{"type":"diagram-ff","config":{"angleErrDeg":4.2,"magRatio":1.03}},"stem":"某同学在白纸上完成实验后画出了如图所示的两个合力矢量 F 和 F'（其中一个为按平行四边形作出的理论合力，另一个为一只弹簧测力计直接拉橡皮条到 O 点时的力）。图中方向一定沿橡皮条 AO 延长线方向的是哪一个？","options":["一定是矢量 F'（虚线/单拉箭头），它直接与橡皮条弹力平衡","一定是平行四边形的对角线 F","两个矢量的方向都不一定沿 AO 方向","取决于两根细绳套是否等长"],"answer":[0],"replay":"E1","why":"用一只弹簧测力计将橡皮条结点拉到 O 点时，细绳拉力 F' 与橡皮条沿 AO 方向的弹力二力平衡，因此其方向一定严格沿 AO；而平行四边形对角线 F 会受测量和作图误差影响而略微偏离 AO。","quizId":"M06:reverse:R1"},{"id":"R2","show":{"type":"diagram-lift","config":{"liftDeg":22,"fCase":0.1}},"stem":"某同学在实验前确认两只测力计已调零，且单拉与双拉时结点都准确重合在 O 点，但作图发现由 F₁、F₂ 合成的理论合力 F = 4.47 N，显著大于单拉实际值 F' = 4.00 N（约大 12%）。最可能的操作失误是？","options":["双拉时测力计和细绳没有与木板平行，向上抬起了约 22°","选用了太长的细绳套","两分力夹角取成了 80° 而不是 90°","作图时不小心把标度选成了 1 cm = 1.0 N"],"answer":[0],"replay":"E3","why":"结点在 O 点说明橡皮条水平弹力确实为 4.00 N；测力计与细绳抬离木板成角 α 时，表盘读数 F<sub>读<\/sub> = F<sub>水平<\/sub>/cos α + f<sub>摩擦<\/sub> 明显偏大，从而使平行四边形作出的理论合力 F 系统性大于单拉实际值 F'。","quizId":"M06:reverse:R2"},{"id":"R3","show":{"type":"dynamic-tri","config":{"theta1Deg":35,"theta2Sweep":[20,55,85]}},"stem":"（动态矢量三角形）保持结点 O 位置不动（F<sub>eq<\/sub> = 4.00 N）及 F₁ 方向（θ₁ = 35°）不变，将 F₂ 从 θ₂ = 20° 逆时针缓慢增大到 θ₂ = 85°。则在此过程中 F₂ 的大小变化及取得最小值的时刻是？","options":["F₂ 一直增大，不存在极小值","F₂ 先减小后增大，当 θ₂ = 55°（即 F₂ ⊥ F₁）时达到最小","F₂ 先增大后减小，当 θ₂ = 55° 时达到最大","F₂ 保持不变，始终等于 F₁"],"answer":[1],"replay":"E5","why":"由 F₂ = {{frac|F<sub>eq<\/sub> sin θ₁|sin(θ₁ + θ₂)}} 可知，当 θ₁ + θ₂ = 90°（即 θ₂ = 90° − 35° = 55°，F₂ ⊥ F₁）时 sin(θ₁ + θ₂) = 1，F₂ 取极小值 F<sub>eq<\/sub> sin 35° ≈ 2.29 N；θ₂ 从 20° 到 85° 经过 55°，故 F₂ 先减小后增大。","quizId":"M06:reverse:R3"},{"id":"R4","show":{"type":"pair-pull","config":{"zeroDiff":0.2}},"stem":"（2026 河北卷思路）在实验校准环节，某同学将甲、乙两只相同的弹簧测力计挂钩互勾，在水平桌面上用不同力度向两侧对拉，记录多组示数发现甲表读数始终比乙表大 0.20 N（例如乙 2.00 N 时甲 2.20 N，乙 3.50 N 时甲 3.70 N）。产生这一恒定差值的原因是？","options":["至少有一只弹簧测力计使用前未水平调零","甲、乙两只测力计内弹簧原长不同","拉动时桌面产生了不同的滑动摩擦方向","作用力与反作用力仅在静止时才大小相等"],"answer":[0],"replay":"E2","why":"互勾对拉的两只测力计受到的相互作用力大小在任意载荷下都严格相等。无论拉力如何变化示数始终恒差 0.20 N，是典型的零点未对齐（零点误差）。","quizId":"M06:reverse:R4"}],"summary":{"principle":"核心思想是<b>等效替代法<\/b>：两次拉伸将橡皮条结点拉至<b>同一位置 O<\/b>，保证形变大小与方向相同。根据平行四边形定则合成的理论值 <b>F<\/b>（对角线）与单计实测值 <b>F'<\/b>（一定沿 AO 方向）在误差允许范围内重合，即可验证力的合成遵循平行四边形定则。","steps":["水平调零与对拉校准两只 0–5 N 弹簧测力计","方木板上固定白纸与橡皮条一端 A，双计呈 60°～120° 拉结点至 O","保持测力计与细绳套<b>平行于木板<\/b>，沿长细绳远端描点 P₁、P₂ 并正视读数（估读到 0.01 N）","改用单只测力计拉结点至<b>同一位置 O<\/b>，记录 F' 大小与 AO 方向","按统一标度作力的图示（实线+箭头，辅助对边虚线），对比 F 与 F' 并换用多组角度（不限 90° 或等大）重复验证"],"notes":[{"do":"两次拉伸结点必须到达同一位置 O","why":"只有结点重合，橡皮条形变的大小和方向才相同，F' 才真正等效替代 F₁、F₂"},{"do":"测力计、细绳套与木板平面保持平行","why":"向上抬起会使竖直分量混入读数且增加壳体摩擦，导致理论合力 F > F'"},{"do":"细绳套适当长、描点离 O 点适当远","why":"可把铅笔描点误差引发的角度偏差 Δθ ≈ Δs/d 减小数倍"},{"do":"两分力夹角适中（60°～120°），不强求 90° 或等大","why":"夹角过大易超 5 N 量程，过小则平行四边形狭长放大作图误差"},{"do":"作图须用统一标度且区别虚实线","why":"力的图示实线表示力矢量、虚线表示平行四边形辅助线，不可画成无标度的示意图"}],"errors":["单拉未到同一 O 点：等效条件失效，F' 大小和方向偏离，误差极大","测力计未调零：水平对拉恒差常数，系统性偏置 F","抬离木板平面：F<sub>读<\/sub> = F<sub>水平<\/sub>/cos θ + f<sub>摩擦<\/sub> 偏大 ⇒ 理论合力 F > F'","细绳过短描点过近：多组数据角度方向散度放大近 5 倍"],"conclusions":["单只测力计拉至 O 点的拉力方向<b>一定沿橡皮条 AO 方向<\/b>","同一次实验 O 点不可变，不同次重复实验 O 点可以变","动态平衡：O 点及 F₁ 方向固定，旋转 F₂ 至 <b>F₂ ⊥ F₁<\/b>（θ₁ + θ₂ = 90°）时 F₂ 取极小值 F<sub>eq<\/sub> sin θ₁"]}}</script>
-<script type="application/json" id="ml-questions">[{"id":"G1","source":"2024·海南卷·第14(2)题","verified":true,"score":4,"stem":"某同学做“验证力的平行四边形定则”实验：将橡皮条一端固定在水平木板上的 G 点，另一端系两根细绳套，用两只弹簧测力计互成角度拉橡皮条使结点到达 O 点，此时示数分别为 F₁ = 3.60 N、F₂ = 2.90 N；再改用一只弹簧测力计将结点拉到同一 O 点，示数为 F = 5.60 N。根据所选标度在白纸上作出的力的图示如图所示（图中 F' 为根据 F₁、F₂ 按平行四边形定则作出的合力）。<svg viewBox=\"0 0 380 198\" width=\"380\" role=\"img\" aria-label=\"2024海南14(2)力的图示\"><rect x=\"8\" y=\"8\" width=\"364\" height=\"182\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"22\" y=\"28\" font-size=\"11\" fill=\"#4A5B73\">标度：1 格 = 1.0 N<\/text><line x1=\"22\" y1=\"36\" x2=\"38\" y2=\"36\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"22\" y1=\"32\" x2=\"22\" y2=\"40\" stroke=\"#10233F\"/><line x1=\"38\" y1=\"32\" x2=\"38\" y2=\"40\" stroke=\"#10233F\"/><circle cx=\"190\" cy=\"24\" r=\"4\" fill=\"#10233F\"/><text x=\"200\" y=\"28\" font-size=\"12\" font-weight=\"700\" fill=\"#10233F\">G<\/text><line x1=\"190\" y1=\"24\" x2=\"190\" y2=\"72\" stroke=\"#7A5C3E\" stroke-width=\"3.5\"/><circle cx=\"190\" cy=\"72\" r=\"3.5\" fill=\"#12A9C4\" stroke=\"#10233F\"/><text x=\"176\" y=\"72\" font-size=\"12\" font-weight=\"700\" fill=\"#10233F\">O<\/text><line x1=\"190\" y1=\"72\" x2=\"190\" y2=\"178\" stroke=\"#94A3B8\" stroke-dasharray=\"4 3\"/><line x1=\"190\" y1=\"72\" x2=\"168\" y2=\"125\" stroke=\"#12A9C4\" stroke-width=\"2\"/><polygon points=\"168,125 167,115 175,119\" fill=\"#12A9C4\"/><text x=\"152\" y=\"114\" font-size=\"12\" font-weight=\"700\" fill=\"#0E8CA3\">F₁<\/text><line x1=\"190\" y1=\"72\" x2=\"221\" y2=\"107\" stroke=\"#E07B24\" stroke-width=\"2\"/><polygon points=\"221,107 212,103 218,97\" fill=\"#E07B24\"/><text x=\"226\" y=\"104\" font-size=\"12\" font-weight=\"700\" fill=\"#E07B24\">F₂<\/text><line x1=\"168\" y1=\"125\" x2=\"199\" y2=\"160\" stroke=\"#94A3B8\" stroke-dasharray=\"4 3\"/><line x1=\"221\" y1=\"107\" x2=\"199\" y2=\"160\" stroke=\"#94A3B8\" stroke-dasharray=\"4 3\"/><line x1=\"190\" y1=\"72\" x2=\"190\" y2=\"162\" stroke=\"#25A870\" stroke-width=\"2.4\"/><polygon points=\"190,162 186,152 194,152\" fill=\"#25A870\"/><text x=\"176\" y=\"164\" font-size=\"13\" font-weight=\"700\" fill=\"#17784F\">F<\/text><line x1=\"190\" y1=\"72\" x2=\"199\" y2=\"160\" stroke=\"#1661FF\" stroke-width=\"2\"/><polygon points=\"199,160 194,151 202,150\" fill=\"#1661FF\"/><text x=\"208\" y=\"164\" font-size=\"13\" font-weight=\"700\" fill=\"#1661FF\">F'<\/text><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"图中的 F 与 F' 两个力，方向一定沿 GO 方向的是","options":["F","F'"],"answer":0,"replay":"E1","explain":"注意本题符号约定：F 是用一只弹簧测力计直接把橡皮条结点拉到 O 点时的实际拉力，它直接与沿 GO 的橡皮条弹力平衡，故方向一定沿 GO；而 F' 是按平行四边形定则作出的理论合力，可能因误差偏离 GO。","quizId":"M06:paper:G1:(1)"},{"label":"(2)","type":"choice","prompt":"实验结果发现 F' 与 F 的大小和方向存在一定偏差，产生这种偏差的常见操作原因可能是____。","options":["弹簧测力计、细线或橡皮条没有与木板保持平行（或读数时视线未正视刻度盘）","两次拉橡皮条时结点都准确到达了同一 O 点","选用了适当较长的两根细绳套","两分力之间的夹角选在 60°～100° 之间"],"answer":0,"replay":"E3","explain":"测力计、细线、橡皮条未与木板平面平行时，测力计读数偏大且存在壳体摩擦；或读数时未正对刻度线产生视差，都会使按读数作出的平行四边形合力 F' 偏离实际值 F。","quizId":"M06:paper:G1:(2)"}]},{"id":"G2","source":"2026·云南卷·第11题（节选）","verified":true,"stem":"某同学利用如图甲所示水平仪及装置“探究两个互成角度的力的合成规律”：实验前将木板平放于水平实验台；某次实验中用两只 0–5 N（分度值 0.1 N）弹簧测力计共同拉橡皮条至 O 点，图乙为其中一只测力计示数 F₁ 的局部放大图，图丙方格纸每小格边长代表 0.5 N，记录了某组互成角度的两个分力矢量。<svg viewBox=\"0 0 640 186\" width=\"640\" role=\"img\" aria-label=\"2026云南11题水平仪与测力计和方格图\"><g transform=\"translate(8,8)\"><rect x=\"0\" y=\"0\" width=\"170\" height=\"170\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"85\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图甲：水平仪校平<\/text><rect x=\"24\" y=\"48\" width=\"122\" height=\"76\" rx=\"4\" fill=\"#D9B98C\" stroke=\"#7A5C3E\"/><rect x=\"42\" y=\"72\" width=\"86\" height=\"24\" rx=\"12\" fill=\"#E8F7F0\" stroke=\"#25A870\" stroke-width=\"1.4\"/><line x1=\"74\" y1=\"72\" x2=\"74\" y2=\"96\" stroke=\"#10233F\"/><line x1=\"96\" y1=\"72\" x2=\"96\" y2=\"96\" stroke=\"#10233F\"/><ellipse cx=\"85\" cy=\"84\" rx=\"9\" ry=\"7\" fill=\"#fff\" stroke=\"#12A9C4\" stroke-width=\"1.5\"/><text x=\"85\" y=\"152\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">气泡居中在两刻线之间<\/text><\/g><g transform=\"translate(190,8)\"><rect x=\"0\" y=\"0\" width=\"200\" height=\"170\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"100\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图乙：测力计 F₁（N）<\/text><rect x=\"58\" y=\"28\" width=\"84\" height=\"128\" fill=\"#F3F7FC\" stroke=\"#CBD5E1\"/><line x1=\"68\" y1=\"36\" x2=\"90\" y2=\"36\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"102\" y=\"40\" font-size=\"11.5\" font-weight=\"700\" fill=\"#10233F\">2.0<\/text><line x1=\"68\" y1=\"47\" x2=\"80\" y2=\"47\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"69\" x2=\"80\" y2=\"69\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"80\" x2=\"80\" y2=\"80\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"91\" x2=\"86\" y2=\"91\" stroke=\"#10233F\"/><text x=\"102\" y=\"95\" font-size=\"11\" fill=\"#10233F\">2.5<\/text><line x1=\"68\" y1=\"102\" x2=\"80\" y2=\"102\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"113\" x2=\"80\" y2=\"113\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"124\" x2=\"80\" y2=\"124\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"135\" x2=\"80\" y2=\"135\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"146\" x2=\"90\" y2=\"146\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"102\" y=\"150\" font-size=\"11.5\" font-weight=\"700\" fill=\"#10233F\">3.0<\/text><line x1=\"44\" y1=\"146\" x2=\"96\" y2=\"146\" stroke=\"#C7374B\" stroke-width=\"2.4\"/><polygon points=\"44,141 56,146 44,151\" fill=\"#C7374B\"/><\/g><g transform=\"translate(402,8)\"><rect x=\"0\" y=\"0\" width=\"230\" height=\"170\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"115\" y=\"17\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图丙：方格纸（每小格 0.5 N）<\/text><g stroke=\"#DCE5F0\" stroke-width=\"1\"><line x1=\"45\" y1=\"26\" x2=\"185\" y2=\"26\"/><line x1=\"45\" y1=\"40\" x2=\"185\" y2=\"40\"/><line x1=\"45\" y1=\"54\" x2=\"185\" y2=\"54\"/><line x1=\"45\" y1=\"68\" x2=\"185\" y2=\"68\"/><line x1=\"45\" y1=\"82\" x2=\"185\" y2=\"82\"/><line x1=\"45\" y1=\"96\" x2=\"185\" y2=\"96\"/><line x1=\"45\" y1=\"110\" x2=\"185\" y2=\"110\"/><line x1=\"45\" y1=\"124\" x2=\"185\" y2=\"124\"/><line x1=\"45\" y1=\"138\" x2=\"185\" y2=\"138\"/><line x1=\"45\" y1=\"152\" x2=\"185\" y2=\"152\"/><line x1=\"45\" y1=\"26\" x2=\"45\" y2=\"152\"/><line x1=\"59\" y1=\"26\" x2=\"59\" y2=\"152\"/><line x1=\"73\" y1=\"26\" x2=\"73\" y2=\"152\"/><line x1=\"87\" y1=\"26\" x2=\"87\" y2=\"152\"/><line x1=\"101\" y1=\"26\" x2=\"101\" y2=\"152\"/><line x1=\"115\" y1=\"26\" x2=\"115\" y2=\"152\"/><line x1=\"129\" y1=\"26\" x2=\"129\" y2=\"152\"/><line x1=\"143\" y1=\"26\" x2=\"143\" y2=\"152\"/><line x1=\"157\" y1=\"26\" x2=\"157\" y2=\"152\"/><line x1=\"171\" y1=\"26\" x2=\"171\" y2=\"152\"/><line x1=\"185\" y1=\"26\" x2=\"185\" y2=\"152\"/><\/g><circle cx=\"115\" cy=\"152\" r=\"3.2\" fill=\"#10233F\"/><text x=\"115\" y=\"164\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">O<\/text><line x1=\"115\" y1=\"152\" x2=\"73\" y2=\"82\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><polygon points=\"73,82 74,92 81,87\" fill=\"#1661FF\"/><text x=\"65\" y=\"79\" font-size=\"11\" font-weight=\"700\" fill=\"#1661FF\">Fₐ<\/text><line x1=\"115\" y1=\"152\" x2=\"157\" y2=\"110\" stroke=\"#E07B24\" stroke-width=\"2.2\"/><polygon points=\"157,110 148,113 154,119\" fill=\"#E07B24\"/><text x=\"164\" y=\"108\" font-size=\"11\" font-weight=\"700\" fill=\"#E07B24\">F<tspan dy=\"3\" font-size=\"8.5\">b<\/tspan><\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"choice","prompt":"安装木板前用水平仪检测台面，气泡处于正中央（图甲），说明____。","options":["实验台面已处于水平状态，可直接平放木板并使弹簧测力计水平调零","实验台面左高右低，需要将木板垫高以补偿摩擦力","橡皮条已经达到最大弹性限度","两只弹簧测力计的弹簧劲度系数必然完全相同"],"answer":0,"explain":"水平仪气泡居中说明实验台面处于水平面内，此时把方木板平放台面上并将测力计水平调零，能确保拉动过程中力的方向在同一水平面内。","quizId":"M06:paper:G2:(1)"},{"label":"(2)","type":"numeric","prompt":"由图乙读出弹簧测力计的示数 F₁ =（按题目要求保留一位小数）","unit":"N","answer":3.0,"tol":0.05,"sig":2,"show":"3.0","explain":"指针正对 3.0 N 刻线；按该题要求保留一位小数，读作 3.0 N。","quizId":"M06:paper:G2:(2)"},{"label":"(3)","type":"numeric","prompt":"在图丙方格纸上按平行四边形定则作出 Fₐ 与 F<sub>b<\/sub> 的合力，求得合力的大小为（保留一位小数）","unit":"N","answer":4.0,"tol":0.1,"sig":2,"show":"4.0","explain":"方格纸上 Fₐ = (−3 格, +5 格)，F<sub>b<\/sub> = (+3 格, +3 格)，由平行四边形定则得合力矢量为 (0 格, +8 格)，即竖直向上共 8 小格。每小格代表 0.5 N，故合力大小 F = 8 × 0.5 N = 4.0 N。","quizId":"M06:paper:G2:(3)"}]},{"id":"G3","source":"2024·重庆卷·第11题","verified":true,"score":6,"stem":"元代王祯《农书》记载了一种用“戽斗”汲水的方法。某同学据此原理设计了如图 1 所示的实验装置：两轻质定滑轮 P、Q 固定在同一水平高度，细线绕过滑轮，一端固定，另一端连在可水平拉动的力传感器上，下方悬挂沙桶（总质量 m = 136.0 g）。最初沙桶静止在较低位置 A，随后迅速向右拉动力传感器将沙桶拉升，沙桶越过平衡位置到达最高点 B 后经过小幅摆动，最终静止停在较高平衡位置 C 点。视频跟踪得到的沙桶高度变化 y-t 图像如图 2 所示（以初始静止位置 A 为 y = 0，B 点为最高点，最终平衡位置 C 点高度 y<sub>C<\/sub> = 0.082 m）。<svg viewBox=\"0 0 600 186\" width=\"600\" role=\"img\" aria-label=\"2024重庆11题戽斗装置与y-t图\"><g transform=\"translate(10,8)\"><rect x=\"0\" y=\"0\" width=\"264\" height=\"170\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"132\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图 1：两绳悬吊沙桶示意图<\/text><line x1=\"24\" y1=\"36\" x2=\"240\" y2=\"36\" stroke=\"#596574\" stroke-width=\"3\"/><circle cx=\"66\" cy=\"48\" r=\"10\" fill=\"#DCE4EC\" stroke=\"#4A5B73\" stroke-width=\"1.4\"/><circle cx=\"198\" cy=\"48\" r=\"10\" fill=\"#DCE4EC\" stroke=\"#4A5B73\" stroke-width=\"1.4\"/><text x=\"48\" y=\"50\" font-size=\"11\" font-weight=\"700\" text-anchor=\"end\">P<\/text><text x=\"216\" y=\"50\" font-size=\"11\" font-weight=\"700\">Q<\/text><line x1=\"66\" y1=\"48\" x2=\"132\" y2=\"108\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"198\" y1=\"48\" x2=\"132\" y2=\"108\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"24\" y1=\"58\" x2=\"66\" y2=\"58\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><line x1=\"198\" y1=\"58\" x2=\"234\" y2=\"58\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><rect x=\"226\" y=\"50\" width=\"16\" height=\"16\" rx=\"3\" fill=\"#12A9C4\"/><polygon points=\"120,114 144,114 140,144 124,144\" fill=\"#D9B98C\" stroke=\"#7A5C3E\" stroke-width=\"1.4\"/><line x1=\"132\" y1=\"108\" x2=\"132\" y2=\"114\" stroke=\"#10233F\"/><text x=\"132\" y=\"160\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">沙桶质量 m = 136.0 g<\/text><\/g><g transform=\"translate(286,8)\"><rect x=\"0\" y=\"0\" width=\"304\" height=\"170\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"162\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图 2：沙桶高度 y-t 图像<\/text><line x1=\"52\" y1=\"136\" x2=\"284\" y2=\"136\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"52\" y1=\"146\" x2=\"52\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"288\" y=\"140\" font-size=\"11\">t<\/text><text x=\"46\" y=\"24\" font-size=\"11\" text-anchor=\"end\">y/m<\/text><line x1=\"52\" y1=\"86\" x2=\"274\" y2=\"86\" stroke=\"#94A3B8\" stroke-dasharray=\"4 3\"/><text x=\"48\" y=\"90\" font-size=\"10.5\" text-anchor=\"end\" font-weight=\"700\" fill=\"#1661FF\">0.082<\/text><text x=\"48\" y=\"139\" font-size=\"10.5\" text-anchor=\"end\">0<\/text><path d=\"M52 136 C86 124, 108 42, 134 42 C162 42, 182 110, 206 86 C230 74, 246 86, 274 86\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"2\"/><circle cx=\"52\" cy=\"136\" r=\"3.2\" fill=\"#10233F\"/><text x=\"58\" y=\"131\" font-size=\"11\" font-weight=\"700\">A<\/text><circle cx=\"134\" cy=\"42\" r=\"3.5\" fill=\"#C7374B\"/><text x=\"134\" y=\"35\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#C7374B\">B<\/text><circle cx=\"260\" cy=\"86\" r=\"3.5\" fill=\"#25A870\"/><text x=\"260\" y=\"78\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#17784F\">C<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"沙桶在两线缓慢拉升过程中，两根细线间的夹角逐渐增大，在此过程中每根细线的拉力将","options":["逐渐增大","逐渐减小","保持不变"],"answer":0,"replay":"E5","explain":"合力大小恒等于沙桶重力 mg。由平衡条件 2T cos(θ/2) = mg 得 T = {{frac|mg|2 cos(θ/2)}}，两线夹角 θ 增大时 cos(θ/2) 减小，故每根细线的拉力 T 逐渐增大。","quizId":"M06:paper:G3:(1)"},{"label":"(2)","type":"text-choice","prompt":"结合 y-t 图像判断，沙桶运动到最高点 B 时的加速度方向为","options":["竖直向下","竖直向上","水平向左"],"answer":0,"explain":"B 点为上升的最高点，速度为零并即将向下回落，因此沙桶受到的重力大于细线拉力的竖直分量，合外力和加速度方向均为竖直向下。","quizId":"M06:paper:G3:(2)"},{"label":"(3)","type":"numeric","prompt":"取 g = 9.80 m/s²，从初位置 A 到最终静止在平衡位置 C 的过程中，沙桶机械能的增加量为（保留两位有效数字）","unit":"J","answer":0.11,"tol":0.01,"sig":2,"show":"0.11","explain":"初态 A 和末态 C 沙桶均静止（动能变化为 0），机械能增加量等于重力势能增加量：ΔE = mgy<sub>C<\/sub> = 0.1360 × 9.80 × 0.082 J ≈ 0.11 J。","quizId":"M06:paper:G3:(3)"}]},{"id":"G4","source":"2025·黑吉辽蒙卷·第12题（节选·力的平衡迁移）","verified":true,"score":4,"stem":"某同学利用橡皮筋与轻绳设计了一个测量水杯质量的实验装置（图甲）：轻绳 1 一端固定在 O 点，与竖直方向夹角保持 θ = 30° 不变；橡皮筋连接结点 A 与弹簧测力计挂钩，结点 A 下方悬挂待测水杯（总重力 mg）。图乙为保持结点 A 和绳 1 方向不变、缓慢转动橡皮筋方向时的动态矢量三角形。<svg viewBox=\"0 0 430 176\" width=\"430\" role=\"img\" aria-label=\"2025黑吉辽蒙12题动态平衡矢量图\"><g transform=\"translate(8,8)\"><rect x=\"0\" y=\"0\" width=\"200\" height=\"160\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"100\" y=\"17\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图甲：实验装置<\/text><line x1=\"36\" y1=\"28\" x2=\"164\" y2=\"28\" stroke=\"#596574\" stroke-width=\"3\"/><line x1=\"56\" y1=\"28\" x2=\"92\" y2=\"90\" stroke=\"#10233F\" stroke-width=\"2\"/><line x1=\"56\" y1=\"28\" x2=\"56\" y2=\"78\" stroke=\"#94A3B8\" stroke-dasharray=\"3 2\"/><text x=\"60\" y=\"58\" font-size=\"10.5\" fill=\"#4A5B73\">θ<\/text><text x=\"84\" y=\"56\" font-size=\"10.5\" font-weight=\"700\" fill=\"#10233F\">绳 1<\/text><line x1=\"92\" y1=\"90\" x2=\"168\" y2=\"60\" stroke=\"#7A5C3E\" stroke-width=\"2.6\"/><text x=\"134\" y=\"62\" font-size=\"10.5\" font-weight=\"700\" fill=\"#7A5C3E\">橡皮筋<\/text><circle cx=\"92\" cy=\"90\" r=\"3.5\" fill=\"#12A9C4\"/><text x=\"80\" y=\"96\" font-size=\"11\" font-weight=\"700\">A<\/text><line x1=\"92\" y1=\"90\" x2=\"92\" y2=\"116\" stroke=\"#10233F\" stroke-width=\"1.6\"/><rect x=\"80\" y=\"116\" width=\"24\" height=\"28\" rx=\"3\" fill=\"#DCE8FF\" stroke=\"#1661FF\"/><text x=\"92\" y=\"134\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#1661FF\">mg<\/text><\/g><g transform=\"translate(222,8)\"><rect x=\"0\" y=\"0\" width=\"200\" height=\"160\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"100\" y=\"17\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图乙：动态矢量三角形<\/text><line x1=\"128\" y1=\"38\" x2=\"128\" y2=\"130\" stroke=\"#25A870\" stroke-width=\"2.4\"/><polygon points=\"128,130 124,120 132,120\" fill=\"#25A870\"/><text x=\"136\" y=\"90\" font-size=\"11.5\" font-weight=\"700\" fill=\"#17784F\">mg<\/text><line x1=\"128\" y1=\"130\" x2=\"68\" y2=\"26\" stroke=\"#12A9C4\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><line x1=\"128\" y1=\"130\" x2=\"88\" y2=\"61\" stroke=\"#0E8CA3\" stroke-width=\"2.0\"/><polygon points=\"88,61 90,71 97,67\" fill=\"#0E8CA3\"/><text x=\"66\" y=\"98\" font-size=\"11\" font-weight=\"700\" text-anchor=\"end\" fill=\"#0E8CA3\">F₁<\/text><line x1=\"88\" y1=\"61\" x2=\"128\" y2=\"38\" stroke=\"#1661FF\" stroke-width=\"2.4\"/><polygon points=\"128,38 118,39 122,46\" fill=\"#1661FF\"/><polyline points=\"94,70 103,65 98,56\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.2\"/><text x=\"114\" y=\"33\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1661FF\">F₂(min)<\/text><line x1=\"77\" y1=\"42\" x2=\"128\" y2=\"38\" stroke=\"#C7374B\" stroke-width=\"1.4\" stroke-dasharray=\"3 2\"/><text x=\"100\" y=\"149\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#4A5B73\">垂线段最短：F₂ ⊥ F₁<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"在保持结点 A 位置及轻绳 1 方向不变的条件下，只有橡皮筋与轻绳 1 垂直时橡皮筋拉力最小。若某次读数时橡皮筋尚未垂直于轻绳 1，则此时的拉力读数比理论最小值","options":["偏大","偏小","相等"],"answer":0,"replay":"E5","explain":"在平衡矢量三角形中，重力 mg 恒定、绳 1 拉力 F₁ 方向恒定，橡皮筋拉力 F₂ 的末端落在 F₁ 方向线上。点到直线以垂线段最短，未垂直时为斜线段，故拉力读数一定偏大。","quizId":"M06:paper:G4:(1)"},{"label":"(2)","type":"text-choice","prompt":"若想在橡皮筋与弹簧测力计量程不变的前提下，增大该装置所能测量物体的质量上限，应____轻绳 1 与竖直方向的夹角 θ。","options":["减小","增大","保持不变"],"answer":0,"explain":"当橡皮筋与绳 1 垂直时 F<sub>2,min<\/sub> = mg sin θ。当最大量程 F<sub>max<\/sub> 一定时，可测最大质量 m<sub>max<\/sub> = {{frac|F<sub>max<\/sub>|g sin θ}}，因此<b>减小<\/b>夹角 θ 可增大测量质量上限。","quizId":"M06:paper:G4:(2)"}]},{"id":"G5","source":"2025·云南卷·第11题","verified":true,"stem":"某物理兴趣小组利用电动机匀速拉动长木板测量木质滑块（质量 250 g）与木板间的动摩擦因数 μ。实验中在滑块上加放不同质量的配重，测得多组正压力与滑动摩擦力数据如下表；如图为实验装置示意图（滑块保持静止，细线连接滑块左侧挂钩、绕过固定在左侧的定滑轮后接在竖直测力计上）。<br><svg viewBox=\"0 0 460 128\" width=\"460\" role=\"img\" aria-label=\"2025云南11题测动摩擦因数装置图\"><rect x=\"8\" y=\"6\" width=\"444\" height=\"116\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><rect x=\"124\" y=\"76\" width=\"246\" height=\"16\" fill=\"#D9B98C\" stroke=\"#7A5C3E\"/><line x1=\"370\" y1=\"84\" x2=\"420\" y2=\"84\" stroke=\"#10233F\" stroke-width=\"2\"/><polygon points=\"426,84 416,79 416,89\" fill=\"#10233F\"/><text x=\"402\" y=\"76\" font-size=\"10.5\" fill=\"#10233F\">木板运动<\/text><rect x=\"216\" y=\"48\" width=\"68\" height=\"28\" rx=\"3\" fill=\"#C9A97A\" stroke=\"#7A5C3E\"/><text x=\"250\" y=\"66\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">滑块+配重<\/text><circle cx=\"112\" cy=\"72\" r=\"10\" fill=\"#DCE4EC\" stroke=\"#4A5B73\" stroke-width=\"1.4\"/><line x1=\"216\" y1=\"54\" x2=\"112\" y2=\"62\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"102\" y1=\"72\" x2=\"102\" y2=\"108\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><rect x=\"92\" y=\"92\" width=\"20\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke=\"#12A9C4\" stroke-width=\"1.4\"/><text x=\"164\" y=\"46\" font-size=\"10.5\" fill=\"#1661FF\" text-anchor=\"middle\">挂钩略高于滑轮（斜向下拉）<\/text><\/svg><table class=\"dt\"><tr><th>滑块+配重总质量 m / kg<\/th><td>0.250<\/td><td>0.300<\/td><td>0.350<\/td><td>0.400<\/td><\/tr><tr><th>正压力 F<sub>N<\/sub> / N<\/th><td>2.45<\/td><td>2.94<\/td><td>3.43<\/td><td>3.92<\/td><\/tr><tr><th>滑动摩擦力 f / N<\/th><td>1.13<\/td><td>1.35<\/td><td>1.58<\/td><td>1.80<\/td><\/tr><\/table>","parts":[{"label":"(1)","type":"numeric","prompt":"当滑块与配重总质量为 0.300 kg 时，测力计示数为 1.35 N（取 g = 9.80 m/s²），由此求得滑块与木板间的动摩擦因数 μ =（保留三位有效数字）","unit":"","answer":0.459,"tol":0.005,"sig":3,"show":"0.459","explain":"当细线水平时 f = μmg，故 μ = {{frac|1.35|0.300 × 9.80}} ≈ 0.459。","quizId":"M06:paper:G5:(1)"},{"label":"(2)","type":"choice","prompt":"分析表中多组数据可知，在同一接触面下滑动摩擦力 f 与正压力 F<sub>N<\/sub>____，动摩擦因数 μ 与正压力大小____。","options":["成正比；无关","成反比；成正比","成正比；成正比","无关；无关"],"answer":0,"explain":"表中各组比值 f / F<sub>N<\/sub> 均在 0.46 左右恒定不变，说明滑动摩擦力 f 与正压力 F<sub>N<\/sub> 成正比，比例系数 μ 仅与接触面材料和粗糙程度有关，与压力大小无关。","quizId":"M06:paper:G5:(2)"},{"label":"(3)","type":"text-choice","prompt":"若实际实验时滑块左侧固定细线的挂钩略高于定滑轮（导致细线向左下方倾斜拉着滑块），数据处理时仍按 μ = F / (mg) 计算，则测得的动摩擦因数 μ 比真实值","options":["偏大","偏小","不变"],"answer":0,"replay":"E3","explain":"细线向左下方成角 θ 拉住静止滑块时，滑块受向下的拉力分力 F sin θ，正压力增大为 N = mg + F sin θ；水平方向 F cos θ = μ(mg + F sin θ)。因此 μ<sub>测<\/sub> = {{frac|F|mg}} = {{frac|μ|cos θ − μ sin θ}} > μ，测得结果系统性偏大。","quizId":"M06:paper:G5:(3)"}]},{"id":"G6","source":"2026·山东卷·第13题（节选·压轴迁移）","verified":true,"stem":"某同学利用内置拉力传感器的智能小车在左侧拉动水平桌面上的物块（重力 G = 4.00 N）测量动摩擦因数，采样得到细绳拉力随时间变化的 F-t 图像如图 2 所示。<svg viewBox=\"0 0 600 176\" width=\"600\" role=\"img\" aria-label=\"2026山东13题智能小车拉力F-t图\"><g transform=\"translate(8,8)\"><rect x=\"0\" y=\"0\" width=\"246\" height=\"160\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"123\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图 1：智能小车向左拉动物块<\/text><line x1=\"18\" y1=\"114\" x2=\"228\" y2=\"114\" stroke=\"#4A5B73\" stroke-width=\"2.5\"/><rect x=\"30\" y=\"76\" width=\"54\" height=\"30\" rx=\"5\" fill=\"#DCE8FF\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><circle cx=\"42\" cy=\"109\" r=\"5\" fill=\"#4A5B73\"/><circle cx=\"72\" cy=\"109\" r=\"5\" fill=\"#4A5B73\"/><text x=\"57\" y=\"95\" font-size=\"10.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#1661FF\">小车<\/text><line x1=\"84\" y1=\"94\" x2=\"156\" y2=\"94\" stroke=\"#12A9C4\" stroke-width=\"2\"/><rect x=\"156\" y=\"82\" width=\"46\" height=\"32\" rx=\"3\" fill=\"#D9B98C\" stroke=\"#7A5C3E\" stroke-width=\"1.4\"/><text x=\"179\" y=\"102\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">物块<\/text><line x1=\"62\" y1=\"60\" x2=\"32\" y2=\"60\" stroke=\"#1661FF\" stroke-width=\"2\"/><polygon points=\"26,60 35,55 35,65\" fill=\"#1661FF\"/><text x=\"46\" y=\"53\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#1661FF\">运动方向<\/text><\/g><g transform=\"translate(268,8)\"><rect x=\"0\" y=\"0\" width=\"324\" height=\"160\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"172\" y=\"17\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图 2：传感器拉力 F-t 图像<\/text><line x1=\"46\" y1=\"132\" x2=\"304\" y2=\"132\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"46\" y1=\"132\" x2=\"46\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.4\"/><g stroke=\"#E3EAF3\" stroke-width=\"1\"><line x1=\"86\" y1=\"24\" x2=\"86\" y2=\"132\"/><line x1=\"126\" y1=\"24\" x2=\"126\" y2=\"132\"/><line x1=\"166\" y1=\"24\" x2=\"166\" y2=\"132\"/><line x1=\"206\" y1=\"24\" x2=\"206\" y2=\"132\"/><line x1=\"246\" y1=\"24\" x2=\"246\" y2=\"132\"/><line x1=\"286\" y1=\"24\" x2=\"286\" y2=\"132\"/><line x1=\"46\" y1=\"102\" x2=\"304\" y2=\"102\"/><line x1=\"46\" y1=\"72\" x2=\"304\" y2=\"72\"/><line x1=\"46\" y1=\"42\" x2=\"304\" y2=\"42\"/><\/g><g font-size=\"10\" fill=\"#4A5B73\" text-anchor=\"middle\"><text x=\"46\" y=\"145\">0<\/text><text x=\"86\" y=\"145\">1.0<\/text><text x=\"126\" y=\"145\">2.0<\/text><text x=\"166\" y=\"145\">3.0<\/text><text x=\"206\" y=\"145\">4.0<\/text><text x=\"246\" y=\"145\">5.0<\/text><text x=\"286\" y=\"145\">6.0<\/text><\/g><text x=\"308\" y=\"145\" font-size=\"10.5\">t/s<\/text><text x=\"42\" y=\"135\" font-size=\"10\" text-anchor=\"end\">0<\/text><text x=\"42\" y=\"105\" font-size=\"10\" text-anchor=\"end\">1.0<\/text><text x=\"42\" y=\"75\" font-size=\"10\" text-anchor=\"end\">2.0<\/text><text x=\"42\" y=\"45\" font-size=\"10\" text-anchor=\"end\">3.0<\/text><text x=\"34\" y=\"28\" font-size=\"10.5\">F/N<\/text><line x1=\"46\" y1=\"64.8\" x2=\"286\" y2=\"64.8\" stroke=\"#25A870\" stroke-dasharray=\"3 2\"/><text x=\"288\" y=\"62\" font-size=\"10.5\" font-weight=\"700\" fill=\"#17784F\">2.24<\/text><path d=\"M46 132 L150 42 L156 80 L174 60 L190 66 L206 64.8 L286 64.8\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><line x1=\"150\" y1=\"42\" x2=\"150\" y2=\"132\" stroke=\"#C7374B\" stroke-dasharray=\"3 2\"/><text x=\"150\" y=\"145\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"#C7374B\">2.6<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"在 t < 2.6 s 的时间内，物块尚未克服最大静摩擦力，物块处于","options":["静止","匀速直线运动","匀加速直线运动"],"answer":0,"explain":"t < 2.6 s 时细绳拉力随时间线性增大但仍小于最大静摩擦力（3.00 N），物块受静摩擦力平衡而处于静止状态。","quizId":"M06:paper:G6:(1)"},{"label":"(2)","type":"choice","prompt":"为了准确得出物块与桌面间的动摩擦因数，应当截取图 2 中哪一段的拉力数据？","options":["0～2.6 s","2.6～4.0 s","4.0～6.0 s","t = 2.6 s 峰值点"],"answer":2,"explain":"2.6～4.0 s 内物块刚启动存在加减速振荡；4.0～6.0 s 内拉力保持恒定 2.24 N，说明物块做匀速直线运动，此时传感器拉力等于滑动摩擦力。","quizId":"M06:paper:G6:(2)"},{"label":"(3)","type":"numeric","prompt":"已知物块重力 G = 4.00 N，求得动摩擦因数 μ =（保留两位有效数字）","unit":"","answer":0.56,"tol":0.02,"sig":2,"show":"0.56","explain":"匀速阶段滑动摩擦力 f = F = 2.24 N，正压力 N = G = 4.00 N，故 μ = {{frac|2.24|4.00}} = 0.56。","quizId":"M06:paper:G6:(3)"},{"label":"(4)","type":"text-choice","prompt":"若实验中桌面右端略高（物块在智能小车向左牵引下沿略微倾斜的桌面向左下方匀速滑行），仍按水平桌面公式 μ = F / G 计算，则测得的 μ 比真实值","options":["偏小","偏大","不变"],"answer":0,"explain":"桌面右端略高时，物块沿斜面向下匀速运动，重力沿斜面向下的分力 mg sin α 助推运动：F + mg sin α = μ mg cos α ⇒ μ<sub>测<\/sub> = {{frac|F|mg}} = μ cos α − sin α < μ，故测得 μ 偏小。","quizId":"M06:paper:G6:(4)"}]},{"id":"G7","source":"改编自 2026·河北卷·第11(1)题","verified":true,"score":4,"stem":"探究互成角度力的合成前，需对两只相同的弹簧测力计（0–5 N，最小分度 0.1 N）进行对拉校准：如图甲将甲、乙两只测力计挂钩互勾，水平置于桌面向两侧对拉。某次校准时乙测力计的指针放大图如图乙所示；换用多组不同拉力重复对拉时，发现甲表的示数总是比乙表大 0.20 N。<svg viewBox=\"0 0 460 148\" width=\"460\" role=\"img\" aria-label=\"2026河北11(1)改编测力计对拉与读数图\"><g transform=\"translate(8,6)\"><rect x=\"0\" y=\"0\" width=\"212\" height=\"136\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"106\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图甲：两表水平互勾对拉<\/text><rect x=\"24\" y=\"52\" width=\"72\" height=\"28\" rx=\"6\" fill=\"#E2E8F0\" stroke=\"#4A5B73\"/><text x=\"60\" y=\"70\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">甲<\/text><rect x=\"116\" y=\"52\" width=\"72\" height=\"28\" rx=\"6\" fill=\"#E2E8F0\" stroke=\"#4A5B73\"/><text x=\"152\" y=\"70\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">乙<\/text><path d=\"M96 66 H116\" stroke=\"#12A9C4\" stroke-width=\"3\"/><line x1=\"24\" y1=\"66\" x2=\"6\" y2=\"66\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><line x1=\"188\" y1=\"66\" x2=\"206\" y2=\"66\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><text x=\"106\" y=\"114\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">甲示数始终比乙多 0.20 N<\/text><\/g><g transform=\"translate(232,6)\"><rect x=\"0\" y=\"0\" width=\"220\" height=\"136\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"110\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图乙：乙测力计刻度放大（N）<\/text><rect x=\"64\" y=\"26\" width=\"92\" height=\"102\" fill=\"#F3F7FC\" stroke=\"#CBD5E1\"/><line x1=\"74\" y1=\"34\" x2=\"92\" y2=\"34\" stroke=\"#10233F\"/><text x=\"106\" y=\"38\" font-size=\"11\" fill=\"#10233F\">1.5<\/text><line x1=\"74\" y1=\"42.6\" x2=\"86\" y2=\"42.6\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"51.2\" x2=\"86\" y2=\"51.2\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"59.8\" x2=\"86\" y2=\"59.8\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"68.4\" x2=\"86\" y2=\"68.4\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"77\" x2=\"98\" y2=\"77\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"106\" y=\"81\" font-size=\"12\" font-weight=\"700\" fill=\"#10233F\">2.0<\/text><line x1=\"74\" y1=\"85.6\" x2=\"86\" y2=\"85.6\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"94.2\" x2=\"86\" y2=\"94.2\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"102.8\" x2=\"86\" y2=\"102.8\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"111.4\" x2=\"86\" y2=\"111.4\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"120\" x2=\"92\" y2=\"120\" stroke=\"#10233F\"/><text x=\"106\" y=\"124\" font-size=\"11\" fill=\"#10233F\">2.5<\/text><line x1=\"48\" y1=\"77\" x2=\"102\" y2=\"77\" stroke=\"#C7374B\" stroke-width=\"2.4\"/><polygon points=\"48,72 60,77 48,82\" fill=\"#C7374B\"/><\/g><\/svg>","parts":[{"label":"(1)","type":"numeric","prompt":"按弹簧测力计最小分度 0.1 N 估读到下一位，图乙中测力计乙的示数为","unit":"N","answer":2.0,"tol":0.02,"sig":3,"show":"2.00","explain":"0.1 N 分度的弹簧测力计须估读到 0.01 N，指针恰好对齐 2.0 N 刻线，故读数为 2.00 N。","quizId":"M06:paper:G7:(1)"},{"label":"(2)","type":"choice","prompt":"两只测力计互勾对拉时，甲表读数始终比乙表大 0.20 N 的原因是____。","options":["两只弹簧测力计的弹簧劲度系数不同","甲测力计拉力大于乙测力计拉力","使用前至少有一只弹簧测力计未正确调零","对拉时桌面产生了大小相等的摩擦力"],"answer":2,"replay":"E2","explain":"依据牛顿第三定律，甲、乙挂钩之间的作用力与反作用力大小始终相等；两表示数恒差 0.20 N（与拉力大小无关），说明使用前至少有一只弹簧测力计未水平调零。","quizId":"M06:paper:G7:(2)"}]},{"id":"Y1","source":"原创","verified":true,"stem":"某实验小组用方木板、白纸、橡皮条、两根细绳套和两只 0–5 N 弹簧测力计做“探究两个互成角度的力的合成规律”实验。如图为记录的结点 O、细绳方向点 P₁、P₂ 及 AO 延长线示意图。<svg viewBox=\"0 0 380 166\" width=\"380\" role=\"img\" aria-label=\"力的合成规范操作示意图\"><rect x=\"8\" y=\"8\" width=\"364\" height=\"150\" rx=\"8\" fill=\"#D9B98C\" stroke=\"#7A5C3E\"/><rect x=\"28\" y=\"18\" width=\"324\" height=\"130\" rx=\"4\" fill=\"#fff\" stroke=\"#9AA8B8\"/><circle cx=\"190\" cy=\"30\" r=\"4\" fill=\"#10233F\"/><text x=\"202\" y=\"34\" font-size=\"11.5\" font-weight=\"700\">A<\/text><line x1=\"190\" y1=\"30\" x2=\"190\" y2=\"72\" stroke=\"#7A5C3E\" stroke-width=\"3.5\"/><circle cx=\"190\" cy=\"72\" r=\"4\" fill=\"#12A9C4\" stroke=\"#10233F\"/><text x=\"176\" y=\"74\" font-size=\"11.5\" font-weight=\"700\">O<\/text><line x1=\"190\" y1=\"72\" x2=\"190\" y2=\"142\" stroke=\"#94A3B8\" stroke-dasharray=\"4 3\"/><line x1=\"190\" y1=\"72\" x2=\"120\" y2=\"136\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><circle cx=\"124\" cy=\"132\" r=\"3\" fill=\"#C7374B\"/><text x=\"112\" y=\"132\" font-size=\"11\" font-weight=\"700\" fill=\"#C7374B\">P₁<\/text><line x1=\"190\" y1=\"72\" x2=\"268\" y2=\"134\" stroke=\"#E07B24\" stroke-width=\"1.8\"/><circle cx=\"264\" cy=\"131\" r=\"3\" fill=\"#C7374B\"/><text x=\"276\" y=\"132\" font-size=\"11\" font-weight=\"700\" fill=\"#C7374B\">P₂<\/text><text x=\"198\" y=\"142\" font-size=\"10.5\" fill=\"#4A5B73\">AO 延长线<\/text><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"本实验中“两力共同拉至 O 点”与“单力单独拉至 O 点”必须重合在同一个 O 点，目的是使两次拉橡皮条产生的","options":["作用效果（形变大小和方向）相同","两分力之和等于单力大小","两细绳伸长量相等"],"answer":0,"replay":"E1","explain":"本实验运用等效替代法，将橡皮条结点拉到同一位置 O，保证橡皮条的伸长长度和方向均相同，即力的作用效果完全等效。","quizId":"M06:paper:Y1:(1)"},{"label":"(2)","type":"multi","prompt":"关于实验操作的规范性，下列说法正确的是____（多选）。","options":["弹簧测力计、细绳套与橡皮条均应与木板平面保持平行","用铅笔沿细绳描点记录方向时，描点位置应尽量靠近结点 O","同一次实验中结点 O 位置不可变，不同次重复实验时结点 O 位置可以改变","两分力的夹角必须严格取 90° 且两分力大小必须相等"],"answer":[0,2],"replay":"E4","explain":"A 正确：必须贴近并平行于木板平面；B 错：描点 P₁、P₂ 应离结点 O 适当远以减小角度误差；C 正确：不同次实验换用不同力与夹角时可重新确定新 O 点；D 错：夹角选 60°～120° 即可，不需 90° 或等大。","quizId":"M06:paper:Y1:(2)"},{"label":"(3)","type":"choice","prompt":"保持结点 O 位置不动及分力 F₁ 方向（与 AO 延长线成 35°）不变，将另一分力 F₂ 从 θ₂ = 20° 逆时针缓慢增大至 θ₂ = 80°（两力夹角由 55° 增至 115°），此过程中 F₂ 的大小变化是____。","options":["一直增大","一直减小","先减小后增大，且在 F₂ ⊥ F₁（两力夹角 90°）时达到最小","先增大后减小"],"answer":2,"replay":"E5","explain":"在矢量三角形中 F₂ = {{frac|F<sub>eq<\/sub> sin 35°|sin(35° + θ₂)}}。当 θ₂ 从 20° 增至 80° 时，夹角 α = 35° + θ₂ 由 55° 经过 90° 增至 115°，sin α 先增大到 1 再减小，故 F₂ 先减小后增大，并在 F₂ ⊥ F₁（即 θ₂ = 55°）时取最小。","quizId":"M06:paper:Y1:(3)"}]},{"id":"Y2","source":"原创","verified":true,"stem":"某同学想通过实验进一步定量检验互成角度两力的合成公式 F² = F₁² + F₂² + 2F₁F₂ cos α。他保持两只测力计的拉力大小恒为 F₁ = 3.00 N、F₂ = 4.00 N，改变两分力夹角 α，测得单拉等效力 F 并计算出 cos α 与 F² 的多组数据如下表：<table class=\"dt\"><tr><th>cos α<\/th><td>−0.80<\/td><td>−0.50<\/td><td>0.00<\/td><td>0.20<\/td><td>0.50<\/td><td>0.80<\/td><\/tr><tr><th>F² / N²<\/th><td>5.8<\/td><td>13.0<\/td><td>25.0<\/td><td>29.8<\/td><td>37.0<\/td><td>44.2<\/td><\/tr><\/table>","parts":[{"label":"(1)","type":"plot","prompt":"请在坐标纸上描出表中的 6 组 (cos α, F²) 数据点，并拖动直线手柄作出 F² - cos α 拟合直线。","x":[-1,1],"y":[0,50],"xLabel":"cos α","yLabel":"F² / N²","points":[[-0.8,5.8],[-0.5,13.0],[0,25.0],[0.2,29.8],[0.5,37.0],[0.8,44.2]],"snap":[0.1,0.2],"ptTol":[0.1,1.0],"slope":24.0,"tol":1.5,"lineInit":[[-0.8,12],[0.8,36]],"explain":"根据 F² = (F₁² + F₂²) + 2F₁F₂ cos α，当 F₁ = 3.00 N、F₂ = 4.00 N 时，纵截距为 F₁² + F₂² = 25.0 N²，直线斜率为 k = 2F₁F₂ = 2 × 3.00 × 4.00 = 24.0 N²。","quizId":"M06:paper:Y2:(1)"},{"label":"(2)","type":"expr","prompt":"当两分力大小 F₁、F₂ 的夹角恰好为直角（α = 90°）时，合力大小 F 的表达式为","lhs":"F =","vars":{"F1":"F₁","F2":"F₂"},"extra":["2"],"answer":"sqrt(F1^2+F2^2)","show":"√(F₁² + F₂²)","explain":"当 α = 90° 时 cos α = 0，平行四边形退化为矩形，由勾股定理得合力大小 F = {{sqrt|F₁² + F₂²}}。","quizId":"M06:paper:Y2:(2)"}]}]</script>
-<script type="application/json" id="edusimu-quiz-manifest">{"version":1,"questions":[{"id":"M06:paper:G1:(1)","title":"2024·海南卷·第14(2)题(1) 图中的 F 与 F' 两个力，方向一定沿 GO 方向的是","type":"choice","maxScore":1,"options":["A. F","B. F'"],"answer":"A"},{"id":"M06:paper:G1:(2)","title":"2024·海南卷·第14(2)题(2) 实验结果发现 F' 与 F 的大小和方向存在一定偏差，产生这种偏差的常见操作原因可能是____。","type":"choice","maxScore":1,"options":["A. 弹簧测力计、细线或橡皮条没有与木板保持平行（或读数时视线未正视刻度盘）","B. 两次拉橡皮条时结点都准确到达了同一 O 点","C. 选用了适当较长的两根细绳套","D. 两分力之间的夹角选在 60°～100° 之间"],"answer":"A"},{"id":"M06:paper:G2:(1)","title":"2026·云南卷·第11题（节选）(1) 安装木板前用水平仪检测台面，气泡处于正中央（图甲），说明____。","type":"choice","maxScore":1,"options":["A. 实验台面已处于水平状态，可直接平放木板并使弹簧测力计水平调零","B. 实验台面左高右低，需要将木板垫高以补偿摩擦力","C. 橡皮条已经达到最大弹性限度","D. 两只弹簧测力计的弹簧劲度系数必然完全相同"],"answer":"A"},{"id":"M06:paper:G2:(2)","title":"2026·云南卷·第11题（节选）(2) 由图乙读出弹簧测力计的示数 F₁ =（按题目要求保留一位小数）","type":"numeric","maxScore":1,"answer":"3.0"},{"id":"M06:paper:G2:(3)","title":"2026·云南卷·第11题（节选）(3) 在图丙方格纸上按平行四边形定则作出 Fₐ 与 Fb 的合力，求得合力的大小为（保留一位小数）","type":"numeric","maxScore":1,"answer":"4.0"},{"id":"M06:paper:G3:(1)","title":"2024·重庆卷·第11题(1) 沙桶在两线缓慢拉升过程中，两根细线间的夹角逐渐增大，在此过程中每根细线的拉力将","type":"choice","maxScore":1,"options":["A. 逐渐增大","B. 逐渐减小","C. 保持不变"],"answer":"A"},{"id":"M06:paper:G3:(2)","title":"2024·重庆卷·第11题(2) 结合 y-t 图像判断，沙桶运动到最高点 B 时的加速度方向为","type":"choice","maxScore":1,"options":["A. 竖直向下","B. 竖直向上","C. 水平向左"],"answer":"A"},{"id":"M06:paper:G3:(3)","title":"2024·重庆卷·第11题(3) 取 g = 9.80 m/s²，从初位置 A 到最终静止在平衡位置 C 的过程中，沙桶机械能的增加量为（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.11"},{"id":"M06:paper:G4:(1)","title":"2025·黑吉辽蒙卷·第12题（节选·力的平衡迁移）(1) 在保持结点 A 位置及轻绳 1 方向不变的条件下，只有橡皮筋与轻绳 1 垂直时橡皮筋拉力最小。若某次读数时橡皮筋尚未垂直于轻绳 1，则此时的拉力读数比理论最小值","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 相等"],"answer":"A"},{"id":"M06:paper:G4:(2)","title":"2025·黑吉辽蒙卷·第12题（节选·力的平衡迁移）(2) 若想在橡皮筋与弹簧测力计量程不变的前提下，增大该装置所能测量物体的质量上限，应____轻绳 1 与竖直方向的夹角 θ。","type":"choice","maxScore":1,"options":["A. 减小","B. 增大","C. 保持不变"],"answer":"A"},{"id":"M06:paper:G5:(1)","title":"2025·云南卷·第11题(1) 当滑块与配重总质量为 0.300 kg 时，测力计示数为 1.35 N（取 g = 9.80 m/s²），由此求得滑块与木板间的动摩擦因数 μ =（保留三位有效数字）","type":"numeric","maxScore":1,"answer":"0.459"},{"id":"M06:paper:G5:(2)","title":"2025·云南卷·第11题(2) 分析表中多组数据可知，在同一接触面下滑动摩擦力 f 与正压力 FN____，动摩擦因数 μ 与正压力大小____。","type":"choice","maxScore":1,"options":["A. 成正比；无关","B. 成反比；成正比","C. 成正比；成正比","D. 无关；无关"],"answer":"A"},{"id":"M06:paper:G5:(3)","title":"2025·云南卷·第11题(3) 若实际实验时滑块左侧固定细线的挂钩略高于定滑轮（导致细线向左下方倾斜拉着滑块），数据处理时仍按 μ = F / (mg) 计算，则测得的动摩擦因数 μ 比真实值","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 不变"],"answer":"A"},{"id":"M06:paper:G6:(1)","title":"2026·山东卷·第13题（节选·压轴迁移）(1) 在 t < 2.6 s 的时间内，物块尚未克服最大静摩擦力，物块处于","type":"choice","maxScore":1,"options":["A. 静止","B. 匀速直线运动","C. 匀加速直线运动"],"answer":"A"},{"id":"M06:paper:G6:(2)","title":"2026·山东卷·第13题（节选·压轴迁移）(2) 为了准确得出物块与桌面间的动摩擦因数，应当截取图 2 中哪一段的拉力数据？","type":"choice","maxScore":1,"options":["A. 0～2.6 s","B. 2.6～4.0 s","C. 4.0～6.0 s","D. t = 2.6 s 峰值点"],"answer":"C"},{"id":"M06:paper:G6:(3)","title":"2026·山东卷·第13题（节选·压轴迁移）(3) 已知物块重力 G = 4.00 N，求得动摩擦因数 μ =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.56"},{"id":"M06:paper:G6:(4)","title":"2026·山东卷·第13题（节选·压轴迁移）(4) 若实验中桌面右端略高（物块在智能小车向左牵引下沿略微倾斜的桌面向左下方匀速滑行），仍按水平桌面公式 μ = F / G 计算，则测得的 μ 比真实值","type":"choice","maxScore":1,"options":["A. 偏小","B. 偏大","C. 不变"],"answer":"A"},{"id":"M06:paper:G7:(1)","title":"改编自 2026·河北卷·第11(1)题(1) 按弹簧测力计最小分度 0.1 N 估读到下一位，图乙中测力计乙的示数为","type":"numeric","maxScore":1,"answer":"2.0"},{"id":"M06:paper:G7:(2)","title":"改编自 2026·河北卷·第11(1)题(2) 两只测力计互勾对拉时，甲表读数始终比乙表大 0.20 N 的原因是____。","type":"choice","maxScore":1,"options":["A. 两只弹簧测力计的弹簧劲度系数不同","B. 甲测力计拉力大于乙测力计拉力","C. 使用前至少有一只弹簧测力计未正确调零","D. 对拉时桌面产生了大小相等的摩擦力"],"answer":"C"},{"id":"M06:paper:Y1:(1)","title":"原创(1) 本实验中“两力共同拉至 O 点”与“单力单独拉至 O 点”必须重合在同一个 O 点，目的是使两次拉橡皮条产生的","type":"choice","maxScore":1,"options":["A. 作用效果（形变大小和方向）相同","B. 两分力之和等于单力大小","C. 两细绳伸长量相等"],"answer":"A"},{"id":"M06:paper:Y1:(2)","title":"原创(2) 关于实验操作的规范性，下列说法正确的是____（多选）。","type":"multi","maxScore":1,"options":["A. 弹簧测力计、细绳套与橡皮条均应与木板平面保持平行","B. 用铅笔沿细绳描点记录方向时，描点位置应尽量靠近结点 O","C. 同一次实验中结点 O 位置不可变，不同次重复实验时结点 O 位置可以改变","D. 两分力的夹角必须严格取 90° 且两分力大小必须相等"],"answer":"A、C"},{"id":"M06:paper:Y1:(3)","title":"原创(3) 保持结点 O 位置不动及分力 F₁ 方向（与 AO 延长线成 35°）不变，将另一分力 F₂ 从 θ₂ = 20° 逆时针缓慢增大至 θ₂ = 80°（两力夹角由 55° 增至 115°），此过程中 F₂ 的大小变化是____。","type":"choice","maxScore":1,"options":["A. 一直增大","B. 一直减小","C. 先减小后增大，且在 F₂ ⊥ F₁（两力夹角 90°）时达到最小","D. 先增大后减小"],"answer":"C"},{"id":"M06:paper:Y2:(1)","title":"原创(1) 请在坐标纸上描出表中的 6 组 (cos α, F²) 数据点，并拖动直线手柄作出 F² - cos α 拟合直线。","type":"plot","maxScore":1,"answer":"参考斜率 24.0"},{"id":"M06:paper:Y2:(2)","title":"原创(2) 当两分力大小 F₁、F₂ 的夹角恰好为直角（α = 90°）时，合力大小 F 的表达式为","type":"expr","maxScore":1,"answer":"√(F₁² + F₂²)"},{"id":"M06:try:E1","title":"试一试 · 单计拉橡皮条时未拉到同一结点 O · “探究两个互成角度的力的合成规律”实验中，先后用两个力与一个力拉橡皮条时必须把结点拉到同一位置 O，原因是？","type":"choice","maxScore":1,"options":["A. 保证两只测力计弹簧伸长量相同","B. 保证两次拉橡皮条产生的作用效果（形变大小与方向）完全相同","C. 使两分力的夹角恰好等于 90°","D. 减小测力计外壳与木板间的摩擦"],"answer":"B"},{"id":"M06:try:E2","title":"试一试 · 弹簧测力计使用前未调零 · 将甲、乙两只测力计水平勾在一起对拉校准，若无论拉力多大，甲表读数始终比乙表大 0.20 N，最可能的原因是？","type":"choice","maxScore":1,"options":["A. 两只测力计内弹簧的劲度系数不同","B. 对拉时速度过快未达到平衡","C. 使用前至少有一只测力计未正确调零","D. 两根细绳套长度不相等"],"answer":"C"},{"id":"M06:try:E3","title":"试一试 · 测力计与细绳未与木板平行（抬起 22°） · 若拉两根细绳时测力计和细绳明显向上抬离木板平面（倾斜角约 22°），而作图时仍把表盘读数当作木板平面内的分力，最终作出的理论合力 F 与规范单拉时的实际值 F' 相比？","type":"choice","maxScore":1,"options":["A. F 明显偏大（F > F'）","B. F 明显偏小（F < F'）","C. F 与 F' 仍严格相等","D. 仅方向改变、大小完全不变"],"answer":"A"},{"id":"M06:try:E4","title":"试一试 · 细绳套过短、描点离 O 点太近 · 为了减小记录分力方向时带来的误差，本实验中关于细绳套与描点的正确做法是？","type":"choice","maxScore":1,"options":["A. 细绳套越短越好，且尽量在紧靠 O 点处描点","B. 细绳套适当长一些，且沿细绳方向在离 O 点较远处描点","C. 两根细绳套必须裁剪得绝对等长","D. 可用弹性极强的橡皮筋代替细绳套"],"answer":"B"},{"id":"M06:try:E5","title":"试一试 · 两分力夹角过大（145°）或过小（18°） · 某同学固定橡皮条结点 O 拉力为 4.00 N，使用的弹簧测力计量程为 0～5 N。若将两分力对称拉成 145° 夹角，此时两测力计示数将？","type":"choice","maxScore":1,"options":["A. 约为 2.00 N，读数更精确","B. 约为 4.00 N，恰好接近满量程","C. 约为 6.65 N，严重超出 5 N 量程","D. 等于 0 N"],"answer":"C"},{"id":"M06:try:E6","title":"试一试 · 误区：认为两分力夹角必须 90° 或必须等大 · 关于“探究两个互成角度的力的合成规律”实验中分力大小与夹角的要求，下列说法正确的是？","type":"choice","maxScore":1,"options":["A. 两分力大小必须相等，夹角必须严格取 90°","B. 两分力夹角不必取 90°、大小也不必相等，只要大小与夹角适当且多组重复即可","C. 两根细绳套长度必须严格相等","D. 不同次实验中结点 O 的位置绝对不能改变"],"answer":"B"},{"id":"M06:reverse:R1","title":"结果反推 · 某同学在白纸上完成实验后画出了如图所示的两个合力矢量 F 和 F'（其中一个为按平行四边形作出的理论合力，另一个为一只弹簧测力计直接拉橡皮条到 O 点时的力）。图中方向一定沿橡皮条 AO 延长线方向的是哪一个？","type":"choice","maxScore":1,"options":["A. 一定是矢量 F'（虚线/单拉箭头），它直接与橡皮条弹力平衡","B. 一定是平行四边形的对角线 F","C. 两个矢量的方向都不一定沿 AO 方向","D. 取决于两根细绳套是否等长"],"answer":"A"},{"id":"M06:reverse:R2","title":"结果反推 · 某同学在实验前确认两只测力计已调零，且单拉与双拉时结点都准确重合在 O 点，但作图发现由 F₁、F₂ 合成的理论合力 F = 4.47 N，显著大于单拉实际值 F' = 4.00 N（约大 12%）。最可能的操作失误是？","type":"choice","maxScore":1,"options":["A. 双拉时测力计和细绳没有与木板平行，向上抬起了约 22°","B. 选用了太长的细绳套","C. 两分力夹角取成了 80° 而不是 90°","D. 作图时不小心把标度选成了 1 cm = 1.0 N"],"answer":"A"},{"id":"M06:reverse:R3","title":"结果反推 · （动态矢量三角形）保持结点 O 位置不动（Feq = 4.00 N）及 F₁ 方向（θ₁ = 35°）不变，将 F₂ 从 θ₂ = 20° 逆时针缓慢增大到 θ₂ = 85°。则在此过程中 F₂ 的大小变化及取得最小值的时刻是？","type":"choice","maxScore":1,"options":["A. F₂ 一直增大，不存在极小值","B. F₂ 先减小后增大，当 θ₂ = 55°（即 F₂ ⊥ F₁）时达到最小","C. F₂ 先增大后减小，当 θ₂ = 55° 时达到最大","D. F₂ 保持不变，始终等于 F₁"],"answer":"B"},{"id":"M06:reverse:R4","title":"结果反推 · （2026 河北卷思路）在实验校准环节，某同学将甲、乙两只相同的弹簧测力计挂钩互勾，在水平桌面上用不同力度向两侧对拉，记录多组示数发现甲表读数始终比乙表大 0.20 N（例如乙 2.00 N 时甲 2.20 N，乙 3.50 N 时甲 3.70 N）。产生这一恒定差值的原因是？","type":"choice","maxScore":1,"options":["A. 至少有一只弹簧测力计使用前未水平调零","B. 甲、乙两只测力计内弹簧原长不同","C. 拉动时桌面产生了不同的滑动摩擦方向","D. 作用力与反作用力仅在静止时才大小相等"],"answer":"A"}]}</script>
+<script type="application/json" id="ml-content">{"slug":"mech-lab-m06","title":"实验：探究两个互成角度的力的合成规律","sub":"人教版 必修第一册 第三章 4","chapter":"必修第一册 第三章 4","methods":["等效替代法","作图法（力的图示）","平行四边形定则","多角度重复验证","矢量三角形动态分析"],"learn":[{"id":"L1","title":"实验目的与“等效替代法”","widget":"equiv-demo","html":"<p><b>目的：<\/b>探究两个互成角度的力 F₁、F₂ 与它们的合力 F 之间满足的合成规律（平行四边形定则）。<\/p>","steps":["<b>等效替代思想<\/b>：如果用两个互成角度的力 F₁、F₂ 共同拉橡皮条，与只用一个力 F' 单独拉同一根橡皮条，产生的<b>作用效果完全相同<\/b>，那么 F' 就是 F₁ 和 F₂ 的合力。","<b>如何保证作用效果相同<\/b>：在同一次实验中，两次拉伸必须使橡皮条的固定端 A 不动，且橡皮条和细绳的<b>结点每次都到达同一位置 O<\/b>（即橡皮条伸长的长度和方向完全一致）。","<b>同次固定、不同次可变<\/b>：在<b>同一次<\/b>实验（两拉对比单拉）中，结点 O 位置绝对不能变；但在换用不同角度和大小进行<b>下一次<\/b>重复实验时，结点 O 的位置可以改变。"]},{"id":"L2","title":"理论值 F 与实际值 F' 的区分","widget":"ffprime-demo","html":"<p>实验最后会在白纸上同时画出两个合力箭头：平行四边形对角线 <b>F<\/b>（理论值）与单计实测拉力 <b>F'<\/b>（实际值）。<\/p>","steps":["<b>理论值 F<\/b>：根据记录的 F₁、F₂ 大小和方向，按统一标度利用<b>平行四边形定则<\/b>作出的对角线。由于测力计读数、描点及平行线作图存在误差，F 的方向<b>不一定<\/b>严格沿着橡皮条方向。","<b>实际值 F'<\/b>：用<b>一只<\/b>弹簧测力计单独把结点拉回到 O 点时的拉力。因为 F' 直接与橡皮条的弹力二力平衡，所以 F' 的方向<b>必定沿着橡皮条伸长方向 AO<\/b>。","<b>考题审题提醒<\/b>：部分真题会互换字母记号（如记作图合力为 F'、单拉实际值为 F），做题时务必看清图注与文字，抓住“<b>单只测力计直接拉到 O 点的力必定沿 AO 方向<\/b>”这一物理本质！"]},{"id":"L3","title":"弹簧测力计水平对拉校准与读数","widget":"dyn-demo","html":"<p>本实验通过两只 0–5 N 弹簧测力计测量分力与合力，使用前必须调零并对拉校准，读数时必须估读。<\/p>","steps":["<b>调零与水平对拉检验<\/b>：实验在水平木板上进行，应让弹簧测力计<b>水平放置调零<\/b>。把两只测力计挂钩互勾后沿水平方向对拉，根据牛顿第三定律，两表示数应严格相等；若始终差一恒定数值，说明至少有一只未正确调零。","<b>最小分度与估读<\/b>：实验室常用 0–5 N 弹簧测力计最小分度为 <b>0.1 N<\/b>，按照“十分度估读到下一位”原则，通常须估读到 <b>0.01 N<\/b>（若试题明确要求保留一位小数则按题设保留）。","<b>正视读数<\/b>：读数时视线要<b>正对刻度盘且垂直于刻度线<\/b>，避免仰视或俯视带来视差。"]},{"id":"L4","title":"力的图示作图法规范","widget":"diagram-demo","html":"<p>不能只画“力的示意图”，必须严格按照<b>同一标度<\/b>画出“力的图示”，才能定量验证平行四边形定则。<\/p>","steps":["<b>选定统一标度<\/b>：例如取 <b>1 cm 代表 1.0 N<\/b>（标度应使线段长度适中，一般 3～6 cm 较清晰），在同一次作图中 F₁、F₂、F、F' 必须共用同一标度。","<b>规范线条与箭头<\/b>：力的作用线画<b>实线<\/b>且长度严格按标度截取，末端画<b>箭头<\/b>（箭头尖端落在长度终点处）；平行四边形的邻边对边辅助线必须画<b>虚线<\/b>。","<b>三角板平移法作对边<\/b>：用两块三角板配合（靠尺+推尺）严格作 F₁、F₂ 邻边的平行虚线交出对角线顶点，比较 F 与 F' 的大小相对误差与方向偏角。"]},{"id":"L5","title":"关键操作要领与误差来源","widget":"ops-demo","html":"<p>看似简单的木板拉橡皮条实验，每一步操作背后都有严格的力学与几何依据。<\/p>","steps":["<b>① 与木板平面平行<\/b>：测力计、细绳套和橡皮条都必须与木板保持平行（不抬起也不摩擦卡壳）。若向上抬起角度 α，测力计只记录拉绳总力 F<sub>读<\/sub> ≈ {{frac|F<sub>水平<\/sub>|cos α}}（拉杆向外拉出时壳内摩擦虽略微减小示数，但总体仍偏大），导致作出的理论合力 F 大于实际值 F'。","<b>② 细绳套适当长、描点适当远<\/b>：过短的细绳或离 O 点过近（如 2.5 cm）的铅笔点，微小位置偏差 Δs 会造成很大的角度误差 Δθ ≈ {{frac|Δs|d}}；细绳长且在远端描点（10～12 cm）可将角度误差减小到约五分之一。","<b>③ 两分力夹角适宜（60°～120°）<\/b>：夹角过大（如 145°）时为平衡同一橡皮条拉力，分力迅速增大极易超过 5 N 量程；夹角过小（如 18°）时平行四边形过于狭长，微小作图线偏斜会被 {{frac|1|sin α}} 放大。"]},{"id":"L6","title":"三力动态平衡矢量三角形","widget":"dynamic-demo","html":"<p>当结点 O 位置不变时，橡皮条的拉力 F<sub>eq<\/sub> 大小和方向都恒定；若同时保持 F₁ 方向不变而转动 F₂，三力构成封闭的动态矢量三角形。<\/p>","steps":["<b>几何作图模型<\/b>：在矢量三角形中，合力矢 F<sub>eq<\/sub> 的长度和方向固定，分力 F₁ 射线方向固定，分力 F₂ 的矢量末端必须落在 F₁ 所在直线上。","<b>垂直时 F₂ 最小<\/b>：点到直线的距离以<b>垂线段最短<\/b>。当旋转 F₂ 使 <b>F₂ ⊥ F₁<\/b>（即 θ₁ + θ₂ = 90°）时，F₂ 达到极小值 F<sub>2,min<\/sub> = F<sub>eq<\/sub> sin θ₁；若未垂直就读数，F₂ 必定偏大。","<b>夹角变化规律<\/b>：若初始两分力夹角 α < 90° 且继续逆时针增大 α 至钝角，F₂ 大小会<b>先减小后增大<\/b>，而 F₁ 大小随 θ₂ 增大而持续增大。"]}],"equipment":[{"id":"board","name":"方木板、白纸与图钉","html":"用图钉把白纸平整固定在水平放置的方木板上（实验过程中白纸不可相对木板移动）。"},{"id":"band","name":"橡皮条与细绳套","html":"橡皮条一端用图钉固定在 A 点，另一端系两根<b>适当长<\/b>的细绳套（不可过短，也不必严格等长）。"},{"id":"dyn","name":"两只弹簧测力计（0–5 N）","html":"最小分度 0.1 N（估读到 0.01 N）。使用前需水平调零并用两表水平对拉校验示数一致。"},{"id":"ruler","name":"三角板与刻度尺","html":"用刻度尺按统一标度截取线段长度，用两块三角板推拉平移作出平行四边形的平行虚线。"},{"id":"pencil","name":"铅笔（描点与作图）","html":"每次记录结点 O 位置和沿细绳方向离 O 较远的点（描点时竖直向下轻点，避免拉动细绳）。"},{"id":"level","name":"水平仪（拓展）","html":"2026 年考题引入：使用前先用水平仪检验实验台面是否水平，保证两表与纸面处于同一水平面内。"}],"procedure":[{"id":"P1","title":"测力计调零与水平对拉","how":"将两只 0–5 N 弹簧测力计水平放置调零，挂钩互勾后水平对拉检验示数是否相等。","why":"消除零点误差，确保弹簧测力计处于同一精度基准且无卡壳故障。","errorId":"E2"},{"id":"P2","title":"固定白纸与橡皮条、选择适宜夹角","how":"用图钉把白纸固定在方木板上，橡皮条一端固定于 A 点，两细绳套夹角选在 60°～120° 之间拉至结点 O。","why":"夹角过大易使分力超 5 N 量程，过小则平行四边形狭长、作图误差显著放大。","errorId":"E5"},{"id":"P3","title":"保持与木板平面平行","how":"拉伸过程中使弹簧测力计、细绳套与橡皮条始终贴近并平行于木板平面。","why":"若向上抬起，竖直分力不贡献水平形变却增大表读数，且易导致弹簧指针刮擦外壳。","errorId":"E3"},{"id":"P4","title":"沿长细绳远端描点与正视读数","how":"记录结点 O 位置，正视刻度盘读出 F₁、F₂（估读到 0.01 N），并用铅笔沿细绳在离 O 较远处描点 P₁、P₂。","why":"描点距离 d 越大，同样铅笔偏差引起的方向角误差 Δθ ≈ Δs/d 越小。","errorId":"E4"},{"id":"P5","title":"单只测力计拉到同一位置 O","how":"改用一只弹簧测力计钩住一根细绳套，把橡皮条结点拉到<b>与刚才完全重合的 O 点<\/b>，记下 F' 大小和方向。","why":"只有结点到达同一位置 O，橡皮条的形变大小和方向才完全一致，F' 才与 (F₁, F₂) 等效。","errorId":"E1"},{"id":"P6","title":"按标度作图对比 F 与 F'","how":"选定标度（如 1 cm = 1.0 N），用实线带箭头画出 F₁、F₂，用虚线作平行四边形求理论合力 F，再画出实际合力 F'。","why":"在误差允许范围内检验平行四边形对角线 F 与单拉实际值 F' 的大小和方向是否重合。"},{"id":"P7","title":"改变分力大小与夹角多组验证","how":"改变两分力大小和夹角（无需 90° 或等大，可改变新 O 点位置）重复实验多组验证。","why":"排除特殊角巧合，确认平行四边形定则对任意夹角与不等分力普适成立。","errorId":"E6"}],"errors":[{"id":"E1","name":"单计拉橡皮条时未拉到同一结点 O","noteId":"P5","trigger":"改用单只测力计时将结点多拉或偏移（dx = +0.8 cm, dy = +1.4 cm）","config":{"knotOffset":{"dx":0.008,"dy":0.014}},"observe":"观察橡皮条长度与最终画出的理论合力 F 和单拉实际值 F' 的大小与方向差距。","consequence":"单拉结点偏离 O 点 1.6 cm 后，橡皮条形变改变，单计拉力 F' 变成 4.71 N 并偏转 2.6°，与双力合成理论值 F = 4.00 N 产生<b>超过 15%<\/b> 的严重偏差，等效替代前提失效。","ask":{"stem":"“探究两个互成角度的力的合成规律”实验中，先后用两个力与一个力拉橡皮条时必须把结点拉到同一位置 O，原因是？","options":["保证两只测力计弹簧伸长量相同","保证两次拉橡皮条产生的作用效果（形变大小与方向）完全相同","使两分力的夹角恰好等于 90°","减小测力计外壳与木板间的摩擦"],"answer":1,"quizId":"M06:try:E1"},"why":"本实验采用等效替代法。只有将橡皮条结点拉到同一位置 O，橡皮条的伸长量和拉伸方向才完全一致，才能认为单个力 F' 与两个力 F₁、F₂ 共同作用的效果等效。","questionIds":["G1","Y1"]},{"id":"E2","name":"弹簧测力计使用前未调零","noteId":"P1","trigger":"未水平调零（设甲表存在 +0.40 N 零点正误差，乙表已调零且单拉使用乙表）","config":{"zeroErr1":0.4,"zeroErr2":0,"zeroErrS":0},"observe":"对比未调零前后对拉示数，以及所作平行四边形理论合力 F 与实际值 F' 的大小偏差。","consequence":"甲表读数系统偏大 +0.40 N，对拉校准时甲、乙两表示数相差 0.40 N；平行四边形合成得到的理论合力 F = 4.33 N，比单拉实际值 F' = 4.00 N 偏大 <b>+8.3%<\/b> 且方向明显偏斜。","ask":{"stem":"将甲、乙两只测力计水平勾在一起对拉校准，若无论拉力多大，甲表读数始终比乙表大 0.20 N，最可能的原因是？","options":["两只测力计内弹簧的劲度系数不同","对拉时速度过快未达到平衡","使用前至少有一只测力计未正确调零","两根细绳套长度不相等"],"answer":2,"quizId":"M06:try:E2"},"why":"水平对拉时两表所受拉力和弹力大小严格相等。若读数始终差一个恒定值，必定是至少有一只测力计在无载荷时指针未对准零刻线（存在零点误差）。","questionIds":["G7"]},{"id":"E3","name":"测力计与细绳未与木板平行（抬起 22°）","noteId":"P3","trigger":"将两测力计及细绳向斜上方抬起 22°（伴随 0.06 N 壳体摩擦）","config":{"liftDeg":22,"fCase":0.06},"observe":"对比测力计读数及白纸平面内平行四边形合成合力 F 与单拉 F' 的大小关系。","consequence":"只有沿木板平面的水平分力平衡橡皮条，测力计实际示数 F<sub>读<\/sub> = F<sub>true<\/sub>/cos 22° − 0.06 N ≈ 4.22 N（净效应仍偏大），所作理论合力 F 显著<b>大于<\/b>单拉实际值 F' = 4.00 N（偏大 +5.6%）。","ask":{"stem":"若拉两根细绳时测力计和细绳明显向上抬离木板平面（倾斜角约 22°），而作图时仍把表盘读数当作木板平面内的分力，最终作出的理论合力 F 与规范单拉时的实际值 F' 相比？","options":["F 明显偏大（F > F'）","F 明显偏小（F < F'）","F 与 F' 仍严格相等","仅方向改变、大小完全不变"],"answer":0,"quizId":"M06:try:E3"},"why":"结点在木板平面内平衡时，斜向上拉力的水平分力 F<sub>读<\/sub> cos θ 才等于平面内的真实分力 F<sub>true<\/sub>，故读数本身比平面分力偏大（且容易蹭卡外壳产生额外摩擦），致使由读数作出的平行四边形合力 F 显著偏大。","questionIds":["G1","G5"]},{"id":"E4","name":"细绳套过短、描点离 O 点太近","noteId":"P4","trigger":"把细绳套缩短为 2.5 cm（对比规范长细绳 12.0 cm）连续采样 12 组","config":{"markDist":0.025},"observe":"比较短细绳（2.5 cm）与长细绳（12.0 cm）在相同铅笔描点抖动下的方向散度与合成误差。","consequence":"铅笔描点仅 1.5 mm 的随机偏移在 2.5 cm 距离下会造成约 3.4° 的角度误差（是 12.0 cm 长绳的 <b>4.8 倍<\/b>），导致多次重复作出的合力 F 方向和大小剧烈分散。","ask":{"stem":"为了减小记录分力方向时带来的误差，本实验中关于细绳套与描点的正确做法是？","options":["细绳套越短越好，且尽量在紧靠 O 点处描点","细绳套适当长一些，且沿细绳方向在离 O 点较远处描点","两根细绳套必须裁剪得绝对等长","可用弹性极强的橡皮筋代替细绳套"],"answer":1,"quizId":"M06:try:E4"},"why":"两点确定一条直线时，两标记点间距 d 越大，固定位置偏差 Δs 引发的角偏差 Δθ ≈ Δs/d 就越小；两根细绳套只需适当长（不需等长），且不可用有明显伸缩的橡皮筋代替细绳。","questionIds":["Y1"]},{"id":"E5","name":"两分力夹角过大（145°）或过小（18°）","noteId":"P2","trigger":"将两分力总夹角分别调至极端值 145°（72.5°+72.5°）和 18°（9°+9°）","config":{"theta1Deg":72.5,"theta2Deg":72.5},"observe":"查看 145° 时两弹簧测力计读数是否超出 5.0 N 量程，以及 18° 时狭长平行四边形的误差灵敏度。","consequence":"当夹角达到 145° 时，为维持 4.00 N 等效拉力，两分力骤增至 <b>6.65 N > 5.0 N<\/b> 直接超量程打底；而夹角小至 18° 时平行四边形极为狭长，微小作图偏斜会被 1/sin 18° ≈ 3.2 倍放大。","ask":{"stem":"某同学固定橡皮条结点 O 拉力为 4.00 N，使用的弹簧测力计量程为 0～5 N。若将两分力对称拉成 145° 夹角，此时两测力计示数将？","options":["约为 2.00 N，读数更精确","约为 4.00 N，恰好接近满量程","约为 6.65 N，严重超出 5 N 量程","等于 0 N"],"answer":2,"quizId":"M06:try:E5"},"why":"两等大分力夹角为 α 时有 F₁ = F₂ = {{frac|F<sub>eq<\/sub>|2 cos(α/2)}}。α = 145° 时 cos 72.5° ≈ 0.3007，F₁ ≈ 6.65 N 远超 5 N 量程；而 α 过小时三角作图交点对角线极其敏感，故教材建议夹角选在 60°～120° 之间。","questionIds":["G3","Y2"]},{"id":"E6","name":"误区：认为两分力夹角必须 90° 或必须等大","noteId":"P7","trigger":"设置非对称、非直角分力（θ₁ = 30°，θ₂ = 50°，总夹角 80°）","config":{"theta1Deg":30,"theta2Deg":50},"observe":"观察不等大分力（F₁ = 3.11 N, F₂ = 2.03 N）按平行四边形合成的结果是否与单拉 F' 一致。","consequence":"当 θ₁ = 30°、θ₂ = 50° 时，两分力大小明显不等、夹角也不是直角，但理论合力 F 与单拉 F' 大小相对误差 <b>< 0.5%<\/b>，平行四边形定则依然精确成立！","ask":{"stem":"关于“探究两个互成角度的力的合成规律”实验中分力大小与夹角的要求，下列说法正确的是？","options":["两分力大小必须相等，夹角必须严格取 90°","两分力夹角不必取 90°、大小也不必相等，只要大小与夹角适当且多组重复即可","两根细绳套长度必须严格相等","不同次实验中结点 O 的位置绝对不能改变"],"answer":1,"quizId":"M06:try:E6"},"why":"实验旨在验证任意互成角度的两力合成规律。刻意取 90° 或等大反而局限于特殊情况；只需保证同一次实验中结点 O 位置不变、夹角适中（60°～120°）并更换多组不等力角度重复验证即可。","questionIds":["Y1"]}],"reverse":[{"id":"R1","show":{"type":"diagram-ff","config":{"angleErrDeg":4.2,"magRatio":1.03}},"stem":"某同学在白纸上完成实验后画出了如图所示的两个合力矢量 F 和 F'（其中一个为按平行四边形作出的理论合力，另一个为一只弹簧测力计直接拉橡皮条到 O 点时的力）。图中方向一定沿橡皮条 AO 延长线方向的是哪一个？","options":["一定是矢量 F'（沿 AO 的单拉实线箭头），它直接与橡皮条弹力平衡","一定是平行四边形的对角线 F","两个矢量的方向都不一定沿 AO 方向","取决于两根细绳套是否等长"],"answer":[0],"replay":"E1","why":"用一只弹簧测力计将橡皮条结点拉到 O 点时，细绳拉力 F' 与橡皮条沿 AO 方向的弹力二力平衡，因此其方向一定严格沿 AO；而平行四边形对角线 F 会受测量和作图误差影响而略微偏离 AO。","quizId":"M06:reverse:R1"},{"id":"R2","show":{"type":"diagram-lift","config":{"liftDeg":22,"fCase":0.1}},"stem":"某同学在实验前确认两只测力计已调零，且单拉与双拉时结点都准确重合在 O 点，但作图发现由 F₁、F₂ 合成的理论合力 F = 4.47 N，显著大于单拉实际值 F' = 4.00 N（约大 12%）。最可能的操作失误是？","options":["双拉时测力计和细绳没有与木板平行，向上抬起了约 22°","选用了太长的细绳套","两分力夹角取成了 80° 而不是 90°","作图时不小心把标度选成了 1 cm = 1.0 N"],"answer":[0],"replay":"E3","why":"结点在 O 点说明橡皮条水平弹力确实为 4.00 N；测力计与细绳抬离木板成角 α 时，表盘读数 F<sub>读<\/sub> = F<sub>水平<\/sub>/cos α + f<sub>摩擦<\/sub> 明显偏大，从而使平行四边形作出的理论合力 F 系统性大于单拉实际值 F'。","quizId":"M06:reverse:R2"},{"id":"R3","show":{"type":"dynamic-tri","config":{"theta1Deg":35,"theta2Sweep":[20,55,85]}},"stem":"（动态矢量三角形）保持结点 O 位置不动（F<sub>eq<\/sub> = 4.00 N）及 F₁ 方向（θ₁ = 35°）不变，将 F₂ 从 θ₂ = 20° 逆时针缓慢增大到 θ₂ = 85°。则在此过程中 F₂ 的大小变化及取得最小值的时刻是？","options":["F₂ 一直增大，不存在极小值","F₂ 先减小后增大，当 θ₂ = 55°（即 F₂ ⊥ F₁）时达到最小","F₂ 先增大后减小，当 θ₂ = 55° 时达到最大","F₂ 保持不变，始终等于 F₁"],"answer":[1],"replay":"E5","why":"由 F₂ = {{frac|F<sub>eq<\/sub> sin θ₁|sin(θ₁ + θ₂)}} 可知，当 θ₁ + θ₂ = 90°（即 θ₂ = 90° − 35° = 55°，F₂ ⊥ F₁）时 sin(θ₁ + θ₂) = 1，F₂ 取极小值 F<sub>eq<\/sub> sin 35° ≈ 2.29 N；θ₂ 从 20° 到 85° 经过 55°，故 F₂ 先减小后增大。","quizId":"M06:reverse:R3"},{"id":"R4","show":{"type":"pair-pull","config":{"zeroDiff":0.2}},"stem":"（2026 河北卷思路）在实验校准环节，某同学将甲、乙两只相同的弹簧测力计挂钩互勾，在水平桌面上用不同力度向两侧对拉，记录多组示数发现甲表读数始终比乙表大 0.20 N（例如乙 2.00 N 时甲 2.20 N，乙 3.50 N 时甲 3.70 N）。产生这一恒定差值的原因是？","options":["至少有一只弹簧测力计使用前未水平调零","甲、乙两只测力计内弹簧原长不同","拉动时桌面产生了不同的滑动摩擦方向","作用力与反作用力仅在静止时才大小相等"],"answer":[0],"replay":"E2","why":"互勾对拉的两只测力计受到的相互作用力大小在任意载荷下都严格相等。无论拉力如何变化示数始终恒差 0.20 N，是典型的零点未对齐（零点误差）。","quizId":"M06:reverse:R4"}],"summary":{"principle":"核心思想是<b>等效替代法<\/b>：两次拉伸将橡皮条结点拉至<b>同一位置 O<\/b>，保证形变大小与方向相同。根据平行四边形定则合成的理论值 <b>F<\/b>（对角线）与单计实测值 <b>F'<\/b>（一定沿 AO 方向）在误差允许范围内重合，即可验证力的合成遵循平行四边形定则。","steps":["水平调零与对拉校准两只 0–5 N 弹簧测力计","方木板上固定白纸与橡皮条一端 A，双计呈 60°～120° 拉结点至 O","保持测力计与细绳套<b>平行于木板<\/b>，沿长细绳远端描点 P₁、P₂ 并正视读数（估读到 0.01 N）","改用单只测力计拉结点至<b>同一位置 O<\/b>，记录 F' 大小与 AO 方向","按统一标度作力的图示（实线+箭头，辅助对边虚线），对比 F 与 F' 并换用多组角度（不限 90° 或等大）重复验证"],"notes":[{"do":"两次拉伸结点必须到达同一位置 O","why":"只有结点重合，橡皮条形变的大小和方向才相同，F' 才真正等效替代 F₁、F₂"},{"do":"测力计、细绳套与木板平面保持平行","why":"向上抬起会使竖直分量混入读数且增加壳体摩擦，导致理论合力 F > F'"},{"do":"细绳套适当长、描点离 O 点适当远","why":"可把铅笔描点误差引发的角度偏差 Δθ ≈ Δs/d 减小数倍"},{"do":"两分力夹角适中（60°～120°），不强求 90° 或等大","why":"夹角过大易超 5 N 量程，过小则平行四边形狭长放大作图误差"},{"do":"作图须用统一标度且区别虚实线","why":"力的图示实线表示力矢量、虚线表示平行四边形辅助线，不可画成无标度的示意图"}],"errors":["单拉未到同一 O 点：等效条件失效，F' 大小和方向偏离，误差极大","测力计未调零：水平对拉恒差常数，系统性偏置 F","抬离木板平面：F<sub>读<\/sub> = F<sub>水平<\/sub>/cos θ + f<sub>摩擦<\/sub> 偏大 ⇒ 理论合力 F > F'","细绳过短描点过近：多组数据角度方向散度放大近 5 倍"],"conclusions":["单只测力计拉至 O 点的拉力方向<b>一定沿橡皮条 AO 方向<\/b>","同一次实验 O 点不可变，不同次重复实验 O 点可以变","动态平衡：O 点及 F₁ 方向固定，旋转 F₂ 至 <b>F₂ ⊥ F₁<\/b>（θ₁ + θ₂ = 90°）时 F₂ 取极小值 F<sub>eq<\/sub> sin θ₁"]}}</script>
+<script type="application/json" id="ml-questions">[{"id":"G1","source":"2024·海南卷·第14(2)题","verified":true,"score":4,"stem":"某同学做“验证力的平行四边形定则”实验：将橡皮条一端固定在水平木板上的 G 点，另一端系两根细绳套，用两只弹簧测力计互成角度拉橡皮条使结点到达 O 点，此时示数分别为 F₁ = 3.60 N、F₂ = 2.90 N；再改用一只弹簧测力计将结点拉到同一 O 点，示数为 F = 5.60 N。根据所选标度在白纸上作出的力的图示如图所示（图中 F' 为根据 F₁、F₂ 按平行四边形定则作出的合力）。<svg viewBox=\"0 0 380 198\" width=\"380\" role=\"img\" aria-label=\"2024海南14(2)力的图示\"><rect x=\"8\" y=\"8\" width=\"364\" height=\"182\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"22\" y=\"28\" font-size=\"11\" fill=\"#4A5B73\">标度：1 格 = 1.0 N<\/text><line x1=\"22\" y1=\"36\" x2=\"38\" y2=\"36\" stroke=\"#10233F\" stroke-width=\"1.6\"/><line x1=\"22\" y1=\"32\" x2=\"22\" y2=\"40\" stroke=\"#10233F\"/><line x1=\"38\" y1=\"32\" x2=\"38\" y2=\"40\" stroke=\"#10233F\"/><circle cx=\"190\" cy=\"24\" r=\"4\" fill=\"#10233F\"/><text x=\"200\" y=\"28\" font-size=\"12\" font-weight=\"700\" fill=\"#10233F\">G<\/text><line x1=\"190\" y1=\"24\" x2=\"190\" y2=\"72\" stroke=\"#7A5C3E\" stroke-width=\"3.5\"/><circle cx=\"190\" cy=\"72\" r=\"3.5\" fill=\"#12A9C4\" stroke=\"#10233F\"/><text x=\"176\" y=\"72\" font-size=\"12\" font-weight=\"700\" fill=\"#10233F\">O<\/text><line x1=\"190\" y1=\"72\" x2=\"190\" y2=\"178\" stroke=\"#94A3B8\" stroke-dasharray=\"4 3\"/><line x1=\"190\" y1=\"72\" x2=\"168\" y2=\"125\" stroke=\"#12A9C4\" stroke-width=\"2\"/><polygon points=\"168,125 167,115 175,119\" fill=\"#12A9C4\"/><text x=\"152\" y=\"114\" font-size=\"12\" font-weight=\"700\" fill=\"#0E8CA3\">F₁<\/text><line x1=\"190\" y1=\"72\" x2=\"221\" y2=\"107\" stroke=\"#E07B24\" stroke-width=\"2\"/><polygon points=\"221,107 212,103 218,97\" fill=\"#E07B24\"/><text x=\"226\" y=\"104\" font-size=\"12\" font-weight=\"700\" fill=\"#E07B24\">F₂<\/text><line x1=\"168\" y1=\"125\" x2=\"199\" y2=\"160\" stroke=\"#94A3B8\" stroke-dasharray=\"4 3\"/><line x1=\"221\" y1=\"107\" x2=\"199\" y2=\"160\" stroke=\"#94A3B8\" stroke-dasharray=\"4 3\"/><line x1=\"190\" y1=\"72\" x2=\"190\" y2=\"162\" stroke=\"#25A870\" stroke-width=\"2.4\"/><polygon points=\"190,162 186,152 194,152\" fill=\"#25A870\"/><text x=\"176\" y=\"164\" font-size=\"13\" font-weight=\"700\" fill=\"#17784F\">F<\/text><line x1=\"190\" y1=\"72\" x2=\"199\" y2=\"160\" stroke=\"#1661FF\" stroke-width=\"2\"/><polygon points=\"199,160 194,151 202,150\" fill=\"#1661FF\"/><text x=\"208\" y=\"164\" font-size=\"13\" font-weight=\"700\" fill=\"#1661FF\">F'<\/text><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"图中的 F 与 F' 两个力，方向一定沿 GO 方向的是","options":["F","F'"],"answer":0,"replay":"E1","explain":"注意本题符号约定：F 是用一只弹簧测力计直接把橡皮条结点拉到 O 点时的实际拉力，它直接与沿 GO 的橡皮条弹力平衡，故方向一定沿 GO；而 F' 是按平行四边形定则作出的理论合力，可能因误差偏离 GO。","quizId":"M06:paper:G1:(1)"},{"label":"(2)","type":"choice","prompt":"实验结果发现 F' 与 F 的大小和方向存在一定偏差，产生这种偏差的常见操作原因可能是____。","options":["弹簧测力计、细线或橡皮条没有与木板保持平行（或读数时视线未正视刻度盘）","两次拉橡皮条时结点都准确到达了同一 O 点","选用了适当较长的两根细绳套","两分力之间的夹角选在 60°～100° 之间"],"answer":0,"replay":"E3","explain":"测力计、细线、橡皮条未与木板平面平行时，测力计读数偏大且存在壳体摩擦；或读数时未正对刻度线产生视差，都会使按读数作出的平行四边形合力 F' 偏离实际值 F。","quizId":"M06:paper:G1:(2)"}]},{"id":"G2","source":"2026·云南卷·第11题（节选）","verified":true,"stem":"某同学利用如图甲所示水平仪及装置“探究两个互成角度的力的合成规律”：实验前将木板平放于水平实验台；某次实验中用两只 0–5 N（分度值 0.1 N）弹簧测力计共同拉橡皮条至 O 点，图乙为其中一只测力计示数 F₁ 的局部放大图，图丙方格纸每小格边长代表 0.5 N，记录了某组互成角度的两个分力矢量。<svg viewBox=\"0 0 640 186\" width=\"640\" role=\"img\" aria-label=\"2026云南11题水平仪与测力计和方格图\"><g transform=\"translate(8,8)\"><rect x=\"0\" y=\"0\" width=\"170\" height=\"170\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"85\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图甲：水平仪校平<\/text><rect x=\"24\" y=\"48\" width=\"122\" height=\"76\" rx=\"4\" fill=\"#D9B98C\" stroke=\"#7A5C3E\"/><rect x=\"42\" y=\"72\" width=\"86\" height=\"24\" rx=\"12\" fill=\"#E8F7F0\" stroke=\"#25A870\" stroke-width=\"1.4\"/><line x1=\"74\" y1=\"72\" x2=\"74\" y2=\"96\" stroke=\"#10233F\"/><line x1=\"96\" y1=\"72\" x2=\"96\" y2=\"96\" stroke=\"#10233F\"/><ellipse cx=\"85\" cy=\"84\" rx=\"9\" ry=\"7\" fill=\"#fff\" stroke=\"#12A9C4\" stroke-width=\"1.5\"/><text x=\"85\" y=\"152\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">气泡居中在两刻线之间<\/text><\/g><g transform=\"translate(190,8)\"><rect x=\"0\" y=\"0\" width=\"200\" height=\"170\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"100\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图乙：测力计 F₁（N）<\/text><rect x=\"58\" y=\"28\" width=\"84\" height=\"128\" fill=\"#F3F7FC\" stroke=\"#CBD5E1\"/><line x1=\"68\" y1=\"36\" x2=\"90\" y2=\"36\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"102\" y=\"40\" font-size=\"11.5\" font-weight=\"700\" fill=\"#10233F\">2.0<\/text><line x1=\"68\" y1=\"47\" x2=\"80\" y2=\"47\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"69\" x2=\"80\" y2=\"69\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"80\" x2=\"80\" y2=\"80\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"91\" x2=\"86\" y2=\"91\" stroke=\"#10233F\"/><text x=\"102\" y=\"95\" font-size=\"11\" fill=\"#10233F\">2.5<\/text><line x1=\"68\" y1=\"102\" x2=\"80\" y2=\"102\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"113\" x2=\"80\" y2=\"113\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"124\" x2=\"80\" y2=\"124\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"135\" x2=\"80\" y2=\"135\" stroke=\"#10233F\"/><line x1=\"68\" y1=\"146\" x2=\"90\" y2=\"146\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"102\" y=\"150\" font-size=\"11.5\" font-weight=\"700\" fill=\"#10233F\">3.0<\/text><line x1=\"44\" y1=\"146\" x2=\"96\" y2=\"146\" stroke=\"#C7374B\" stroke-width=\"2.4\"/><polygon points=\"44,141 56,146 44,151\" fill=\"#C7374B\"/><\/g><g transform=\"translate(402,8)\"><rect x=\"0\" y=\"0\" width=\"230\" height=\"170\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"115\" y=\"17\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图丙：方格纸（每小格 0.5 N）<\/text><g stroke=\"#DCE5F0\" stroke-width=\"1\"><line x1=\"45\" y1=\"26\" x2=\"185\" y2=\"26\"/><line x1=\"45\" y1=\"40\" x2=\"185\" y2=\"40\"/><line x1=\"45\" y1=\"54\" x2=\"185\" y2=\"54\"/><line x1=\"45\" y1=\"68\" x2=\"185\" y2=\"68\"/><line x1=\"45\" y1=\"82\" x2=\"185\" y2=\"82\"/><line x1=\"45\" y1=\"96\" x2=\"185\" y2=\"96\"/><line x1=\"45\" y1=\"110\" x2=\"185\" y2=\"110\"/><line x1=\"45\" y1=\"124\" x2=\"185\" y2=\"124\"/><line x1=\"45\" y1=\"138\" x2=\"185\" y2=\"138\"/><line x1=\"45\" y1=\"152\" x2=\"185\" y2=\"152\"/><line x1=\"45\" y1=\"26\" x2=\"45\" y2=\"152\"/><line x1=\"59\" y1=\"26\" x2=\"59\" y2=\"152\"/><line x1=\"73\" y1=\"26\" x2=\"73\" y2=\"152\"/><line x1=\"87\" y1=\"26\" x2=\"87\" y2=\"152\"/><line x1=\"101\" y1=\"26\" x2=\"101\" y2=\"152\"/><line x1=\"115\" y1=\"26\" x2=\"115\" y2=\"152\"/><line x1=\"129\" y1=\"26\" x2=\"129\" y2=\"152\"/><line x1=\"143\" y1=\"26\" x2=\"143\" y2=\"152\"/><line x1=\"157\" y1=\"26\" x2=\"157\" y2=\"152\"/><line x1=\"171\" y1=\"26\" x2=\"171\" y2=\"152\"/><line x1=\"185\" y1=\"26\" x2=\"185\" y2=\"152\"/><\/g><circle cx=\"115\" cy=\"152\" r=\"3.2\" fill=\"#10233F\"/><text x=\"115\" y=\"164\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">O<\/text><line x1=\"115\" y1=\"152\" x2=\"73\" y2=\"82\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><polygon points=\"73,82 74,92 81,87\" fill=\"#1661FF\"/><text x=\"65\" y=\"79\" font-size=\"11\" font-weight=\"700\" fill=\"#1661FF\">Fₐ<\/text><line x1=\"115\" y1=\"152\" x2=\"157\" y2=\"110\" stroke=\"#E07B24\" stroke-width=\"2.2\"/><polygon points=\"157,110 148,113 154,119\" fill=\"#E07B24\"/><text x=\"164\" y=\"108\" font-size=\"11\" font-weight=\"700\" fill=\"#E07B24\">F<tspan dy=\"3\" font-size=\"8.5\">b<\/tspan><\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"choice","prompt":"安装木板前用水平仪检测台面，气泡处于正中央（图甲），说明____。","options":["实验台面已处于水平状态，可直接平放木板并使弹簧测力计水平调零","实验台面左高右低，需要将木板垫高以补偿摩擦力","橡皮条已经达到最大弹性限度","两只弹簧测力计的弹簧劲度系数必然完全相同"],"answer":0,"explain":"水平仪气泡居中说明实验台面处于水平面内，此时把方木板平放台面上并将测力计水平调零，能确保拉动过程中力的方向在同一水平面内。","quizId":"M06:paper:G2:(1)"},{"label":"(2)","type":"numeric","prompt":"由图乙读出弹簧测力计的示数 F₁ =（按题目要求保留一位小数）","unit":"N","answer":3.0,"tol":0.05,"sig":2,"show":"3.0","explain":"指针正对 3.0 N 刻线；按该题明确要求保留一位小数，读作 3.0 N（无特殊要求时，0.1 N 分度测力计一般应估读到 0.01 N）。","quizId":"M06:paper:G2:(2)"},{"label":"(3)","type":"numeric","prompt":"在图丙方格纸上按平行四边形定则作出 Fₐ 与 F<sub>b<\/sub> 的合力，求得合力的大小为（保留一位小数）","unit":"N","answer":4.0,"tol":0.1,"sig":2,"show":"4.0","explain":"方格纸上 Fₐ = (−3 格, +5 格)，F<sub>b<\/sub> = (+3 格, +3 格)，由平行四边形定则得合力矢量为 (0 格, +8 格)，即竖直向上共 8 小格。每小格代表 0.5 N，故合力大小 F = 8 × 0.5 N = 4.0 N。","quizId":"M06:paper:G2:(3)"}]},{"id":"G3","source":"2024·重庆卷·第11题","verified":true,"score":6,"stem":"元代王祯《农书》记载了一种用“戽斗”汲水的方法。某同学据此原理设计了如图 1 所示的实验装置：两轻质定滑轮 P、Q 固定在同一水平高度，细线绕过滑轮，一端固定，另一端连在可水平拉动的力传感器上，下方悬挂沙桶（总质量 m = 136.0 g）。最初沙桶静止在较低位置 A，随后迅速向右拉动力传感器将沙桶拉升，沙桶越过平衡位置到达最高点 B 后经过小幅摆动，最终静止停在较高平衡位置 C 点。视频跟踪得到的沙桶高度变化 y-t 图像如图 2 所示（以初始静止位置 A 为 y = 0，B 点为最高点，最终平衡位置 C 点高度 y<sub>C<\/sub> = 0.082 m）。<svg viewBox=\"0 0 600 186\" width=\"600\" role=\"img\" aria-label=\"2024重庆11题戽斗装置与y-t图\"><g transform=\"translate(10,8)\"><rect x=\"0\" y=\"0\" width=\"264\" height=\"170\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"132\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图 1：两绳悬吊沙桶示意图<\/text><line x1=\"24\" y1=\"36\" x2=\"240\" y2=\"36\" stroke=\"#596574\" stroke-width=\"3\"/><circle cx=\"66\" cy=\"48\" r=\"10\" fill=\"#DCE4EC\" stroke=\"#4A5B73\" stroke-width=\"1.4\"/><circle cx=\"198\" cy=\"48\" r=\"10\" fill=\"#DCE4EC\" stroke=\"#4A5B73\" stroke-width=\"1.4\"/><text x=\"48\" y=\"50\" font-size=\"11\" font-weight=\"700\" text-anchor=\"end\">P<\/text><text x=\"216\" y=\"50\" font-size=\"11\" font-weight=\"700\">Q<\/text><line x1=\"66\" y1=\"48\" x2=\"132\" y2=\"108\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"198\" y1=\"48\" x2=\"132\" y2=\"108\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"24\" y1=\"58\" x2=\"66\" y2=\"58\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><line x1=\"198\" y1=\"58\" x2=\"234\" y2=\"58\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><rect x=\"226\" y=\"50\" width=\"16\" height=\"16\" rx=\"3\" fill=\"#12A9C4\"/><polygon points=\"120,114 144,114 140,144 124,144\" fill=\"#D9B98C\" stroke=\"#7A5C3E\" stroke-width=\"1.4\"/><line x1=\"132\" y1=\"108\" x2=\"132\" y2=\"114\" stroke=\"#10233F\"/><text x=\"132\" y=\"160\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">沙桶质量 m = 136.0 g<\/text><\/g><g transform=\"translate(286,8)\"><rect x=\"0\" y=\"0\" width=\"304\" height=\"170\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"162\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图 2：沙桶高度 y-t 图像<\/text><line x1=\"52\" y1=\"136\" x2=\"284\" y2=\"136\" stroke=\"#10233F\" stroke-width=\"1.5\"/><line x1=\"52\" y1=\"146\" x2=\"52\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.5\"/><text x=\"288\" y=\"140\" font-size=\"11\">t<\/text><text x=\"46\" y=\"24\" font-size=\"11\" text-anchor=\"end\">y/m<\/text><line x1=\"52\" y1=\"86\" x2=\"274\" y2=\"86\" stroke=\"#94A3B8\" stroke-dasharray=\"4 3\"/><text x=\"48\" y=\"90\" font-size=\"10.5\" text-anchor=\"end\" font-weight=\"700\" fill=\"#1661FF\">0.082<\/text><text x=\"48\" y=\"139\" font-size=\"10.5\" text-anchor=\"end\">0<\/text><path d=\"M52 136 C86 124, 108 42, 134 42 C162 42, 182 110, 206 86 C230 74, 246 86, 274 86\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"2\"/><circle cx=\"52\" cy=\"136\" r=\"3.2\" fill=\"#10233F\"/><text x=\"58\" y=\"131\" font-size=\"11\" font-weight=\"700\">A<\/text><circle cx=\"134\" cy=\"42\" r=\"3.5\" fill=\"#C7374B\"/><text x=\"134\" y=\"35\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#C7374B\">B<\/text><circle cx=\"260\" cy=\"86\" r=\"3.5\" fill=\"#25A870\"/><text x=\"260\" y=\"78\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#17784F\">C<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"沙桶在两线缓慢拉升过程中，两根细线间的夹角逐渐增大，在此过程中每根细线的拉力将","options":["逐渐增大","逐渐减小","保持不变"],"answer":0,"replay":"E5","explain":"合力大小恒等于沙桶重力 mg。由平衡条件 2T cos(θ/2) = mg 得 T = {{frac|mg|2 cos(θ/2)}}，两线夹角 θ 增大时 cos(θ/2) 减小，故每根细线的拉力 T 逐渐增大。","quizId":"M06:paper:G3:(1)"},{"label":"(2)","type":"text-choice","prompt":"结合 y-t 图像判断，沙桶运动到最高点 B 时的加速度方向为","options":["竖直向下","竖直向上","水平向左"],"answer":0,"explain":"B 点为上升的最高点，速度为零并即将向下回落，因此沙桶受到的重力大于细线拉力的竖直分量，合外力和加速度方向均为竖直向下。","quizId":"M06:paper:G3:(2)"},{"label":"(3)","type":"numeric","prompt":"取 g = 9.80 m/s²，从初位置 A 到最终静止在平衡位置 C 的过程中，沙桶机械能的增加量为（保留两位有效数字）","unit":"J","answer":0.11,"tol":0.01,"sig":2,"show":"0.11","explain":"初态 A 和末态 C 沙桶均静止（动能变化为 0），机械能增加量等于重力势能增加量：ΔE = mgy<sub>C<\/sub> = 0.1360 × 9.80 × 0.082 J ≈ 0.11 J。","quizId":"M06:paper:G3:(3)"}]},{"id":"G4","source":"2025·黑吉辽蒙卷·第12题（节选·力的平衡迁移）","verified":true,"score":4,"stem":"某同学利用橡皮筋与轻绳设计了一个测量水杯质量的实验装置（图甲）：轻绳 1 一端固定在 O 点，与竖直方向夹角保持 θ = 30° 不变；橡皮筋连接结点 A 与弹簧测力计挂钩，结点 A 下方悬挂待测水杯（总重力 mg）。图乙为保持结点 A 和绳 1 方向不变、缓慢转动橡皮筋方向时的动态矢量三角形。<svg viewBox=\"0 0 430 176\" width=\"430\" role=\"img\" aria-label=\"2025黑吉辽蒙12题动态平衡矢量图\"><g transform=\"translate(8,8)\"><rect x=\"0\" y=\"0\" width=\"200\" height=\"160\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"100\" y=\"17\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图甲：实验装置<\/text><line x1=\"36\" y1=\"28\" x2=\"164\" y2=\"28\" stroke=\"#596574\" stroke-width=\"3\"/><line x1=\"56\" y1=\"28\" x2=\"92\" y2=\"90\" stroke=\"#10233F\" stroke-width=\"2\"/><line x1=\"56\" y1=\"28\" x2=\"56\" y2=\"78\" stroke=\"#94A3B8\" stroke-dasharray=\"3 2\"/><text x=\"60\" y=\"58\" font-size=\"10.5\" fill=\"#4A5B73\">θ<\/text><text x=\"84\" y=\"56\" font-size=\"10.5\" font-weight=\"700\" fill=\"#10233F\">绳 1<\/text><line x1=\"92\" y1=\"90\" x2=\"168\" y2=\"60\" stroke=\"#7A5C3E\" stroke-width=\"2.6\"/><text x=\"134\" y=\"62\" font-size=\"10.5\" font-weight=\"700\" fill=\"#7A5C3E\">橡皮筋<\/text><circle cx=\"92\" cy=\"90\" r=\"3.5\" fill=\"#12A9C4\"/><text x=\"80\" y=\"96\" font-size=\"11\" font-weight=\"700\">A<\/text><line x1=\"92\" y1=\"90\" x2=\"92\" y2=\"116\" stroke=\"#10233F\" stroke-width=\"1.6\"/><rect x=\"80\" y=\"116\" width=\"24\" height=\"28\" rx=\"3\" fill=\"#DCE8FF\" stroke=\"#1661FF\"/><text x=\"92\" y=\"134\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#1661FF\">mg<\/text><\/g><g transform=\"translate(222,8)\"><rect x=\"0\" y=\"0\" width=\"200\" height=\"160\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"100\" y=\"17\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图乙：动态矢量三角形<\/text><line x1=\"128\" y1=\"38\" x2=\"128\" y2=\"130\" stroke=\"#25A870\" stroke-width=\"2.4\"/><polygon points=\"128,130 124,120 132,120\" fill=\"#25A870\"/><text x=\"136\" y=\"90\" font-size=\"11.5\" font-weight=\"700\" fill=\"#17784F\">mg<\/text><line x1=\"128\" y1=\"130\" x2=\"68\" y2=\"26\" stroke=\"#12A9C4\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><line x1=\"128\" y1=\"130\" x2=\"88\" y2=\"61\" stroke=\"#0E8CA3\" stroke-width=\"2.0\"/><polygon points=\"88,61 90,71 97,67\" fill=\"#0E8CA3\"/><text x=\"66\" y=\"98\" font-size=\"11\" font-weight=\"700\" text-anchor=\"end\" fill=\"#0E8CA3\">F₁<\/text><line x1=\"88\" y1=\"61\" x2=\"128\" y2=\"38\" stroke=\"#1661FF\" stroke-width=\"2.4\"/><polygon points=\"128,38 118,39 122,46\" fill=\"#1661FF\"/><polyline points=\"94,70 103,65 98,56\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.2\"/><text x=\"114\" y=\"33\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1661FF\">F₂(min)<\/text><line x1=\"77\" y1=\"42\" x2=\"128\" y2=\"38\" stroke=\"#C7374B\" stroke-width=\"1.4\" stroke-dasharray=\"3 2\"/><text x=\"100\" y=\"149\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#4A5B73\">垂线段最短：F₂ ⊥ F₁<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"在保持结点 A 位置及轻绳 1 方向不变的条件下，只有橡皮筋与轻绳 1 垂直时橡皮筋拉力最小。若某次读数时橡皮筋尚未垂直于轻绳 1，则此时的拉力读数比理论最小值","options":["偏大","偏小","相等"],"answer":0,"replay":"E5","explain":"在平衡矢量三角形中，重力 mg 恒定、绳 1 拉力 F₁ 方向恒定，橡皮筋拉力 F₂ 的末端落在 F₁ 方向线上。点到直线以垂线段最短，未垂直时为斜线段，故拉力读数一定偏大。","quizId":"M06:paper:G4:(1)"},{"label":"(2)","type":"text-choice","prompt":"若想在橡皮筋与弹簧测力计量程不变的前提下，增大该装置所能测量物体的质量上限，应____轻绳 1 与竖直方向的夹角 θ。","options":["减小","增大","保持不变"],"answer":0,"explain":"当橡皮筋与绳 1 垂直时 F<sub>2,min<\/sub> = mg sin θ。当最大量程 F<sub>max<\/sub> 一定时，可测最大质量 m<sub>max<\/sub> = {{frac|F<sub>max<\/sub>|g sin θ}}，因此<b>减小<\/b>夹角 θ 可增大测量质量上限。","quizId":"M06:paper:G4:(2)"}]},{"id":"G5","source":"2025·云南卷·第11题","verified":true,"stem":"某物理兴趣小组利用电动机匀速拉动长木板测量木质滑块（质量 250 g）与木板间的动摩擦因数 μ。实验中在滑块上加放不同质量的配重，测得多组正压力与滑动摩擦力数据如下表；如图为实验装置示意图（滑块保持静止，细线连接滑块左侧挂钩、绕过固定在左侧的定滑轮后接在竖直测力计上）。<br><svg viewBox=\"0 0 460 128\" width=\"460\" role=\"img\" aria-label=\"2025云南11题测动摩擦因数装置图\"><rect x=\"8\" y=\"6\" width=\"444\" height=\"116\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><rect x=\"124\" y=\"76\" width=\"246\" height=\"16\" fill=\"#D9B98C\" stroke=\"#7A5C3E\"/><line x1=\"370\" y1=\"84\" x2=\"420\" y2=\"84\" stroke=\"#10233F\" stroke-width=\"2\"/><polygon points=\"426,84 416,79 416,89\" fill=\"#10233F\"/><text x=\"402\" y=\"76\" font-size=\"10.5\" fill=\"#10233F\">木板运动<\/text><rect x=\"216\" y=\"48\" width=\"68\" height=\"28\" rx=\"3\" fill=\"#C9A97A\" stroke=\"#7A5C3E\"/><text x=\"250\" y=\"66\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">滑块+配重<\/text><circle cx=\"112\" cy=\"72\" r=\"10\" fill=\"#DCE4EC\" stroke=\"#4A5B73\" stroke-width=\"1.4\"/><line x1=\"216\" y1=\"54\" x2=\"112\" y2=\"62\" stroke=\"#1661FF\" stroke-width=\"2\"/><line x1=\"102\" y1=\"72\" x2=\"102\" y2=\"108\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><rect x=\"92\" y=\"92\" width=\"20\" height=\"22\" rx=\"3\" fill=\"#fff\" stroke=\"#12A9C4\" stroke-width=\"1.4\"/><text x=\"102\" y=\"123\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#0E8CA3\">测力计<\/text><text x=\"164\" y=\"46\" font-size=\"10.5\" fill=\"#1661FF\" text-anchor=\"middle\">挂钩略高于滑轮（斜向下拉）<\/text><\/svg><table class=\"dt\"><tr><th>滑块+配重总质量 m / kg<\/th><td>0.250<\/td><td>0.300<\/td><td>0.350<\/td><td>0.400<\/td><\/tr><tr><th>正压力 F<sub>N<\/sub> / N<\/th><td>2.45<\/td><td>2.94<\/td><td>3.43<\/td><td>3.92<\/td><\/tr><tr><th>滑动摩擦力 f / N<\/th><td>1.13<\/td><td>1.35<\/td><td>1.58<\/td><td>1.80<\/td><\/tr><\/table>","parts":[{"label":"(1)","type":"numeric","prompt":"当滑块与配重总质量为 0.300 kg 时，测力计示数为 1.35 N（取 g = 9.80 m/s²），由此求得滑块与木板间的动摩擦因数 μ =（保留三位有效数字）","unit":"","answer":0.459,"tol":0.005,"sig":3,"show":"0.459","explain":"当细线水平时 f = μmg，故 μ = {{frac|1.35|0.300 × 9.80}} ≈ 0.459。","quizId":"M06:paper:G5:(1)"},{"label":"(2)","type":"choice","prompt":"分析表中多组数据可知，在同一接触面下滑动摩擦力 f 与正压力 F<sub>N<\/sub>____，动摩擦因数 μ 与正压力大小____。","options":["成正比；无关","成反比；成正比","成正比；成正比","无关；无关"],"answer":0,"explain":"表中各组比值 f / F<sub>N<\/sub> 均在 0.46 左右恒定不变，说明滑动摩擦力 f 与正压力 F<sub>N<\/sub> 成正比，比例系数 μ 仅与接触面材料和粗糙程度有关，与压力大小无关。","quizId":"M06:paper:G5:(2)"},{"label":"(3)","type":"text-choice","prompt":"若实际实验时滑块左侧固定细线的挂钩略高于定滑轮（导致细线向左下方倾斜拉着滑块），数据处理时仍按 μ = F / (mg) 计算，则测得的动摩擦因数 μ 比真实值","options":["偏大","偏小","不变"],"answer":0,"replay":"E3","explain":"细线向左下方成角 θ 拉住静止滑块时，滑块受向下的拉力分力 F sin θ，正压力增大为 N = mg + F sin θ；水平方向 F cos θ = μ(mg + F sin θ)。因此 μ<sub>测<\/sub> = {{frac|F|mg}} = {{frac|μ|cos θ − μ sin θ}} > μ，测得结果系统性偏大。","quizId":"M06:paper:G5:(3)"}]},{"id":"G6","source":"2026·山东卷·第13题（节选·压轴迁移）","verified":true,"stem":"某同学利用内置拉力传感器的智能小车在左侧拉动水平桌面上的物块（重力 G = 4.00 N）测量动摩擦因数，采样得到细绳拉力随时间变化的 F-t 图像如图 2 所示。<svg viewBox=\"0 0 600 176\" width=\"600\" role=\"img\" aria-label=\"2026山东13题智能小车拉力F-t图\"><g transform=\"translate(8,8)\"><rect x=\"0\" y=\"0\" width=\"246\" height=\"160\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"123\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图 1：智能小车向左拉动物块<\/text><line x1=\"18\" y1=\"114\" x2=\"228\" y2=\"114\" stroke=\"#4A5B73\" stroke-width=\"2.5\"/><rect x=\"30\" y=\"76\" width=\"54\" height=\"30\" rx=\"5\" fill=\"#DCE8FF\" stroke=\"#1661FF\" stroke-width=\"1.5\"/><circle cx=\"42\" cy=\"109\" r=\"5\" fill=\"#4A5B73\"/><circle cx=\"72\" cy=\"109\" r=\"5\" fill=\"#4A5B73\"/><text x=\"57\" y=\"95\" font-size=\"10.5\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#1661FF\">小车<\/text><line x1=\"84\" y1=\"94\" x2=\"156\" y2=\"94\" stroke=\"#12A9C4\" stroke-width=\"2\"/><rect x=\"156\" y=\"82\" width=\"46\" height=\"32\" rx=\"3\" fill=\"#D9B98C\" stroke=\"#7A5C3E\" stroke-width=\"1.4\"/><text x=\"179\" y=\"102\" font-size=\"11\" text-anchor=\"middle\" font-weight=\"700\">物块<\/text><line x1=\"62\" y1=\"60\" x2=\"32\" y2=\"60\" stroke=\"#1661FF\" stroke-width=\"2\"/><polygon points=\"26,60 35,55 35,65\" fill=\"#1661FF\"/><text x=\"46\" y=\"53\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#1661FF\">运动方向<\/text><\/g><g transform=\"translate(268,8)\"><rect x=\"0\" y=\"0\" width=\"324\" height=\"160\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"172\" y=\"17\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图 2：传感器拉力 F-t 图像<\/text><line x1=\"46\" y1=\"132\" x2=\"304\" y2=\"132\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"46\" y1=\"132\" x2=\"46\" y2=\"24\" stroke=\"#10233F\" stroke-width=\"1.4\"/><g stroke=\"#E3EAF3\" stroke-width=\"1\"><line x1=\"86\" y1=\"24\" x2=\"86\" y2=\"132\"/><line x1=\"126\" y1=\"24\" x2=\"126\" y2=\"132\"/><line x1=\"166\" y1=\"24\" x2=\"166\" y2=\"132\"/><line x1=\"206\" y1=\"24\" x2=\"206\" y2=\"132\"/><line x1=\"246\" y1=\"24\" x2=\"246\" y2=\"132\"/><line x1=\"286\" y1=\"24\" x2=\"286\" y2=\"132\"/><line x1=\"46\" y1=\"102\" x2=\"304\" y2=\"102\"/><line x1=\"46\" y1=\"72\" x2=\"304\" y2=\"72\"/><line x1=\"46\" y1=\"42\" x2=\"304\" y2=\"42\"/><\/g><g font-size=\"10\" fill=\"#4A5B73\" text-anchor=\"middle\"><text x=\"46\" y=\"145\">0<\/text><text x=\"86\" y=\"145\">1.0<\/text><text x=\"126\" y=\"145\">2.0<\/text><text x=\"166\" y=\"145\">3.0<\/text><text x=\"206\" y=\"145\">4.0<\/text><text x=\"246\" y=\"145\">5.0<\/text><text x=\"286\" y=\"145\">6.0<\/text><\/g><text x=\"308\" y=\"145\" font-size=\"10.5\">t/s<\/text><text x=\"42\" y=\"135\" font-size=\"10\" text-anchor=\"end\">0<\/text><text x=\"42\" y=\"105\" font-size=\"10\" text-anchor=\"end\">1.0<\/text><text x=\"42\" y=\"75\" font-size=\"10\" text-anchor=\"end\">2.0<\/text><text x=\"42\" y=\"45\" font-size=\"10\" text-anchor=\"end\">3.0<\/text><text x=\"34\" y=\"28\" font-size=\"10.5\">F/N<\/text><line x1=\"46\" y1=\"64.8\" x2=\"286\" y2=\"64.8\" stroke=\"#25A870\" stroke-dasharray=\"3 2\"/><text x=\"288\" y=\"62\" font-size=\"10.5\" font-weight=\"700\" fill=\"#17784F\">2.24<\/text><path d=\"M46 132 L150 42 L156 80 L174 60 L190 66 L206 64.8 L286 64.8\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><line x1=\"150\" y1=\"42\" x2=\"150\" y2=\"132\" stroke=\"#C7374B\" stroke-dasharray=\"3 2\"/><text x=\"150\" y=\"145\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"#C7374B\">2.6<\/text><\/g><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"在 t < 2.6 s 的时间内，物块尚未克服最大静摩擦力，物块处于","options":["静止","匀速直线运动","匀加速直线运动"],"answer":0,"explain":"t < 2.6 s 时细绳拉力随时间线性增大但仍小于最大静摩擦力（3.00 N），物块受静摩擦力平衡而处于静止状态。","quizId":"M06:paper:G6:(1)"},{"label":"(2)","type":"choice","prompt":"为了准确得出物块与桌面间的动摩擦因数，应当截取图 2 中哪一段的拉力数据？","options":["0～2.6 s","2.6～4.0 s","4.0～6.0 s","t = 2.6 s 峰值点"],"answer":2,"explain":"2.6～4.0 s 内物块刚启动存在加减速振荡；4.0～6.0 s 内拉力保持恒定 2.24 N，说明物块做匀速直线运动，此时传感器拉力等于滑动摩擦力。","quizId":"M06:paper:G6:(2)"},{"label":"(3)","type":"numeric","prompt":"已知物块重力 G = 4.00 N，求得动摩擦因数 μ =（保留两位有效数字）","unit":"","answer":0.56,"tol":0.02,"sig":2,"show":"0.56","explain":"匀速阶段滑动摩擦力 f = F = 2.24 N，正压力 N = G = 4.00 N，故 μ = {{frac|2.24|4.00}} = 0.56。","quizId":"M06:paper:G6:(3)"},{"label":"(4)","type":"text-choice","prompt":"若实验中桌面右端略高（物块在智能小车向左牵引下沿略微倾斜的桌面向左下方匀速滑行），仍按水平桌面公式 μ = F / G 计算，则测得的 μ 比真实值","options":["偏小","偏大","不变"],"answer":0,"explain":"桌面右端略高时，物块沿斜面向下匀速运动，重力沿斜面向下的分力 mg sin α 助推运动：F + mg sin α = μ mg cos α ⇒ μ<sub>测<\/sub> = {{frac|F|mg}} = μ cos α − sin α < μ，故测得 μ 偏小。","quizId":"M06:paper:G6:(4)"}]},{"id":"G7","source":"改编自 2026·河北卷·第11(1)题","verified":true,"score":4,"stem":"探究互成角度力的合成前，需对两只相同的弹簧测力计（0–5 N，最小分度 0.1 N）进行对拉校准：如图甲将甲、乙两只测力计挂钩互勾，水平置于桌面向两侧对拉。某次校准时乙测力计的指针放大图如图乙所示；换用多组不同拉力重复对拉时，发现甲表的示数总是比乙表大 0.20 N。<svg viewBox=\"0 0 460 148\" width=\"460\" role=\"img\" aria-label=\"2026河北11(1)改编测力计对拉与读数图\"><g transform=\"translate(8,6)\"><rect x=\"0\" y=\"0\" width=\"212\" height=\"136\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"106\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图甲：两表水平互勾对拉<\/text><rect x=\"24\" y=\"52\" width=\"72\" height=\"28\" rx=\"6\" fill=\"#E2E8F0\" stroke=\"#4A5B73\"/><text x=\"60\" y=\"70\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">甲<\/text><rect x=\"116\" y=\"52\" width=\"72\" height=\"28\" rx=\"6\" fill=\"#E2E8F0\" stroke=\"#4A5B73\"/><text x=\"152\" y=\"70\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">乙<\/text><path d=\"M96 66 H116\" stroke=\"#12A9C4\" stroke-width=\"3\"/><line x1=\"24\" y1=\"66\" x2=\"6\" y2=\"66\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><line x1=\"188\" y1=\"66\" x2=\"206\" y2=\"66\" stroke=\"#1661FF\" stroke-width=\"2.2\"/><text x=\"106\" y=\"114\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">甲示数始终比乙多 0.20 N<\/text><\/g><g transform=\"translate(232,6)\"><rect x=\"0\" y=\"0\" width=\"220\" height=\"136\" rx=\"8\" fill=\"#FBFCFE\" stroke=\"#DCE5F0\"/><text x=\"110\" y=\"18\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#10233F\">图乙：乙测力计刻度放大（N）<\/text><rect x=\"64\" y=\"26\" width=\"92\" height=\"102\" fill=\"#F3F7FC\" stroke=\"#CBD5E1\"/><line x1=\"74\" y1=\"34\" x2=\"92\" y2=\"34\" stroke=\"#10233F\"/><text x=\"106\" y=\"38\" font-size=\"11\" fill=\"#10233F\">1.5<\/text><line x1=\"74\" y1=\"42.6\" x2=\"86\" y2=\"42.6\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"51.2\" x2=\"86\" y2=\"51.2\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"59.8\" x2=\"86\" y2=\"59.8\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"68.4\" x2=\"86\" y2=\"68.4\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"77\" x2=\"98\" y2=\"77\" stroke=\"#10233F\" stroke-width=\"1.6\"/><text x=\"106\" y=\"81\" font-size=\"12\" font-weight=\"700\" fill=\"#10233F\">2.0<\/text><line x1=\"74\" y1=\"85.6\" x2=\"86\" y2=\"85.6\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"94.2\" x2=\"86\" y2=\"94.2\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"102.8\" x2=\"86\" y2=\"102.8\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"111.4\" x2=\"86\" y2=\"111.4\" stroke=\"#10233F\"/><line x1=\"74\" y1=\"120\" x2=\"92\" y2=\"120\" stroke=\"#10233F\"/><text x=\"106\" y=\"124\" font-size=\"11\" fill=\"#10233F\">2.5<\/text><line x1=\"48\" y1=\"77\" x2=\"102\" y2=\"77\" stroke=\"#C7374B\" stroke-width=\"2.4\"/><polygon points=\"48,72 60,77 48,82\" fill=\"#C7374B\"/><\/g><\/svg>","parts":[{"label":"(1)","type":"numeric","prompt":"按弹簧测力计最小分度 0.1 N 估读到下一位，图乙中测力计乙的示数为","unit":"N","answer":2.0,"tol":0.02,"sig":3,"show":"2.00","explain":"0.1 N 分度的弹簧测力计须估读到 0.01 N，指针恰好对齐 2.0 N 刻线，故读数为 2.00 N。","quizId":"M06:paper:G7:(1)"},{"label":"(2)","type":"choice","prompt":"两只测力计互勾对拉时，甲表读数始终比乙表大 0.20 N 的原因是____。","options":["两只弹簧测力计的弹簧劲度系数不同","甲测力计拉力大于乙测力计拉力","使用前至少有一只弹簧测力计未正确调零","对拉时桌面产生了大小相等的摩擦力"],"answer":2,"replay":"E2","explain":"依据牛顿第三定律，甲、乙挂钩之间的作用力与反作用力大小始终相等；两表示数恒差 0.20 N（与拉力大小无关），说明使用前至少有一只弹簧测力计未水平调零。","quizId":"M06:paper:G7:(2)"}]},{"id":"Y1","source":"原创","verified":true,"stem":"某实验小组用方木板、白纸、橡皮条、两根细绳套和两只 0–5 N 弹簧测力计做“探究两个互成角度的力的合成规律”实验。如图为记录的结点 O、细绳方向点 P₁、P₂ 及 AO 延长线示意图。<svg viewBox=\"0 0 380 166\" width=\"380\" role=\"img\" aria-label=\"力的合成规范操作示意图\"><rect x=\"8\" y=\"8\" width=\"364\" height=\"150\" rx=\"8\" fill=\"#D9B98C\" stroke=\"#7A5C3E\"/><rect x=\"28\" y=\"18\" width=\"324\" height=\"130\" rx=\"4\" fill=\"#fff\" stroke=\"#9AA8B8\"/><circle cx=\"190\" cy=\"30\" r=\"4\" fill=\"#10233F\"/><text x=\"202\" y=\"34\" font-size=\"11.5\" font-weight=\"700\">A<\/text><line x1=\"190\" y1=\"30\" x2=\"190\" y2=\"72\" stroke=\"#7A5C3E\" stroke-width=\"3.5\"/><circle cx=\"190\" cy=\"72\" r=\"4\" fill=\"#12A9C4\" stroke=\"#10233F\"/><text x=\"176\" y=\"74\" font-size=\"11.5\" font-weight=\"700\">O<\/text><line x1=\"190\" y1=\"72\" x2=\"190\" y2=\"142\" stroke=\"#94A3B8\" stroke-dasharray=\"4 3\"/><line x1=\"190\" y1=\"72\" x2=\"120\" y2=\"136\" stroke=\"#1661FF\" stroke-width=\"1.8\"/><circle cx=\"124\" cy=\"132\" r=\"3\" fill=\"#C7374B\"/><text x=\"112\" y=\"132\" font-size=\"11\" font-weight=\"700\" fill=\"#C7374B\">P₁<\/text><line x1=\"190\" y1=\"72\" x2=\"268\" y2=\"134\" stroke=\"#E07B24\" stroke-width=\"1.8\"/><circle cx=\"264\" cy=\"131\" r=\"3\" fill=\"#C7374B\"/><text x=\"276\" y=\"132\" font-size=\"11\" font-weight=\"700\" fill=\"#C7374B\">P₂<\/text><text x=\"198\" y=\"142\" font-size=\"10.5\" fill=\"#4A5B73\">AO 延长线<\/text><\/svg>","parts":[{"label":"(1)","type":"text-choice","prompt":"本实验中“两力共同拉至 O 点”与“单力单独拉至 O 点”必须重合在同一个 O 点，目的是使两次拉橡皮条产生的","options":["作用效果（形变大小和方向）相同","两分力之和等于单力大小","两细绳伸长量相等"],"answer":0,"replay":"E1","explain":"本实验运用等效替代法，将橡皮条结点拉到同一位置 O，保证橡皮条的伸长长度和方向均相同，即力的作用效果完全等效。","quizId":"M06:paper:Y1:(1)"},{"label":"(2)","type":"multi","prompt":"关于实验操作的规范性，下列说法正确的是____（多选）。","options":["弹簧测力计、细绳套与橡皮条均应与木板平面保持平行","用铅笔沿细绳描点记录方向时，描点位置应尽量靠近结点 O","同一次实验中结点 O 位置不可变，不同次重复实验时结点 O 位置可以改变","两分力的夹角必须严格取 90° 且两分力大小必须相等"],"answer":[0,2],"replay":"E4","explain":"A 正确：必须贴近并平行于木板平面；B 错：描点 P₁、P₂ 应离结点 O 适当远以减小角度误差；C 正确：不同次实验换用不同力与夹角时可重新确定新 O 点；D 错：夹角选 60°～120° 即可，不需 90° 或等大。","quizId":"M06:paper:Y1:(2)"},{"label":"(3)","type":"choice","prompt":"保持结点 O 位置不动及分力 F₁ 方向（与 AO 延长线成 35°）不变，将另一分力 F₂ 从 θ₂ = 20° 逆时针缓慢增大至 θ₂ = 80°（两力夹角由 55° 增至 115°），此过程中 F₂ 的大小变化是____。","options":["一直增大","一直减小","先减小后增大，且在 F₂ ⊥ F₁（两力夹角 90°）时达到最小","先增大后减小"],"answer":2,"replay":"E5","explain":"在矢量三角形中 F₂ = {{frac|F<sub>eq<\/sub> sin 35°|sin(35° + θ₂)}}。当 θ₂ 从 20° 增至 80° 时，夹角 α = 35° + θ₂ 由 55° 经过 90° 增至 115°，sin α 先增大到 1 再减小，故 F₂ 先减小后增大，并在 F₂ ⊥ F₁（即 θ₂ = 55°）时取最小。","quizId":"M06:paper:Y1:(3)"}]},{"id":"Y2","source":"原创","verified":true,"stem":"某同学想通过实验进一步定量检验互成角度两力的合成公式 F² = F₁² + F₂² + 2F₁F₂ cos α。他保持两只测力计的拉力大小恒为 F₁ = 3.00 N、F₂ = 4.00 N，改变两分力夹角 α，测得单拉等效力 F 并计算出 cos α 与 F² 的多组数据如下表：<table class=\"dt\"><tr><th>cos α<\/th><td>−0.80<\/td><td>−0.50<\/td><td>0.00<\/td><td>0.20<\/td><td>0.50<\/td><td>0.80<\/td><\/tr><tr><th>F² / N²<\/th><td>5.8<\/td><td>13.0<\/td><td>25.0<\/td><td>29.8<\/td><td>37.0<\/td><td>44.2<\/td><\/tr><\/table>","parts":[{"label":"(1)","type":"plot","prompt":"请在坐标纸上描出表中的 6 组 (cos α, F²) 数据点，并拖动直线手柄作出 F² - cos α 拟合直线。","x":[-1,1],"y":[0,50],"xLabel":"cos α","yLabel":"F² / N²","slopeUnit":"N²","points":[[-0.8,5.8],[-0.5,13.0],[0,25.0],[0.2,29.8],[0.5,37.0],[0.8,44.2]],"snap":[0.1,0.2],"ptTol":[0.1,1.0],"slope":24.0,"tol":1.5,"lineInit":[[-0.8,12],[0.8,36]],"explain":"根据 F² = (F₁² + F₂²) + 2F₁F₂ cos α，当 F₁ = 3.00 N、F₂ = 4.00 N 时，纵截距为 F₁² + F₂² = 25.0 N²，直线斜率为 k = 2F₁F₂ = 2 × 3.00 × 4.00 = 24.0 N²。","quizId":"M06:paper:Y2:(1)"},{"label":"(2)","type":"expr","prompt":"当两分力大小 F₁、F₂ 的夹角恰好为直角（α = 90°）时，合力大小 F 的表达式为","lhs":"F =","vars":{"F1":"F₁","F2":"F₂"},"extra":["2"],"answer":"sqrt(F1^2+F2^2)","show":"√(F₁² + F₂²)","explain":"当 α = 90° 时 cos α = 0，平行四边形退化为矩形，由勾股定理得合力大小 F = {{sqrt|F₁² + F₂²}}。","quizId":"M06:paper:Y2:(2)"}]}]</script>
+<script type="application/json" id="edusimu-quiz-manifest">{"version":1,"questions":[{"id":"M06:paper:G1:(1)","title":"2024·海南卷·第14(2)题(1) 图中的 F 与 F' 两个力，方向一定沿 GO 方向的是","type":"choice","maxScore":1,"options":["A. F","B. F'"],"answer":"A"},{"id":"M06:paper:G1:(2)","title":"2024·海南卷·第14(2)题(2) 实验结果发现 F' 与 F 的大小和方向存在一定偏差，产生这种偏差的常见操作原因可能是____。","type":"choice","maxScore":1,"options":["A. 弹簧测力计、细线或橡皮条没有与木板保持平行（或读数时视线未正视刻度盘）","B. 两次拉橡皮条时结点都准确到达了同一 O 点","C. 选用了适当较长的两根细绳套","D. 两分力之间的夹角选在 60°～100° 之间"],"answer":"A"},{"id":"M06:paper:G2:(1)","title":"2026·云南卷·第11题（节选）(1) 安装木板前用水平仪检测台面，气泡处于正中央（图甲），说明____。","type":"choice","maxScore":1,"options":["A. 实验台面已处于水平状态，可直接平放木板并使弹簧测力计水平调零","B. 实验台面左高右低，需要将木板垫高以补偿摩擦力","C. 橡皮条已经达到最大弹性限度","D. 两只弹簧测力计的弹簧劲度系数必然完全相同"],"answer":"A"},{"id":"M06:paper:G2:(2)","title":"2026·云南卷·第11题（节选）(2) 由图乙读出弹簧测力计的示数 F₁ =（按题目要求保留一位小数）","type":"numeric","maxScore":1,"answer":"3.0"},{"id":"M06:paper:G2:(3)","title":"2026·云南卷·第11题（节选）(3) 在图丙方格纸上按平行四边形定则作出 Fₐ 与 Fb 的合力，求得合力的大小为（保留一位小数）","type":"numeric","maxScore":1,"answer":"4.0"},{"id":"M06:paper:G3:(1)","title":"2024·重庆卷·第11题(1) 沙桶在两线缓慢拉升过程中，两根细线间的夹角逐渐增大，在此过程中每根细线的拉力将","type":"choice","maxScore":1,"options":["A. 逐渐增大","B. 逐渐减小","C. 保持不变"],"answer":"A"},{"id":"M06:paper:G3:(2)","title":"2024·重庆卷·第11题(2) 结合 y-t 图像判断，沙桶运动到最高点 B 时的加速度方向为","type":"choice","maxScore":1,"options":["A. 竖直向下","B. 竖直向上","C. 水平向左"],"answer":"A"},{"id":"M06:paper:G3:(3)","title":"2024·重庆卷·第11题(3) 取 g = 9.80 m/s²，从初位置 A 到最终静止在平衡位置 C 的过程中，沙桶机械能的增加量为（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.11"},{"id":"M06:paper:G4:(1)","title":"2025·黑吉辽蒙卷·第12题（节选·力的平衡迁移）(1) 在保持结点 A 位置及轻绳 1 方向不变的条件下，只有橡皮筋与轻绳 1 垂直时橡皮筋拉力最小。若某次读数时橡皮筋尚未垂直于轻绳 1，则此时的拉力读数比理论最小值","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 相等"],"answer":"A"},{"id":"M06:paper:G4:(2)","title":"2025·黑吉辽蒙卷·第12题（节选·力的平衡迁移）(2) 若想在橡皮筋与弹簧测力计量程不变的前提下，增大该装置所能测量物体的质量上限，应____轻绳 1 与竖直方向的夹角 θ。","type":"choice","maxScore":1,"options":["A. 减小","B. 增大","C. 保持不变"],"answer":"A"},{"id":"M06:paper:G5:(1)","title":"2025·云南卷·第11题(1) 当滑块与配重总质量为 0.300 kg 时，测力计示数为 1.35 N（取 g = 9.80 m/s²），由此求得滑块与木板间的动摩擦因数 μ =（保留三位有效数字）","type":"numeric","maxScore":1,"answer":"0.459"},{"id":"M06:paper:G5:(2)","title":"2025·云南卷·第11题(2) 分析表中多组数据可知，在同一接触面下滑动摩擦力 f 与正压力 FN____，动摩擦因数 μ 与正压力大小____。","type":"choice","maxScore":1,"options":["A. 成正比；无关","B. 成反比；成正比","C. 成正比；成正比","D. 无关；无关"],"answer":"A"},{"id":"M06:paper:G5:(3)","title":"2025·云南卷·第11题(3) 若实际实验时滑块左侧固定细线的挂钩略高于定滑轮（导致细线向左下方倾斜拉着滑块），数据处理时仍按 μ = F / (mg) 计算，则测得的动摩擦因数 μ 比真实值","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 不变"],"answer":"A"},{"id":"M06:paper:G6:(1)","title":"2026·山东卷·第13题（节选·压轴迁移）(1) 在 t < 2.6 s 的时间内，物块尚未克服最大静摩擦力，物块处于","type":"choice","maxScore":1,"options":["A. 静止","B. 匀速直线运动","C. 匀加速直线运动"],"answer":"A"},{"id":"M06:paper:G6:(2)","title":"2026·山东卷·第13题（节选·压轴迁移）(2) 为了准确得出物块与桌面间的动摩擦因数，应当截取图 2 中哪一段的拉力数据？","type":"choice","maxScore":1,"options":["A. 0～2.6 s","B. 2.6～4.0 s","C. 4.0～6.0 s","D. t = 2.6 s 峰值点"],"answer":"C"},{"id":"M06:paper:G6:(3)","title":"2026·山东卷·第13题（节选·压轴迁移）(3) 已知物块重力 G = 4.00 N，求得动摩擦因数 μ =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.56"},{"id":"M06:paper:G6:(4)","title":"2026·山东卷·第13题（节选·压轴迁移）(4) 若实验中桌面右端略高（物块在智能小车向左牵引下沿略微倾斜的桌面向左下方匀速滑行），仍按水平桌面公式 μ = F / G 计算，则测得的 μ 比真实值","type":"choice","maxScore":1,"options":["A. 偏小","B. 偏大","C. 不变"],"answer":"A"},{"id":"M06:paper:G7:(1)","title":"改编自 2026·河北卷·第11(1)题(1) 按弹簧测力计最小分度 0.1 N 估读到下一位，图乙中测力计乙的示数为","type":"numeric","maxScore":1,"answer":"2.0"},{"id":"M06:paper:G7:(2)","title":"改编自 2026·河北卷·第11(1)题(2) 两只测力计互勾对拉时，甲表读数始终比乙表大 0.20 N 的原因是____。","type":"choice","maxScore":1,"options":["A. 两只弹簧测力计的弹簧劲度系数不同","B. 甲测力计拉力大于乙测力计拉力","C. 使用前至少有一只弹簧测力计未正确调零","D. 对拉时桌面产生了大小相等的摩擦力"],"answer":"C"},{"id":"M06:paper:Y1:(1)","title":"原创(1) 本实验中“两力共同拉至 O 点”与“单力单独拉至 O 点”必须重合在同一个 O 点，目的是使两次拉橡皮条产生的","type":"choice","maxScore":1,"options":["A. 作用效果（形变大小和方向）相同","B. 两分力之和等于单力大小","C. 两细绳伸长量相等"],"answer":"A"},{"id":"M06:paper:Y1:(2)","title":"原创(2) 关于实验操作的规范性，下列说法正确的是____（多选）。","type":"multi","maxScore":1,"options":["A. 弹簧测力计、细绳套与橡皮条均应与木板平面保持平行","B. 用铅笔沿细绳描点记录方向时，描点位置应尽量靠近结点 O","C. 同一次实验中结点 O 位置不可变，不同次重复实验时结点 O 位置可以改变","D. 两分力的夹角必须严格取 90° 且两分力大小必须相等"],"answer":"A、C"},{"id":"M06:paper:Y1:(3)","title":"原创(3) 保持结点 O 位置不动及分力 F₁ 方向（与 AO 延长线成 35°）不变，将另一分力 F₂ 从 θ₂ = 20° 逆时针缓慢增大至 θ₂ = 80°（两力夹角由 55° 增至 115°），此过程中 F₂ 的大小变化是____。","type":"choice","maxScore":1,"options":["A. 一直增大","B. 一直减小","C. 先减小后增大，且在 F₂ ⊥ F₁（两力夹角 90°）时达到最小","D. 先增大后减小"],"answer":"C"},{"id":"M06:paper:Y2:(1)","title":"原创(1) 请在坐标纸上描出表中的 6 组 (cos α, F²) 数据点，并拖动直线手柄作出 F² - cos α 拟合直线。","type":"plot","maxScore":1,"answer":"参考斜率 24.0"},{"id":"M06:paper:Y2:(2)","title":"原创(2) 当两分力大小 F₁、F₂ 的夹角恰好为直角（α = 90°）时，合力大小 F 的表达式为","type":"expr","maxScore":1,"answer":"√(F₁² + F₂²)"},{"id":"M06:try:E1","title":"试一试 · 单计拉橡皮条时未拉到同一结点 O · “探究两个互成角度的力的合成规律”实验中，先后用两个力与一个力拉橡皮条时必须把结点拉到同一位置 O，原因是？","type":"choice","maxScore":1,"options":["A. 保证两只测力计弹簧伸长量相同","B. 保证两次拉橡皮条产生的作用效果（形变大小与方向）完全相同","C. 使两分力的夹角恰好等于 90°","D. 减小测力计外壳与木板间的摩擦"],"answer":"B"},{"id":"M06:try:E2","title":"试一试 · 弹簧测力计使用前未调零 · 将甲、乙两只测力计水平勾在一起对拉校准，若无论拉力多大，甲表读数始终比乙表大 0.20 N，最可能的原因是？","type":"choice","maxScore":1,"options":["A. 两只测力计内弹簧的劲度系数不同","B. 对拉时速度过快未达到平衡","C. 使用前至少有一只测力计未正确调零","D. 两根细绳套长度不相等"],"answer":"C"},{"id":"M06:try:E3","title":"试一试 · 测力计与细绳未与木板平行（抬起 22°） · 若拉两根细绳时测力计和细绳明显向上抬离木板平面（倾斜角约 22°），而作图时仍把表盘读数当作木板平面内的分力，最终作出的理论合力 F 与规范单拉时的实际值 F' 相比？","type":"choice","maxScore":1,"options":["A. F 明显偏大（F > F'）","B. F 明显偏小（F < F'）","C. F 与 F' 仍严格相等","D. 仅方向改变、大小完全不变"],"answer":"A"},{"id":"M06:try:E4","title":"试一试 · 细绳套过短、描点离 O 点太近 · 为了减小记录分力方向时带来的误差，本实验中关于细绳套与描点的正确做法是？","type":"choice","maxScore":1,"options":["A. 细绳套越短越好，且尽量在紧靠 O 点处描点","B. 细绳套适当长一些，且沿细绳方向在离 O 点较远处描点","C. 两根细绳套必须裁剪得绝对等长","D. 可用弹性极强的橡皮筋代替细绳套"],"answer":"B"},{"id":"M06:try:E5","title":"试一试 · 两分力夹角过大（145°）或过小（18°） · 某同学固定橡皮条结点 O 拉力为 4.00 N，使用的弹簧测力计量程为 0～5 N。若将两分力对称拉成 145° 夹角，此时两测力计示数将？","type":"choice","maxScore":1,"options":["A. 约为 2.00 N，读数更精确","B. 约为 4.00 N，恰好接近满量程","C. 约为 6.65 N，严重超出 5 N 量程","D. 等于 0 N"],"answer":"C"},{"id":"M06:try:E6","title":"试一试 · 误区：认为两分力夹角必须 90° 或必须等大 · 关于“探究两个互成角度的力的合成规律”实验中分力大小与夹角的要求，下列说法正确的是？","type":"choice","maxScore":1,"options":["A. 两分力大小必须相等，夹角必须严格取 90°","B. 两分力夹角不必取 90°、大小也不必相等，只要大小与夹角适当且多组重复即可","C. 两根细绳套长度必须严格相等","D. 不同次实验中结点 O 的位置绝对不能改变"],"answer":"B"},{"id":"M06:reverse:R1","title":"结果反推 · 某同学在白纸上完成实验后画出了如图所示的两个合力矢量 F 和 F'（其中一个为按平行四边形作出的理论合力，另一个为一只弹簧测力计直接拉橡皮条到 O 点时的力）。图中方向一定沿橡皮条 AO 延长线方向的是哪一个？","type":"choice","maxScore":1,"options":["A. 一定是矢量 F'（沿 AO 的单拉实线箭头），它直接与橡皮条弹力平衡","B. 一定是平行四边形的对角线 F","C. 两个矢量的方向都不一定沿 AO 方向","D. 取决于两根细绳套是否等长"],"answer":"A"},{"id":"M06:reverse:R2","title":"结果反推 · 某同学在实验前确认两只测力计已调零，且单拉与双拉时结点都准确重合在 O 点，但作图发现由 F₁、F₂ 合成的理论合力 F = 4.47 N，显著大于单拉实际值 F' = 4.00 N（约大 12%）。最可能的操作失误是？","type":"choice","maxScore":1,"options":["A. 双拉时测力计和细绳没有与木板平行，向上抬起了约 22°","B. 选用了太长的细绳套","C. 两分力夹角取成了 80° 而不是 90°","D. 作图时不小心把标度选成了 1 cm = 1.0 N"],"answer":"A"},{"id":"M06:reverse:R3","title":"结果反推 · （动态矢量三角形）保持结点 O 位置不动（Feq = 4.00 N）及 F₁ 方向（θ₁ = 35°）不变，将 F₂ 从 θ₂ = 20° 逆时针缓慢增大到 θ₂ = 85°。则在此过程中 F₂ 的大小变化及取得最小值的时刻是？","type":"choice","maxScore":1,"options":["A. F₂ 一直增大，不存在极小值","B. F₂ 先减小后增大，当 θ₂ = 55°（即 F₂ ⊥ F₁）时达到最小","C. F₂ 先增大后减小，当 θ₂ = 55° 时达到最大","D. F₂ 保持不变，始终等于 F₁"],"answer":"B"},{"id":"M06:reverse:R4","title":"结果反推 · （2026 河北卷思路）在实验校准环节，某同学将甲、乙两只相同的弹簧测力计挂钩互勾，在水平桌面上用不同力度向两侧对拉，记录多组示数发现甲表读数始终比乙表大 0.20 N（例如乙 2.00 N 时甲 2.20 N，乙 3.50 N 时甲 3.70 N）。产生这一恒定差值的原因是？","type":"choice","maxScore":1,"options":["A. 至少有一只弹簧测力计使用前未水平调零","B. 甲、乙两只测力计内弹簧原长不同","C. 拉动时桌面产生了不同的滑动摩擦方向","D. 作用力与反作用力仅在静止时才大小相等"],"answer":"A"}]}</script>
 <script>
 /* ==== ml.js ==== */
 /* ML — 命名空间、DOM 助手、存档、事件、提示、性能模式。ES2019，无依赖。 */
@@ -509,7 +512,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     do {
       prev = s;
       s = s.replace(/\{\{frac\|([^{}|]*)\|([^{}]*)\}\}/g, function (_, a, b) { return frac(a, b); })
-        .replace(/\{\{sqrt\|([^{}]*)\}\}/g, function (_, a) { return '<span class="msq">√<span class="msq-in">' + a + '</span></span>'; })
+        .replace(/\{\{sqrt\|([^{}]*)\}\}/g, function (_, a) { return '<span class="msq"><svg class="msq-svg" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1.2 13.5 L4.4 22.5 L10 0.8 L12 0.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="msq-in">' + a + '</span></span>'; })
         .replace(/\{\{bar\|([^{}]*)\}\}/g, '<span class="mbar">$1</span>');
     } while (s !== prev);
     return s;
@@ -730,6 +733,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
   }
   /** sources: canvas 数组；x,y 为 CSS 坐标（相对 host）；dpr 源画布像素比 */
   Magnifier.prototype.show = function (sources, x, y, dpr, label) {
+    if (document.querySelector('.ml-modal,.ml-sum:not([hidden])')) { this.hide(); return; }
     if (this.host && this.host.isConnected) this._connected = true;
     var s = this.size, z = this.zoom, d = ML.perf.dpr(), c = this.c, ctx = this.ctx;
     if (c.width !== Math.round(s * d)) { c.width = c.height = Math.round(s * d); }
@@ -742,7 +746,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
     });
     ctx.strokeStyle = 'rgba(22,97,255,.55)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(s / 2, 0); ctx.lineTo(s / 2, s); ctx.stroke();
-    if (label) { ctx.fillStyle = 'rgba(16,35,63,.82)'; ctx.fillRect(0, s - 24, s, 24); ctx.fillStyle = '#fff'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, s / 2, s - 7); }
+    if (label) {
+      ctx.font = '600 11.5px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+      var pw = Math.min(s - 28, Math.max(64, ctx.measureText(label).width + 14)), px = (s - pw) / 2, py = s - 36;
+      ctx.fillStyle = 'rgba(16,35,63,.86)';
+      draw.rr(ctx, px, py, pw, 20, 10); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, s / 2, py + 10, pw - 8);
+      ctx.textBaseline = 'alphabetic';
+    }
     var r = this.host && this.host.getBoundingClientRect ? this.host.getBoundingClientRect() : { left: 0, top: 0 };
     var vx = r.left + x, vy = r.top + y;
     var top = vy - s - 80; if (top < 6) top = vy + 60;
@@ -760,7 +772,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ring: function (ctx, x, y, r, color) { ctx.save(); ctx.strokeStyle = color || '#C7374B'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.7, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
   };
 
-  ML.stage = { Stage: Stage, Loop: Loop, pointer: pointer, Magnifier: Magnifier, draw: draw };
+  function hideMags() { mags.forEach(function (m) { m.hide(); }); }
+  ML.stage = { Stage: Stage, Loop: Loop, pointer: pointer, Magnifier: Magnifier, hideMags: hideMags, draw: draw };
 })(window.ML = window.ML || {});
 
 /* ==== chart.js ==== */
@@ -805,7 +818,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
     return [r.x[0] + (px - p.l) / w * (r.x[1] - r.x[0]), r.y[0] + (p.t + hh - py) / hh * (r.y[1] - r.y[0])];
   };
   Chart.prototype._draw = function (ctx, w, hh) {
-    var self = this, o = this.opts, p = this.pad; this.r = this._range();
+    var self = this, o = this.opts, p = this.pad;
+    var leg = this.series.filter(function (s) { return !!s.label; });
+    p.t = leg.length > 2 ? 42 : leg.length ? 28 : 14;
+    this.r = this._range();
     var r = this.r, sx = niceStep(r.x[1] - r.x[0]), sy = niceStep(r.y[1] - r.y[0]);
     var x0 = p.l, y0 = hh - p.b, x1 = w - p.r, y1 = p.t;
     // 坐标纸细格
@@ -862,21 +878,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
     });
     if (this.state) this._drawEdit(ctx);
     ctx.restore();
-    var leg = this.series.filter(function (s) { return !!s.label; });
     if (leg.length) {
       ctx.font = '500 12px "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
-      var maxW = 0;
-      leg.forEach(function (s) { maxW = Math.max(maxW, ctx.measureText(s.label).width); });
-      var boxW = Math.min(x1 - x0 - 8, maxW + 30);
-      var legH = leg.length * 18 + 6;
-      var pos = o.legendPos || 'tr';
-      var lx = pos === 'tl' ? (x0 + 8) : Math.max(x0 + 4, x1 - boxW - 4);
-      var ly = pos === 'br' ? Math.max(y1 + 4, y0 - legH - 4) : (pos === 'tl' ? y1 + 22 : y1 + 4);
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.fillRect(lx - 4, ly - 2, boxW + 4, legH);
+      var lx = x0 + 2, ly = 6;
       leg.forEach(function (s) {
+        var tw = ctx.measureText(s.label).width;
+        if (lx + 24 + tw > x1 && lx > x0 + 2) { lx = x0 + 2; ly += 15; }
         ctx.fillStyle = s.color || '#1661FF'; ctx.fillRect(lx, ly + 5, 14, 3);
-        D.text(ctx, s.label, lx + 20, ly + 11, { size: 12, color: '#10233F' }); ly += 18;
+        D.text(ctx, s.label, lx + 18, ly + 11, { size: 11.5, color: '#10233F' });
+        lx += 28 + tw;
       });
     }
     this.notes.forEach(function (n) { var q = self.toPx(n.x, n.y); D.text(ctx, n.text, q[0], q[1], { size: 12, color: n.color || '#10233F', align: n.align || 'left', weight: 600 }); });
@@ -897,8 +907,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
       [a, b].forEach(function (q) { ctx.fillStyle = 'rgba(18,169,196,.18)'; ctx.beginPath(); ctx.arc(q[0], q[1], 14, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#12A9C4'; ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, Math.PI * 2); ctx.fill(); });
     }
     // 实时显示直线斜率与最近操作点坐标
-    var k = this.slope(), info = [];
-    if (isFinite(k)) info.push('直线斜率 k = ' + (Math.abs(k) < 1e-12 ? '0' : (ML.math && ML.math.sig ? ML.math.sig(k, 3) : k.toFixed(2))));
+    var k = this.slope(), info = [], unitStr = (this.opts.edit && this.opts.edit.slopeUnit) || this.opts.slopeUnit || '';
+    if (isFinite(k)) info.push('直线斜率 k = ' + (Math.abs(k) < 1e-12 ? '0' : (ML.math && ML.math.sig ? ML.math.sig(k, 3) : k.toFixed(2))) + (unitStr ? ' ' + unitStr : ''));
     if (this.lastPt) info.push('点 (' + this.lastPt[0].toFixed(2) + ', ' + this.lastPt[1].toFixed(2) + ')');
     if (info.length) {
       var msg = info.join('  |  '), tx = this.pad.l + 8, ty = this.pad.t + 22;
@@ -1285,9 +1295,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
         var ptsCount = chart.state && chart.state.pts ? chart.state.pts.length : 0;
         var needCount = pt.points ? pt.points.length : 0;
         var last = chart.lastPt ? '　最近点：(' + chart.lastPt[0].toFixed(2) + ', ' + chart.lastPt[1].toFixed(2) + ')' : '';
-        plotStatus.textContent = '已描点：' + ptsCount + (needCount ? ' / ' + needCount : '') + ' 个　当前直线斜率 k ≈ ' + (isFinite(k) ? M.sig(k, 3) : '—') + last;
+        var unitTag = pt.slopeUnit ? ' ' + pt.slopeUnit : '';
+        plotStatus.textContent = '已描点：' + ptsCount + (needCount ? ' / ' + needCount : '') + ' 个　当前直线斜率 k ≈ ' + (isFinite(k) ? M.sig(k, 3) + unitTag : '—') + last;
       }
-      var chart = new ML.Chart(body, { paper: true, x: pt.x, y: pt.y, xLabel: pt.xLabel, yLabel: pt.yLabel, height: 300, edit: { snap: pt.snap, maxPoints: pt.points.length + 4, onChange: function () { updatePlotStatus(); changed(); } } });
+      var chart = new ML.Chart(body, { paper: true, x: pt.x, y: pt.y, xLabel: pt.xLabel, yLabel: pt.yLabel, slopeUnit: pt.slopeUnit, height: 300, edit: { snap: pt.snap, slopeUnit: pt.slopeUnit, maxPoints: pt.points.length + 4, onChange: function () { updatePlotStatus(); changed(); } } });
       body.appendChild(plotStatus);
       body.appendChild(h('div.pp-tip', '点坐标纸描点（可拖动微调位置，轻点已有点删除）；拖动两个青色手柄调整直线，使尽量多的点落在线上，其余点均匀分布在两侧。'));
       chart.setState(saved || null);
@@ -1356,6 +1367,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ML.bus.emit('tab', t.id);
     this.main.scrollTop = 0;
     if (t.id === 'bench') this.fitBench(this.panels[t.id]);
+    if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
   };
   Shell.prototype.fitBench = function (panel) {
     if (this.benchFit || !window.ResizeObserver) return;
@@ -1390,6 +1402,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     this.sumEl.hidden = !on;
     if (this._escSum) { document.removeEventListener('keydown', this._escSum); this._escSum = null; }
     if (on) {
+      if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
       this._escSum = function (e) { if (e.key === 'Escape') self.summary(false); };
       document.addEventListener('keydown', this._escSum);
     }
@@ -1440,14 +1453,17 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var widgetVisible = !references && hasWidget && shown === last;
       caption.textContent = '第 ' + (idx + 1) + ' / ' + pages.length + ' 页' +
         (references ? ' · 方法与器材' : last ? ' · ' + (shown === 0 ? '概览' : widgetVisible ? '互动演示' : '步骤 ' + shown + ' / ' + steps.length) : '');
-      intro.hidden = references || shown !== 0;
+      intro.hidden = references;
       widgetBox.hidden = !widgetVisible;
       refs.hidden = !references;
       ML.clear(stepBox);
-      if (!references && shown > 0 && shown <= steps.length) {
-        stepBox.appendChild(h('div.learn-step', { html: M.tex(steps[shown - 1]) }));
+      if (!references && shown > 0) {
+        var maxStep = Math.min(shown, steps.length);
+        for (var si = 0; si < maxStep; si++) {
+          stepBox.appendChild(h('div.learn-step', { html: M.tex(steps[si]) }));
+        }
       }
-      viewport.scrollTop = 0;
+      viewport.scrollTop = widgetVisible ? viewport.scrollHeight : 0;
       ML.clear(bar);
       if (methods.length || (equipment && equipment.length)) {
         bar.appendChild(h('button.btn.learn-ref-btn', { type: 'button', onclick: function () {
@@ -1462,6 +1478,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (shown < last) {
         bar.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { shown++; renderStep(); } },
           shown === steps.length && hasWidget ? '互动演示' : '下一步（' + shown + '/' + steps.length + '）'));
+        if (shown === steps.length && hasWidget && idx < pages.length - 1) {
+          bar.appendChild(h('button.btn', { type: 'button', onclick: function () { go(idx + 1); } }, '下一页'));
+        }
       } else if (idx < pages.length - 1) {
         bar.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { go(idx + 1); } }, '下一页'));
       } else if (opts.onFinish) {
@@ -1500,10 +1519,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
     };
     activeTryClose = close;
     document.addEventListener('keydown', onKey);
+    if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
     tryEl = h('div.ml-modal', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '试一试：' + err.name },
       h('div.ml-modal-card.try',
         h('div.try-head', h('div', h('div.try-k', '试一试'), h('h2', err.name)), h('button.btn', { type: 'button', onclick: close }, '关闭')),
-        beatEl, msg, area, qa));
+        h('div.try-body', beatEl, msg, area, qa)));
     document.body.appendChild(tryEl);
     function setBeat(i) { bi = i; ML.$$('li', beatEl).forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('done', k < i); }); }
     setBeat(0);
@@ -1513,6 +1533,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     area.appendChild(h('div.try-ready', runBtn));
     runBtn.onclick = function () {
       setBeat(1); ML.clear(area);
+      area.appendChild(h('div.try-ready', h('span.tag', '正在按物理模型运行模拟，请观察变化…')));
       cleanup = adapter.compare(err, area, function () {
         if (closed || !tryEl || !area.isConnected) return;
         setBeat(2);
@@ -1569,6 +1590,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         if (!sel.length) { ML.toast('先选一个原因', 'warn'); return; }
         if (card.classList.contains('done')) return;
         card.classList.add('done');
+        submit.hidden = true;
         var ans = [].concat(c.answer), ok = ans.slice().sort().join() === sel.slice().sort().join();
         ML.quiz.submit(c.quizId, sel, ok, c);
         btns.forEach(function (b, j) { b.classList.toggle('right', ans.indexOf(j) >= 0); b.classList.toggle('wrong', sel.indexOf(j) >= 0 && ans.indexOf(j) < 0); });
@@ -1576,7 +1598,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         out.appendChild(h('div.try-reveal' + (ok ? '.ok' : ''), h('b', ok ? '✓ 正确。' : '答案见绿色选项。'), h('p', { html: M.tex(c.why) }),
           h('div.try-actions',
             c.replay ? h('button.btn.primary', { type: 'button', onclick: function () { adapter.replay(c.replay); } }, '去实验台复现') : null,
-            h('button.btn', { type: 'button', onclick: function () { card.classList.remove('done'); sel = []; btns.forEach(function (b) { b.classList.remove('on', 'right', 'wrong'); }); ML.clear(out); } }, '重做'))));
+            h('button.btn', { type: 'button', onclick: function () { card.classList.remove('done'); submit.hidden = false; sel = []; btns.forEach(function (b) { b.classList.remove('on', 'right', 'wrong'); }); ML.clear(out); } }, '重做'))));
       } }, '提交');
       card.appendChild(h('div.pq-actions', submit));
     });
@@ -1615,15 +1637,19 @@ table.dt th{background:#F3F7FC;font-weight:600}
   function accel(p) {
     p = withDefaults(p);
     if (p.mode === 'drop') {
-      var mBob = p.bob === 'wood' ? 0.040 : p.bob === 'al' ? 0.100 : (p.M !== DEFAULTS.M ? p.M : 0.300);
+      var mBob = p.bobMass != null ? p.bobMass : (p.bob === 'wood' ? 0.040 : p.bob === 'al' ? 0.100 : (p.M !== DEFAULTS.M ? p.M : 0.300));
       var gLoc = p.g != null ? p.g : G;
       var fT = (p.ideal || !p.threaded || p.timer === 'none') ? 0 : (p.timer === 'spark' ? 0.008 : 0.035);
       var fA = p.ideal ? 0 : (p.bob === 'wood' ? 0.045 : p.bob === 'al' ? 0.025 : 0.020);
-      return (mBob * gLoc - fT - fA) / mBob;
+      var fSkew = (!p.ideal && p.tapeSkew) ? 0.12 : 0;
+      return (mBob * gLoc - fT - fA - fSkew) / mBob;
     }
     var r = resist(p), th = p.theta * Math.PI / 180;
-    if (p.m === 0 && p.v0 > 0) return (p.M * G * Math.sin(th) - r.mu * p.M * G * Math.cos(th) - r.fTape) / p.M;
-    return (p.m * G + p.M * G * Math.sin(th) - r.mu * p.M * G * Math.cos(th) - r.fTape) / (p.M + p.m);
+    var fDrive = p.m * G + p.M * G * Math.sin(th);
+    var fRes = r.mu * p.M * G * Math.cos(th) + r.fTape;
+    if (p.v0 <= 0 && fDrive <= fRes) return 0;
+    if (p.m === 0 && p.v0 > 0) return (p.M * G * Math.sin(th) - fRes) / p.M;
+    return (fDrive - fRes) / (p.M + p.m);
   }
   function tension(p) {
     p = withDefaults(p);
@@ -1683,8 +1709,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
           else tEnd = t1 + 0.12;
         }
       } else if (p.caught) {
-        s1 = L - 0.02; t1 = tr + Math.sqrt(2 * s1 / a); v1 = a * (t1 - tr);
-        b = v1 * v1 / (2 * 0.02); tEnd = t1 + v1 / b;
+        var brakeDist = p.mode === 'drop' ? 0.02 : 0.05;
+        s1 = L - brakeDist; t1 = tr + Math.sqrt(2 * s1 / a); v1 = a * (t1 - tr);
+        b = v1 * v1 / (2 * brakeDist); tEnd = t1 + v1 / b;
       } else {
         s1 = L; t1 = tr + Math.sqrt(2 * L / a); v1 = a * (t1 - tr); tEnd = t1 + 0.12;
       }
@@ -1703,7 +1730,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (p.caught) return Math.max(0, v1 - b * (t - t1));
       return 0;
     }
-    var tOff = tEnd + 0.2, dots = [], times = [];
+    var tOff = tEnd + (p.caught && p.mode !== 'drop' ? 0.02 : 0.2), dots = [], times = [];
     if (pc.prints && p.threaded && isFinite(tp) && isFinite(tOff)) {
       var jitter = p.ideal ? 0 : 0.05e-3;
       for (var k = 0; tp + k * T0 <= tOff + 1e-9; k++) {
@@ -1728,7 +1755,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var step = 1e-4, pos = [0], segs = [];
     if (opts.method === 'segment') {
       for (i = 1; i < D.length; i++) {
-        var x = D[i] - D[i - 1] + (ideal ? 0 : rnd.gauss(0.15e-3 * Math.SQRT2) + rnd.gauss(0.20e-3));
+        var x = D[i] - D[i - 1] + (ideal ? 0 : rnd.gauss(0.15e-3 * Math.SQRT2));
         x = P.roundTo(x, step); segs.push(x); pos.push(pos[i - 1] + x);
       }
     } else {
@@ -1965,7 +1992,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (okVal) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '读数正确！', errorId: null };
       return {
         ok: false, okVal: false, okSig: dec === wantDec, code: 'E_VAL', errorId: null,
-        msg: '刻度位置与读数不符（参考 ' + (unit === 'cm' ? d.cmStr + ' cm' : d.mmStr + ' mm') + '），请用放大镜对齐核对。'
+        msg: '刻度位置与读数不符（读数偏' + (vMm < d.lengthMm ? '小' : '大') + '），请用放大镜对齐末端刻线核对。'
       };
     }
   };
@@ -2086,9 +2113,12 @@ table.dt th{background:#F3F7FC;font-weight:600}
         }
       }
       if (Math.abs(Math.abs(vMm - d.trueMm) - 0.5) <= tolMm + 1e-9) {
+        var halfMsg = vMm < d.trueMm
+          ? (d.halfExposed ? '漏加了 0.5 mm 半毫米刻线！' : '固定刻度少读了 0.5 mm，请核对整毫米与半毫米刻线！')
+          : (!d.halfExposed ? '半毫米刻线尚未露出，多加了 0.5 mm！' : '固定刻度多读了 0.5 mm，请核对整毫米与半毫米刻线！');
         return {
           ok: false, okVal: false, okSig: dec === wantDec, code: 'E_MIC_HALF', errorId: 'E3',
-          msg: (vMm < d.trueMm ? '漏加了 0.5 mm 半毫米刻线！' : '半毫米刻线尚未露出，多加了 0.5 mm！') + '可结合可动刻度是否刚过 0 线判断。'
+          msg: halfMsg + '可结合可动刻度是否刚过 0 线判断。'
         };
       }
       var okVal = Math.abs(vMm - d.trueMm) <= tolMm + 1e-9;
@@ -2156,7 +2186,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (okVal) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '读数正确！', errorId: null };
       return {
         ok: false, okVal: false, okSig: dec === 2, code: 'E_VAL', errorId: null,
-        msg: '请看清 0.1 N 刻度并估读一位（参考 ' + d.trueStr + ' N）。'
+        msg: '请看清 0.1 N 刻度并估读一位（读数偏' + (v < d.trueN ? '小' : '大') + '，应保留两位小数）。'
       };
     }
   };
@@ -2167,7 +2197,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var q = +(Math.round(totalSec * 10) / 10).toFixed(1);
       var minInt = Math.floor((q + 1e-9) / 60);
       var remSec = +(q - minInt * 60).toFixed(1);
-      var halfPassed = remSec >= 30.0 - 1e-9;
+      var halfPassed = remSec > 30.0 + 1e-9;
       var handSec = +(halfPassed ? remSec - 30 : remSec).toFixed(1);
       return {
         totalSec: q, minInt: minInt, remSec: remSec, halfPassed: halfPassed,
@@ -2180,10 +2210,17 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var v = parseNum(inputStr);
       if (!isFinite(v)) return badInput(inputStr);
       var dec = decPlaces(inputStr);
-      if (Math.abs(Math.abs(v - d.totalSec) - 30) <= 0.15) {
+      var diff = v - d.totalSec;
+      if (Math.abs(diff + 30) <= 0.15) {
         return {
           ok: false, okVal: false, okSig: dec === 1, code: 'E_SW_HALF', errorId: 'E6',
-          msg: d.halfPassed ? '小表盘分针已过半分钟线，大表盘应读 30～60 s 内圈（需要加 30 s）！' : '小表盘分针未过半分钟线，大表盘应读 0～30 s 外圈（不应加 30 s）！'
+          msg: '读数少了 30 s！' + (d.halfPassed ? '小表盘分针已过半分钟线，大表盘应读 30～60 s 内圈（需要加 30 s）！' : '请核对小表盘分钟数，勿少读 0.5 min（30 s）！')
+        };
+      }
+      if (Math.abs(diff - 30) <= 0.15) {
+        return {
+          ok: false, okVal: false, okSig: dec === 1, code: 'E_SW_HALF', errorId: 'E6',
+          msg: '读数多了 30 s！' + (!d.halfPassed ? '小表盘分针未过半分钟线，大表盘应读 0～30 s 外圈（不应加 30 s）！' : '请核对小表盘分钟数，勿重复再加 30 s！')
         };
       }
       if (d.minInt >= 1) {
@@ -2269,7 +2306,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     for (var c = minCm; c <= maxCm; c++) {
       D.text(ctx, String(c), X(c * 10), ry + 34, { align: 'center', size: 12, weight: 700 });
     }
-    D.text(ctx, 'cm', rx + rw + 4, ry + 34, { align: 'right', size: 11, color: '#4A5B73' });
+    D.text(ctx, 'cm', rx + rw, ry + 48, { align: 'right', size: 11, color: '#4A5B73' });
 
     // 末端局部放大窗（右上）
     var zx = Math.max(rx, w - 210), zy = 12, zw = 192, zh = Math.min(82, ry - 44);
@@ -2305,11 +2342,13 @@ table.dt th{background:#F3F7FC;font-weight:600}
       D.text(ctx, '起点在 ' + (startMm / 10).toFixed(2) + ' cm，需做差！', ox0 + 28, ry + rh + 20, { size: 12, weight: 700, color: '#C7374B' });
     } else if (st.sightShiftMm) {
       var sx = X(d.endMm + st.sightShiftMm);
+      var eyeY = 18;
+      var eyeX = ox1 - (sx - ox1) * ((oy - eyeY) / (ry + 12 - oy));
       ctx.save(); ctx.setLineDash([4, 3]);
-      drawLine(ctx, ox1 + st.sightShiftMm * pxPerMm * 2.2, 22, ox1, oy, '#C7374B', 1.6);
+      drawLine(ctx, eyeX, eyeY, ox1, oy, '#C7374B', 1.6);
       drawLine(ctx, ox1, oy, sx, ry + 12, '#C7374B', 1.6);
       ctx.restore();
-      D.text(ctx, '斜视（未正对刻度线）', ox1 + 10, 26, { size: 12, weight: 700, color: '#C7374B' });
+      D.text(ctx, '斜视（未正对刻度线）', Math.max(ox1 + 10, eyeX + 8), 26, { size: 12, weight: 700, color: '#C7374B' });
     }
     D.text(ctx, '分度值 1 mm · 估读到 0.1 mm（0.01 cm）', 14, hh - 10, { size: 12, color: '#4A5B73' });
   }
@@ -2351,15 +2390,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
       D.text(ctx, String(c), mX(c * 10), beamY + (compact ? 10 : 13), { align: 'center', size: 10, weight: 700 });
     }
 
-    // 被测圆柱（夹在两外量爪之间）
-    var objW = d.q * topPxPerMm, objY = beamY + beamH + objOff;
+    // 被测圆柱（夹在两外量爪之间，避开游标框下缘）
+    var vBoxBot = compact ? 15 : 20;
+    var objY = beamY + beamH + Math.max(objOff, vBoxBot + 3), objW = d.q * topPxPerMm;
     ctx.fillStyle = D.grad(ctx, jawX, objY, jawX + objW, objY, ['#E69B2D', '#F5C469', '#C87E1A']);
     ctx.fillRect(jawX, objY, objW, objH);
     ctx.strokeStyle = '#9A5A00'; ctx.strokeRect(jawX, objY, objW, objH);
 
     // 可动游标框（左边缘在 d.q - 2.0 mm，游标 0 刻线在 d.q mm）
-    var vLeft = mX(d.q - 2.2), vRight = mX(d.q + (div === 10 ? 11 : div === 20 ? 21 : 51));
-    var vBoxBot = compact ? 15 : 20;
+    var vLeft = mX(Math.max(0, d.q - 2.0)), vRight = mX(d.q + (div === 10 ? 11 : div === 20 ? 21 : 51));
     ctx.fillStyle = D.grad(ctx, 0, beamY + beamH - 2, 0, beamY + beamH + vBoxBot + 4, ['#DCE4EC', '#AEB9C6']);
     ctx.beginPath();
     ctx.moveTo(mX(d.q), beamY + beamH + jawDrop); ctx.lineTo(mX(d.q) + 16, beamY + beamH + jawInner);
@@ -2376,18 +2415,22 @@ table.dt th{background:#F3F7FC;font-weight:600}
       D.text(ctx, '这是游标框左边缘（不是 0 线）', vLeft - 8, beamY + beamH + (compact ? 31 : 34), { size: 11, weight: 700, color: '#C7374B' });
     }
 
-    // 下半部分：高倍率刻度放大阅读窗（能清晰分辨 50 分度 0.02 mm）
+    // 下半部分：高倍率刻度放大阅读窗（50 分度支持局部高倍观察窗）
     var zy = compact ? Math.max(Math.round(hh * 0.48), beamY + beamH + 36) : Math.round(hh * 0.45);
     var zh = hh - zy - (compact ? 22 : 26), zx = 14, zw = w - 28;
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#B9C8DA'; ctx.lineWidth = 1.4;
     D.rr(ctx, zx, zy, zw, zh, 12); ctx.fill(); ctx.stroke();
-    D.text(ctx, '局部放大（' + div + ' 分度 · 精度 ' + d.step + ' mm）', zx + 12, zy + 17, { size: 12, weight: 700, color: '#1661FF' });
+    var divNote = div === 50 ? '（每大格 0.1 mm = 5 小格）' : '（' + div + ' 分度 · 精度 ' + d.step + ' mm）';
+    D.text(ctx, '局部放大' + divNote, zx + 12, zy + 17, { size: 12, weight: 700, color: '#1661FF' });
 
     ctx.save();
     ctx.beginPath(); D.rr(ctx, zx + 4, zy + 22, zw - 8, zh - 26, 8); ctx.clip();
     var vernLen = div === 10 ? 9 : div === 20 ? 19 : 49;
-    var winSpan = Math.max(18, vernLen + 9);
-    var winMinMm = Math.max(0, Math.floor(d.q) - 4);
+    var useLoupe = div === 50 && st.loupeCenter != null;
+    var winSpan = useLoupe ? 14 : Math.max(18, vernLen + 9);
+    var winMinMm = useLoupe
+      ? Math.max(0, d.markPosMm(Math.max(0, Math.min(50, st.loupeCenter))) - winSpan / 2)
+      : Math.max(0, Math.floor(d.q) - 4);
     var zScale = (zw - 36) / winSpan;
     var zX = function (mm) { return zx + 18 + (mm - winMinMm) * zScale; };
     var midY = zy + 22 + (zh - 26) * 0.48;
@@ -2417,10 +2460,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var vx = zX(d.markPosMm(i));
       var isMajor = div === 10 ? true : (div === 20 ? i % 2 === 0 : i % 5 === 0);
       var isAlign = st.hintAlign && i === d.k;
-      var vLen = i === 0 || i === div ? 22 : (i % 5 === 0 ? 18 : 11);
+      var vLen = (i === 0 || i === div) ? 22 : (div === 20 ? (i % 2 === 0 ? 17 : 10) : (i % 5 === 0 ? 18 : 11));
       drawLine(ctx, vx, midY, vx, midY + vLen, isAlign ? '#25A870' : (i === 0 ? '#1661FF' : '#10233F'), isAlign || i === 0 ? 1.8 : 1);
-      if (isMajor && (div !== 50 || i % 10 === 0 || i === 5)) {
-        var lbl = div === 50 ? String(i / 5) : String(i);
+      if (isMajor) {
+        var lbl = div === 50 ? (i === 50 ? '0' : String(i / 5)) : String(i);
         D.text(ctx, lbl, vx, midY + 35, { align: 'center', size: div === 50 ? 10.5 : 11, weight: i === 0 ? 700 : 500, color: i === 0 ? '#1661FF' : '#10233F' });
       }
     }
@@ -2436,7 +2479,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     }
     ctx.restore();
 
-    D.text(ctx, '主尺读到游标 0 刻线左侧整毫米；拖动量爪或右侧按钮调长度，按住看放大镜', 14, hh - 8, { size: 12, color: '#4A5B73' });
+    D.text(ctx, (st.interactive && !st.locked) ? '主尺读到游标 0 刻线左侧整毫米；可拖动量爪调长度，按住看放大镜' : '主尺读到游标 0 刻线左侧整毫米；对照对齐刻线读出小数部分', 14, hh - 8, { size: 12, color: '#4A5B73' });
   }
 
   /* =====================================================================
@@ -2447,11 +2490,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var pxPerMm = opts.pxPerMm || 28;
     var sleeveW = w * 0.56, zeroX = x + 16;
     var datumY = y + hh * 0.50;
-    var thimbleX = Math.max(zeroX, zeroX + dispMm * pxPerMm);
+    var thimbleX = dispMm < 0 ? Math.max(x + 8, zeroX + dispMm * pxPerMm) : zeroX + dispMm * pxPerMm;
     if (thimbleX > x + sleeveW - 18) {
       var shiftMm = (thimbleX - (x + sleeveW - 18)) / pxPerMm;
       zeroX -= shiftMm * pxPerMm;
-      thimbleX = Math.max(zeroX, zeroX + dispMm * pxPerMm);
+      thimbleX = zeroX + dispMm * pxPerMm;
     }
 
     ctx.save();
@@ -2465,17 +2508,17 @@ table.dt th{background:#F3F7FC;font-weight:600}
     drawLine(ctx, x, datumY + 36, thimbleX, datumY + 36, '#8E99A6', 1);
     drawLine(ctx, Math.min(x, zeroX - 4), datumY, thimbleX, datumY, '#10233F', 1.4);
 
-    // 整毫米（上）与 0.5 mm（下）
-    var maxM = Math.ceil((thimbleX - zeroX) / pxPerMm) + 1;
+    // 整毫米（上）与 0.5 mm（下）— 严格按 dispMm 判定露头，避免 0.5 px 提前露出
+    var maxM = Math.max(0, Math.floor(dispMm + 1e-9));
     var halfExp = (Math.floor((dispMm + 1e-9) / 0.5) % 2) === 1;
     for (var m = 0; m <= maxM; m++) {
       var mx = zeroX + m * pxPerMm;
-      if (mx <= thimbleX + 0.5 && mx >= x + 4) {
+      if (m <= dispMm + 1e-9 && mx >= x + 4 && mx <= thimbleX + 0.05) {
         drawLine(ctx, mx, datumY, mx, datumY - (m % 5 === 0 ? 18 : 12), '#10233F', m % 5 === 0 ? 1.5 : 1.1);
         if (m % 5 === 0) D.text(ctx, String(m), mx, datumY - 22, { align: 'center', size: 11, weight: 700 });
       }
       var hx = zeroX + (m + 0.5) * pxPerMm;
-      if (hx <= thimbleX + 0.5 && hx >= x + 4) {
+      if (m + 0.5 <= dispMm + 1e-9 && hx >= x + 4 && hx <= thimbleX + 0.05) {
         var isHalfMark = opts.markHalf && halfExp && Math.abs(m - Math.floor(dispMm)) < 0.01;
         drawLine(ctx, hx, datumY, hx, datumY + 13, isHalfMark ? '#C7374B' : '#10233F', isHalfMark ? 2 : 1.1);
         if (isHalfMark) D.ring(ctx, hx, datumY + 7, 13, '#C7374B');
@@ -2483,7 +2526,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     }
     if (opts.markHalf && !halfExp && dispMm > 0) {
       D.ring(ctx, thimbleX - 6, datumY + 8, 13, '#C7374B');
-      D.text(ctx, '半mm未露', Math.max(x + 34, thimbleX - 18), datumY + 28, { align: 'center', size: 10.5, weight: 700, color: '#C7374B' });
+      D.text(ctx, '半mm未露', Math.max(x + 62, thimbleX - 14), datumY + 28, { align: 'right', size: 10.5, weight: 700, color: '#C7374B' });
     }
 
     // 可动刻度锥面套筒
@@ -2532,9 +2575,13 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ctx.fillStyle = D.grad(ctx, 0, axisY - 12, 0, axisY + 12, ['#D9B98C', '#C49F6B']);
     ctx.beginPath(); ctx.arc((anvilX + spinX) / 2, axisY, gapW / 2, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#8E6B38'; ctx.stroke();
-    ctx.fillStyle = '#C9D1D9'; ctx.fillRect(spinX, axisY - 6, 48, 12); ctx.strokeStyle = '#6E7B8A'; ctx.strokeRect(spinX, axisY - 6, 48, 12);
+    var sleeveFixedX = anvilX + 74;
+    ctx.fillStyle = '#C9D1D9'; ctx.fillRect(spinX, axisY - 6, Math.max(12, sleeveFixedX - spinX + 18), 12); ctx.strokeStyle = '#6E7B8A'; ctx.strokeRect(spinX, axisY - 6, Math.max(12, sleeveFixedX - spinX + 18), 12);
+    ctx.fillStyle = D.grad(ctx, 0, axisY - 13, 0, axisY + 13, ['#E6ECF2', '#B8C3CF']);
+    ctx.fillRect(sleeveFixedX, axisY - 13, 44, 26); ctx.strokeRect(sleeveFixedX, axisY - 13, 44, 26);
+    var thimbleMoveX = sleeveFixedX + Math.max(10, Math.min(36, d.trueMm * 2.2));
     ctx.fillStyle = D.grad(ctx, 0, axisY - 16, 0, axisY + 16, ['#DCE4EC', '#9AA7B5']);
-    ctx.fillRect(spinX + 46, axisY - 16, 62, 32); ctx.strokeRect(spinX + 46, axisY - 16, 62, 32);
+    ctx.fillRect(thimbleMoveX, axisY - 16, 46, 32); ctx.strokeRect(thimbleMoveX, axisY - 16, 46, 32);
 
     var compact = hh < 270;
     // 零误差参考小窗（若存在零误差）
@@ -2580,8 +2627,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
     }
     var py = yOf(Math.max(0, Math.min(5, d.dispN)));
     drawLine(ctx, cx - 22, py, cx + 18, py, '#C7374B', 2.4);
-    drawLine(ctx, cx, by + bh, cx, by + bh + 18, '#6E7B8A', 2.5);
-    ctx.fillStyle = '#8E99A6'; ctx.fillRect(cx - 14, by + bh + 16, 28, 16);
+    var ext = Math.max(0, Math.min(5, d.dispN)) * 4;
+    drawLine(ctx, cx, by + bh, cx, by + bh + 12 + ext, '#6E7B8A', 2.5);
+    ctx.fillStyle = '#8E99A6'; ctx.fillRect(cx - 14, by + bh + 10 + ext, 28, 16);
     D.text(ctx, '0–5 N', cx, by + 16, { align: 'center', size: 11, weight: 700, color: '#4A5B73' });
 
     // 右侧：指针处高倍率放大窗
@@ -2607,7 +2655,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     drawLine(ctx, scaleX - 42, zpy, scaleX + 18, zpy, '#C7374B', 2.6);
     ctx.fillStyle = '#C7374B'; ctx.beginPath(); ctx.moveTo(scaleX - 42, zpy - 6); ctx.lineTo(scaleX - 30, zpy); ctx.lineTo(scaleX - 42, zpy + 6); ctx.closePath(); ctx.fill();
     ctx.restore();
-    D.text(ctx, '拖动挂钩或右侧按钮改变拉力', 14, hh - 8, { size: 12, color: '#4A5B73' });
+    D.text(ctx, (st.interactive && !st.locked) ? '拖动挂钩或右侧按钮改变拉力' : '读数时先看分度值，再对照指针所在刻度', 14, hh - 8, { size: 12, color: '#4A5B73' });
   }
 
   /* =====================================================================
@@ -2631,9 +2679,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
     for (var i = 0; i < 300; i++) {
       var ang = (i / 300) * Math.PI * 2 - Math.PI / 2;
       var maj = i % 10 === 0, mid = i % 5 === 0;
-      if (R < 90 && !maj && i % 2 !== 0) continue;
       var rOut = R - 4, rIn = rOut - (maj ? 10 : mid ? 7 : 4);
-      drawLine(ctx, cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn, cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut, '#10233F', maj ? 1.3 : 0.7);
+      drawLine(ctx, cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn, cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut, '#10233F', maj ? 1.3 : (R < 90 ? 0.55 : 0.7));
       if (maj && i % 20 === 0) {
         var s0 = i / 10;
         D.text(ctx, String(s0 === 0 ? 30 : s0), cx + Math.cos(ang) * (R - 20), cy + Math.sin(ang) * (R - 20) + 4, { align: 'center', size: 10.5, weight: 700 });
@@ -2650,6 +2697,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var isInt = i % 2 === 0;
       drawLine(ctx, sx + Math.cos(ma) * (sr - (isInt ? 6 : 4)), sy + Math.sin(ma) * (sr - (isInt ? 6 : 4)), sx + Math.cos(ma) * (sr - 1), sy + Math.sin(ma) * (sr - 1), isInt ? '#10233F' : '#C7374B', isInt ? 1.2 : 1);
     }
+    D.text(ctx, '15', sx, sy - sr + 12, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
+    D.text(ctx, '5', sx + sr * 0.55, sy + 2, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
+    D.text(ctx, '10', sx - sr * 0.55, sy + 2, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
     var mAng = (d.minPos / 15) * Math.PI * 2 - Math.PI / 2;
     drawLine(ctx, sx, sy, sx + Math.cos(mAng) * (sr - 5), sy + Math.sin(mAng) * (sr - 5), '#C7374B', 2);
 
@@ -2712,7 +2762,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
   function GaugeBench(container, opts) {
     var self = this; opts = opts || {};
     this.opts = opts;
-    this.st = Object.assign({ type: 'caliper', valMm: 19.0, div: 10, trueMm: 6.860, zeroErrMm: 0, lengthMm: 24.5, startMm: 0, trueForceN: 3.70, zeroOffsetN: 0, totalSec: 54.0 }, opts.state || {});
+    this.st = Object.assign({ interactive: true, type: 'caliper', valMm: 19.0, div: 10, trueMm: 6.860, zeroErrMm: 0, lengthMm: 24.5, startMm: 0, trueForceN: 3.70, zeroOffsetN: 0, totalSec: 54.0 }, opts.state || {});
     this.el = h('div.ml-gauge');
     this.el.style.height = (opts.height || 340) + 'px';
     container.appendChild(this.el);
@@ -2885,18 +2935,18 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var rng = P.rng(seed || 19);
     var liftDeg = params.liftDeg != null ? params.liftDeg : 0;
     var cosLift = Math.max(0.2, Math.cos(liftDeg * Math.PI / 180));
-    var fCase = params.fCase != null ? params.fCase : (liftDeg > 0 ? 0.10 : 0);
+    var fCase = params.fCase != null ? params.fCase : (liftDeg > 0 ? 0.06 : 0);
     var zeroErr1 = params.zeroErr1 != null ? params.zeroErr1 : 0;
     var zeroErr2 = params.zeroErr2 != null ? params.zeroErr2 : 0;
-    var zeroErrS = params.zeroErrS != null ? params.zeroErrS : 0;
+    var zeroErrS = params.zeroErrS != null ? params.zeroErrS : ((zeroErr1 && zeroErr2) ? zeroErr2 : 0);
     var markDist = params.markDist != null ? params.markDist : 0.120;
     var sigmaPos = ideal ? 0 : (params.sigmaPos != null ? params.sigmaPos : 0.0015);
     var sigmaForce = ideal ? 0 : (params.sigmaForce != null ? params.sigmaForce : 0.010);
 
     var F1True = two.F1;
     var F2True = two.F2;
-    var F1Read = F1True / cosLift + fCase + zeroErr1 + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
-    var F2Read = F2True / cosLift + fCase + zeroErr2 + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
+    var F1Read = F1True / cosLift - fCase + zeroErr1 + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
+    var F2Read = F2True / cosLift - fCase + zeroErr2 + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
 
     var dAng1 = sigmaPos > 0 ? Math.atan2(rng.gauss(sigmaPos), markDist) * 180 / Math.PI : 0;
     var dAng2 = sigmaPos > 0 ? Math.atan2(rng.gauss(sigmaPos), markDist) * 180 / Math.PI : 0;
@@ -2917,7 +2967,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var liftS = params.liftSingleDeg != null ? params.liftSingleDeg : 0;
     var cosLiftS = Math.max(0.2, Math.cos(liftS * Math.PI / 180));
     var fCaseS = liftS > 0 ? (params.fCase != null ? params.fCase : 0.10) : 0;
-    var magAct = bandAct.mag / cosLiftS + fCaseS + zeroErrS + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
+    var magAct = bandAct.mag / cosLiftS - fCaseS + zeroErrS + (sigmaForce > 0 ? rng.gauss(sigmaForce) : 0);
     var dAngS = sigmaPos > 0 ? Math.atan2(rng.gauss(sigmaPos), markDist) * 180 / Math.PI : 0;
     var angAct = bandAct.angleDeg + dAngS;
     var rAct = angAct * Math.PI / 180;
@@ -3349,9 +3399,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ctx.beginPath(); D.rr(ctx, g.px + 1, g.py + 1, g.pw - 2, g.ph - 2, 4); ctx.clip();
     var step2 = 0.02 * g.ppm;
     ctx.strokeStyle = 'rgba(18,169,196,0.12)'; ctx.lineWidth = 0.8;
-    for (var x = g.ax; x < g.px + g.pw; x += step2) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
-    for (x = g.ax - step2; x > g.px; x -= step2) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
-    for (var y = g.ay; y < g.py + g.ph; y += step2) { ctx.beginPath(); ctx.moveTo(g.px, y); ctx.lineTo(g.px + g.pw, y); ctx.stroke(); }
+    if (step2 > 2) {
+      for (var x = g.ax; x < g.px + g.pw; x += step2) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
+      for (x = g.ax - step2; x > g.px; x -= step2) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
+      for (var y = g.ay; y < g.py + g.ph; y += step2) { ctx.beginPath(); ctx.moveTo(g.px, y); ctx.lineTo(g.px + g.pw, y); ctx.stroke(); }
+    }
 
     // 标准 AO 参考虚线与目标 O 点圆圈
     var oPt = this.toPx(g, 0, FF.Y_O);
@@ -3866,7 +3918,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
     drawArrow(ctx, ax, oy, ax + f1x, oy + f1y, '#12A9C4', 1.8, 7);
     drawArrow(ctx, ax, oy, ax + f2x, oy + f2y, '#E07B24', 1.8, 7);
     drawArrow(ctx, ax, oy, ax + fax, oy + fay, '#25A870', 2.6, 8);
+    D.text(ctx, "F'", ax + fax - 10, oy + fay + 14, { align: 'right', size: 12.5, weight: 700, color: '#17784F' });
     drawArrow(ctx, ax, oy, ax + f1x + f2x, oy + f1y + f2y, badNote ? '#C7374B' : '#1661FF', 2.2, 8);
+    D.text(ctx, 'F', ax + f1x + f2x + 10, oy + f1y + f2y + 14, { size: 12.5, weight: 700, color: badNote ? '#C7374B' : '#1661FF' });
 
     D.text(ctx, '理论 F = ' + res.F_theory.mag.toFixed(2) + ' N', w - 12, 48, { align: 'right', size: 12, weight: 700, color: badNote ? '#C7374B' : '#1661FF' });
     D.text(ctx, "实际 F' = " + res.F_actual.mag.toFixed(2) + ' N', w - 12, 68, { align: 'right', size: 12, weight: 700, color: '#17784F' });
@@ -3889,7 +3943,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         var wG = h('div.try-stage-wrap'), wB = h('div.try-stage-wrap');
         split.appendChild(wG); split.appendChild(wB); area.appendChild(split);
         var sG = new ML.stage.Stage(wG, { layers: ['bg'] }), sB = new ML.stage.Stage(wB, { layers: ['bg'] });
-        var tagMsg = err.id === 'E1' ? '⚠ 单拉偏移 1.6 cm：F\' 变为 4.71 N' : err.id === 'E2' ? '⚠ 零误差 +0.30 N：F 偏大至 4.46 N' : '⚠ 抬起 22°+摩擦：F > F\' (+11.7%)';
+        var tagMsg = err.id === 'E1' ? '⚠ 单拉偏移 1.6 cm：F\' 变为 4.71 N' : err.id === 'E2' ? '⚠ 甲表零偏 +0.40 N：F 偏大至 ' + resBad.F_theory.mag.toFixed(2) + ' N' : '⚠ 抬起 22°：F=' + resBad.F_theory.mag.toFixed(2) + ' N > F\'';
         sG.on('bg', function (ctx, w, hh) { drawVectorCompare(ctx, w, hh, resGood, '正确操作（理想参照）', null); });
         sB.on('bg', function (ctx, w, hh) { drawVectorCompare(ctx, w, hh, resBad, '错误：' + err.name, tagMsg); });
         area.appendChild(h('div.cmp-note', { html: '物理模型实测：正确操作大小误差 0.0%；错误操作导致理论 F 与实际 F\' 相差 <b>' + (resBad.relMagErr * 100).toFixed(1) + '%</b>，方向偏离 <b>' + resBad.angleDiffDeg.toFixed(1) + '°</b>。' }));
@@ -3942,10 +3996,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (sh.type === 'diagram-ff' || sh.type === 'diagram-lift') {
         var isLift = sh.type === 'diagram-lift';
         var res = isLift
-          ? FF.solveExperiment({ liftDeg: 22, fCase: 0.10, ideal: true }, 1)
+          ? FF.solveExperiment({ liftDeg: 22, fCase: 0.06, ideal: true }, 1)
           : FF.solveExperiment({ theta1Deg: 35, theta2Deg: 45, zeroErr1: 0.12, zeroErr2: -0.04, ideal: true }, 1);
         stg.on('bg', function (ctx, w, hh) {
-          drawVectorCompare(ctx, w, hh, res, isLift ? '结果：F = 4.47 N 明显大于 F\' = 4.00 N' : '白纸作图结果：F 与 F\' 对照', null);
+          drawVectorCompare(ctx, w, hh, res, isLift ? '结果：F = ' + res.F_theory.mag.toFixed(2) + ' N 明显大于 F\' = 4.00 N' : '白纸作图结果：F 与 F\' 对照', null);
         });
       } else if (sh.type === 'dynamic-tri') {
         stg.on('bg', function (ctx, w, hh) {
@@ -4020,12 +4074,12 @@ table.dt th{background:#F3F7FC;font-weight:600}
         D.text(ctx, 'A', ax + 10, ay + 4, { size: 12, weight: 700 });
         D.text(ctx, '同一结点 O', ax - 10, oy + 4, { align: 'right', size: 12, weight: 700, color: '#17784F' });
         if (mode === 'two') {
-          drawArrow(ctx, ax, oy, ax - 54, oy + 72, '#12A9C4', 2.4, 8);
-          drawArrow(ctx, ax, oy, ax + 64, oy + 62, '#E07B24', 2.4, 8);
+          drawArrow(ctx, ax, oy, ax - 46, oy + 44, '#12A9C4', 2.4, 8);
+          drawArrow(ctx, ax, oy, ax + 46, oy + 38, '#E07B24', 2.4, 8);
           D.text(ctx, 'F₁、F₂ 共同把橡皮条拉长 8.0 cm 到 O', ax, hh - 10, { align: 'center', size: 12, weight: 700, color: '#1661FF' });
         } else {
           drawArrow(ctx, ax, oy, ax, oy + 82, '#25A870', 2.8, 9);
-          D.text(ctx, "F' 单独拉橡皮条到同一 O 点（作用效果完全等效）", ax, hh - 10, { align: 'center', size: 12, weight: 700, color: '#17784F' });
+          D.text(ctx, "F' 单独拉橡皮条到同一 O 点（矢量和相等，效果等效）", ax, hh - 10, { align: 'center', size: 12, weight: 700, color: '#17784F' });
         }
       });
       function setM(m, idx) { mode = m; ML.$$('.chip', bar).forEach(function (c, i) { c.classList.toggle('on', i === idx); }); stg.invalidate('bg'); }
@@ -4073,10 +4127,38 @@ table.dt th{background:#F3F7FC;font-weight:600}
         h('button.chip.on', { type: 'button', onclick: function () { selO('lift', 0); } }, '抬起 22° vs 平行'),
         h('button.chip', { type: 'button', onclick: function () { selO('mark', 1); } }, '短绳 2.5 cm vs 长绳'),
         h('button.chip', { type: 'button', onclick: function () { selO('ang', 2); } }, '夹角 145° 超量程'));
-      var noteO = h('div.cmp-note');
-      box.appendChild(barO); box.appendChild(noteO);
+      var wrapO = h('div.m06-w-stage.short'), noteO = h('div.cmp-note');
+      box.appendChild(barO); box.appendChild(wrapO); box.appendChild(noteO);
+      var stgO = new ML.stage.Stage(wrapO, { layers: ['bg'] });
+      stgO.on('bg', function (ctx, w, hh) {
+        ctx.fillStyle = '#F8FBFF'; ctx.fillRect(0, 0, w, hh);
+        if (modeO === 'lift') {
+          ctx.fillStyle = '#D9B98C'; ctx.fillRect(24, hh - 34, w - 48, 12);
+          ctx.fillStyle = '#10233F'; ctx.beginPath(); ctx.arc(70, hh - 36, 4, 0, Math.PI * 2); ctx.fill();
+          drawArrow(ctx, 70, hh - 36, 220, hh - 36, '#25A870', 2.4, 8);
+          D.text(ctx, '水平 F水平', 145, hh - 42, { align: 'center', size: 11.5, weight: 700, color: '#17784F' });
+          drawArrow(ctx, 70, hh - 36, 220, hh - 96, '#C7374B', 2.4, 8);
+          D.text(ctx, '抬起 α = 22°：F读 ≈ F水平 / cos α > F水平', 228, hh - 94, { size: 11.5, weight: 700, color: '#C7374B' });
+        } else if (modeO === 'mark') {
+          var ox = 56, oy = hh / 2;
+          ctx.fillStyle = '#10233F'; ctx.beginPath(); ctx.arc(ox, oy, 4, 0, Math.PI * 2); ctx.fill();
+          D.text(ctx, 'O', ox - 10, oy + 4, { align: 'right', size: 12, weight: 700 });
+          ctx.strokeStyle = '#94A3B8'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(w - 40, oy); ctx.stroke(); ctx.setLineDash([]);
+          var xShort = ox + 55, xLong = ox + 220;
+          ctx.fillStyle = '#C7374B'; ctx.beginPath(); ctx.arc(xShort, oy - 12, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#C7374B'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(xShort + 100, oy - 34); ctx.stroke();
+          D.text(ctx, '短绳 2.5 cm：偏 1.5 mm → 角误差 3.44°', xShort + 10, oy - 38, { size: 11.5, weight: 700, color: '#C7374B' });
+          ctx.fillStyle = '#25A870'; ctx.beginPath(); ctx.arc(xLong, oy + 12, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#25A870'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(xLong + 30, oy + 14); ctx.stroke();
+          D.text(ctx, '长绳 12 cm：偏 1.5 mm → 角误差仅 0.72°', xLong - 40, oy + 34, { size: 11.5, weight: 700, color: '#17784F' });
+        } else {
+          var rA2 = FF.twoForceEquilibrium(FF.F_EQ_STD, 72.5, 72.5);
+          drawVectorCompare(ctx, w, hh, { F1Read: rA2.F1, F2Read: rA2.F2, theta1Meas: 72.5, theta2Meas: 72.5, F_actual: { mag: 4.00, angleDeg: 0 }, F_theory: { mag: 4.00, angleDeg: 0 }, relMagErr: 0, angleDiffDeg: 0 }, '夹角 145° 时分力 F₁ = F₂ = ' + rA2.F1.toFixed(2) + ' N > 5.0 N 量程', null);
+        }
+      });
       function selO(m, idx) {
         modeO = m; ML.$$('.chip', barO).forEach(function (c, i) { c.classList.toggle('on', i === idx); });
+        stgO.invalidate('bg');
         if (m === 'lift') {
           var rL = FF.solveExperiment({ liftDeg: 22, fCase: 0.10, ideal: true }, 1);
           noteO.innerHTML = '抬起 22° 并产生 0.10 N 摩擦时，平行四边形合力 F = <b>' + rL.F_theory.mag.toFixed(2) + ' N</b> > 单拉 F\' = <b>' + rL.F_actual.mag.toFixed(2) + ' N</b>（偏差 +' + (rL.relMagErr * 100).toFixed(1) + '%）。';
@@ -4206,22 +4288,39 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ctx.lineTo(b.x - ux * hl + uy * hl * 0.44, b.y - uy * hl - ux * hl * 0.44);
     ctx.closePath(); ctx.fill();
   }
-  function meter(ctx, knotPx, handPx, label, active, valueText) {
+  function meter(ctx, knotPx, handPx, label, active, valueText, opts) {
+    opts = opts || {};
     var dx = handPx.x - knotPx.x, dy = handPx.y - knotPx.y, len = Math.hypot(dx, dy) || 1;
-    var ux = dx / len, uy = dy / len, hook = { x: knotPx.x + ux * 24, y: knotPx.y + uy * 24 };
-    var bodyLen = Math.max(38, len - 42), ang = Math.atan2(dy, dx);
+    var ux = dx / len, uy = dy / len, strPx = opts.stringLen || 24;
+    var bodyLen = 78, ringOff = 12;
+    var caseEnd = Math.max(strPx + 14, len - ringOff);
+    var caseStart = Math.max(strPx + 6, caseEnd - bodyLen);
+    var rodTip = { x: knotPx.x + ux * strPx, y: knotPx.y + uy * strPx };
+    var caseOrigin = { x: knotPx.x + ux * caseStart, y: knotPx.y + uy * caseStart };
+    var ang = Math.atan2(dy, dx);
+    if (opts.liftDeg > 0) {
+      ctx.save(); ctx.strokeStyle = 'rgba(16,35,63,0.18)'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(caseOrigin.x + 4, caseOrigin.y + 10); ctx.lineTo(handPx.x + 4, handPx.y + 10); ctx.stroke(); ctx.restore();
+    }
     ctx.strokeStyle = '#34465C'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(knotPx.x, knotPx.y); ctx.lineTo(hook.x, hook.y); ctx.stroke();
-    ctx.save(); ctx.translate(hook.x, hook.y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(knotPx.x, knotPx.y); ctx.lineTo(rodTip.x, rodTip.y); ctx.stroke();
+    ctx.strokeStyle = '#8E99A6'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(rodTip.x, rodTip.y); ctx.lineTo(caseOrigin.x, caseOrigin.y); ctx.stroke();
+    ctx.save(); ctx.translate(caseOrigin.x, caseOrigin.y); ctx.rotate(ang);
     ctx.fillStyle = active ? '#EAF1FF' : '#F8FAFC'; ctx.strokeStyle = active ? '#1661FF' : '#52677F'; ctx.lineWidth = 1.6;
     D.rr(ctx, 0, -12, bodyLen, 24, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#FFF'; ctx.strokeStyle = '#9AABC0'; D.rr(ctx, 12, -7, Math.max(18, bodyLen - 30), 14, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#FFF'; ctx.strokeStyle = '#9AABC0'; D.rr(ctx, 10, -7, bodyLen - 22, 14, 2); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = '#73859A'; ctx.lineWidth = 1;
-    for (var i = 0; i <= 10; i++) { var x = 16 + i * Math.max(1, (bodyLen - 38) / 10); ctx.beginPath(); ctx.moveTo(x, -6); ctx.lineTo(x, i % 5 ? -1 : 2); ctx.stroke(); }
+    var scaleW = bodyLen - 28;
+    for (var i = 0; i <= 10; i++) { var x = 13 + i * (scaleW / 10); ctx.beginPath(); ctx.moveTo(x, -6); ctx.lineTo(x, i % 2 ? -2 : 2); ctx.stroke(); }
+    var ptrFrac = P.clamp((opts.dispN != null ? opts.dispN : 2.0) / 5.0, 0, 1);
+    var ptrX = 13 + ptrFrac * scaleW;
     ctx.strokeStyle = '#C7374B'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(bodyLen + 8, 0, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ptrX, -6); ctx.lineTo(ptrX, 6); ctx.stroke();
+    ctx.strokeStyle = '#C7374B'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(bodyLen + 8, 0, 8, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
-    D.text(ctx, label, (hook.x + handPx.x) / 2, (hook.y + handPx.y) / 2 - 20, { align: 'center', size: 12, weight: 700, color: '#10233F' });
+    D.text(ctx, label + (opts.liftDeg > 0 ? ' (抬起' + opts.liftDeg + '°)' : ''), (rodTip.x + handPx.x) / 2, (rodTip.y + handPx.y) / 2 - 20, { align: 'center', size: 12, weight: 700, color: opts.liftDeg > 0 ? '#C7374B' : '#10233F' });
     if (valueText) D.text(ctx, valueText, handPx.x, handPx.y - 18, { align: 'center', size: 11.5, weight: 700, color: '#1661FF' });
   }
   function initialLive(angles) {
@@ -4295,9 +4394,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
       st.single = initialLive([15]); st.single.knot = { x: 0.025, y: 0.145 };
       st.single.hands = [{ x: 0.061, y: 0.280 }]; st.single.vel = { x: 0, y: 0 };
     }
-    if (id === 'plot' && !st.plot) this.resetPlot(st.plotScale || 1);
+    if (id === 'plot' && !st.plot) this.resetPlot(st.plotScale || 0.5);
     ML.$$('.chip', this.stageChips).forEach(function (c) { c.classList.toggle('on', c.dataset.v === id); });
-    if (!silent) this.setBanner(null);
+    this.setBanner(null);
     this.stage.invalidate(); this.renderStageActs(); this.renderSide();
     if ((id === 'two' || id === 'single') && !this.live().frozen) this.loop.start();
   };
@@ -4318,19 +4417,28 @@ table.dt th{background:#F3F7FC;font-weight:600}
   StudentBench.prototype.xy = function (g, p) { return { x: g.ax + p.x * g.ppm, y: g.ay + p.y * g.ppm }; };
   StudentBench.prototype.meters = function (g, p) { return { x: (p.x - g.ax) / g.ppm, y: (p.y - g.ay) / g.ppm }; };
   StudentBench.prototype.drawBg = function (ctx, w, hh) {
-    ctx.fillStyle = '#EAF1F8'; ctx.fillRect(0, 0, w, hh); var g = this.geo(w, hh);
+    ctx.fillStyle = '#EAF1F8'; ctx.fillRect(0, 0, w, hh);
+    if (w < 80 || hh < 80) return;
+    var g = this.geo(w, hh);
     ctx.fillStyle = '#D2AE7B'; D.rr(ctx, g.bx, g.by, g.bw, g.bh, 10); ctx.fill();
     ctx.fillStyle = '#FFF'; D.rr(ctx, g.px, g.py, g.pw, g.ph, 4); ctx.fill(); ctx.strokeStyle = '#CBD5E1'; ctx.stroke();
     if (this.stageId === 'cal') return;
     ctx.save(); ctx.strokeStyle = 'rgba(18,169,196,.13)'; ctx.lineWidth = 0.8;
     var step = 0.01 * g.ppm;
-    for (var x = g.ax; x < g.px + g.pw; x += step) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
-    for (x = g.ax - step; x > g.px; x -= step) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
-    for (var y = g.ay; y < g.py + g.ph; y += step) { ctx.beginPath(); ctx.moveTo(g.px, y); ctx.lineTo(g.px + g.pw, y); ctx.stroke(); }
+    if (step > 2) {
+      for (var x = g.ax; x < g.px + g.pw; x += step) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
+      for (x = g.ax - step; x > g.px; x -= step) { ctx.beginPath(); ctx.moveTo(x, g.py); ctx.lineTo(x, g.py + g.ph); ctx.stroke(); }
+      for (var y = g.ay; y < g.py + g.ph; y += step) { ctx.beginPath(); ctx.moveTo(g.px, y); ctx.lineTo(g.px + g.pw, y); ctx.stroke(); }
+    }
     ctx.restore();
     var A = this.xy(g, { x: 0, y: 0 });
     if (this.stageId === 'plot') {
       D.text(ctx, '白纸作图区（浅蓝网格每格 1 cm）', g.px + g.pw - 12, g.py + 18, { align: 'right', size: 11.5, color: '#4A5B73' });
+      var oPlot = this.xy(g, this.plotOrigin());
+      for (var cm = 2; cm <= 10; cm += 2) {
+        var pyCm = oPlot.y + cm * 0.01 * g.ppm;
+        if (pyCm < g.py + g.ph - 8) D.text(ctx, cm + ' cm', g.px + 6, pyCm + 4, { size: 10, color: '#64748B' });
+      }
       return;
     }
     var O = this.xy(g, this.st.target); ctx.strokeStyle = '#12A9C4'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
@@ -4348,13 +4456,17 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var l = this.live(), k = this.xy(g, l.knot), A = this.xy(g, { x: 0, y: 0 }), atO = dist(l.knot, st.target) <= TOL_O;
     ctx.strokeStyle = '#7A5C3E'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(k.x, k.y); ctx.stroke();
     var f = FF.pullForces(l.knot, l.hands);
+    var strLen = this.stageId === 'two' && st.markDist < 0.05 ? 14 : 26;
     for (var i = 0; i < l.hands.length; i++) {
-      var hp = this.xy(g, l.hands[i]), val = this.mode === 'demo' ? f.meters[i].mag.toFixed(2) + ' N' : '';
-      meter(ctx, k, hp, this.stageId === 'two' ? (i ? 'F₂（乙）' : 'F₁（甲）') : 'F′', this._dragId === 'h' + i, val);
+      var hp = this.xy(g, l.hands[i]), lift = this.stageId === 'two' ? st.liftDeg : 0;
+      var zero = this.stageId === 'two' ? (i ? st.zeroErr2 : st.zeroErr1) : 0;
+      var disp = f.meters[i].mag / Math.max(0.2, Math.cos(lift * Math.PI / 180)) - (lift ? 0.06 : 0) + zero;
+      var val = this.mode === 'demo' ? disp.toFixed(2) + ' N' : '';
+      meter(ctx, k, hp, this.stageId === 'two' ? (i ? 'F₂（乙）' : 'F₁（甲）') : 'F′', this._dragId === 'h' + i, val, { stringLen: strLen, dispN: disp, liftDeg: lift });
       if (!l.frozen) this.hot.push({ id: 'h' + i, x: hp.x - 25, y: hp.y - 25, w: 50, h: 50 });
     }
     ctx.fillStyle = atO ? '#25A870' : '#E69B2D'; ctx.beginPath(); ctx.arc(k.x, k.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#10233F'; ctx.stroke();
-    D.text(ctx, l.frozen ? '已定格：可读数、描点' : atO ? '已到 O；松手待稳定后定格' : '分别拖动测力计拉环，协调位置与拉力', k.x + 11, k.y - 8, { size: 11.5, weight: 700, color: atO ? '#17784F' : '#9A5A00' });
+    D.text(ctx, l.frozen ? '已定格：可读数、描点' : atO ? '已到 O；松手待稳定后定格' : (this.stageId === 'single' ? '拖动测力计拉环，将结点拉回 O 点' : '分别拖动测力计拉环，协调位置与拉力'), g.px + g.pw - 12, g.py + 18, { align: 'right', size: 11.5, weight: 700, color: atO ? '#17784F' : '#9A5A00' });
     if (this.stageId === 'two') this.drawMarks(ctx, g);
     if (f.meters.some(function (m) { return m.mag > 5; })) D.text(ctx, '⚠ 超过 5 N 量程，请减小拉力或调整夹角', g.px + g.pw / 2, g.py + g.ph - 12, { align: 'center', size: 12, weight: 700, color: '#C7374B' });
   };
@@ -4362,8 +4474,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var st = this.st, c = { x: g.px + g.pw / 2, y: g.py + g.ph / 2 };
     D.text(ctx, '分别调零后，左右拖动拉环对拉；两表应示数相同', c.x, g.py + 30, { align: 'center', size: 13, weight: 700 });
     var span = 120 + st.calPullN * 18;
-    meter(ctx, { x: c.x - 8, y: c.y }, { x: c.x - span, y: c.y }, '甲表', this._dragId === 'cal0', (st.calPullN + st.zeroErr1).toFixed(2) + ' N');
-    meter(ctx, { x: c.x + 8, y: c.y }, { x: c.x + span, y: c.y }, '乙表', this._dragId === 'cal1', (st.calPullN + st.zeroErr2).toFixed(2) + ' N');
+    meter(ctx, { x: c.x + 2, y: c.y }, { x: c.x - span, y: c.y }, '甲表', this._dragId === 'cal0', (st.calPullN + st.zeroErr1).toFixed(2) + ' N', { dispN: st.calPullN + st.zeroErr1 });
+    meter(ctx, { x: c.x - 2, y: c.y }, { x: c.x + span, y: c.y }, '乙表', this._dragId === 'cal1', (st.calPullN + st.zeroErr2).toFixed(2) + ' N', { dispN: st.calPullN + st.zeroErr2 });
     this.hot.push({ id: 'cal0', x: c.x - span - 24, y: c.y - 24, w: 48, h: 48 }, { id: 'cal1', x: c.x + span - 24, y: c.y - 24, w: 48, h: 48 });
   };
   StudentBench.prototype.drawMarks = function (ctx, g) {
@@ -4390,24 +4502,32 @@ table.dt th{background:#F3F7FC;font-weight:600}
       move: function (p, a) {
         if (a.pressed) { self.showMag(p); return; }
         if (!drag) return; var g = self.geo(self.stage.w, self.stage.h), st = self.st;
-        if (drag.indexOf('cal') === 0) { st.calPullN = P.clamp(st.calPullN + (p.x - start.x) * (drag === 'cal0' ? -0.012 : 0.012), 0.5, 4.5); if (Math.abs(st.calPullN - 2) > 0.05) st.calPulled = true; start = p; self.stage.invalidate('fg'); self.updateStatus(); return; }
+        if (drag.indexOf('cal') === 0) { st.calPullN = P.clamp(st.calPullN + (p.x - start.x) * (drag === 'cal0' ? -0.012 : 0.012), 0.0, 4.5); if (Math.abs(st.calPullN - 2) > 0.05) st.calPulled = true; start = p; self.stage.invalidate('fg'); self.updateStatus(); return; }
         var i = +drag.slice(1), l = self.live(), q = self.meters(g, p);
         if (self.stageId === 'two') q.x = i ? Math.max(l.knot.x + 0.025, q.x) : Math.min(l.knot.x - 0.025, q.x);
-        q.x = P.clamp(q.x, -0.20, 0.20); q.y = P.clamp(Math.max(l.knot.y + 0.025, q.y), 0.08, 0.36);
+        q.x = P.clamp(q.x, -0.20, 0.20); q.y = P.clamp(Math.max(l.knot.y + 0.025, q.y), 0.08, 0.42);
         l.hands[i] = q; self.stage.invalidate('fg'); self.updateStatus();
       },
       press: function (p) { self.showMag(p); },
+      hover: function (p) { if (self.stageId === 'plot' && self.st.plotTool && !self.st.plotRecorded) { self._hoverPt = p; self.stage.invalidate('fg'); } else if (self._hoverPt) { self._hoverPt = null; self.stage.invalidate('fg'); } },
       up: function () { drag = null; self._dragId = null; self.mag.hide(); self.stage.invalidate('fg'); }
     });
   };
   StudentBench.prototype.showMag = function (p) {
-    var f = this.stageId === 'two' || this.stageId === 'single' ? FF.pullForces(this.live().knot, this.live().hands) : null;
-    var lbl = f ? f.meters.map(function (m, i) { return (i ? 'F₂ ' : 'F₁ ') + m.mag.toFixed(2) + ' N'; }).join(' | ') : '3× 放大';
+    var st = this.st, f = this.stageId === 'two' || this.stageId === 'single' ? FF.pullForces(this.live().knot, this.live().hands) : null;
+    var lbl = '3× 放大';
+    if (f) {
+      if (this.guided()) lbl = '3× 放大（请从表盘刻度估读）';
+      else lbl = f.meters.map(function (m, i) {
+        var name = this.stageId === 'two' ? (i ? 'F₂ ' : 'F₁ ') : 'F′ ';
+        return name + m.mag.toFixed(2) + ' N';
+      }.bind(this)).join(' | ');
+    }
     this.mag.show([this.stage.layer('bg').canvas, this.stage.layer('fg').canvas], p.x, p.y, this.stage.dpr, lbl);
   };
   StudentBench.prototype.updateStatus = function () {
     if (!this.statusEl) return;
-    if (this.stageId === 'cal') { this.statusEl.textContent = '甲表调零：' + (this.st.zeroSet[0] ? '✓' : '未完成') + '；乙表调零：' + (this.st.zeroSet[1] ? '✓' : '未完成') + '。对拉中两表真实拉力相同。'; return; }
+    if (this.stageId === 'cal') { this.statusEl.textContent = '甲表调零：' + (this.st.zeroSet[0] ? '✓' : '未完成') + '；乙表调零：' + (this.st.zeroSet[1] ? '✓' : '未完成') + '。互勾对拉时两表受相等拉力（因此示数非零且应相等）；调零是空载归零。'; return; }
     if (this.stageId === 'plot') { this.statusEl.textContent = this.st.plotRecorded ? '本组作图已记录。可改变拉力与夹角，再完成一组。' : '请选统一标度，依次画力线段、平行辅助线、对角线 F 和实际 F′。'; return; }
     var l = this.live(); if (!l) return;
     var dx = (l.knot.x - this.st.target.x) * 100, dy = (l.knot.y - this.st.target.y) * 100, speed = Math.hypot(l.vel.x, l.vel.y);
@@ -4416,7 +4536,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
   StudentBench.prototype.freezeLive = function (force) {
     var l = this.live(); if (!l || l.frozen) return false;
     if (this.guided() && !force) {
-      if (dist(l.knot, this.st.target) > TOL_O) { this.block('结点还没到 O 点。请同时调整两只测力计，不要只改一个方向。'); return false; }
+      if (dist(l.knot, this.st.target) > TOL_O) { this.block(this.stageId === 'single' ? '结点还没拉回 O 点。请拖动测力计拉环将结点拉回到 O 点！' : '结点还没到 O 点。请同时调整两只测力计，不要只改一个方向。'); return false; }
       if (Math.hypot(l.vel.x, l.vel.y) > 0.015) { this.block('结点仍在运动，请保持双手不动，等结点稳定后再定格。'); return false; }
     }
     l.frozen = true; l.vel = { x: 0, y: 0 }; l.snap = cp(l); this.loop.stop(); this.stage.invalidate('fg'); this.renderStageActs(); this.renderSide();
@@ -4430,14 +4550,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
       st.singleRecorded = false; st.single = null; st.singleRead = null; st.singleDirRecorded = false;
       this.done.P2 = this.done.P4 = this.done.P5 = false;
     } else { st.singleRead = null; st.singleDirRecorded = false; st.singleRecorded = false; this.done.P5 = false; }
-    this.done.P6 = false; this.resetPlot(st.plotScale || 1);
+    this.done.P6 = false; this.resetPlot(st.plotScale || 0.5);
     this.renderStageActs(); this.renderSide(); this.loop.start();
   };
   StudentBench.prototype.openRead = function (idx) {
     var self = this, st = this.st, l = this.live();
     if (!l.frozen || !l.snap) { this.block('先保持测力计不动，等结点稳定后点击“定格并读数”。'); return; }
     var f = FF.pullForces(l.snap.knot, l.snap.hands), m = f.meters[idx];
-    var base = m.mag / Math.max(0.2, Math.cos(st.liftDeg * Math.PI / 180)) + (st.liftDeg ? 0.10 : 0);
+    var lift = this.stageId === 'two' ? st.liftDeg : 0;
+    var base = m.mag / Math.max(0.2, Math.cos(lift * Math.PI / 180)) - (lift ? 0.06 : 0);
     var zero = this.stageId === 'two' ? (idx ? st.zeroErr2 : st.zeroErr1) : 0;
     var old = document.querySelector('.ml-dyn-modal'); if (old) old.remove();
     var inp = h('input.cal-inp', { type: 'text', placeholder: '估读到 0.01 N', 'aria-label': '输入测力计读数' });
@@ -4445,8 +4566,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var modal;
     function close() { if (modal) modal.remove(); }
     function verify() {
-      var res = ML.gauges.dynamometer.diagnose(inp.value, base, { zeroOffsetN: zero, tolN: 0.02 });
-      fb.className = 'cal-fb ' + (res.ok ? 'ok' : 'bad'); fb.textContent = (res.ok ? '✓ ' : '✕ ') + res.msg;
+      var res = self.mode !== 'guided' && Math.abs(zero) > 1e-6
+        ? ML.gauges.dynamometer.diagnose(inp.value, base + zero, { zeroOffsetN: 0, tolN: 0.02 })
+        : ML.gauges.dynamometer.diagnose(inp.value, base, { zeroOffsetN: zero, tolN: 0.02 });
+      fb.className = 'cal-fb ' + (res.ok ? 'ok' : 'bad');
+      fb.textContent = (res.ok ? '✓ ' : '✕ ') + (res.ok && Math.abs(zero) > 1e-6 ? '已按未调零表盘直接读数（含零误差 ' + (zero >= 0 ? '+' : '') + zero.toFixed(2) + ' N）。' : res.msg);
       if (res.ok) {
         var val = ML.math.parseNum(inp.value);
         if (self.stageId === 'two') st.twoRead[idx] = val; else st.singleRead = val;
@@ -4472,7 +4596,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var i = tool === 'P1' ? 0 : 1, hp = this.xy(g, l.hands[i]), vx = hp.x - k.x, vy = hp.y - k.y, len = Math.hypot(vx, vy);
       var along = ((p.x - k.x) * vx + (p.y - k.y) * vy) / len;
       var cross = Math.abs((p.x - k.x) * vy - (p.y - k.y) * vx) / len;
-      if (along < 38 || along > len - 12 || cross > 10) { ML.toast('描点要落在对应细绳方向上，并离 O 适当远。', 'warn'); return; }
+      var minAlong = st.markDist < 0.05 ? 16 : 38;
+      if (along < minAlong || along > len - 12 || cross > 10) { ML.toast('描点要落在对应细绳方向上，并离 O 适当远。', 'warn'); return; }
       st.marks[tool] = q;
     }
     st.markTool = null; this.stage.invalidate('fg'); this.renderStageActs(); this.renderSide();
@@ -4524,7 +4649,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         if (self.guided() && !st.calPulled) { self.block('请拖动拉环改变对拉力度，比较两表读数。'); return; }
         st.calDone = true; self.done.P1 = true; self.setStage('two', true);
       }, '.primary');
-      if (this.mode !== 'guided') btn('注入甲表 +0.30 N 零误差', function () { st.zeroErr1 = 0.30; st.zeroSet[0] = false; self.stage.invalidate('fg'); });
+      if (this.mode !== 'guided') btn('注入甲表 +0.40 N 零误差', function () { st.zeroErr1 = 0.40; st.zeroSet[0] = false; self.stage.invalidate('fg'); });
       return;
     }
     if (this.stageId === 'two' || this.stageId === 'single') {
@@ -4575,13 +4700,13 @@ table.dt th{background:#F3F7FC;font-weight:600}
     } else if (this.stageId === 'plot') {
       ctl.appendChild(h('div.side-k', '④ 选标度并亲手作图'));
       ctl.appendChild(h('div.side-tip', '先选统一标度。点击“画 F₁”后在白纸上点箭头终点；再画 F₂。随后分别从两个端点作平行线，交出顶点，最后连接对角线并画 F′。'));
-      ctl.appendChild(row('统一标度', [0.5, 1, 2].map(function (v) { var b = chip('1 cm = ' + v.toFixed(1) + ' N', function () { self.resetPlot(v); }); if ((st.plotScale || 1) === v) b.classList.add('on'); return b; })));
+      ctl.appendChild(row('统一标度', [0.5, 1, 2].map(function (v) { var b = chip('1 cm = ' + v.toFixed(1) + ' N', function () { self.resetPlot(v); }); if ((st.plotScale || 0.5) === v) b.classList.add('on'); return b; })));
       if (st.twoRead[0] != null) ctl.appendChild(h('div.m06-readout', '实验记录：F₁＝' + st.twoRead[0].toFixed(2) + ' N，F₂＝' + st.twoRead[1].toFixed(2) + ' N；F′＝' + (st.singleRead == null ? '未读' : st.singleRead.toFixed(2) + ' N') + '。请按标度自行计算线段长度。'));
     }
     ctl.appendChild(this.statusEl); side.appendChild(ctl);
     side.appendChild(h('div.side-acts', h('button.btn', { type: 'button', onclick: function () { self.resetExperiment(false); } }, '重置本组'), h('button.btn', { type: 'button', onclick: function () { self.newTrial(); } }, '换新一组')));
     if (this.guided()) {
-      var ol = h('ol.steps', C.procedure.map(function (p) { var ok = !!self.done[p.id]; return h('li' + (ok ? '.ok' : ''), h('div.st-t', (ok ? '✓ ' : '○ ') + p.title), h('div.st-how', p.how)); }));
+      var ol = h('ol.steps', C.procedure.map(function (p) { var ok = !!self.done[p.id]; return h('li' + (ok ? '.ok' : ''), h('div.st-t', (ok ? '✓ ' : '○ ') + p.title), h('div.st-how', { html: ML.math.tex(p.how) })); }));
       side.appendChild(h('div.side-k', '实验步骤（实际操作后打勾）')); side.appendChild(ol);
     } else side.appendChild(h('div.side-tip', this.mode === 'demo' ? '教师演示可使用自动按钮；切回学生实验会清空当前演示记录。' : '自由探究不会限制错误操作，可观察未调零、抬起、结点偏移等后果。'));
     this.updateStatus();
@@ -4589,12 +4714,24 @@ table.dt th{background:#F3F7FC;font-weight:600}
   StudentBench.prototype.demoTwo = function (angles) {
     var st = this.st, a = angles || [35, 45], l = st.two;
     l.knot = cp(st.target); l.vel = { x: 0, y: 0 }; l.hands = FF.equilibriumHands(st.target, a[0], a[1]); l.frozen = false;
-    st.paperFixed = true; st.parallelChecked = true; this.freezeLive(true);
+    st.paperFixed = true; st.parallelChecked = st.liftDeg === 0; this.freezeLive(true);
     var f = FF.pullForces(l.knot, l.hands);
-    st.twoRead = f.meters.map(function (m, i) { return +(m.mag / Math.cos(st.liftDeg * Math.PI / 180) + (st.liftDeg ? 0.10 : 0) + (i ? st.zeroErr2 : st.zeroErr1)).toFixed(2); });
+    var rnd = P.rng((this.trials.length + 1) * 37 + (st.markDist < 0.05 ? 9 : 3));
+    st.twoRead = f.meters.map(function (m, i) {
+      var val = m.mag / Math.cos(st.liftDeg * Math.PI / 180) - (st.liftDeg ? 0.06 : 0) + (i ? st.zeroErr2 : st.zeroErr1);
+      if (!S.ideal) val += rnd.gauss(0.010);
+      return +val.toFixed(2);
+    });
     st.marks.O = cp(l.knot);
-    st.marks.P1 = { x: l.knot.x + (l.hands[0].x - l.knot.x) * 0.55, y: l.knot.y + (l.hands[0].y - l.knot.y) * 0.55 };
-    st.marks.P2 = { x: l.knot.x + (l.hands[1].x - l.knot.x) * 0.55, y: l.knot.y + (l.hands[1].y - l.knot.y) * 0.55 };
+    var dMark = st.markDist || 0.120;
+    function markPt(hand) {
+      var dx = hand.x - l.knot.x, dy = hand.y - l.knot.y, L = Math.hypot(dx, dy) || 1;
+      var ux = dx / L, uy = dy / L;
+      var lat = (!S.ideal || dMark < 0.05) ? rnd.gauss(0.0015) : 0;
+      return { x: l.knot.x + ux * dMark - uy * lat, y: l.knot.y + uy * dMark + ux * lat };
+    }
+    st.marks.P1 = markPt(l.hands[0]);
+    st.marks.P2 = markPt(l.hands[1]);
     this.stage.invalidate('fg'); this.renderStageActs(); this.renderSide();
   };
   StudentBench.prototype.demoSingle = function () {
@@ -4614,7 +4751,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     return !!(st.twoRecorded && st.singleRecorded && st.marks.O && st.marks.P1 && st.marks.P2 &&
       st.twoRead[0] != null && st.twoRead[1] != null && st.singleRead != null && st.single && st.single.snap);
   };
-  StudentBench.prototype.plotMetersPerNewton = function () { return 0.01 / (this.st.plotScale || 1); };
+  StudentBench.prototype.plotMetersPerNewton = function () { return 0.01 / (this.st.plotScale || 0.5); };
   StudentBench.prototype.vectorData = function () {
     var st = this.st, angles = this.measuredAngles(), singleF = FF.pullForces(st.single.snap.knot, st.single.snap.hands).meters[0];
     var actualAngle = Math.atan2(singleF.ux, singleF.uy);
@@ -4648,9 +4785,12 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var t = ((plot.F2.x - plot.F1.x) * v.y - (plot.F2.y - plot.F1.y) * v.x) / cross;
       expected = { x: plot.F1.x + t * u.x, y: plot.F1.y + t * u.y };
     }
-    var tol = P.clamp(dist(start, expected) * g.ppm * 0.16, 3, 10);
-    if (dist(q, expected) * g.ppm > tol || dist(q, start) * g.ppm < 2) {
-      ML.toast('长度、方向或交点不合适。请按读数、方向点和所选标度检查。', 'warn'); return;
+    var tol = P.clamp(dist(start, expected) * g.ppm * 0.16, 6, 14);
+    if (dist(q, start) * g.ppm < 2) { ML.toast('线段过短，请沿方向线点在终点处。', 'warn'); return; }
+    if (dist(q, expected) * g.ppm > tol) {
+      var expLen = dist(start, expected) * 100, gotLen = dist(start, q) * 100;
+      var msgLen = Math.abs(gotLen - expLen) > 0.4 ? ('长度偏差（当前约 ' + gotLen.toFixed(1) + ' cm，应约 ' + expLen.toFixed(1) + ' cm）') : '方向或交点偏离参考线';
+      ML.toast(msgLen + '，请微调点击位置。', 'warn'); return;
     }
     if (tool === 'F1' || tool === 'F2') plot.para1 = plot.para2 = plot.diag = null;
     if (tool === 'para1' || tool === 'para2') plot.diag = null;
@@ -4659,7 +4799,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
   StudentBench.prototype.drawPlot = function (ctx, g) {
     var st = this.st, o = this.xy(g, this.plotOrigin()), p = st.plot;
     ctx.fillStyle = '#10233F'; ctx.beginPath(); ctx.arc(o.x, o.y, 4, 0, Math.PI * 2); ctx.fill(); D.text(ctx, 'O', o.x - 10, o.y + 4, { align: 'right', size: 12, weight: 700 });
-    D.text(ctx, '标度：1 cm = ' + (st.plotScale || 1).toFixed(1) + ' N', g.px + g.pw - 14, g.py + 38, { align: 'right', size: 12, weight: 700, color: '#1661FF' });
+    D.text(ctx, '标度：1 cm = ' + (st.plotScale || 0.5).toFixed(1) + ' N', g.px + g.pw - 14, g.py + 38, { align: 'right', size: 12, weight: 700, color: '#1661FF' });
     var self = this;
     if (this.hasPlotData()) {
       var dirs = this.vectorData(), origin = this.plotOrigin();
@@ -4675,8 +4815,23 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ['F1', 'F2', 'actual'].forEach(function (id) { if (!p[id]) return; var e = self.xy(g, p[id]); arrow(ctx, o, e, id === 'F1' ? '#12A9C4' : id === 'F2' ? '#E07B24' : '#25A870', 2.4); D.text(ctx, id === 'actual' ? 'F′' : id, e.x + 7, e.y + 8, { size: 12, weight: 700 }); });
     if (p.para1 && p.F1) { var a = this.xy(g, p.F1), b = this.xy(g, p.para1); ctx.strokeStyle = '#64748B'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); }
     if (p.para2 && p.F2) { var a2 = this.xy(g, p.F2), b2 = this.xy(g, p.para2); ctx.strokeStyle = '#64748B'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(a2.x, a2.y); ctx.lineTo(b2.x, b2.y); ctx.stroke(); ctx.setLineDash([]); }
-    if (p.diag) arrow(ctx, o, this.xy(g, p.diag), '#1661FF', 2.6);
+    if (p.diag) { var dEnd = this.xy(g, p.diag); arrow(ctx, o, dEnd, '#1661FF', 2.6); D.text(ctx, 'F', dEnd.x - 10, dEnd.y + 8, { align: 'right', size: 12, weight: 700, color: '#1661FF' }); }
+    if (st.two && st.two.snap && FF.pullForces(st.two.snap.knot, st.two.snap.hands).meters.some(function (m) { return m.mag > 5; })) {
+      D.text(ctx, '⚠ 分力已超 5.0 N 量程上限，数据无效！', o.x, g.py + g.ph - 14, { align: 'center', size: 12, weight: 700, color: '#C7374B' });
+    }
     if (!p.F1) D.text(ctx, '学生作图：选择下方工具，再点击白纸上的线段终点', o.x, o.y + 32, { align: 'center', size: 12, weight: 700, color: '#4A5B73' });
+    if (st.plotTool && this._hoverPt && !st.plotRecorded) {
+      var hq = this.meters(g, this._hoverPt), oM = this.plotOrigin(), hs = oM;
+      if (st.plotTool === 'para1' && p.F1) hs = p.F1;
+      if (st.plotTool === 'para2' && p.F2) hs = p.F2;
+      var expH = this.plotExpected(st.plotTool);
+      if (st.plotTool === 'para1' || st.plotTool === 'para2') expH = { x: (p.F1 ? p.F1.x : oM.x) + (p.F2 ? p.F2.x : oM.x) - oM.x, y: (p.F1 ? p.F1.y : oM.y) + (p.F2 ? p.F2.y : oM.y) - oM.y };
+      var sp = this.xy(g, hs), ep = this._hoverPt, snapOk = dist(hq, expH) * g.ppm <= P.clamp(dist(hs, expH) * g.ppm * 0.16, 6, 14);
+      ctx.save(); ctx.strokeStyle = snapOk ? '#25A870' : '#12A9C4'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(ep.x, ep.y); ctx.stroke(); ctx.restore();
+      var lenCm = dist(hs, hq) * 100, ang = Math.atan2(hq.x - hs.x, hq.y - hs.y) * 180 / Math.PI;
+      D.text(ctx, lenCm.toFixed(1) + ' cm (' + (lenCm * (st.plotScale || 0.5)).toFixed(2) + ' N, ' + ang.toFixed(0) + '°)' + (snapOk ? ' ✓ 可点' : ''), ep.x + 10, ep.y - 8, { size: 11, weight: 700, color: snapOk ? '#17784F' : '#0E8CA3' });
+    }
   };
   StudentBench.prototype.demoPlot = function () {
     if (!this.hasPlotData() || this.st.plotRecorded) return;
@@ -4712,7 +4867,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
       return h('tr', [r.idx, r.theta1.toFixed(1) + '°/' + r.theta2.toFixed(1) + '°', r.F1.toFixed(2), r.F2.toFixed(2), r.F_th.toFixed(2), r.F_act.toFixed(2), r.relErrPct.toFixed(1) + '%', r.angDiff.toFixed(1) + '°'].map(function (x) { return h('td', String(x)); }));
     }))));
     var last = this.trials[this.trials.length - 1];
-    el.appendChild(h('div.cmp-note', last.relErrPct < 4 && last.angDiff < 3 ? '✓ 你作出的对角线 F 与单拉 F′ 在误差允许范围内基本重合。' : '⚠ 两条合力偏差较大，请检查读数、描点、标度、平行线和单拉是否回到同一 O。'));
+    var tagStr = last.tags && last.tags.length ? '（检测到：' + last.tags.join('、') + '）' : '';
+    el.appendChild(h('div.cmp-note', (!last.overRange && last.relErrPct < 4 && last.angDiff < 3) ? '✓ 你作出的对角线 F 与单拉 F′ 在误差允许范围内基本重合。' : '⚠ 两条合力偏差较大或存在量程/操作问题' + tagStr + '，请检查调零、平行、描点与是否回到同一 O。'));
     el.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { self.newTrial(); } }, '改变拉力与夹角，再做一组'));
     if (scroll) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -4725,7 +4881,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
   };
   StudentBench.prototype.applyReplay = function (errId, err) {
     this.setMode('free', true); this.resetExperiment(true); this.setStage('cal', true); var st = this.st;
-    if (errId === 'E2') { st.zeroErr1 = st.zeroErr2 = 0.30; this.stage.invalidate('fg'); this.renderSide(); }
+    if (errId === 'E2') { st.zeroErr1 = 0.40; st.zeroErr2 = 0; st.calPullN = 2.0; this.stage.invalidate('fg'); this.renderSide(); }
     else {
       st.calDone = true; this.setStage('two', true);
       if (errId === 'E3') st.liftDeg = 22;
@@ -4735,8 +4891,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (errId === 'E1') {
         var l = st.single; l.frozen = false; l.snap = null;
         l.knot = { x: 0.008, y: FF.Y_O + 0.014 }; l.vel = { x: 0, y: 0 };
-        l.hands = [{ x: 0.008, y: l.knot.y + FF.METER_REST + FF.rubberBandForce(l.knot.x, l.knot.y).mag / FF.METER_K }];
-        this.freezeLive(true); st.singleRead = FF.rubberBandForce(l.knot.x, l.knot.y).mag;
+        var band1 = FF.rubberBandForce(l.knot.x, l.knot.y), L1 = Math.hypot(l.knot.x, l.knot.y) || 1;
+        var d1 = FF.METER_REST + band1.mag / FF.METER_K;
+        l.hands = [{ x: l.knot.x + (l.knot.x / L1) * d1, y: l.knot.y + (l.knot.y / L1) * d1 }];
+        this.freezeLive(true); st.singleRead = band1.mag;
       }
       this.saveSingle(); this.demoPlot();
     }
