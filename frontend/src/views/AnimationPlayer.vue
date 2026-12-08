@@ -344,7 +344,6 @@ const onFrameLoad = () => {
     ensureViewRecorded()
   }, 3000)
 
-  window.addEventListener('message', handleInteraction)
   // 课件可能在 load 之前就发出了 HELLO，这里主动再推送一次身份上下文。
   sendCoursewareContext()
 }
@@ -554,7 +553,7 @@ const sendCoursewareContext = () => {
   // Isolated third-party lessons use a data-only bridge and never receive this context.
   if (isIsolatedCourseware.value) return
   const frameWindow = animationFrame.value?.contentWindow
-  const token = localStorage.getItem('token')
+  const token = userStore.token
   const user = userStore.user
   if (!frameWindow || !token || !user) return
   let frameOrigin = ''
@@ -662,7 +661,7 @@ const flushViewRecord = async (useKeepalive = false) => {
 
   try {
     if (useKeepalive) {
-      const token = localStorage.getItem('token')
+      const token = userStore.token
       await fetch(url, {
         method: 'PATCH',
         keepalive: true,
@@ -760,8 +759,8 @@ watch(isPresentationMode, (active) => {
 })
 
 onMounted(() => {
-  loadAnimation()
   window.addEventListener('message', handleInteraction)
+  loadAnimation()
   window.addEventListener('pagehide', handlePageHide)
   window.addEventListener('beforeunload', handlePageHide)
   document.addEventListener('fullscreenchange', handleFullscreenChange)

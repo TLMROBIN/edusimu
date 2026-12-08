@@ -44,7 +44,7 @@
 
 ```bash
 backend/venv/bin/python scripts/generate_phet_importable_lists.py \
-  --database-url postgresql://edusimu:edusimu123@localhost:5432/edusimu
+  --database-url postgresql://edusimu:REPLACE_WITH_DB_PASSWORD@localhost:5432/edusimu
 ```
 
 输出结果：
@@ -92,7 +92,7 @@ backend/venv/bin/python scripts/import_phet_physics_catalog.py \
 当前非物理批量导入入口：
 
 ```bash
-DATABASE_URL=postgresql://edusimu:edusimu123@localhost:5432/edusimu \
+DATABASE_URL=postgresql://edusimu:REPLACE_WITH_DB_PASSWORD@localhost:5432/edusimu \
 UPLOAD_DIR=/var/www/edusimu/backend/uploads \
 backend/venv/bin/python scripts/import_phet_nonphysics_catalog.py --force-publish
 ```
@@ -228,7 +228,7 @@ backend/venv/bin/python scripts/import_phet_html.py ...
 - 标题/缩略图补齐：`scripts/update_phet_titles_thumbnails.py`
 - 章节/描述重绑：`scripts/remap_physics_courseware.py`
 - 内容去重：`scripts/dedupe_animations_by_content.py`
-- 运行时巡检：`scripts/audit_courseware_runtime.js`
+- 运行时巡检：`scripts/audit_courseware_runtime.js`。数据库连接交给 PostgreSQL 客户端，从 `PGSERVICE` 和受限权限的密码文件读取。也可以用 `PGHOST`、`PGPORT`、`PGDATABASE`、`PGUSER` 指定连接，凭据仍从受限权限的密码文件读取。
 
 ## 10. 实操顺序建议
 

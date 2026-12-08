@@ -108,6 +108,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import axios from 'axios'
+import { createLatestRequest } from '../utils/latestRequest'
 import { ElMessage } from 'element-plus'
 
 const props = defineProps({
@@ -123,31 +124,23 @@ const stats = ref(null)
 const loading = ref(false)
 const exporting = ref(false)
 const error = ref('')
-let requestId = 0
+const statsRequest = createLatestRequest(loading, error)
 
-const loadStats = async () => {
-  const currentRequest = ++requestId
+const loadStats = () => {
   stats.value = null
   if (!props.animationId || !props.className) {
+    statsRequest.invalidate()
     error.value = '请先选择班级'
-    loading.value = false
     return
   }
-  loading.value = true
-  error.value = ''
-  try {
-    const response = await axios.get(`/api/classroom/animations/${props.animationId}/quiz-stats`, {
+  return statsRequest.load(
+    () => axios.get(`/api/classroom/animations/${props.animationId}/quiz-stats`, {
       params: { class_name: props.className }
-    })
-    if (currentRequest === requestId) stats.value = response.data
-  } catch (requestError) {
-    if (currentRequest === requestId) {
-      stats.value = null
-      error.value = requestError.response?.data?.detail || '作答统计加载失败'
-    }
-  } finally {
-    if (currentRequest === requestId) loading.value = false
-  }
+    }),
+    ({ data }) => { stats.value = data },
+    () => { stats.value = null },
+    '作答统计加载失败'
+  )
 }
 
 const exportStats = async () => {

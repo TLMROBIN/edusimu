@@ -165,6 +165,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
+import { createLatestRequest } from '../utils/latestRequest'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '../stores/user'
 
@@ -199,7 +200,6 @@ const summary = ref({
 })
 const editDrafts = reactive({})
 const savingMap = ref({})
-let activeRequestId = 0
 
 const detectDeviceInfo = () => {
   if (typeof window === 'undefined') return ''
@@ -234,34 +234,30 @@ const syncEditDrafts = rows => {
   }
 }
 
-const loadFeedback = async () => {
-  if (!props.animationId || Number.isNaN(props.animationId)) return
-  const reqId = ++activeRequestId
-  loading.value = true
-  loadError.value = ''
-  try {
-    const params = {
-      page: page.value,
-      page_size: pageSize
-    }
-    if (statusFilter.value) {
-      params.status = statusFilter.value
-    }
-    const response = await axios.get(`/api/feedback/animations/${props.animationId}`, { params })
-    if (reqId !== activeRequestId) return
-    items.value = response.data.items || []
-    total.value = response.data.total || 0
-    canManage.value = Boolean(response.data.can_manage)
-    summary.value = response.data.summary || { total: 0, open: 0, in_progress: 0, resolved: 0, closed: 0 }
-    syncEditDrafts(items.value)
-  } catch (error) {
-    if (reqId !== activeRequestId) return
-    items.value = []
-    total.value = 0
-    loadError.value = error.response?.data?.detail || '反馈列表加载失败'
-  } finally {
-    if (reqId === activeRequestId) loading.value = false
+const feedbackRequest = createLatestRequest(loading, loadError)
+
+const loadFeedback = () => {
+  if (!props.animationId || Number.isNaN(props.animationId)) {
+    feedbackRequest.invalidate()
+    return
   }
+  const params = { page: page.value, page_size: pageSize }
+  if (statusFilter.value) params.status = statusFilter.value
+  return feedbackRequest.load(
+    () => axios.get(`/api/feedback/animations/${props.animationId}`, { params }),
+    ({ data }) => {
+      items.value = data.items || []
+      total.value = data.total || 0
+      canManage.value = Boolean(data.can_manage)
+      summary.value = data.summary || { total: 0, open: 0, in_progress: 0, resolved: 0, closed: 0 }
+      syncEditDrafts(items.value)
+    },
+    () => {
+      items.value = []
+      total.value = 0
+    },
+    '反馈列表加载失败'
+  )
 }
 
 const resetAndLoad = () => {

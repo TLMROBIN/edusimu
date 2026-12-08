@@ -17,7 +17,7 @@
 
 ### 后端
 - **FastAPI**：高性能Python Web框架
-- **PostgreSQL**：关系型数据库
+- **SQLite / PostgreSQL**：本地开发默认使用 SQLite，校园生产环境使用 PostgreSQL
 - **SQLAlchemy**：ORM工具
 - **JWT**：用户认证
 
@@ -33,21 +33,11 @@
 
 ## 快速开始
 
-### 安装
+### 安装与发布
 
-1. 上传项目到服务器
-2. 运行一键安装脚本：
-
-```bash
-sudo ./scripts/install.sh
-```
-
-### 访问系统
-
-安装完成后，通过浏览器访问：
-```
-http://服务器IP地址
-```
+- 本地运行见下方[开发环境](#开发环境)。
+- 新服务器按[部署指南](docs/部署指南.md)配置。
+- 现有校园站通过 [Gitee 发布流程](docs/远端同步.md)更新。
 
 ### 运行控制
 
@@ -91,9 +81,7 @@ http://服务器IP地址
 - 复用后端现有的资源本地化和课件校验
 - 导入数据库并在校验通过时直接发布
 
-**默认管理员账号：**
-- 用户名：`admin`
-- 密码：`admin123`
+**登录**：从校园中台打开 EduSimu，通过统一认证登录。独立开发环境可直接调试公开页面和 API；需要验证登录时，在环境配置中接入获授权的测试 SSO。
 
 ### GeoGebra 课件制作与发布
 
@@ -128,7 +116,7 @@ chmod +x ./deploy_geogebra_feature.sh
 - 重启后端服务
 - 检查健康接口和 GeoGebra 离线资源是否在线
 
-**重要：首次登录后请立即修改管理员密码！**
+统一账号的密码在校园统一目录页修改。
 
 ## 项目结构
 
@@ -168,7 +156,7 @@ edusimu/
 │   └── 搭建思路文档.md
 │
 ├── scripts/                   # 部署脚本
-│   ├── install.sh            # 一键安装
+│   ├── install.sh            # 已停用的旧安装入口
 │   ├── start.sh              # 启动服务
 │   └── stop.sh               # 停止服务
 │
@@ -247,7 +235,9 @@ uvicorn app.main:app --reload
 说明：
 - 开发环境默认读取 `backend/.env`，当前默认数据库为本地 SQLite：`backend/edusimu.db`
 - 应用启动时会自动建表并初始化管理员账号和学科数据，不需要手动执行 `init_db.py`
-- 如果要切换到 PostgreSQL，只需要修改 `backend/.env` 里的 `DATABASE_URL`
+- PostgreSQL 部署通过 `backend/.env` 配置 `DATABASE_URL`。
+- 若前后端需要直接跨域，在 `backend/.env` 中用 JSON 数组配置 `CORS_ORIGINS`，例如 `["http://localhost:5173"]`。仅对需要跨域 Cookie 的环境启用 `CORS_ALLOW_CREDENTIALS=true`。
+- 换机时按校园测试环境设置 `CAMPUS_SSO_CONFIG_FILE`、`OIDC_ISSUER` 和 `OIDC_REDIRECT_URI`。工具箱链接可通过前端构建变量 `VITE_TOOLBOX_URL` 配置。
 
 ### 前端开发
 
@@ -278,8 +268,8 @@ npm run dev
 
 ## 安全建议
 
-1. 修改默认管理员密码
-2. 修改数据库默认密码
+1. 在统一目录管理账号密码
+2. 在服务端配置独立的数据库口令
 3. 配置防火墙规则
 4. 定期备份数据库
 5. 使用HTTPS（生产环境）

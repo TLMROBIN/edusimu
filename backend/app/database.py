@@ -1,5 +1,7 @@
 from pathlib import Path
+from urllib.parse import urlsplit
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
@@ -14,6 +16,8 @@ class Settings(BaseSettings):
     secret_key: str = "your-secret-key-change-this-in-production-please"
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 1440
+    cors_origins: list[str] = []
+    cors_allow_credentials: bool = False
     oidc_enabled: bool = False
     oidc_issuer: str = "http://10.50.159.62/auth/realms/school-platform"
     oidc_client_id: str = "edusimu"
@@ -28,6 +32,21 @@ class Settings(BaseSettings):
     max_file_size: int = 52428800
 
     model_config = SettingsConfigDict(env_file=str(BACKEND_DIR / ".env"))
+
+    @field_validator("cors_origins")
+    @classmethod
+    def validate_cors_origins(cls, origins: list[str]) -> list[str]:
+        for origin in origins:
+            url = urlsplit(origin)
+            if (
+                url.scheme not in {"http", "https"}
+                or not url.hostname
+                or url.username is not None
+                or origin != f"{url.scheme}://{url.netloc}"
+                or "*" in url.netloc
+            ):
+                raise ValueError("CORS origins must be explicit HTTP(S) origins without a path")
+        return origins
 
 settings = Settings()
 

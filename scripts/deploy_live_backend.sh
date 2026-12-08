@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-LIVE_BACKEND_DIR="/var/www/edusimu/backend"
+LIVE_BACKEND_DIR="${EDUSIMU_LIVE_BACKEND_DIR:-/var/www/edusimu/backend}"
 SOURCE_BACKEND_DIR="${PROJECT_ROOT}/backend"
 BACKUP_TS="$(date +%Y%m%d%H%M%S)"
 APP_BACKUP_DIR="${LIVE_BACKEND_DIR}/app.bak-${BACKUP_TS}"

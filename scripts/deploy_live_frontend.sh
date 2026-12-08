@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SOURCE_FRONTEND_DIR="${PROJECT_ROOT}/frontend"
-LIVE_FRONTEND_DIR="/var/www/edusimu/frontend/dist"
+LIVE_FRONTEND_DIR="${EDUSIMU_LIVE_FRONTEND_DIR:-/var/www/edusimu/frontend/dist}"
 BUILD_USER="${SUDO_USER:-$(stat -c %U "${PROJECT_ROOT}")}"
 SKIP_BUILD=0
 
