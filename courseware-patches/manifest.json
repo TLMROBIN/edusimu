@@ -11,5 +11,15 @@
       "expected_sha256": "a35673a1e47391bfa13f58dae1c1cf4c1458900b2bcee6b6748f79b3ad6cd612",
       "note": "触屏设备显示虚拟摇杆 + 触屏教程 + 摇杆提亮"
     }
+  ],
+  "lag_tags": [
+    {
+      "animation_id": 289,
+      "title": "侯氏制碱",
+      "feedback_ids": [4],
+      "may_lag": true,
+      "lag_reason": "交互复杂，低配平板可能卡顿（实测 1098×614 触屏下长任务多、帧率偏低）",
+      "note": "学生反馈卡顿属实：实测主线程长任务 57 个、累计阻塞约 7.9 秒、帧率约 8 FPS"
+    }
   ]
 }
