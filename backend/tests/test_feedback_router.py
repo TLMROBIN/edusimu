@@ -175,6 +175,7 @@ class FeedbackRouterTests(unittest.IsolatedAsyncioTestCase):
         status_filter=None,
         category=None,
         since=None,
+        created_since=None,
         q=None,
         sort="latest",
         page=1,
@@ -188,6 +189,7 @@ class FeedbackRouterTests(unittest.IsolatedAsyncioTestCase):
             status_filter=status_filter,
             category=category,
             since=since,
+            created_since=created_since,
             q=q,
             sort=sort,
             page=page,
@@ -416,6 +418,20 @@ class FeedbackRouterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res_since.total, 1)
         self.assertEqual(res_since.items[0].id, fb_new.id)
 
+        # Recently updated older submissions are excluded by created_since.
+        await feedback_router.update_animation_feedback(
+            fb_old.id,
+            AnimationFeedbackUpdate(reply="正在核查"),
+            current_user=self.admin,
+            db=self.db,
+        )
+        cutoff = datetime.now(timezone.utc) - timedelta(days=1)
+        self.assertEqual((await self.agent_list(read_principal, since=cutoff)).total, 2)
+        self.assertEqual(
+            [item.id for item in (await self.agent_list(read_principal, created_since=cutoff)).items],
+            [fb_new.id],
+        )
+
         res_subject = await self.agent_list(read_principal, subject_name="物理")
         self.assertEqual(res_subject.total, 1)
         self.assertEqual(res_subject.items[0].id, fb_old.id)
@@ -423,6 +439,9 @@ class FeedbackRouterTests(unittest.IsolatedAsyncioTestCase):
         # Agent summary
         summary_all = await self.agent_summary(read_principal)
         self.assertEqual(summary_all.total_animations, 2)
+        self.assertEqual(summary_all.courseware_count, 3)
+        self.assertEqual(summary_all.courseware_without_feedback, 1)
+        self.assertEqual(summary_all.latest_feedback_at, fb_new.created_at)
         self.assertEqual(summary_all.summary.open, 1)
         self.assertEqual(summary_all.summary.in_progress, 1)
         self.assertEqual(summary_all.items[0].animation.id, self.anim_t1.id)
@@ -430,7 +449,17 @@ class FeedbackRouterTests(unittest.IsolatedAsyncioTestCase):
 
         summary_only_open = await self.agent_summary(read_principal, only_open=True)
         self.assertEqual(summary_only_open.total_animations, 1)
+        self.assertEqual(summary_only_open.courseware_count, 3)
+        self.assertEqual(summary_only_open.courseware_without_feedback, 1)
         self.assertEqual(summary_only_open.items[0].animation.id, self.anim_t1.id)
+
+        summary_empty = await feedback_router.agent_feedback_summary(
+            animation_id=self.anim_unpub.id, limit=50, principal=read_principal, db=self.db
+        )
+        self.assertEqual(summary_empty.courseware_count, 1)
+        self.assertEqual(summary_empty.courseware_without_feedback, 1)
+        self.assertIsNone(summary_empty.latest_feedback_at)
+        self.assertEqual(summary_empty.items, [])
 
         # Read single feedback
         single = await feedback_router.agent_get_feedback(fb_old.id, principal=read_principal, db=self.db)
