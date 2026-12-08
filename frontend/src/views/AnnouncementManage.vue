@@ -333,6 +333,7 @@
                 <el-button size="small" @click="copySnippet(cliSnippet)">复制命令</el-button>
               </div>
               <pre><code>{{ cliSnippet }}</code></pre>
+              <p class="guide-hint">在服务器的发布工作区执行，并将 <code>EDUSIMU_LIVE_BACKEND_DIR</code> 设为线上后端目录。</p>
             </div>
 
             <div class="guide-block">
@@ -362,6 +363,7 @@ import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '../stores/user'
+import { resolveApiBase } from '../utils/apiBase'
 import {
   ANNOUNCEMENT_CATEGORY_OPTIONS,
   buildAnnouncementPreview,
@@ -412,9 +414,9 @@ const emptyForm = () => ({
 
 const form = ref(emptyForm())
 
-const cliSnippet = `EDUSIMU_BACKEND_DIR=/var/www/edusimu/backend \\
-  /var/www/edusimu/backend/venv/bin/python \\
-  /home/yub/文档/trae_projects/edusimu/scripts/manage_announcements.py add \\
+const cliSnippet = `EDUSIMU_BACKEND_DIR="$EDUSIMU_LIVE_BACKEND_DIR" \\
+  "$EDUSIMU_LIVE_BACKEND_DIR/venv/bin/python" \\
+  scripts/manage_announcements.py add \\
   --category courseware \\
   --version v2.5.0 \\
   --title "新上线一批互动实验课件" \\
@@ -423,11 +425,13 @@ const cliSnippet = `EDUSIMU_BACKEND_DIR=/var/www/edusimu/backend \\
   --animation-ids 101,102 \\
   --pinned`
 
+const announcementsUrl = new URL(`${resolveApiBase()}/api/agent/announcements`, window.location.origin).href
+
 const apiSnippet = `curl -sS -X POST \\
   -H "X-Agent-Api-Key: edusimu_agent_xxx" \\
   -H "Content-Type: application/json" \\
   -d '{"title":"系统功能更新","category":"feature","content":"更新说明正文","is_pinned":true,"is_published":true}' \\
-  "http://10.50.159.62/edusimu/api/agent/announcements"`
+  "${announcementsUrl}"`
 
 const loadAnnouncements = async (targetPage = page.value) => {
   page.value = targetPage

@@ -87,6 +87,48 @@ def resolve_target(db, animation_id: int) -> Path | None:
     return Path(row[1])
 
 
+def apply_lag_tags(db, entries: List[Dict[str, Any]], write: bool = True) -> List[Dict[str, Any]]:
+    """给指定课件打/更新"平板可能卡顿"标签（幂等：只有值不同才写库）。"""
+    results: List[Dict[str, Any]] = []
+    for entry in entries:
+        animation_id = int(entry["animation_id"])
+        may_lag = bool(entry.get("may_lag", True))
+        reason = (entry.get("lag_reason") or "").strip() or None
+        record: Dict[str, Any] = {
+            "animation_id": animation_id,
+            "title": entry.get("title"),
+            "feedback_ids": entry.get("feedback_ids", []),
+            "may_lag": may_lag,
+            "lag_reason": reason,
+        }
+        row = db.execute(
+            text("SELECT id, may_lag, lag_reason FROM animations WHERE id = :id"), {"id": animation_id}
+        ).first()
+        if not row:
+            record["status"] = "failed"
+            record["detail"] = f"数据库中找不到 animation_id={animation_id}"
+            results.append(record)
+            continue
+        current_may_lag, current_reason = bool(row[1]), (row[2] or None)
+        if current_may_lag == may_lag and (current_reason or None) == reason:
+            record["status"] = "already-applied"
+            results.append(record)
+            continue
+        record["previous"] = {"may_lag": current_may_lag, "lag_reason": current_reason}
+        if not write:
+            record["status"] = "dry-run"
+            results.append(record)
+            continue
+        db.execute(
+            text("UPDATE animations SET may_lag = :may_lag, lag_reason = :reason WHERE id = :id"),
+            {"may_lag": may_lag, "reason": reason, "id": animation_id},
+        )
+        db.commit()
+        record["status"] = "applied"
+        results.append(record)
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="应用线上课件补丁")
     parser.add_argument("--apply", action="store_true", help="真正写入（默认只做预演）")
@@ -100,8 +142,10 @@ def main() -> int:
         return 0
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     entries: List[Dict[str, Any]] = manifest.get("patches", [])
+    lag_entries: List[Dict[str, Any]] = manifest.get("lag_tags", [])
 
     results: List[Dict[str, Any]] = []
+    lag_results: List[Dict[str, Any]] = []
     failures = 0
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     db = SessionLocal()
@@ -168,10 +212,19 @@ def main() -> int:
     finally:
         db.close()
 
+    if lag_entries:
+        lag_db = SessionLocal()
+        try:
+            lag_results = apply_lag_tags(lag_db, lag_entries, write=args.apply)
+        finally:
+            lag_db.close()
+        failures += sum(1 for item in lag_results if item.get("status") == "failed")
+
     payload = {
         "mode": "apply" if args.apply else "dry-run",
         "generated_at": datetime.now().isoformat(),
         "results": results,
+        "lag_tags": lag_results,
         "failures": failures,
     }
     report_path = Path(args.report)

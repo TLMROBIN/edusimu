@@ -133,6 +133,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import axios from 'axios'
+import { createLatestRequest } from '../utils/latestRequest'
 import { ElMessage } from 'element-plus'
 import { getClassroomClassLabel } from '../utils/classroomClassLabel'
 
@@ -168,43 +169,39 @@ const historyError = ref('')
 const upvoting = ref({})
 const moderating = ref({})
 const replyDrafts = ref({})
-let historyRequest = 0
+const historyRequest = createLatestRequest(loading, historyError)
 
-const loadHistory = async () => {
-  const requestId = ++historyRequest
+const loadHistory = () => {
   if (!props.animationId || (scope.value === 'class' && !historyClass.value)) {
+    historyRequest.invalidate()
     historyItems.value = []
     historyTotal.value = 0
-    loading.value = false
     historyError.value = ''
     return
   }
-  loading.value = true
-  historyError.value = ''
-  try {
-    const response = await axios.get(`/api/classroom/animations/${props.animationId}/danmaku/history`, {
+  return historyRequest.load(
+    () => axios.get(`/api/classroom/animations/${props.animationId}/danmaku/history`, {
       params: {
         scope: scope.value,
         sort: sort.value,
-        class_name: scope.value === 'class' ? (historyClass.value || undefined) : undefined,
+        class_name: scope.value === 'class' ? historyClass.value : undefined,
         page: page.value,
         page_size: pageSize.value
       }
-    })
-    if (requestId !== historyRequest) return
-    historyItems.value = response.data.items
-    historyTotal.value = response.data.total
-    const drafts = { ...replyDrafts.value }
-    for (const item of response.data.items) drafts[item.id] = item.teacher_reply || ''
-    replyDrafts.value = drafts
-  } catch (error) {
-    if (requestId !== historyRequest) return
-    historyItems.value = []
-    historyTotal.value = 0
-    historyError.value = error.response?.data?.detail || '历史提问加载失败'
-  } finally {
-    if (requestId === historyRequest) loading.value = false
-  }
+    }),
+    ({ data }) => {
+      historyItems.value = data.items
+      historyTotal.value = data.total
+      const drafts = { ...replyDrafts.value }
+      for (const item of data.items) drafts[item.id] = item.teacher_reply || ''
+      replyDrafts.value = drafts
+    },
+    () => {
+      historyItems.value = []
+      historyTotal.value = 0
+    },
+    '历史提问加载失败'
+  )
 }
 
 const resetPage = () => {
@@ -335,7 +332,7 @@ const formatTime = value => {
 }
 
 onBeforeUnmount(() => {
-  historyRequest++
+  historyRequest.invalidate()
   if (cooldownTimer) clearInterval(cooldownTimer)
 })
 </script>

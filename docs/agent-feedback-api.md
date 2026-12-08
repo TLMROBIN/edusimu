@@ -39,6 +39,7 @@ GET /api/agent/feedback
 | `status` | string | 按状态过滤，支持逗号分隔多选，如 `open,in_progress`。可选值：`open` / `in_progress` / `resolved` / `closed` |
 | `category` | string | 按反馈类型过滤：`bug`（使用问题）/ `content`（内容纠错）/ `suggestion`（改进建议）/ `other`（其他） |
 | `since` | datetime | ISO 8601 时间（如 `2026-12-01T00:00:00Z`），返回 `created_at` 或 `updated_at` 不早于该时间的记录 |
+| `created_since` | datetime | 只返回提交时间不早于该时间的反馈，适合巡检新提交。建议传带时区的 ISO 8601 时间 |
 | `q` | string | 关键词搜索（匹配反馈正文、回复、课件标题、提交人姓名/用户名/班级） |
 | `sort` | string | 排序方式：`latest`（默认，最新优先）或 `oldest`（最旧优先） |
 | `page` | int | 页码，默认 `1` |
@@ -66,6 +67,7 @@ GET /api/agent/feedback/summary
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
+| `animation_id` | int | 检查指定课件是否收到过反馈 |
 | `subject_id` | int | 按学科 ID 过滤 |
 | `subject_name` | string | 按学科标识或中文名过滤 |
 | `creator_id` | int | 按课件上传者过滤 |
@@ -73,6 +75,10 @@ GET /api/agent/feedback/summary
 | `limit` | int | 返回课件数量上限，默认 `50`，最大 `200` |
 
 结果按 `open_count DESC, latest_feedback_at DESC` 排序，便于 Agent 快速定位最需要修复的课件及对应的 `file_path` / `file_url`。
+
+- `courseware_count` 和 `courseware_without_feedback` 分别是筛选范围内的课件总数和零反馈课件数，包含未发布课件。这两个字段仅受课件、学科和上传者筛选影响。
+- `total_animations`、`summary` 和 `latest_feedback_at` 覆盖全部符合条件的有反馈课件，受 `only_open` 影响。`limit` 只限制 `items` 的条数。
+- 查询单份课件时，`courseware_count=0` 表示未找到符合条件的课件。`courseware_count=1` 且 `courseware_without_feedback=1` 表示课件存在且没有反馈。
 
 ### 3.3 读取单条反馈详情
 
@@ -112,9 +118,9 @@ curl -sS -H "X-Agent-Api-Key: edusimu_agent_xxx" \
 curl -sS -H "X-Agent-Api-Key: edusimu_agent_xxx" \
   "http://10.50.159.62/edusimu/api/agent/feedback/summary?only_open=true"
 
-# 3. 增量拉取某时间之后新增或更新的反馈
+# 3. 查看某时间起新提交的反馈，默认按提交时间倒序
 curl -sS -H "Authorization: Bearer edusimu_agent_xxx" \
-  "http://10.50.159.62/edusimu/api/agent/feedback?since=2026-12-01T00:00:00Z"
+  "http://10.50.159.62/edusimu/api/agent/feedback?created_since=2026-12-01T00:00:00Z"
 
 # 4. AI Agent 解决后回写状态（需要 feedback:write 权限）
 curl -sS -X PATCH \

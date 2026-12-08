@@ -4,7 +4,7 @@ import math
 import secrets
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Literal, Optional
+from typing import Annotated, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy import case, func, or_
@@ -591,21 +591,15 @@ async def delete_animation_feedback(
     return {"message": "反馈已删除"}
 
 
-def build_agent_scoped_query(
-    db: Session,
+def filter_agent_courseware(
+    query,
     animation_id: Optional[int] = None,
     subject_id: Optional[int] = None,
     subject_name: Optional[str] = None,
     creator_id: Optional[int] = None,
 ):
-    query = (
-        db.query(AnimationFeedback)
-        .join(Animation, AnimationFeedback.animation_id == Animation.id)
-        .outerjoin(Subject, Animation.subject_id == Subject.id)
-        .join(User, AnimationFeedback.user_id == User.id)
-    )
     if animation_id is not None:
-        query = query.filter(AnimationFeedback.animation_id == animation_id)
+        query = query.filter(Animation.id == animation_id)
     if subject_id is not None:
         query = query.filter(Animation.subject_id == subject_id)
     if subject_name and subject_name.strip():
@@ -625,6 +619,7 @@ async def agent_list_feedback(
     status_filter: Optional[str] = Query(None, alias="status"),
     category: Optional[FeedbackCategory] = None,
     since: Optional[datetime] = None,
+    created_since: Optional[datetime] = None,
     q: Optional[str] = None,
     sort: Literal["latest", "oldest"] = "latest",
     page: int = Query(1, ge=1),
@@ -632,8 +627,11 @@ async def agent_list_feedback(
     principal: AgentPrincipal = Depends(authenticate_agent),
     db: Session = Depends(get_db),
 ):
-    base_query = build_agent_scoped_query(
-        db,
+    base_query = filter_agent_courseware(
+        db.query(AnimationFeedback)
+        .join(Animation, AnimationFeedback.animation_id == Animation.id)
+        .outerjoin(Subject, Animation.subject_id == Subject.id)
+        .join(User, AnimationFeedback.user_id == User.id),
         animation_id=animation_id,
         subject_id=subject_id,
         subject_name=subject_name,
@@ -641,6 +639,10 @@ async def agent_list_feedback(
     )
     if category:
         base_query = base_query.filter(AnimationFeedback.category == category)
+    if created_since is not None:
+        base_query = base_query.filter(
+            AnimationFeedback.created_at >= normalize_db_datetime(db, created_since)
+        )
     if since is not None:
         since_val = normalize_db_datetime(db, since)
         base_query = base_query.filter(
@@ -702,16 +704,18 @@ async def agent_list_feedback(
 
 @agent_router.get("/feedback/summary", response_model=AgentFeedbackSummaryResponse)
 async def agent_feedback_summary(
-    subject_id: Optional[int] = Query(None, ge=1),
+    animation_id: Annotated[Optional[int], Query(ge=1)] = None,
+    subject_id: Annotated[Optional[int], Query(ge=1)] = None,
     subject_name: Optional[str] = None,
-    creator_id: Optional[int] = Query(None, ge=1),
+    creator_id: Annotated[Optional[int], Query(ge=1)] = None,
     only_open: bool = False,
-    limit: int = Query(50, ge=1, le=200),
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
     principal: AgentPrincipal = Depends(authenticate_agent),
     db: Session = Depends(get_db),
 ):
-    scoped_query = build_agent_scoped_query(
-        db,
+    courseware_query = filter_agent_courseware(
+        db.query(Animation.id).outerjoin(Subject, Animation.subject_id == Subject.id),
+        animation_id=animation_id,
         subject_id=subject_id,
         subject_name=subject_name,
         creator_id=creator_id,
@@ -727,9 +731,9 @@ async def agent_feedback_summary(
     latest_expr = func.max(AnimationFeedback.created_at)
 
     grouped_query = (
-        scoped_query.order_by(None)
+        courseware_query.outerjoin(AnimationFeedback, AnimationFeedback.animation_id == Animation.id)
         .with_entities(
-            AnimationFeedback.animation_id.label("animation_id"),
+            Animation.id.label("animation_id"),
             func.count(AnimationFeedback.id).label("total_count"),
             open_expr.label("open_count"),
             in_progress_expr.label("in_progress_count"),
@@ -741,12 +745,13 @@ async def agent_feedback_summary(
             other_expr.label("other_count"),
             latest_expr.label("latest_feedback_at"),
         )
-        .group_by(AnimationFeedback.animation_id)
+        .group_by(Animation.id)
     )
-    if only_open:
-        grouped_query = grouped_query.having(open_expr > 0)
-
-    all_rows = grouped_query.order_by(open_expr.desc(), latest_expr.desc()).all()
+    courseware_rows = grouped_query.order_by(
+        open_expr.desc(), latest_expr.desc(), Animation.id.desc()
+    ).all()
+    rows_with_feedback = [row for row in courseware_rows if row.total_count]
+    all_rows = [row for row in rows_with_feedback if row.open_count] if only_open else rows_with_feedback
     overall = FeedbackStatusSummary(
         total=sum(int(r.total_count or 0) for r in all_rows),
         open=sum(int(r.open_count or 0) for r in all_rows),
@@ -790,6 +795,9 @@ async def agent_feedback_summary(
 
     return AgentFeedbackSummaryResponse(
         total_animations=len(all_rows),
+        courseware_count=len(courseware_rows),
+        courseware_without_feedback=len(courseware_rows) - len(rows_with_feedback),
+        latest_feedback_at=as_utc(max((row.latest_feedback_at for row in all_rows), default=None)),
         summary=overall,
         items=items,
     )

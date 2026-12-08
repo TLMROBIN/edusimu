@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ "${1:-}" != "--allow-legacy-ssh-deploy" ]]; then
+  printf '%s\n' '旧 SSH 直传已暂停。提交并推送到 Gitee main，由服务器定时部署。' >&2
+  exit 78
+fi
+shift
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 

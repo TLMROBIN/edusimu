@@ -44,7 +44,7 @@
 
 ```bash
 backend/venv/bin/python scripts/generate_phet_importable_lists.py \
-  --database-url postgresql://edusimu:edusimu123@localhost:5432/edusimu
+  --database-url postgresql://edusimu:REPLACE_WITH_DB_PASSWORD@localhost:5432/edusimu
 ```
 
 输出结果：
@@ -92,7 +92,7 @@ backend/venv/bin/python scripts/import_phet_physics_catalog.py \
 当前非物理批量导入入口：
 
 ```bash
-DATABASE_URL=postgresql://edusimu:edusimu123@localhost:5432/edusimu \
+DATABASE_URL=postgresql://edusimu:REPLACE_WITH_DB_PASSWORD@localhost:5432/edusimu \
 UPLOAD_DIR=/var/www/edusimu/backend/uploads \
 backend/venv/bin/python scripts/import_phet_nonphysics_catalog.py --force-publish
 ```

@@ -39,7 +39,7 @@ button{font:inherit;color:inherit}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:999px;background:#FFF4E3;color:#9A5A00;border:1px solid #F3D3A1}
 .tag.err{background:#FDECEF;color:var(--err);border-color:#F2BFC8}
 .tag.ok{background:#E8F7F0;color:#17784F;border-color:#BCE6D2}
-.ml-toast{position:fixed;left:50%;top:58px;bottom:auto;transform:translate(-50%,-14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;display:flex;gap:8px;align-items:center;transition:all .2s;z-index:90;max-width:90vw}
+.ml-toast{position:fixed;left:50%;bottom:20px;top:auto;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;display:flex;gap:8px;align-items:center;transition:all .2s;z-index:100;max-width:90vw}
 .ml-toast.show{opacity:1;transform:translate(-50%,0)}
 .ml-toast b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--ink);font-size:12px}
 .ml-toast.ok b{background:var(--ok);color:#fff}.ml-toast.warn b{background:var(--warn);color:#fff}.ml-toast.err b{background:var(--err);color:#fff}
@@ -54,7 +54,9 @@ button{font:inherit;color:inherit}
 .mf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.25}
 .mf-n{border-bottom:1.2px solid currentColor;padding:0 3px}
 .mf-d{padding:0 3px}
-.msq-in{border-top:1.2px solid currentColor;padding:0 2px}
+.msq{display:inline-flex;align-items:stretch;vertical-align:middle}
+.msq-svg{width:0.72em;height:auto;align-self:stretch;flex:0 0 auto;display:block}
+.msq-in{display:inline-flex;align-items:center;border-top:1.4px solid currentColor;padding:1px 3px 0}
 .mbar{display:inline-block;border-top:1.4px solid currentColor;line-height:1.05;padding:1px 1px 0;margin:0 1px}
 /* 学·原理 */
 .learn{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:16px;max-width:1280px;margin:0 auto}
@@ -86,10 +88,11 @@ table.dt th,table.dt td{border:1px solid var(--line);padding:5px 9px;text-align:
 table.dt th{background:#F3F7FC;font-weight:600}
 @keyframes mlIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 /* 模态 + 试一试 */
-.ml-modal,.ml-sum{position:fixed;inset:0;background:rgba(16,35,63,.42);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.ml-modal,.ml-sum{position:fixed;inset:0;background:rgba(16,35,63,.42);display:flex;align-items:center;justify-content:center;z-index:95;padding:16px}
 .ml-sum[hidden]{display:none}
-.ml-modal-card,.ml-sum-card{background:#fff;border-radius:var(--r);width:min(1080px,100%);max-height:100%;overflow:auto;padding:18px 22px}
-.try-head,.ml-sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ml-modal-card,.ml-sum-card{background:#fff;border-radius:var(--r);width:min(1080px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;padding:18px 22px}
+.try-head,.ml-sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex:0 0 auto;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.try-body,.ml-sum-grid{flex:1 1 auto;min-height:0;overflow-y:auto}
 .try-head h2,.ml-sum-head h2{margin:0;font-size:20px}
 .try-k{font-size:12px;color:var(--cyan);font-weight:700}
 .try-beats{display:flex;gap:6px;list-style:none;padding:0;margin:12px 0}
@@ -187,8 +190,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
 .pq-actions{display:flex;gap:10px;margin-top:10px;font-family:var(--font)}
 .pq-result{font-family:var(--font);font-weight:700;margin-top:8px}
 .pq-result.ok{color:#17784F}.pq-result.some{color:#9A5A00}
-.ml-keypad{position:fixed;display:grid;width:326px;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#E9EEF5;padding:10px;border-radius:18px;z-index:70;box-shadow:0 4px 18px rgba(16,35,63,.2);overflow:auto;overscroll-behavior:contain}
-.kp-key{min-height:50px;border:0;border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.ml-keypad{position:fixed;display:grid;width:296px;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#E9EEF5;padding:8px;border-radius:16px;z-index:70;box-shadow:0 4px 18px rgba(16,35,63,.2);overflow:auto;overscroll-behavior:contain}
+.kp-key{min-height:44px;border:0;border-radius:10px;background:#fff;font-size:17px;cursor:pointer}
 .kp-key.primary{background:var(--blue);color:#fff;font-weight:700}
 @media (max-width:900px){.paper-sheet{padding:18px 16px;margin:8px 8px 260px}}
 
@@ -316,9 +319,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
 </style>
 </head>
 <body>
-<script type="application/json" id="ml-content">{"slug":"mech-lab-m01","title":"实验：探究小车速度随时间变化的规律","sub":"人教版 必修第一册 第二章 1 · 含光电门测速","chapter":"必修第一册 第二章 1","methods":["逐差法","平均速度代替瞬时速度（极限思想）","图像法","剪纸带化曲为直"],"learn":[{"id":"L1","title":"实验目的与思路","html":"<p><b>目的：<\/b>用打点计时器（或光电门）记录小车运动，探究小车速度随时间变化的规律。<\/p>","steps":["要知道“速度随时间怎样变”，就要测出<b>多个时刻的瞬时速度<\/b>。","打点计时器每隔相同时间在纸带上打一个点：点记录了<b>位置<\/b>，点的序号记录了<b>时刻<\/b>。","由纸带算出各计数点的瞬时速度 → 作 <i>v-t<\/i> 图像 → 看是不是一条倾斜直线。","本实验只研究“小车怎么运动”，<b>不需要补偿阻力，也不需要槽码质量远小于小车质量<\/b>——阻力恒定时小车照样做匀加速运动。（③诊·误差里可以亲手验证）"]},{"id":"L2","title":"两种打点计时器","widget":"timers","html":"<table class=\"dt\"><tr><th><\/th><th>电磁打点计时器<\/th><th>电火花计时器<\/th><\/tr><tr><th>电源<\/th><td>约 8 V <b>交流<\/b><\/td><td>220 V <b>交流<\/b><\/td><\/tr><tr><th>打点方式<\/th><td>振针振动，通过复写纸打点<\/td><td>放电针火花放电，烧出墨粉点<\/td><\/tr><tr><th>纸带安装<\/th><td>穿过限位孔，压在<b>复写纸下面<\/b><\/td><td>穿过限位孔，墨粉纸盘夹在<b>两条纸带之间<\/b><\/td><\/tr><tr><th>阻力<\/th><td>振针与纸带接触，阻力较大<\/td><td>阻力较小，误差较小<\/td><\/tr><tr><th>周期<\/th><td colspan=\"2\">电源频率 50 Hz 时，每隔 <b>0.02 s<\/b> 打一个点<\/td><\/tr><\/table>","steps":["为什么必须用<b>交流<\/b>电？——振针（或放电）要周期性地动作，靠的是交流电方向周期性变化；接直流电纸带上不打点。","打点周期由<b>电源频率<\/b>决定：T₀ = 1/f。如果实际频率不是 50 Hz 而仍按 0.02 s 算，计算结果会有系统误差。"]},{"id":"L3","title":"纸带上的点告诉我们什么","widget":"tape-demo","html":"<p>下面是实验台打出的一条真实纸带（可左右拖动，<b>按住<\/b>出现放大镜）。<\/p>","steps":["开头一段点非常密，甚至叠成一团：那是小车还没动、计时器已经在打点。处理时要<b>舍去开头过于密集的点<\/b>。","<b>计数点<\/b>：为便于测量，常“每 5 个点取 1 个计数点”（或说“相邻计数点间还有 4 个点未画出”），相邻计数点的时间间隔 T = 5 × 0.02 s = <b>0.1 s<\/b>。","测量时让刻度尺 0 刻度对准起点 O，<b>依次读出各计数点到 O 的距离<\/b>，再相减得各段长度——比逐段测量误差小。"]},{"id":"L4","title":"瞬时速度：中间时刻速度","widget":"midtime-demo","html":"<p>纸带上只能量到“一段位移”，怎样得到某一时刻的瞬时速度？先看清题目给的是<b>分段长度<\/b>还是<b>到起点的距离<\/b>。<\/p>","steps":["匀变速直线运动中，一段时间内的平均速度等于这段时间<b>中间时刻的瞬时速度<\/b>：{{bar|v}} = {{frac|v₀ + v|2}} = v<sub>t/2<\/sub>。","<b>情况①（给“相邻段长” x<sub>n<\/sub>）<\/b>：若 x<sub>n<\/sub> 表示<b>第 n 段的位移<\/b>（点 n−1 到点 n），x<sub>n+1<\/sub> 表示<b>第 n+1 段的位移<\/b>（点 n 到点 n+1），计数点 n 恰好是这两段总时间 2T 的中间时刻，所以 v<sub>n<\/sub> = {{frac|x<sub>n<\/sub> + x<sub>n+1<\/sub>|2T}}。","<b>情况②（给“距起点 O 的距离/坐标” d<sub>n<\/sub>）<\/b>：若给出各计数点<b>到起点 O 的距离<\/b> d₁、d₂、…、d<sub>n+1<\/sub>（有些题也记作坐标 x₁、x₂、…），则点 n−1 到点 n+1 的位移等于坐标之差 d<sub>n+1<\/sub> − d<sub>n−1<\/sub>，此时 v<sub>n<\/sub> = {{frac|d<sub>n+1<\/sub> − d<sub>n−1<\/sub>|2T}}（若坐标记为 x，即 {{frac|x<sub>n+1<\/sub> − x<sub>n−1<\/sub>|2T}}）。","即使不确定是不是匀变速，Δt 很短时平均速度也可近似代替瞬时速度（极限思想）——光电门测速用的也是这个思想。"]},{"id":"L5","title":"Δx = aT² 与逐差法","widget":"zhucha-demo","html":"<p>设纸带上连续相等时间 T 内的<b>各段位移<\/b>依次为 x₁、x₂、x₃、x₄、x₅、x₆（相邻计数点依次为 O、1、2、3、4、5、6）。<\/p>","steps":["<b>判据 Δx = aT²<\/b>：匀变速直线运动中，相邻相等时间内的位移差恒定：Δx = x<sub>n+1<\/sub> − x<sub>n<\/sub> = <b>aT²<\/b>。“看各 Δx 是否近似相等”即可判断是否匀变速。<svg class=\"fig\" viewBox=\"0 0 640 108\" width=\"640\" role=\"img\" aria-label=\"纸带相邻位移差示意图\"><rect x=\"16\" y=\"34\" width=\"600\" height=\"28\" fill=\"#F6F1E3\" stroke=\"#CDBF98\"/><g fill=\"#2B2B2B\"><circle cx=\"40\" cy=\"48\" r=\"3\"/><circle cx=\"82\" cy=\"48\" r=\"3\"/><circle cx=\"138\" cy=\"48\" r=\"3\"/><circle cx=\"210\" cy=\"48\" r=\"3\"/><circle cx=\"298\" cy=\"48\" r=\"3\"/><circle cx=\"404\" cy=\"48\" r=\"3\"/><circle cx=\"530\" cy=\"48\" r=\"3\"/><\/g><g font-size=\"12\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"600\"><text x=\"40\" y=\"26\">O<\/text><text x=\"82\" y=\"26\">1<\/text><text x=\"138\" y=\"26\">2<\/text><text x=\"210\" y=\"26\">3<\/text><text x=\"298\" y=\"26\">4<\/text><text x=\"404\" y=\"26\">5<\/text><text x=\"530\" y=\"26\">6<\/text><\/g><g font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"600\"><text x=\"61\" y=\"78\">x₁<\/text><text x=\"110\" y=\"78\">x₂<\/text><text x=\"174\" y=\"78\">x₃<\/text><text x=\"254\" y=\"78\">x₄<\/text><text x=\"351\" y=\"78\">x₅<\/text><text x=\"467\" y=\"78\">x₆<\/text><\/g><text x=\"320\" y=\"100\" font-size=\"12.5\" text-anchor=\"middle\" fill=\"#10233F\">相邻两段差：x₂ − x₁ = x₃ − x₂ = x₄ − x₃ = … = aT²<\/text><\/svg>","<b>为什么不能把 5 个 Δx 直接平均？<\/b>{{frac|(x₂−x₁)+(x₃−x₂)+…+(x₆−x₅)|5T²}} = {{frac|x₆ − x₁|5T²}} ——中间数据一正一负全部抵消，<b>只用到了 x₁ 和 x₆ 两段<\/b>，偶然误差大。<svg class=\"fig\" viewBox=\"0 0 640 112\" width=\"640\" role=\"img\" aria-label=\"相邻差平均抵消示意图\"><rect x=\"16\" y=\"30\" width=\"600\" height=\"28\" fill=\"#F6F1E3\" stroke=\"#CDBF98\"/><rect x=\"40\" y=\"31\" width=\"42\" height=\"26\" fill=\"#DCE8FF\"/><rect x=\"82\" y=\"31\" width=\"322\" height=\"26\" fill=\"#EAEFF5\"/><rect x=\"404\" y=\"31\" width=\"126\" height=\"26\" fill=\"#DCF4EA\"/><g fill=\"#2B2B2B\"><circle cx=\"40\" cy=\"44\" r=\"3\"/><circle cx=\"82\" cy=\"44\" r=\"3\"/><circle cx=\"138\" cy=\"44\" r=\"3\"/><circle cx=\"210\" cy=\"44\" r=\"3\"/><circle cx=\"298\" cy=\"44\" r=\"3\"/><circle cx=\"404\" cy=\"44\" r=\"3\"/><circle cx=\"530\" cy=\"44\" r=\"3\"/><\/g><g font-size=\"12\" text-anchor=\"middle\"><text x=\"40\" y=\"22\" fill=\"#10233F\">O<\/text><text x=\"82\" y=\"22\" fill=\"#10233F\">1<\/text><text x=\"138\" y=\"22\" fill=\"#10233F\">2<\/text><text x=\"210\" y=\"22\" fill=\"#10233F\">3<\/text><text x=\"298\" y=\"22\" fill=\"#10233F\">4<\/text><text x=\"404\" y=\"22\" fill=\"#10233F\">5<\/text><text x=\"530\" y=\"22\" fill=\"#10233F\">6<\/text><text x=\"61\" y=\"74\" fill=\"#1661FF\" font-weight=\"700\">−x₁<\/text><text x=\"110\" y=\"74\" fill=\"#8E99A6\" text-decoration=\"line-through\">x₂<\/text><text x=\"174\" y=\"74\" fill=\"#8E99A6\" text-decoration=\"line-through\">x₃<\/text><text x=\"254\" y=\"74\" fill=\"#8E99A6\" text-decoration=\"line-through\">x₄<\/text><text x=\"351\" y=\"74\" fill=\"#8E99A6\" text-decoration=\"line-through\">x₅<\/text><text x=\"467\" y=\"74\" fill=\"#17784F\" font-weight=\"700\">+x₆<\/text><\/g><text x=\"320\" y=\"100\" font-size=\"12.5\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"600\">中间 x₂、x₃、x₄、x₅ 相互抵消，相当于只靠 x₁ 和 x₆ 算加速度！<\/text><\/svg>","<b>逐差法（隔 3 段相减，前后分组）<\/b>：a₁ = {{frac|x₄ − x₁|3T²}}，a₂ = {{frac|x₅ − x₂|3T²}}，a₃ = {{frac|x₆ − x₃|3T²}}，取平均得 a = {{frac|(x₄ + x₅ + x₆) − (x₁ + x₂ + x₃)|9T²}}，<b>6 段数据全部用上<\/b>。（4 段时：{{frac|(x₃ + x₄) − (x₁ + x₂)|4T²}}；若给距 O 点坐标 d₃、d₆，即为 {{frac|d₆ − 2d₃|9T²}}）<svg class=\"fig\" viewBox=\"0 0 640 132\" width=\"640\" role=\"img\" aria-label=\"逐差法分组示意图\"><path d=\"M61 48 V26 H254 V48\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.4\"/><text x=\"158\" y=\"20\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\">x₄ − x₁ = 3aT²<\/text><path d=\"M110 48 V36 H351 V48\" fill=\"none\" stroke=\"#12A9C4\" stroke-width=\"1.4\"/><text x=\"230\" y=\"33\" font-size=\"11\" text-anchor=\"middle\" fill=\"#0E8CA3\">x₅ − x₂ = 3aT²<\/text><path d=\"M174 48 V14 H467 V48\" fill=\"none\" stroke=\"#25A870\" stroke-width=\"1.4\"/><text x=\"330\" y=\"11\" font-size=\"11\" text-anchor=\"middle\" fill=\"#17784F\">x₆ − x₃ = 3aT²<\/text><rect x=\"16\" y=\"50\" width=\"600\" height=\"28\" fill=\"#F6F1E3\" stroke=\"#CDBF98\"/><rect x=\"40\" y=\"51\" width=\"170\" height=\"26\" fill=\"#DCE8FF\"/><rect x=\"210\" y=\"51\" width=\"320\" height=\"26\" fill=\"#DCF4EA\"/><g fill=\"#2B2B2B\"><circle cx=\"40\" cy=\"64\" r=\"3\"/><circle cx=\"82\" cy=\"64\" r=\"3\"/><circle cx=\"138\" cy=\"64\" r=\"3\"/><circle cx=\"210\" cy=\"64\" r=\"3\"/><circle cx=\"298\" cy=\"64\" r=\"3\"/><circle cx=\"404\" cy=\"64\" r=\"3\"/><circle cx=\"530\" cy=\"64\" r=\"3\"/><\/g><g font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\"><text x=\"61\" y=\"94\" fill=\"#1661FF\">x₁<\/text><text x=\"110\" y=\"94\" fill=\"#1661FF\">x₂<\/text><text x=\"174\" y=\"94\" fill=\"#1661FF\">x₃<\/text><text x=\"254\" y=\"94\" fill=\"#17784F\">x₄<\/text><text x=\"351\" y=\"94\" fill=\"#17784F\">x₅<\/text><text x=\"467\" y=\"94\" fill=\"#17784F\">x₆<\/text><\/g><path d=\"M40 102 V108 H208 V102\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.4\"/><text x=\"124\" y=\"124\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"600\">前 3 段（共 3T）<\/text><path d=\"M212 102 V108 H530 V102\" fill=\"none\" stroke=\"#17784F\" stroke-width=\"1.4\"/><text x=\"371\" y=\"124\" font-size=\"12\" text-anchor=\"middle\" fill=\"#17784F\" font-weight=\"600\">后 3 段（共 3T）<\/text><\/svg>","<b>注意区分打点周期 T 与计数间隔 5T<\/b>：若题目说“打点周期为 T，相邻计数点间还有 4 个点未画出”，则两计数点间共有 5 个打点间隔，计数间隔为 5T，逐差公式分母变成 9×(5T)² = <b>225T²<\/b>。<svg class=\"fig\" viewBox=\"0 0 640 96\" width=\"640\" role=\"img\" aria-label=\"计数点间隔5T示意图\"><rect x=\"20\" y=\"28\" width=\"600\" height=\"26\" fill=\"#F6F1E3\" stroke=\"#CDBF98\"/><g fill=\"#1661FF\"><circle cx=\"70\" cy=\"41\" r=\"4\"/><circle cx=\"340\" cy=\"41\" r=\"4\"/><circle cx=\"590\" cy=\"41\" r=\"4\"/><\/g><g fill=\"#7D8B9D\"><circle cx=\"118\" cy=\"41\" r=\"2.2\"/><circle cx=\"169\" cy=\"41\" r=\"2.2\"/><circle cx=\"223\" cy=\"41\" r=\"2.2\"/><circle cx=\"280\" cy=\"41\" r=\"2.2\"/><circle cx=\"386\" cy=\"41\" r=\"2.2\"/><circle cx=\"434\" cy=\"41\" r=\"2.2\"/><circle cx=\"484\" cy=\"41\" r=\"2.2\"/><circle cx=\"536\" cy=\"41\" r=\"2.2\"/><\/g><g font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\"><text x=\"70\" y=\"18\">计数点 1<\/text><text x=\"340\" y=\"18\">计数点 2<\/text><text x=\"590\" y=\"18\">计数点 3<\/text><\/g><text x=\"205\" y=\"20\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">中间 4 个点未画出（5 个 T）<\/text><path d=\"M70 60 V66 H340 V60\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.4\"/><text x=\"205\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"600\">计数间隔 T₀ = 5T（0.1 s）<\/text><path d=\"M340 60 V66 H590 V60\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.4\"/><text x=\"465\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"600\">计数间隔 T₀ = 5T（0.1 s）<\/text><\/svg>"]},{"id":"L6","title":"v-t 图像与剪纸带","widget":"vt-demo","html":"<p>用 v<sub>n<\/sub> = {{frac|x<sub>n<\/sub> + x<sub>n+1<\/sub>|2T}} 算出各计数点速度，在坐标纸上描点。<\/p>","steps":["用一条直线拟合各点：让尽可能多的点落在线上，不在线上的点<b>均匀分布在两侧<\/b>，明显偏离的点舍去。","若是一条倾斜直线，说明 v 随 t 均匀增加——小车做匀加速直线运动；<b>斜率就是加速度<\/b> a = Δv/Δt（取线上相距较远的两点计算）。","纵轴截距是计数起点 O 时刻的速度，<b>一般不为零<\/b>——图线不过原点并不是错误。","<b>剪纸带<\/b>：把各计数段剪下按顺序并排贴好。每段宽度相当于时间 T，长度 x<sub>n<\/sub> = {{bar|v}}·T ∝ 该段平均速度，所以纸带上端连线就是 v-t 图像的形状。"]},{"id":"L7","title":"光电门测速","widget":"gate-demo","html":"<p>遮光片宽 d，挡光时间 Δt，数字计时器可精确到 0.01 ms。<\/p>","steps":["v = {{frac|d|Δt}} 是遮光片通过光电门的<b>平均速度<\/b>，d 越窄、Δt 越短，越接近瞬时速度。","两个光电门相距 x：由 v₂² − v₁² = 2ax 得 a = {{frac|v₂² − v₁²|2x}}。","若改用 a = {{frac|v₂ − v₁|t}}（t 为两光电门开始遮光的时间差）：v₁、v₂ 实际是两次遮光<b>中间时刻<\/b>的速度，它们之间的时间间隔比 t 略短，所以算出的 a <b>偏小<\/b>，遮光片越宽偏差越大。"]}],"equipment":[{"id":"em","name":"电磁打点计时器","html":"接约 8 V 交流电。线圈中交流电使振片带动振针上下振动，振针打在复写纸上，在纸带上留下点。纸带穿过限位孔、压在复写纸下面。"},{"id":"spark","name":"电火花计时器","html":"接 220 V 交流电。按下脉冲输出开关，放电针与纸盘轴之间产生火花放电，在纸带上烧出墨粉点。纸带与墨粉纸盘接触面小，阻力较小。"},{"id":"tape","name":"纸带","html":"一端固定在小车尾部，另一端穿过计时器限位孔。纸带随小车运动，点之间的距离记录了小车的位移。"},{"id":"cart","name":"小车","html":"在长木板上运动，由跨过定滑轮的细绳拉动。释放前应停在<b>靠近打点计时器<\/b>的位置。"},{"id":"board","name":"一端附有定滑轮的长木板","html":"打点计时器固定在<b>没有滑轮<\/b>的一端；细绳跨过滑轮，应与木板平行。"},{"id":"weights","name":"槽码","html":"通过细绳拉动小车。质量大小影响加速度大小，但本实验不要求槽码质量远小于小车质量。"},{"id":"ruler","name":"毫米刻度尺","html":"测量计数点间距，读数要估读到最小分度的下一位（0.1 mm），以 cm 为单位时记到小数点后两位。"},{"id":"gate","name":"光电门 + 数字计时器","html":"遮光片挡住光电门的光线时开始计时，离开时停止，显示挡光时间 Δt。两个光电门可同时测出两次遮光时间与两门之间的时间。"}],"procedure":[{"id":"P1","title":"选打点计时器","how":"选电磁打点计时器或电火花计时器，固定在长木板<b>没有滑轮<\/b>的一端。","why":"小车要朝滑轮一端运动，纸带从计时器拉出。"},{"id":"P2","title":"接电源","how":"电磁打点计时器接约 8 V <b>交流<\/b>；电火花计时器接 220 V <b>交流<\/b>。","why":"直流电不能使计时器周期性打点；电压不匹配不能正常工作，电磁计时器接 220 V 会损坏。","errorId":"E2"},{"id":"P3","title":"穿纸带","how":"纸带穿过限位孔：电磁计时器压在复写纸下面；电火花计时器让墨粉纸盘夹在两条纸带之间。纸带一端固定在小车后面。","why":"保证打出的点清晰，纸带运动时与计时器摩擦小。"},{"id":"P4","title":"挂槽码","how":"细绳一端系小车，跨过定滑轮，另一端挂上适量槽码；调节滑轮使细绳与木板平行。","why":"槽码太少小车拉不动或点太密；太多则小车太快、点太少。"},{"id":"P5","title":"小车靠近打点计时器","how":"把小车停在<b>靠近打点计时器<\/b>的位置。","why":"充分利用纸带，打出更多的点。","errorId":"E6"},{"id":"P6","title":"先接通电源，后释放小车","how":"先接通电源，待打点稳定后再释放小车。","why":"否则小车已经运动一段距离计时器才开始打点，纸带开头空白，第一个点不是起点，可用的点变少。","errorId":"E1"},{"id":"P7","title":"到滑轮前按住小车","how":"小车到达定滑轮前及时按住。","why":"防止小车撞击滑轮、槽码落地，损坏器材。","errorId":"E7"},{"id":"P8","title":"关闭电源，取下纸带","how":"关闭电源，取下纸带；换上新纸带重复实验 3 次，选一条点迹清晰的纸带处理。","why":"多次实验，选最好的一条，减小偶然误差。"},{"id":"P9","title":"选计数点","how":"舍去开头过于密集的点，从清晰的点开始，每 5 个点取 1 个计数点，T = 0.1 s。","why":"密集点间距太小，测量相对误差大；取计数点便于测量和计算。","errorId":"E4"},{"id":"P10","title":"测量","how":"刻度尺 0 刻度对准起点 O，依次读出各计数点到 O 的距离，估读到 0.1 mm。","why":"一次放尺、各次读数误差相互独立；逐段测量每段都要重新对零，误差会累积。","errorId":"E5"},{"id":"P11","title":"处理数据","how":"求各计数点速度，作 v-t 图像；用逐差法或图像斜率求 a。计数间隔 T 取 0.1 s。","why":"逐差法用上全部数据；图像法能剔除偏差大的点。","errorId":"E3"}],"errors":[{"id":"E1","name":"先释放小车，后接通电源","noteId":"P6","trigger":"先点“释放小车”，0.3 s 后才“接通电源”","config":{"order":"release-first"},"observe":"把两条纸带的起点对齐，看开头一段有什么不同。","consequence":"错误纸带开头<b>没有<\/b>密集的点，第一段间距就很大；整条纸带上的点也明显变少。","ask":{"stem":"错误纸带开头为什么没有密集的点？","options":["小车质量太大","计时器开始打点时小车已经在运动了","电源电压太低","纸带没有穿过限位孔"],"answer":1,"quizId":"M01:try:E1"},"why":"先释放后通电，计时器开始工作前小车已经运动了一段距离，这段运动没有被记录；第一个点不是运动起点，也浪费了纸带。","questionIds":[]},{"id":"E2","name":"电源接错","noteId":"P2","trigger":"电磁打点计时器接 8 V <b>直流<\/b>","config":{"power":"dc8"},"observe":"接通电源、释放小车后，看纸带上有没有点。","consequence":"接直流电：纸带上<b>一个点也没有<\/b>。（电火花计时器接 8 V 同样不打点；电磁计时器接 220 V 会烧坏线圈，实验台会拒绝运行。）","ask":{"stem":"为什么接直流电不打点？","options":["直流电电压太低","振针要靠电流方向周期性变化才能上下振动","直流电会使小车不动","纸带被烧断了"],"answer":1,"quizId":"M01:try:E2"},"why":"打点计时器靠交流电方向的周期性变化让振针（或放电）周期性动作；直流电只能把振片吸向一边，不会周期性打点。","questionIds":[]},{"id":"E3","name":"计数周期取成 0.02 s","noteId":"P11","trigger":"每 5 个点取 1 个计数点，但计算时 T 取 0.02 s","config":{"Tcalc":0.02},"observe":"用同一组测量数据、两种 T 分别计算加速度，比较结果。","consequence":"T 取 0.02 s 算出的 a 是正确值的 <b>25 倍<\/b>（约 20 m/s²，比自由落体还大，明显不合理）。","ask":{"stem":"为什么偏大恰好是 25 倍？","options":["0.1 / 0.02 = 5，a ∝ 1/T²，所以 5² = 25","因为取了 5 个点","因为逐差法要除以 9","测量误差累积了 25 次"],"answer":0,"quizId":"M01:try:E3"},"why":"相邻计数点间有 5 个打点间隔，T = 5 × 0.02 s = 0.1 s。由 a = Δx/T² 可知，T 取小为 1/5，a 变为 25 倍。看到“还有 4 个点未画出”或“每 5 个点取 1 个计数点”就要想到 T = 0.1 s。","questionIds":[]},{"id":"E4","name":"从开头密集点开始取计数点","noteId":"P9","trigger":"起点 O 选在纸带开头叠在一起的点上","config":{"startAtBlob":true},"observe":"两种起点各重复测量 20 次，看算出的 a 散布有多大。","consequence":"从密集点起取，x₁ 只有零点几厘米，读数误差占比大；且这一团点里分不清哪个才是真正运动开始的点，计数周期对不齐——多次测量的 a 更分散。","ask":{"stem":"为什么要舍去开头过于密集的点？","options":["这些点不是打点计时器打的","点间距太小、相互重叠，测量的相对误差大，也难确定起始时刻","这些点会使小车加速度变大","人教版规定必须舍去 5 个点"],"answer":1,"quizId":"M01:try:E4"},"why":"开头小车静止或速度很小，点重叠或间距极小，既难分辨，也使长度测量的相对误差变大；从点迹清晰处开始取计数点更可靠。","questionIds":[]},{"id":"E5","name":"逐段测量计数点间距","noteId":"P10","trigger":"每一段都重新对零测量","config":{"method":"segment"},"observe":"两种测量方法各重复 20 次，比较各计数点位置误差和 a 的散布。","consequence":"逐段测量时，每段都多了一次“对零”误差，位置误差随段数<b>累积增大<\/b>；算出的 a 也更分散。","ask":{"stem":"从同一起点读数为什么更好？","options":["刻度尺只放一次，各读数的误差相互独立、不累积","可以少读几个数","能消除阻力的影响","可以不估读"],"answer":0,"quizId":"M01:try:E5"},"why":"刻度尺 0 刻度对准 O 后一次放好，依次读各点位置；每个读数只含一次估读误差。逐段测量每段都有对零误差和两次读数误差，累加后越到后面误差越大。","questionIds":[]},{"id":"E6","name":"小车没有靠近打点计时器","noteId":"P5","trigger":"小车放在木板中部释放","config":{"near":false},"observe":"比较两条纸带上有效点的个数。","consequence":"小车只运动了一半距离就到滑轮前，纸带上的有效点<b>少了很多<\/b>，可能不够取 6 段。","ask":{"stem":"小车为什么要靠近打点计时器释放？","options":["可以减小阻力","能充分利用纸带，打出更多点","这样加速度更大","防止纸带被拉断"],"answer":1,"quizId":"M01:try:E6"},"why":"小车离计时器越近，可运动的距离越长，打在纸带上的点越多，便于选取足够多的计数点。","questionIds":[]},{"id":"E7","name":"没有在滑轮前按住小车","noteId":"P7","trigger":"小车运动到末端时不按住","config":{"caught":false},"observe":"看小车到达末端时发生了什么，以及纸带末端的点。","consequence":"小车撞上滑轮突然停下，槽码落地；纸带末端的点突然由疏变成堆在一起。","ask":{"stem":"这样做主要的问题是？","options":["会损坏器材（小车撞滑轮、槽码落地）","加速度会变小","前面的点也会全部作废","计时器会停止打点"],"answer":0,"quizId":"M01:try:E7"},"why":"到滑轮前按住小车是为了保护器材；末端那几段已不是匀加速运动，处理时不要用。","questionIds":[]},{"id":"E9","name":"实际频率 51 Hz，仍按 50 Hz 计算","trigger":"电源实际频率为 51 Hz","config":{"freq":51},"observe":"把两条纸带起点对齐，比较点的疏密，再按 T = 0.1 s 计算 a。","consequence":"51 Hz 时打点周期比 0.02 s 略短，相同时间里点更密、每段更短；仍按 0.1 s 计算，a 的测量值<b>偏小<\/b>。","ask":{"stem":"电源频率实际为 51 Hz，按 50 Hz 计算，a 的测量值？","options":["偏大","偏小","不变","无法判断"],"answer":1,"quizId":"M01:try:E9"},"why":"实际计数间隔 T′ = 5/51 s < 0.1 s，纸带上 Δx = aT′²。计算时用 a测 = Δx/T² = a·(T′/T)² < a，所以偏小。频率偏小（如 49 Hz）则偏大。","questionIds":[]},{"id":"E8","name":"遮光片过宽，且用 a = (v₂ − v₁)/t","trigger":"遮光片宽 30 mm","config":{"flag":0.03},"observe":"比较窄遮光片（2 mm）和宽遮光片（30 mm）两种情况下，两种公式算出的 a。","consequence":"宽遮光片时 a = (v₂² − v₁²)/2x 仍很准，但 a = (v₂ − v₁)/t 明显<b>偏小<\/b>（约 2%）。","ask":{"stem":"用 (v₂ − v₁)/t 算出的 a 为什么偏小？","options":["d/Δt 是遮光过程中间时刻的速度，两个中间时刻的间隔小于 t","遮光片太宽挡住了光","宽遮光片质量大，加速度小","数字计时器精度不够"],"answer":0,"quizId":"M01:try:E8"},"why":"v = d/Δt 是遮光过程的平均速度，等于中间时刻的速度。第一次遮光时间长、第二次短，两次中间时刻的间隔 t′ = t − (Δt₁ − Δt₂)/2 < t；用 t 代替 t′ 使 a 偏小。遮光片越窄，Δt 越短，偏差越小。","questionIds":[]},{"id":"M1","name":"误区：本实验需要补偿阻力吗？","trigger":"比较“不补偿阻力”与“垫高木板恰好补偿阻力”","config":{"compare":"friction"},"observe":"两条纸带的相邻计数段之差 Δx 是否都是常量？v-t 图是否都是直线？","consequence":"两种情况 Δx 都恒定，v-t 图都是直线——小车都做匀加速直线运动，只是加速度大小不同。","ask":{"stem":"“探究小车速度随时间变化的规律”是否需要补偿阻力？","options":["需要，否则小车不做匀变速运动","不需要，阻力恒定时小车仍做匀加速运动","需要，否则打点计时器不工作","不需要，因为本实验没有阻力"],"answer":1,"quizId":"M01:try:M1"},"why":"本实验只研究速度随时间的变化规律，阻力恒定时合力恒定，小车仍做匀加速直线运动；同理也不需要槽码质量远小于小车质量。这两条是“探究加速度与力、质量的关系”实验的要求，不要混淆。","questionIds":[]}],"reverse":[{"id":"R1","show":{"type":"tape","config":{"order":"release-first"}},"stem":"某同学交上来的纸带如下：开头没有密集的点，第一段间距就比较大，点数也偏少。最可能的原因是？","options":["先释放小车，后接通电源","电源电压偏高","槽码太轻","计数点取错"],"answer":[0],"replay":"E1","why":"正确操作（先通电后释放）时，小车静止期间打的点会叠在起点附近。没有这团点，说明打点开始时小车已经在运动。","quizId":"M01:reverse:R1"},{"id":"R2","show":{"type":"calc","config":{"Tcalc":0.02}},"stem":"某同学按“每 5 个点取 1 个计数点”处理纸带，算出 a ≈ 21 m/s²，而同组其他人约 0.85 m/s²。最可能的原因是？","options":["读数时没有估读","计算时计数间隔 T 取成了 0.02 s","小车没有靠近打点计时器","没有补偿阻力"],"answer":[1],"replay":"E3","why":"21 ÷ 0.85 ≈ 25 = 5²，正是把 T = 0.1 s 错取成 0.02 s 的结果。","quizId":"M01:reverse:R2"},{"id":"R3","show":{"type":"calc","config":{"freq":51}},"stem":"实验时电源实际频率为 51 Hz，而做实验的同学并不知道，仍按 50 Hz 计算。加速度的测量值与真实值相比？","options":["偏大","偏小","相等","无法确定"],"answer":[1],"replay":"E9","why":"实际打点周期更短，纸带上 Δx = aT′² 更小，用较大的 T 去除，a 测量值偏小。","quizId":"M01:reverse:R3"},{"id":"R4","show":{"type":"vt"},"stem":"某同学作出的 v-t 图像是一条倾斜直线，但不过原点（纵轴截距为正）。这说明？","options":["实验操作有错误，需要重做","计数起点 O 时刻小车的速度不为零，属正常现象","没有补偿阻力","先释放了小车"],"answer":[1],"replay":null,"why":"计数起点 O 一般选在点迹清晰处，那时小车已经运动了一段，速度不为零。v-t 图的纵截距就是 O 时刻的速度；斜率才是加速度。","quizId":"M01:reverse:R4"}],"summary":{"principle":"打点计时器每隔 0.02 s 打一点；v<sub>n<\/sub> = {{frac|x<sub>n<\/sub>+x<sub>n+1<\/sub>|2T}}；Δx = aT² 判匀变速；逐差法 a = {{frac|(x₄+x₅+x₆)−(x₁+x₂+x₃)|9T²}}；v-t 图斜率 = a。光电门 v = {{frac|d|Δt}}，a = {{frac|v₂²−v₁²|2x}}。","steps":["计时器固定在无滑轮一端，接交流电源","纸带穿限位孔（电磁：压复写纸下）","细绳跨滑轮挂槽码，与木板平行","小车靠近计时器","先接通电源，后释放小车","到滑轮前按住小车，关电源取纸带，重复 3 次","舍密集点、每 5 点取计数点（T = 0.1 s）、同一起点量距离","求 v<sub>n<\/sub>、作 v-t 图、逐差求 a"],"notes":[{"do":"电磁计时器接约 8 V 交流，电火花接 220 V 交流","why":"直流不打点；电压不匹配不能工作或损坏"},{"do":"小车靠近打点计时器释放","why":"充分利用纸带，点更多"},{"do":"先接通电源，后释放小车","why":"否则开头没记录，点变少，起点不确定"},{"do":"到滑轮前按住小车","why":"防止撞击损坏器材"},{"do":"舍去开头密集点","why":"间距小，测量相对误差大"},{"do":"从同一起点读数","why":"读数误差不累积"},{"do":"不需要补偿阻力，不需要 m ≪ M","why":"阻力恒定时仍做匀加速运动"}],"errors":["偶然误差：长度读数、描点作图","系统误差：电源频率偏离 50 Hz（频率偏大→a 偏小）","光电门：d/Δt 是平均速度；用 (v₂−v₁)/t 求 a 偏小"],"conclusions":["“还有 4 个点未画出”→ T = 0.1 s","周期为 T、计数间隔 5T 时，逐差式分母为 225T²","v-t 图不过原点是正常的：截距 = 起点速度","遮光片越窄，d/Δt 越接近瞬时速度"]}}</script>
-<script type="application/json" id="ml-questions">[{"id":"G1","source":"2025·北京卷·第16题","verified":true,"score":10,"stem":"利用打点计时器研究匀变速直线运动的规律，实验装置如图1所示（小车在细线牵引下沿木板运动，装置图略）。","parts":[{"label":"(1)","type":"choice","prompt":"按照图1安装好器材，下列实验步骤正确的操作顺序为____。A. 释放小车　B. 接通打点计时器的电源　C. 调整滑轮位置，使细线与木板平行","options":["CBA","BCA","CAB","ACB"],"answer":0,"replay":"E1","explain":"先调整滑轮使细线与木板平行（C），再接通电源（B），最后释放小车（A）。","quizId":"M01:paper:G1:(1)"},{"label":"(2)","type":"text-choice","prompt":"实验中打出的一条纸带如图2所示，A、B、C 为依次选取的三个计数点（相邻计数点间有 4 个点未画出），可以判断纸带的____与小车相连。<svg viewBox=\"0 0 640 96\" width=\"640\" role=\"img\" aria-label=\"纸带示意\"><rect x=\"10\" y=\"22\" width=\"620\" height=\"24\" fill=\"#F6F1E3\" stroke=\"#bbb\"/><circle cx=\"120\" cy=\"34\" r=\"2.8\" fill=\"#222\"/><text x=\"120\" y=\"16\" font-size=\"13\" text-anchor=\"middle\">A<\/text><circle cx=\"260\" cy=\"34\" r=\"2.8\" fill=\"#222\"/><text x=\"260\" y=\"16\" font-size=\"13\" text-anchor=\"middle\">B<\/text><circle cx=\"500\" cy=\"34\" r=\"2.8\" fill=\"#222\"/><text x=\"500\" y=\"16\" font-size=\"13\" text-anchor=\"middle\">C<\/text><path d=\"M120 53 V59 M260 53 V59 M120 56 H260\" stroke=\"#333\" fill=\"none\"/><text x=\"190.0\" y=\"69\" font-size=\"12\" text-anchor=\"middle\">x₁<\/text><path d=\"M120 73 V79 M500 73 V79 M120 76 H500\" stroke=\"#333\" fill=\"none\"/><text x=\"310.0\" y=\"90\" font-size=\"12\" text-anchor=\"middle\">x₂<\/text><\/svg><div style=\"text-align:center;font-size:13px\">图2（x₁ 为 AB 间距，x₂ 为 AC 间距）<\/div>","options":["左端","右端"],"answer":0,"explain":"小车加速，先打出的点间距小。AB 比 BC 短，说明 A 端先打点；纸带随小车运动，先打点的一端靠近小车，所以左端与小车相连。","quizId":"M01:paper:G1:(2)"},{"label":"(3)","type":"expr","prompt":"图2中相邻计数点间的时间间隔为 T，则打 B 点时小车的速度","lhs":"v =","vars":{"x1":"x₁","x2":"x₂","T":"T"},"extra":["1","2"],"answer":"x2/(2*T)","show":"x₂ ÷ (2T)","explain":"B 是 AC 段的中间时刻，AC 段位移为 x₂、用时 2T，v<sub>B<\/sub> = {{frac|x₂|2T}}。","quizId":"M01:paper:G1:(3)"},{"label":"(4)","type":"numeric","prompt":"某同学用打点计时器研究圆周运动：纸带一端固定在圆盘边缘 M 点，另一端穿过打点计时器，圆盘从静止开始转动。选取的部分纸带如下（以 A 为起点，B、C、D、E 的位置依次为 3.59 cm、8.00 cm、13.22 cm、19.24 cm），相邻计数点间的时间间隔为 0.10 s，圆盘半径 R = 0.10 m。这部分纸带通过打点计时器的加速度大小为（保留两位有效数字）","unit":"m/s²","answer":0.81,"tol":0.005,"sig":2,"explain":"逐差法：a = {{frac|x<sub>CE<\/sub> − x<sub>AC<\/sub>|(2T)²}} = {{frac|(19.24 − 2 × 8.00) × 10⁻² m|4 × (0.10 s)²}} ≈ 0.81 m/s²。","quizId":"M01:paper:G1:(4)"},{"label":"(5)","type":"numeric","prompt":"（接上问）打点计时器打 B 点时，圆盘上 M 点的向心加速度大小为（保留两位有效数字）","unit":"m/s²","answer":1.6,"tol":0.05,"sig":2,"explain":"v<sub>B<\/sub> = {{frac|x<sub>AC<\/sub>|2T}} = {{frac|0.0800 m|0.20 s}} = 0.40 m/s，a<sub>n<\/sub> = {{frac|v<sub>B<\/sub>²|R}} = 1.6 m/s²。纸带测得的是切向加速度，向心加速度要用 v²/R。（原题 (4) 两空，这里拆为 (4)(5)）","quizId":"M01:paper:G1:(5)"}]},{"id":"G2","source":"2026·陕晋青宁卷·第11题","verified":true,"stem":"某同学使用打点计时器进行“测量速度和加速度”的实验。","parts":[{"label":"(1)","type":"choice","prompt":"下述操作正确的是____。","options":["先拉动纸带，再开始打点","先开始打点，再拉动纸带"],"answer":1,"replay":"E1","explain":"先开始打点，待打点稳定后再拉动纸带，既能充分利用纸带，开头的点也稳定。","quizId":"M01:paper:G2:(1)"},{"label":"(2)","type":"numeric","prompt":"该同学用电源频率为 50 Hz 的打点计时器从左至右打出一条纸带，纸带放在毫米刻度尺上，P 点左右相邻两点的刻度分别为 2.40 cm 和 3.62 cm。可用某点左右相邻点间的平均速度代表该点的瞬时速度，则 P 点的瞬时速度为（保留三位有效数字）","unit":"m/s","answer":0.305,"tol":0.0005,"sig":3,"explain":"相邻两点间隔 0.02 s，v<sub>P<\/sub> = {{frac|(3.62 − 2.40) × 10⁻² m|2 × 0.02 s}} = 0.305 m/s。注意这里是连续的打点，不是每 5 个点取一个计数点。","quizId":"M01:paper:G2:(2)"},{"label":"(3)","type":"numeric","prompt":"测得 Q 点的瞬时速度 v<sub>Q<\/sub> = 0.560 m/s，P、Q 两点间有 10 个打点间隔，则 P、Q 两点间的平均加速度为（保留三位有效数字）","unit":"m/s²","answer":1.28,"tol":0.005,"sig":3,"explain":"a = {{frac|v<sub>Q<\/sub> − v<sub>P<\/sub>|Δt}} = {{frac|0.560 − 0.305|10 × 0.02}} m/s² ≈ 1.28 m/s²。","quizId":"M01:paper:G2:(3)"}]},{"id":"G3","source":"2024·天津卷·第9(2)题①②","verified":true,"stem":"某同学用图示装置探究加速度与力的关系（小车、长木板、打点计时器、槽码，装置图略）。","parts":[{"label":"①","type":"choice","prompt":"为补偿打点计时器对小车的阻力及其他阻力，调节木板倾角，使小车在不挂槽码时运动，并打出纸带进行检验。下列纸带中能表明补偿阻力恰当的是____。","options":["点距从密到疏","点距均匀","点距从疏到密","点距先密后疏再密"],"answer":1,"explain":"补偿阻力恰当时小车做匀速直线运动，相等时间内位移相等，点距均匀。","quizId":"M01:paper:G3:①"},{"label":"②","type":"numeric","prompt":"某次实验得到一条纸带，部分计数点如下（每相邻两个计数点间还有 4 个点未画出），测得 s₁ = 6.20 cm，s₂ = 6.70 cm，s₃ = 7.21 cm，s₄ = 7.73 cm，电源频率为 50 Hz。小车的加速度 a =（要求充分利用测量数据，保留两位有效数字）","unit":"m/s²","answer":0.51,"tol":0.005,"sig":2,"replay":"E3","explain":"T = 0.1 s，四段逐差：a = {{frac|(s₃ + s₄) − (s₁ + s₂)|4T²}} = {{frac|(7.73 + 7.21 − 6.70 − 6.20) × 10⁻² m|4 × (0.1 s)²}} = 0.51 m/s²。","quizId":"M01:paper:G3:②"}]},{"id":"G4","source":"2024·广东卷·第11(1)题","verified":true,"stem":"“探究加速度与物体受力、物体质量的关系”实验中得到纸带的一部分，每相邻两计数点间有四个点未画出，打点计时器电源频率为 50 Hz。按打点先后，相邻计数点间距依次为（单位 cm）：<table class=\"dt\"><tr><td>2.01<\/td><td>4.88<\/td><td>7.72<\/td><td>10.59<\/td><td>13.43<\/td><td>16.29<\/td><\/tr><\/table><span style=\"font-size:14px\">（原图中纸带从左到右标的是 16.29、13.43、10.59、7.72、4.88、2.01，即右端先打点。）<\/span>","parts":[{"label":"","type":"numeric","prompt":"小车的加速度大小为（保留 3 位有效数字）","unit":"m/s²","answer":2.86,"tol":0.005,"sig":3,"explain":"T = 0.1 s，六段逐差：a = {{frac|(16.29 + 13.43 + 10.59) − (7.72 + 4.88 + 2.01)|9 × (0.1)²}} × 10⁻² m/s² ≈ 2.86 m/s²。（原题本小问还有一空问“木板右端垫高的目的”，属 M03，此处未收）","quizId":"M01:paper:G4:main"}]},{"id":"G5","source":"2024·浙江1月选考·第16-Ⅰ题(4)","verified":true,"stem":"经正确操作后获得一条纸带，建立以计数点 0 为坐标原点的 x 轴，各计数点的位置坐标分别为 0、x₁、…、x₆（相邻计数点间还有 4 个点未画出）。已知打点计时器的打点周期为 T。","parts":[{"label":"(1)","type":"expr","prompt":"打计数点 5 时小车速度的表达式","lhs":"v =","vars":{"x4":"x₄","x5":"x₅","x6":"x₆","T":"T"},"extra":["1","2","5","0"],"answer":"(x6-x4)/(10*T)","show":"(x₆ − x₄) ÷ (10T)","replay":"E3","explain":"注意 x₁…x₆ 是<b>坐标<\/b>不是段长。相邻计数点间隔 t = 5T，计数点 5 是 4、6 两点的中间时刻：v₅ = {{frac|x₆ − x₄|2 × 5T}} = {{frac|x₆ − x₄|10T}}。","quizId":"M01:paper:G5:(1)"},{"label":"(2)","type":"choice","prompt":"小车加速度的表达式是____。","options":["a = {{frac|x₆ − 2x₃|(15T)²}}","a = {{frac|x₆ − 2x₃|(3T)²}}","a = {{frac|x₅ + x₄ − (x₃ + x₂)|(10T)²}}"],"answer":0,"explain":"前三段总长 x₃，后三段总长 x₆ − x₃。逐差：a = {{frac|(x₆ − x₃) − x₃|(3t)²}} = {{frac|x₆ − 2x₃|(15T)²}}。","quizId":"M01:paper:G5:(2)"}]},{"id":"G6","source":"2024·甘肃卷·第11题(2)","verified":true,"stem":"保持槽码质量不变，改变小车上砝码的质量，得到一系列打点纸带。其中一条纸带的相邻计数点间距离分别为 S₁、S₂、…、S₈，时间间隔均为 T。","parts":[{"label":"","type":"choice","prompt":"下列加速度算式中，最优的是____。","options":["a = {{frac|1|7}}[{{frac|S₈ − S₇|T²}} + {{frac|S₇ − S₆|T²}} + … + {{frac|S₂ − S₁|T²}}]","a = {{frac|1|6}}[{{frac|S₈ − S₆|2T²}} + {{frac|S₇ − S₅|2T²}} + … + {{frac|S₃ − S₁|2T²}}]","a = {{frac|1|5}}[{{frac|S₈ − S₅|3T²}} + {{frac|S₇ − S₄|3T²}} + … + {{frac|S₄ − S₁|3T²}}]","a = {{frac|1|4}}[{{frac|S₈ − S₄|4T²}} + {{frac|S₇ − S₃|4T²}} + {{frac|S₆ − S₂|4T²}} + {{frac|S₅ − S₁|4T²}}]"],"answer":3,"explain":"把 A、B、C 展开求和，中间项相互抵消：A 只剩 S₈ − S₁，B、C 也只用到首尾几段。D 是逐差法，8 个数据每个恰好用一次，偶然误差最小。（学·原理第 5 页可看纸带消去与分组图解）","quizId":"M01:paper:G6:main"}]},{"id":"G7","source":"2025·浙江1月选考·第14题(1)(2)(3)","verified":true,"stem":"“探究加速度与力、质量的关系”的实验装置中使用电火花打点计时器。","parts":[{"label":"(1)","type":"numeric","prompt":"某次实验中得到的纸带放在刻度尺上，每 5 个连续打出的点为一个计数点，电源频率为 50 Hz，计数点 2 对应刻度 8.90 cm，计数点 4 对应刻度 16.70 cm。打下计数点 3 时小车速度为（保留三位有效数字）","unit":"m/s","answer":0.39,"tol":0.0005,"sig":3,"show":"0.390","explain":"T = 0.1 s，v₃ = {{frac|(16.70 − 8.90) × 10⁻² m|0.2 s}} = 0.390 m/s。","quizId":"M01:paper:G7:(1)"},{"label":"(2)","type":"multi","prompt":"下列说法正确的是____（多选）","options":["改变小车总质量，需要重新补偿阻力","将打点计时器接到输出电压为 8 V 的交流电源上","调节滑轮高度，使牵引小车的细线跟长木板保持平行","小车应尽量靠近打点计时器，并应先接通电源，后释放小车"],"answer":[2,3],"replay":"E2","explain":"A 错：补偿阻力时 Mg sinθ = μMg cosθ，质量约掉，不必重新补偿。B 错：本题用的是<b>电火花<\/b>计时器，应接 220 V 交流。C、D 正确。","quizId":"M01:paper:G7:(2)"},{"label":"(3)","type":"expr","prompt":"改用气垫导轨：滑块先后通过两个光电门，遮光时间分别为 Δt₁、Δt₂，两光电门间距为 x，遮光条宽度为 d。滑块加速度","lhs":"a =","vars":{"d":"d","x":"x","t1":"Δt₁","t2":"Δt₂"},"extra":["1","2"],"answer":"d^2/(2*x)*(1/t2^2-1/t1^2)","show":"d²(1/Δt₂² − 1/Δt₁²) ÷ (2x)","replay":"E8","explain":"v₁ = d/Δt₁，v₂ = d/Δt₂，由 v₂² − v₁² = 2ax 得 a = {{frac|d²|2x}}({{frac|1|Δt₂²}} − {{frac|1|Δt₁²}})。（原题本空前还有游标卡尺读数 d = 10.00 mm，需看原图，此处未收）","quizId":"M01:paper:G7:(3)"}]},{"id":"G8","source":"2025·河南卷·第12题(1)(2)","verified":true,"stem":"实验小组利用打点计时器验证机械能守恒定律。可选用的器材有：交流电源（频率 50 Hz）、铁架台、电子天平、重锤、打点计时器、纸带、刻度尺等。","parts":[{"label":"(1)","type":"choice","prompt":"下列步骤中有 4 个是完成实验必需且正确的，按实验顺序排列为____。<br>①先接通电源，打点计时器开始打点，然后再释放纸带　②先释放纸带，然后再接通电源　③用电子天平称量重锤的质量　④将纸带下端固定在重锤上，穿过打点计时器的限位孔，用手捏住纸带上端　⑤在纸带上选取一段，用刻度尺测量该段内各点到起点的距离，记录分析数据　⑥关闭电源，取下纸带","options":["④①⑥⑤","④②⑥⑤","③④①⑤","④①⑤⑥"],"answer":0,"replay":"E1","explain":"先装纸带（④），先通电后释放（①），关电源取纸带（⑥），再测量处理（⑤）。质量在验证式中约掉，不必称量。","quizId":"M01:paper:G8:(1)"},{"label":"(2)","type":"numeric","prompt":"纸带上连续打出的五个点 A、B、C、D、E 到起点的距离依次为 13.20 cm、16.60 cm、20.34 cm、24.50 cm、29.00 cm，则打出 B 点时重锤下落的速度大小为（保留 3 位有效数字）","unit":"m/s","answer":1.79,"tol":0.005,"sig":3,"explain":"连续打点，T = 0.02 s：v<sub>B<\/sub> = {{frac|(20.34 − 13.20) × 10⁻² m|2 × 0.02 s}} ≈ 1.79 m/s。和“每 5 点取 1 个计数点（T = 0.1 s）”对比着记。","quizId":"M01:paper:G8:(2)"}]},{"id":"G9","source":"2024·浙江6月选考·第16-Ⅰ题(2)","verified":true,"stem":"在“验证机械能守恒定律”的实验中，获得一条纸带，截取点迹清晰的一段并测得数据：以点 0 为起点，点 12 的位置为 47.33 cm，点 13 为 53.83 cm，点 14 为 60.69 cm。已知打点的频率为 50 Hz。","parts":[{"label":"","type":"numeric","prompt":"打点“13”时，重锤下落的速度大小为（保留 3 位有效数字）","unit":"m/s","answer":3.34,"tol":0.005,"sig":3,"explain":"v₁₃ = {{frac|(60.69 − 47.33) × 10⁻² m|2 × 0.02 s}} = 3.34 m/s。M01 的“中间时刻速度”同样适用于竖直下落的重锤。（原题 (1) 的答案各来源有分歧，暂未收）","quizId":"M01:paper:G9:main"}]},{"id":"Y1","source":"原创","verified":true,"score":4,"stem":"在“探究小车速度随时间变化的规律”实验中：","parts":[{"label":"","type":"multi","prompt":"下列说法正确的是（　　）","options":["打点计时器应固定在长木板有滑轮的一端","应先释放小车，再接通电源","实验前必须把木板一端垫高以补偿阻力","释放前小车应停在靠近打点计时器的位置","电磁打点计时器应接约 8 V 的交流电源"],"answer":[3,4],"replay":"E1","explain":"计时器固定在<b>没有滑轮<\/b>的一端（A 错）；应先接通电源后释放小车（B 错）；本实验只研究速度随时间变化，阻力恒定时小车仍做匀加速运动，<b>不需要<\/b>补偿阻力（C 错）；D、E 正确。","quizId":"M01:paper:Y1:main"}]},{"id":"Y2","source":"原创","verified":true,"score":10,"stem":"某同学用电磁打点计时器（电源频率 50 Hz）打出一条纸带，从点迹清晰处开始取计数点 O、1、2、…、6，相邻两计数点之间还有 4 个点未画出，测得各段长度如下：<table class=\"dt\"><tr><th>x₁<\/th><th>x₂<\/th><th>x₃<\/th><th>x₄<\/th><th>x₅<\/th><th>x₆<\/th><\/tr><tr><td>1.40 cm<\/td><td>2.19 cm<\/td><td>3.01 cm<\/td><td>3.80 cm<\/td><td>4.61 cm<\/td><td>5.39 cm<\/td><\/tr><\/table>","parts":[{"label":"(1)","type":"numeric","prompt":"相邻两计数点间的时间间隔 T =","unit":"s","answer":0.1,"tol":0.0001,"replay":"E3","explain":"相邻计数点间有 5 个打点间隔，T = 5 × 0.02 s = 0.1 s。","quizId":"M01:paper:Y2:(1)"},{"label":"(2)","type":"numeric","prompt":"打计数点 3 时小车的速度 v₃ =（保留两位有效数字）","unit":"m/s","answer":0.34,"tol":0.005,"sig":2,"explain":"v₃ = {{frac|x₃ + x₄|2T}} = {{frac|(3.01 + 3.80) × 10⁻² m|0.2 s}} ≈ 0.34 m/s。","quizId":"M01:paper:Y2:(2)"},{"label":"(3)","type":"numeric","prompt":"用逐差法求得小车加速度 a =（保留两位有效数字）","unit":"m/s²","answer":0.8,"tol":0.005,"sig":2,"show":"0.80","explain":"a = {{frac|(x₄ + x₅ + x₆) − (x₁ + x₂ + x₃)|9T²}} = {{frac|(13.80 − 6.60) × 10⁻² m|9 × (0.1 s)²}} = 0.80 m/s²。","quizId":"M01:paper:Y2:(3)"},{"label":"(4)","type":"plot","prompt":"算出计数点 1～5 的速度（0.18、0.26、0.34、0.42、0.50 m/s），在坐标纸上描点并作出 v-t 图像（以打 O 点为 t = 0）。由图像可得 a ≈ ____（拖动直线后自动读取斜率）","x":[0,0.6],"y":[0,0.6],"xLabel":"t / s","yLabel":"v / (m·s⁻¹)","snap":[0.02,0.01],"ptTol":[0.011,0.011],"points":[[0.1,0.18],[0.2,0.26],[0.3,0.34],[0.4,0.42],[0.5,0.5]],"slope":0.8,"tol":0.06,"explain":"五点几乎在一条直线上，说明小车做匀加速直线运动；取线上相距较远的两点算斜率：a = {{frac|0.50 − 0.18|0.5 − 0.1}} m/s² = 0.80 m/s²，与逐差法一致。纵截距约 0.10 m/s，是打 O 点时的速度。","quizId":"M01:paper:Y2:(4)"},{"label":"(5)","type":"text-choice","prompt":"若实验时电源实际频率为 49 Hz，而该同学仍按 50 Hz 计算，则加速度的测量值比真实值","options":["偏大","偏小","不变"],"answer":0,"replay":"E9","explain":"实际打点周期大于 0.02 s，纸带上 Δx = aT′² 偏大，计算时用偏小的 T，a<sub>测<\/sub> = Δx/T² > a，偏大。","quizId":"M01:paper:Y2:(5)"}]},{"id":"Y3","source":"改编自 2025·山东青岛模拟（复习课件 题点训练 1(2)）","verified":true,"score":3,"stem":"实验中打出的一条纸带如图所示，打点计时器打点的周期为 T，在纸带上依次标上 1、2、3、4、5、6、7 等计数点，相邻两个计数点之间还有四个点没有画出来，测得 x₁、x₂、x₃、x₄、x₅、x₆。<svg viewBox=\"0 0 640 70\" width=\"640\" role=\"img\" aria-label=\"纸带示意\"><rect x=\"10\" y=\"14\" width=\"620\" height=\"26\" fill=\"#F6F1E3\" stroke=\"#bbb\"/><g fill=\"#222\"><circle cx=\"30\" cy=\"27\" r=\"3\"/><circle cx=\"80\" cy=\"27\" r=\"3\"/><circle cx=\"145\" cy=\"27\" r=\"3\"/><circle cx=\"225\" cy=\"27\" r=\"3\"/><circle cx=\"320\" cy=\"27\" r=\"3\"/><circle cx=\"430\" cy=\"27\" r=\"3\"/><circle cx=\"555\" cy=\"27\" r=\"3\"/><\/g><g font-size=\"12\" text-anchor=\"middle\" fill=\"#222\"><text x=\"30\" y=\"10\">1<\/text><text x=\"80\" y=\"10\">2<\/text><text x=\"145\" y=\"10\">3<\/text><text x=\"225\" y=\"10\">4<\/text><text x=\"320\" y=\"10\">5<\/text><text x=\"430\" y=\"10\">6<\/text><text x=\"555\" y=\"10\">7<\/text><text x=\"55\" y=\"58\">x₁<\/text><text x=\"112\" y=\"58\">x₂<\/text><text x=\"185\" y=\"58\">x₃<\/text><text x=\"272\" y=\"58\">x₄<\/text><text x=\"375\" y=\"58\">x₅<\/text><text x=\"492\" y=\"58\">x₆<\/text><\/g><\/svg>","parts":[{"label":"","type":"expr","prompt":"利用以上数据可知，加速度的计算式为（用题中字母表示）","lhs":"a =","vars":{"x1":"x₁","x2":"x₂","x3":"x₃","x4":"x₄","x5":"x₅","x6":"x₆","T":"T"},"extra":["1","2","5","9","0"],"answer":"((x4+x5+x6)-(x1+x2+x3))/(225*T^2)","show":"[(x₄+x₅+x₆) − (x₁+x₂+x₃)] ÷ (225T²)","replay":"E3","explain":"计数间隔 T₀ = 5T。逐差法 a = {{frac|(x₄ + x₅ + x₆) − (x₁ + x₂ + x₃)|9T₀²}} = {{frac|(x₄ + x₅ + x₆) − (x₁ + x₂ + x₃)|225T²}}。","quizId":"M01:paper:Y3:main"}]},{"id":"Y4","source":"原创","verified":true,"score":6,"stem":"如图，小车上装有宽度 d = 2.0 mm 的遮光条，小车由静止释放后先后通过相距 x = 39.0 cm 的两个光电门，数字计时器记录遮光时间 Δt₁ = 4.00 ms、Δt₂ = 2.50 ms。<svg viewBox=\"0 0 520 90\" width=\"520\" role=\"img\" aria-label=\"光电门示意\"><rect x=\"10\" y=\"62\" width=\"500\" height=\"8\" fill=\"#D9B98C\"/><rect x=\"40\" y=\"40\" width=\"60\" height=\"20\" rx=\"4\" fill=\"#3E6FD0\"/><rect x=\"96\" y=\"28\" width=\"3\" height=\"14\" fill=\"#222\"/><rect x=\"200\" y=\"14\" width=\"10\" height=\"48\" fill=\"#3B4B60\"/><rect x=\"400\" y=\"14\" width=\"10\" height=\"48\" fill=\"#3B4B60\"/><g font-size=\"12\" fill=\"#222\" text-anchor=\"middle\"><text x=\"205\" y=\"10\">光电门1<\/text><text x=\"405\" y=\"10\">光电门2<\/text><text x=\"305\" y=\"86\">x<\/text><text x=\"98\" y=\"24\">遮光条<\/text><\/g><path d=\"M205 76 V84 M405 76 V84 M205 80 H405\" stroke=\"#222\" /><\/svg>","parts":[{"label":"(1)","type":"numeric","prompt":"小车通过光电门 1 的速度 v₁ =（保留两位有效数字）","unit":"m/s","answer":0.5,"tol":0.005,"sig":2,"show":"0.50","explain":"v₁ = {{frac|d|Δt₁}} = {{frac|2.0 × 10⁻³ m|4.00 × 10⁻³ s}} = 0.50 m/s。","quizId":"M01:paper:Y4:(1)"},{"label":"(2)","type":"numeric","prompt":"小车的加速度 a =（保留两位有效数字）","unit":"m/s²","answer":0.5,"tol":0.005,"sig":2,"show":"0.50","explain":"v₂ = d/Δt₂ = 0.80 m/s，a = {{frac|v₂² − v₁²|2x}} = {{frac|0.64 − 0.25|2 × 0.390}} m/s² = 0.50 m/s²。","quizId":"M01:paper:Y4:(2)"},{"label":"(3)","type":"text-choice","prompt":"若改用两光电门开始遮光的时间差 t，按 a = (v₂ − v₁)/t 计算，结果比真实值","options":["偏大","偏小","相等"],"answer":1,"replay":"E8","explain":"d/Δt 是遮光过程中间时刻的速度。Δt₁ > Δt₂，两个中间时刻的间隔比 t 小，用 t 去除得到的 a 偏小；遮光条越窄偏差越小。","quizId":"M01:paper:Y4:(3)"}]},{"id":"G10","source":"2026·广东卷·第11题（节选·压轴迁移）","verified":true,"stem":"（迁移压轴）某科技小组通过视频处理软件得到自由下落的小球接触薄膜瞬间前连续 3 个时刻的位置 A、B、C（相邻位置的时间间隔均为 T），与毫米刻度尺并排如图。<svg viewBox=\"0 0 460 228\" width=\"460\" role=\"img\" aria-label=\"2026广东卷第11题示意图\"><rect x=\"210\" y=\"14\" width=\"34\" height=\"192\" fill=\"#fff\" stroke=\"#10233F\"/><text x=\"227\" y=\"222\" font-size=\"12\" text-anchor=\"middle\" fill=\"#4A5B73\">毫米刻度尺<\/text><line x1=\"74\" y1=\"197\" x2=\"210\" y2=\"197\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"50\" y=\"193\" font-size=\"12\" fill=\"#10233F\">薄膜<\/text><circle cx=\"156\" cy=\"33\" r=\"15\" fill=\"#E69B2D\" stroke=\"#10233F\"/><text x=\"156\" y=\"14\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">A<\/text><circle cx=\"156\" cy=\"105\" r=\"15\" fill=\"#E69B2D\" stroke=\"#10233F\"/><text x=\"156\" y=\"86\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">B<\/text><circle cx=\"156\" cy=\"182\" r=\"15\" fill=\"#E69B2D\" stroke=\"#10233F\"/><text x=\"156\" y=\"163\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">C<\/text><line x1=\"114\" y1=\"48\" x2=\"222\" y2=\"48\" stroke=\"#10233F\"/><line x1=\"114\" y1=\"120\" x2=\"222\" y2=\"120\" stroke=\"#10233F\"/><path d=\"M122 48 V120 M118 54 L122 48 L126 54 M118 114 L122 120 L126 114\" fill=\"none\" stroke=\"#1661FF\"/><text x=\"108\" y=\"88\" font-size=\"13\" text-anchor=\"end\" fill=\"#1661FF\">s₁<\/text><path d=\"M122 120 V197 M118 126 L122 120 L126 126 M118 191 L122 197 L126 191\" fill=\"none\" stroke=\"#1661FF\"/><text x=\"108\" y=\"162\" font-size=\"13\" text-anchor=\"end\" fill=\"#1661FF\">s₂<\/text><g stroke=\"#10233F\" stroke-width=\"1\"><line x1=\"210\" y1=\"30\" x2=\"224\" y2=\"30\"/><line x1=\"210\" y1=\"48\" x2=\"218\" y2=\"48\"/><line x1=\"210\" y1=\"60\" x2=\"224\" y2=\"60\"/><line x1=\"210\" y1=\"90\" x2=\"224\" y2=\"90\"/><line x1=\"210\" y1=\"120\" x2=\"224\" y2=\"120\"/><line x1=\"210\" y1=\"150\" x2=\"224\" y2=\"150\"/><line x1=\"210\" y1=\"180\" x2=\"224\" y2=\"180\"/><\/g><circle cx=\"344\" cy=\"58\" r=\"46\" fill=\"#FBFCFE\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"322\" y1=\"16\" x2=\"322\" y2=\"98\" stroke=\"#10233F\" stroke-width=\"1.2\"/><g stroke=\"#10233F\" stroke-width=\"1\"><line x1=\"322\" y1=\"90\" x2=\"342\" y2=\"90\"/><line x1=\"322\" y1=\"83\" x2=\"332\" y2=\"83\"/><line x1=\"322\" y1=\"76\" x2=\"332\" y2=\"76\"/><line x1=\"322\" y1=\"69\" x2=\"332\" y2=\"69\"/><line x1=\"322\" y1=\"62\" x2=\"332\" y2=\"62\"/><line x1=\"322\" y1=\"55\" x2=\"338\" y2=\"55\"/><line x1=\"322\" y1=\"48\" x2=\"332\" y2=\"48\"/><line x1=\"322\" y1=\"41\" x2=\"332\" y2=\"41\"/><line x1=\"322\" y1=\"34\" x2=\"332\" y2=\"34\"/><line x1=\"322\" y1=\"27\" x2=\"332\" y2=\"27\"/><line x1=\"322\" y1=\"20\" x2=\"342\" y2=\"20\"/><\/g><line x1=\"298\" y1=\"71.8\" x2=\"328\" y2=\"71.8\" stroke=\"#C7374B\" stroke-width=\"1.6\"/><text x=\"354\" y=\"94\" font-size=\"12\" fill=\"#10233F\">26<\/text><text x=\"354\" y=\"25\" font-size=\"12\" fill=\"#10233F\">27 cm<\/text><line x1=\"230\" y1=\"48\" x2=\"298\" y2=\"58\" stroke=\"#12A9C4\" stroke-dasharray=\"4 3\"/><circle cx=\"344\" cy=\"164\" r=\"46\" fill=\"#FBFCFE\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"322\" y1=\"120\" x2=\"322\" y2=\"202\" stroke=\"#10233F\" stroke-width=\"1.2\"/><g stroke=\"#10233F\" stroke-width=\"1\"><line x1=\"322\" y1=\"194\" x2=\"342\" y2=\"194\"/><line x1=\"322\" y1=\"187\" x2=\"332\" y2=\"187\"/><line x1=\"322\" y1=\"180\" x2=\"332\" y2=\"180\"/><line x1=\"322\" y1=\"173\" x2=\"332\" y2=\"173\"/><line x1=\"322\" y1=\"166\" x2=\"332\" y2=\"166\"/><line x1=\"322\" y1=\"159\" x2=\"338\" y2=\"159\"/><line x1=\"322\" y1=\"152\" x2=\"332\" y2=\"152\"/><line x1=\"322\" y1=\"145\" x2=\"332\" y2=\"145\"/><line x1=\"322\" y1=\"138\" x2=\"332\" y2=\"138\"/><line x1=\"322\" y1=\"131\" x2=\"332\" y2=\"131\"/><line x1=\"322\" y1=\"124\" x2=\"342\" y2=\"124\"/><\/g><line x1=\"298\" y1=\"194\" x2=\"328\" y2=\"194\" stroke=\"#C7374B\" stroke-width=\"1.6\"/><text x=\"354\" y=\"198\" font-size=\"12\" fill=\"#10233F\">20<\/text><text x=\"354\" y=\"129\" font-size=\"12\" fill=\"#10233F\">21 cm<\/text><line x1=\"230\" y1=\"120\" x2=\"298\" y2=\"164\" stroke=\"#12A9C4\" stroke-dasharray=\"4 3\"/><\/svg>","parts":[{"label":"(1)","type":"numeric","prompt":"分别读出 A、B 球下沿在毫米刻度尺上的刻度，可得距离 s₁ =（已知 s₂ = 6.66 cm）","unit":"cm","answer":6.26,"tol":0.02,"sig":3,"show":"6.26","explain":"毫米刻度尺估读到 0.1 mm（0.01 cm）：B 球下沿对齐 20.00 cm，A 球下沿在 26.26 cm（26.24～26.28 cm 均可），故 s₁ = 26.26 − 20.00 = 6.26 cm。","quizId":"M01:paper:G10:(1)"},{"label":"(2)","type":"expr","prompt":"相邻两个位置的时间间隔为 T，则小球在位置 B 处的速度（用 s₁、s₂ 和 T 表示）","lhs":"v₁ =","vars":{"s1":"s₁","s2":"s₂","T":"T"},"extra":["1","2","3"],"answer":"(s1+s2)/(2*T)","show":"(s₁ + s₂) ÷ (2T)","explain":"B 是 A 到 C 的中间时刻，AC 段位移为 s₁ + s₂、用时 2T，故 v₁ = {{frac|s₁ + s₂|2T}}。这与纸带求中间时刻速度完全相同。","quizId":"M01:paper:G10:(2)"},{"label":"(3)","type":"expr","prompt":"与薄膜接触前瞬间，小球在位置 C 处的速度（用 s₁、s₂ 和 T 表示）","lhs":"v₂ =","vars":{"s1":"s₁","s2":"s₂","T":"T"},"extra":["1","2","3"],"answer":"(3*s2-s1)/(2*T)","show":"(3s₂ − s₁) ÷ (2T)","explain":"由匀变速推论 Δs = s₂ − s₁ = aT²，所以 aT = {{frac|s₂ − s₁|T}}。再由 v₂ = v₁ + aT = {{frac|s₁ + s₂|2T}} + {{frac|s₂ − s₁|T}} = {{frac|3s₂ − s₁|2T}}。","quizId":"M01:paper:G10:(3)"}]}]</script>
-<script type="application/json" id="edusimu-quiz-manifest">{"version":1,"questions":[{"id":"M01:paper:G1:(1)","title":"2025·北京卷·第16题(1) 按照图1安装好器材，下列实验步骤正确的操作顺序为____。A. 释放小车 B. 接通打点计时器的电源 C. 调整滑轮位置，使细线与木板平行","type":"choice","maxScore":1,"options":["A. CBA","B. BCA","C. CAB","D. ACB"],"answer":"A"},{"id":"M01:paper:G1:(2)","title":"2025·北京卷·第16题(2) 实验中打出的一条纸带如图2所示，A、B、C 为依次选取的三个计数点（相邻计数点间有 4 个点未画出），可以判断纸带的____与小车相连。ABCx₁x₂图2（x₁ 为 AB 间距，x₂ 为 AC 间距）","type":"choice","maxScore":1,"options":["A. 左端","B. 右端"],"answer":"A"},{"id":"M01:paper:G1:(3)","title":"2025·北京卷·第16题(3) 图2中相邻计数点间的时间间隔为 T，则打 B 点时小车的速度","type":"expr","maxScore":1,"answer":"x₂ ÷ (2T)"},{"id":"M01:paper:G1:(4)","title":"2025·北京卷·第16题(4) 某同学用打点计时器研究圆周运动：纸带一端固定在圆盘边缘 M 点，另一端穿过打点计时器，圆盘从静止开始转动。选取的部分纸带如下（以 A 为起点，B、C、D、E 的位置依次为 3.59 cm、8.00 cm、13.22 cm、19.24 cm），相邻计数点间的时间间隔为 0.10 s，圆盘半径 R = 0.10 m。这部分纸带通过打点计时器的加速度大小为（保留两位有效","type":"numeric","maxScore":1,"answer":"0.81"},{"id":"M01:paper:G1:(5)","title":"2025·北京卷·第16题(5) （接上问）打点计时器打 B 点时，圆盘上 M 点的向心加速度大小为（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"1.6"},{"id":"M01:paper:G2:(1)","title":"2026·陕晋青宁卷·第11题(1) 下述操作正确的是____。","type":"choice","maxScore":1,"options":["A. 先拉动纸带，再开始打点","B. 先开始打点，再拉动纸带"],"answer":"B"},{"id":"M01:paper:G2:(2)","title":"2026·陕晋青宁卷·第11题(2) 该同学用电源频率为 50 Hz 的打点计时器从左至右打出一条纸带，纸带放在毫米刻度尺上，P 点左右相邻两点的刻度分别为 2.40 cm 和 3.62 cm。可用某点左右相邻点间的平均速度代表该点的瞬时速度，则 P 点的瞬时速度为（保留三位有效数字）","type":"numeric","maxScore":1,"answer":"0.305"},{"id":"M01:paper:G2:(3)","title":"2026·陕晋青宁卷·第11题(3) 测得 Q 点的瞬时速度 vQ = 0.560 m/s，P、Q 两点间有 10 个打点间隔，则 P、Q 两点间的平均加速度为（保留三位有效数字）","type":"numeric","maxScore":1,"answer":"1.28"},{"id":"M01:paper:G3:①","title":"2024·天津卷·第9(2)题①②① 为补偿打点计时器对小车的阻力及其他阻力，调节木板倾角，使小车在不挂槽码时运动，并打出纸带进行检验。下列纸带中能表明补偿阻力恰当的是____。","type":"choice","maxScore":1,"options":["A. 点距从密到疏","B. 点距均匀","C. 点距从疏到密","D. 点距先密后疏再密"],"answer":"B"},{"id":"M01:paper:G3:②","title":"2024·天津卷·第9(2)题①②② 某次实验得到一条纸带，部分计数点如下（每相邻两个计数点间还有 4 个点未画出），测得 s₁ = 6.20 cm，s₂ = 6.70 cm，s₃ = 7.21 cm，s₄ = 7.73 cm，电源频率为 50 Hz。小车的加速度 a =（要求充分利用测量数据，保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.51"},{"id":"M01:paper:G4:main","title":"2024·广东卷·第11(1)题 小车的加速度大小为（保留 3 位有效数字）","type":"numeric","maxScore":1,"answer":"2.86"},{"id":"M01:paper:G5:(1)","title":"2024·浙江1月选考·第16-Ⅰ题(4)(1) 打计数点 5 时小车速度的表达式","type":"expr","maxScore":1,"answer":"(x₆ − x₄) ÷ (10T)"},{"id":"M01:paper:G5:(2)","title":"2024·浙江1月选考·第16-Ⅰ题(4)(2) 小车加速度的表达式是____。","type":"choice","maxScore":1,"options":["A. a = {{frac|x₆ − 2x₃|(15T)²}}","B. a = {{frac|x₆ − 2x₃|(3T)²}}","C. a = {{frac|x₅ + x₄ − (x₃ + x₂)|(10T)²}}"],"answer":"A"},{"id":"M01:paper:G6:main","title":"2024·甘肃卷·第11题(2) 下列加速度算式中，最优的是____。","type":"choice","maxScore":1,"options":["A. a = {{frac|1|7}}[{{frac|S₈ − S₇|T²}} + {{frac|S₇ − S₆|T²}} + … + {{frac|S₂ − S₁|T²}}]","B. a = {{frac|1|6}}[{{frac|S₈ − S₆|2T²}} + {{frac|S₇ − S₅|2T²}} + … + {{frac|S₃ − S₁|2T²}}]","C. a = {{frac|1|5}}[{{frac|S₈ − S₅|3T²}} + {{frac|S₇ − S₄|3T²}} + … + {{frac|S₄ − S₁|3T²}}]","D. a = {{frac|1|4}}[{{frac|S₈ − S₄|4T²}} + {{frac|S₇ − S₃|4T²}} + {{frac|S₆ − S₂|4T²}} + {{frac|S₅ − S₁|4T²}}]"],"answer":"D"},{"id":"M01:paper:G7:(1)","title":"2025·浙江1月选考·第14题(1)(2)(3)(1) 某次实验中得到的纸带放在刻度尺上，每 5 个连续打出的点为一个计数点，电源频率为 50 Hz，计数点 2 对应刻度 8.90 cm，计数点 4 对应刻度 16.70 cm。打下计数点 3 时小车速度为（保留三位有效数字）","type":"numeric","maxScore":1,"answer":"0.39"},{"id":"M01:paper:G7:(2)","title":"2025·浙江1月选考·第14题(1)(2)(3)(2) 下列说法正确的是____（多选）","type":"multi","maxScore":1,"options":["A. 改变小车总质量，需要重新补偿阻力","B. 将打点计时器接到输出电压为 8 V 的交流电源上","C. 调节滑轮高度，使牵引小车的细线跟长木板保持平行","D. 小车应尽量靠近打点计时器，并应先接通电源，后释放小车"],"answer":"C、D"},{"id":"M01:paper:G7:(3)","title":"2025·浙江1月选考·第14题(1)(2)(3)(3) 改用气垫导轨：滑块先后通过两个光电门，遮光时间分别为 Δt₁、Δt₂，两光电门间距为 x，遮光条宽度为 d。滑块加速度","type":"expr","maxScore":1,"answer":"d²(1/Δt₂² − 1/Δt₁²) ÷ (2x)"},{"id":"M01:paper:G8:(1)","title":"2025·河南卷·第12题(1)(2)(1) 下列步骤中有 4 个是完成实验必需且正确的，按实验顺序排列为____。①先接通电源，打点计时器开始打点，然后再释放纸带 ②先释放纸带，然后再接通电源 ③用电子天平称量重锤的质量 ④将纸带下端固定在重锤上，穿过打点计时器的限位孔，用手捏住纸带上端 ⑤在纸带上选取一段，用刻度尺测量该段内各点到起点的距离，记录分析数据 ⑥关闭电源，取下纸带","type":"choice","maxScore":1,"options":["A. ④①⑥⑤","B. ④②⑥⑤","C. ③④①⑤","D. ④①⑤⑥"],"answer":"A"},{"id":"M01:paper:G8:(2)","title":"2025·河南卷·第12题(1)(2)(2) 纸带上连续打出的五个点 A、B、C、D、E 到起点的距离依次为 13.20 cm、16.60 cm、20.34 cm、24.50 cm、29.00 cm，则打出 B 点时重锤下落的速度大小为（保留 3 位有效数字）","type":"numeric","maxScore":1,"answer":"1.79"},{"id":"M01:paper:G9:main","title":"2024·浙江6月选考·第16-Ⅰ题(2) 打点“13”时，重锤下落的速度大小为（保留 3 位有效数字）","type":"numeric","maxScore":1,"answer":"3.34"},{"id":"M01:paper:Y1:main","title":"原创 下列说法正确的是（ ）","type":"multi","maxScore":1,"options":["A. 打点计时器应固定在长木板有滑轮的一端","B. 应先释放小车，再接通电源","C. 实验前必须把木板一端垫高以补偿阻力","D. 释放前小车应停在靠近打点计时器的位置","E. 电磁打点计时器应接约 8 V 的交流电源"],"answer":"D、E"},{"id":"M01:paper:Y2:(1)","title":"原创(1) 相邻两计数点间的时间间隔 T =","type":"numeric","maxScore":1,"answer":"0.1"},{"id":"M01:paper:Y2:(2)","title":"原创(2) 打计数点 3 时小车的速度 v₃ =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.34"},{"id":"M01:paper:Y2:(3)","title":"原创(3) 用逐差法求得小车加速度 a =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.8"},{"id":"M01:paper:Y2:(4)","title":"原创(4) 算出计数点 1～5 的速度（0.18、0.26、0.34、0.42、0.50 m/s），在坐标纸上描点并作出 v-t 图像（以打 O 点为 t = 0）。由图像可得 a ≈ ____（拖动直线后自动读取斜率）","type":"plot","maxScore":1,"answer":"参考斜率 0.8"},{"id":"M01:paper:Y2:(5)","title":"原创(5) 若实验时电源实际频率为 49 Hz，而该同学仍按 50 Hz 计算，则加速度的测量值比真实值","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 不变"],"answer":"A"},{"id":"M01:paper:Y3:main","title":"改编自 2025·山东青岛模拟（复习课件 题点训练 1(2)） 利用以上数据可知，加速度的计算式为（用题中字母表示）","type":"expr","maxScore":1,"answer":"[(x₄+x₅+x₆) − (x₁+x₂+x₃)] ÷ (225T²)"},{"id":"M01:paper:Y4:(1)","title":"原创(1) 小车通过光电门 1 的速度 v₁ =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.5"},{"id":"M01:paper:Y4:(2)","title":"原创(2) 小车的加速度 a =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.5"},{"id":"M01:paper:Y4:(3)","title":"原创(3) 若改用两光电门开始遮光的时间差 t，按 a = (v₂ − v₁)/t 计算，结果比真实值","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 相等"],"answer":"B"},{"id":"M01:paper:G10:(1)","title":"2026·广东卷·第11题（节选·压轴迁移）(1) 分别读出 A、B 球下沿在毫米刻度尺上的刻度，可得距离 s₁ =（已知 s₂ = 6.66 cm）","type":"numeric","maxScore":1,"answer":"6.26"},{"id":"M01:paper:G10:(2)","title":"2026·广东卷·第11题（节选·压轴迁移）(2) 相邻两个位置的时间间隔为 T，则小球在位置 B 处的速度（用 s₁、s₂ 和 T 表示）","type":"expr","maxScore":1,"answer":"(s₁ + s₂) ÷ (2T)"},{"id":"M01:paper:G10:(3)","title":"2026·广东卷·第11题（节选·压轴迁移）(3) 与薄膜接触前瞬间，小球在位置 C 处的速度（用 s₁、s₂ 和 T 表示）","type":"expr","maxScore":1,"answer":"(3s₂ − s₁) ÷ (2T)"},{"id":"M01:try:E1","title":"试一试 · 先释放小车，后接通电源 · 错误纸带开头为什么没有密集的点？","type":"choice","maxScore":1,"options":["A. 小车质量太大","B. 计时器开始打点时小车已经在运动了","C. 电源电压太低","D. 纸带没有穿过限位孔"],"answer":"B"},{"id":"M01:try:E2","title":"试一试 · 电源接错 · 为什么接直流电不打点？","type":"choice","maxScore":1,"options":["A. 直流电电压太低","B. 振针要靠电流方向周期性变化才能上下振动","C. 直流电会使小车不动","D. 纸带被烧断了"],"answer":"B"},{"id":"M01:try:E3","title":"试一试 · 计数周期取成 0.02 s · 为什么偏大恰好是 25 倍？","type":"choice","maxScore":1,"options":["A. 0.1 / 0.02 = 5，a ∝ 1/T²，所以 5² = 25","B. 因为取了 5 个点","C. 因为逐差法要除以 9","D. 测量误差累积了 25 次"],"answer":"A"},{"id":"M01:try:E4","title":"试一试 · 从开头密集点开始取计数点 · 为什么要舍去开头过于密集的点？","type":"choice","maxScore":1,"options":["A. 这些点不是打点计时器打的","B. 点间距太小、相互重叠，测量的相对误差大，也难确定起始时刻","C. 这些点会使小车加速度变大","D. 人教版规定必须舍去 5 个点"],"answer":"B"},{"id":"M01:try:E5","title":"试一试 · 逐段测量计数点间距 · 从同一起点读数为什么更好？","type":"choice","maxScore":1,"options":["A. 刻度尺只放一次，各读数的误差相互独立、不累积","B. 可以少读几个数","C. 能消除阻力的影响","D. 可以不估读"],"answer":"A"},{"id":"M01:try:E6","title":"试一试 · 小车没有靠近打点计时器 · 小车为什么要靠近打点计时器释放？","type":"choice","maxScore":1,"options":["A. 可以减小阻力","B. 能充分利用纸带，打出更多点","C. 这样加速度更大","D. 防止纸带被拉断"],"answer":"B"},{"id":"M01:try:E7","title":"试一试 · 没有在滑轮前按住小车 · 这样做主要的问题是？","type":"choice","maxScore":1,"options":["A. 会损坏器材（小车撞滑轮、槽码落地）","B. 加速度会变小","C. 前面的点也会全部作废","D. 计时器会停止打点"],"answer":"A"},{"id":"M01:try:E9","title":"试一试 · 实际频率 51 Hz，仍按 50 Hz 计算 · 电源频率实际为 51 Hz，按 50 Hz 计算，a 的测量值？","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 不变","D. 无法判断"],"answer":"B"},{"id":"M01:try:E8","title":"试一试 · 遮光片过宽，且用 a = (v₂ − v₁)/t · 用 (v₂ − v₁)/t 算出的 a 为什么偏小？","type":"choice","maxScore":1,"options":["A. d/Δt 是遮光过程中间时刻的速度，两个中间时刻的间隔小于 t","B. 遮光片太宽挡住了光","C. 宽遮光片质量大，加速度小","D. 数字计时器精度不够"],"answer":"A"},{"id":"M01:try:M1","title":"试一试 · 误区：本实验需要补偿阻力吗？ · “探究小车速度随时间变化的规律”是否需要补偿阻力？","type":"choice","maxScore":1,"options":["A. 需要，否则小车不做匀变速运动","B. 不需要，阻力恒定时小车仍做匀加速运动","C. 需要，否则打点计时器不工作","D. 不需要，因为本实验没有阻力"],"answer":"B"},{"id":"M01:reverse:R1","title":"结果反推 · 某同学交上来的纸带如下：开头没有密集的点，第一段间距就比较大，点数也偏少。最可能的原因是？","type":"choice","maxScore":1,"options":["A. 先释放小车，后接通电源","B. 电源电压偏高","C. 槽码太轻","D. 计数点取错"],"answer":"A"},{"id":"M01:reverse:R2","title":"结果反推 · 某同学按“每 5 个点取 1 个计数点”处理纸带，算出 a ≈ 21 m/s²，而同组其他人约 0.85 m/s²。最可能的原因是？","type":"choice","maxScore":1,"options":["A. 读数时没有估读","B. 计算时计数间隔 T 取成了 0.02 s","C. 小车没有靠近打点计时器","D. 没有补偿阻力"],"answer":"B"},{"id":"M01:reverse:R3","title":"结果反推 · 实验时电源实际频率为 51 Hz，而做实验的同学并不知道，仍按 50 Hz 计算。加速度的测量值与真实值相比？","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 相等","D. 无法确定"],"answer":"B"},{"id":"M01:reverse:R4","title":"结果反推 · 某同学作出的 v-t 图像是一条倾斜直线，但不过原点（纵轴截距为正）。这说明？","type":"choice","maxScore":1,"options":["A. 实验操作有错误，需要重做","B. 计数起点 O 时刻小车的速度不为零，属正常现象","C. 没有补偿阻力","D. 先释放了小车"],"answer":"B"}]}</script>
+<script type="application/json" id="ml-content">{"slug":"mech-lab-m01","title":"实验：探究小车速度随时间变化的规律","sub":"人教版 必修第一册 第二章 1 · 含光电门测速","chapter":"必修第一册 第二章 1","methods":["逐差法","平均速度代替瞬时速度（极限思想）","图像法","剪纸带化曲为直"],"learn":[{"id":"L1","title":"实验目的与思路","html":"<p><b>目的：<\/b>用打点计时器（或光电门）记录小车运动，探究小车速度随时间变化的规律。<\/p>","steps":["要知道“速度随时间怎样变”，就要测出<b>多个时刻的瞬时速度<\/b>。","打点计时器每隔相同时间在纸带上打一个点：点记录了<b>位置<\/b>，点的序号记录了<b>时刻<\/b>。","由纸带算出各计数点的瞬时速度 → 作 <i>v-t<\/i> 图像 → 看是不是一条倾斜直线。","本实验只研究“小车怎么运动”，<b>不需要补偿阻力，也不需要槽码质量远小于小车质量<\/b>——阻力恒定时小车照样做匀加速运动。（③诊·误差里可以亲手验证）"]},{"id":"L2","title":"两种打点计时器","widget":"timers","html":"<table class=\"dt\"><tr><th><\/th><th>电磁打点计时器<\/th><th>电火花计时器<\/th><\/tr><tr><th>电源<\/th><td>约 8 V <b>交流<\/b><\/td><td>220 V <b>交流<\/b><\/td><\/tr><tr><th>打点方式<\/th><td>振针振动，通过复写纸打点<\/td><td>放电针火花放电，烧出墨粉点<\/td><\/tr><tr><th>纸带安装<\/th><td>穿过限位孔，压在<b>复写纸下面<\/b><\/td><td>穿过限位孔，墨粉纸盘夹在<b>两条纸带之间<\/b><\/td><\/tr><tr><th>阻力<\/th><td>振针与纸带接触，阻力较大<\/td><td>阻力较小，误差较小<\/td><\/tr><tr><th>周期<\/th><td colspan=\"2\">电源频率 50 Hz 时，每隔 <b>0.02 s<\/b> 打一个点<\/td><\/tr><\/table>","steps":["为什么必须用<b>交流<\/b>电？——振针（或放电）要周期性地动作，靠的是交流电方向周期性变化；接直流电纸带上不打点。","打点周期由<b>电源频率<\/b>决定：T₀ = 1/f。如果实际频率不是 50 Hz 而仍按 0.02 s 算，计算结果会有系统误差。"]},{"id":"L3","title":"纸带上的点告诉我们什么","widget":"tape-demo","html":"<p>下面是实验台打出的一条真实纸带（可左右拖动，<b>按住<\/b>出现放大镜）。<\/p>","steps":["开头一段点非常密，甚至叠成一团：那是小车还没动、计时器已经在打点。处理时要<b>舍去开头过于密集的点<\/b>。","<b>计数点<\/b>：为便于测量，常“每 5 个点取 1 个计数点”（或说“相邻计数点间还有 4 个点未画出”），相邻计数点的时间间隔 T = 5 × 0.02 s = <b>0.1 s<\/b>。","测量时让刻度尺 0 刻度对准起点 O，<b>依次读出各计数点到 O 的距离<\/b>，再相减得各段长度——比逐段测量误差小。"]},{"id":"L4","title":"瞬时速度：中间时刻速度","widget":"midtime-demo","html":"<p>纸带上只能量到“一段位移”，怎样得到某一时刻的瞬时速度？先看清题目给的是<b>分段长度<\/b>还是<b>到起点的距离<\/b>。<\/p>","steps":["匀变速直线运动中，一段时间内的平均速度等于这段时间<b>中间时刻的瞬时速度<\/b>：{{bar|v}} = {{frac|v₀ + v|2}} = v<sub>t/2<\/sub>。","<b>情况①（给“相邻段长” x<sub>n<\/sub>）<\/b>：若 x<sub>n<\/sub> 表示<b>第 n 段的位移<\/b>（点 n−1 到点 n），x<sub>n+1<\/sub> 表示<b>第 n+1 段的位移<\/b>（点 n 到点 n+1），计数点 n 恰好是这两段总时间 2T 的中间时刻，所以 v<sub>n<\/sub> = {{frac|x<sub>n<\/sub> + x<sub>n+1<\/sub>|2T}}。","<b>情况②（给“距起点 O 的距离/坐标” d<sub>n<\/sub>）<\/b>：若给出各计数点<b>到起点 O 的距离<\/b> d₁、d₂、…、d<sub>n+1<\/sub>（有些题也记作坐标 x₁、x₂、…），则点 n−1 到点 n+1 的位移等于坐标之差 d<sub>n+1<\/sub> − d<sub>n−1<\/sub>，此时 v<sub>n<\/sub> = {{frac|d<sub>n+1<\/sub> − d<sub>n−1<\/sub>|2T}}（若坐标记为 x，即 {{frac|x<sub>n+1<\/sub> − x<sub>n−1<\/sub>|2T}}）。","即使不确定是不是匀变速，Δt 很短时平均速度也可近似代替瞬时速度（极限思想）——光电门测速用的也是这个思想。"]},{"id":"L5","title":"Δx = aT² 与逐差法","widget":"zhucha-demo","html":"<p>设纸带上连续相等时间 T 内的<b>各段位移<\/b>依次为 x₁、x₂、x₃、x₄、x₅、x₆（相邻计数点依次为 O、1、2、3、4、5、6）。<\/p>","steps":["<b>判据 Δx = aT²<\/b>：匀变速直线运动中，相邻相等时间内的位移差恒定：Δx = x<sub>n+1<\/sub> − x<sub>n<\/sub> = <b>aT²<\/b>。“看各 Δx 是否近似相等”即可判断是否匀变速。<svg class=\"fig\" viewBox=\"0 0 640 108\" width=\"640\" role=\"img\" aria-label=\"纸带相邻位移差示意图\"><rect x=\"16\" y=\"34\" width=\"600\" height=\"28\" fill=\"#F6F1E3\" stroke=\"#CDBF98\"/><g fill=\"#2B2B2B\"><circle cx=\"40\" cy=\"48\" r=\"3\"/><circle cx=\"80\" cy=\"48\" r=\"3\"/><circle cx=\"136\" cy=\"48\" r=\"3\"/><circle cx=\"208\" cy=\"48\" r=\"3\"/><circle cx=\"296\" cy=\"48\" r=\"3\"/><circle cx=\"400\" cy=\"48\" r=\"3\"/><circle cx=\"520\" cy=\"48\" r=\"3\"/><\/g><g font-size=\"12\" text-anchor=\"middle\" fill=\"#10233F\" font-weight=\"600\"><text x=\"40\" y=\"26\">O<\/text><text x=\"80\" y=\"26\">1<\/text><text x=\"136\" y=\"26\">2<\/text><text x=\"208\" y=\"26\">3<\/text><text x=\"296\" y=\"26\">4<\/text><text x=\"400\" y=\"26\">5<\/text><text x=\"520\" y=\"26\">6<\/text><\/g><g font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"600\"><text x=\"60\" y=\"78\">x₁<\/text><text x=\"108\" y=\"78\">x₂<\/text><text x=\"172\" y=\"78\">x₃<\/text><text x=\"252\" y=\"78\">x₄<\/text><text x=\"348\" y=\"78\">x₅<\/text><text x=\"460\" y=\"78\">x₆<\/text><\/g><text x=\"320\" y=\"100\" font-size=\"12.5\" text-anchor=\"middle\" fill=\"#10233F\">相邻两段差：x₂ − x₁ = x₃ − x₂ = x₄ − x₃ = … = aT²<\/text><\/svg>","<b>为什么不能把 5 个 Δx 直接平均？<\/b>{{frac|(x₂−x₁)+(x₃−x₂)+…+(x₆−x₅)|5T²}} = {{frac|x₆ − x₁|5T²}} ——中间数据一正一负全部抵消，<b>只用到了 x₁ 和 x₆ 两段<\/b>，偶然误差大。<svg class=\"fig\" viewBox=\"0 0 640 112\" width=\"640\" role=\"img\" aria-label=\"相邻差平均抵消示意图\"><rect x=\"16\" y=\"30\" width=\"600\" height=\"28\" fill=\"#F6F1E3\" stroke=\"#CDBF98\"/><rect x=\"40\" y=\"31\" width=\"42\" height=\"26\" fill=\"#DCE8FF\"/><rect x=\"82\" y=\"31\" width=\"322\" height=\"26\" fill=\"#EAEFF5\"/><rect x=\"404\" y=\"31\" width=\"126\" height=\"26\" fill=\"#DCF4EA\"/><g fill=\"#2B2B2B\"><circle cx=\"40\" cy=\"44\" r=\"3\"/><circle cx=\"82\" cy=\"44\" r=\"3\"/><circle cx=\"138\" cy=\"44\" r=\"3\"/><circle cx=\"210\" cy=\"44\" r=\"3\"/><circle cx=\"298\" cy=\"44\" r=\"3\"/><circle cx=\"404\" cy=\"44\" r=\"3\"/><circle cx=\"530\" cy=\"44\" r=\"3\"/><\/g><g font-size=\"12\" text-anchor=\"middle\"><text x=\"40\" y=\"22\" fill=\"#10233F\">O<\/text><text x=\"82\" y=\"22\" fill=\"#10233F\">1<\/text><text x=\"138\" y=\"22\" fill=\"#10233F\">2<\/text><text x=\"210\" y=\"22\" fill=\"#10233F\">3<\/text><text x=\"298\" y=\"22\" fill=\"#10233F\">4<\/text><text x=\"404\" y=\"22\" fill=\"#10233F\">5<\/text><text x=\"530\" y=\"22\" fill=\"#10233F\">6<\/text><text x=\"61\" y=\"74\" fill=\"#1661FF\" font-weight=\"700\">−x₁<\/text><text x=\"110\" y=\"74\" fill=\"#8E99A6\" text-decoration=\"line-through\">x₂<\/text><text x=\"174\" y=\"74\" fill=\"#8E99A6\" text-decoration=\"line-through\">x₃<\/text><text x=\"254\" y=\"74\" fill=\"#8E99A6\" text-decoration=\"line-through\">x₄<\/text><text x=\"351\" y=\"74\" fill=\"#8E99A6\" text-decoration=\"line-through\">x₅<\/text><text x=\"467\" y=\"74\" fill=\"#17784F\" font-weight=\"700\">+x₆<\/text><\/g><text x=\"320\" y=\"100\" font-size=\"12.5\" text-anchor=\"middle\" fill=\"#C7374B\" font-weight=\"600\">中间 x₂、x₃、x₄、x₅ 相互抵消，相当于只靠 x₁ 和 x₆ 算加速度！<\/text><\/svg>","<b>逐差法（隔 3 段相减，前后分组）<\/b>：a₁ = {{frac|x₄ − x₁|3T²}}，a₂ = {{frac|x₅ − x₂|3T²}}，a₃ = {{frac|x₆ − x₃|3T²}}，取平均得 a = {{frac|(x₄ + x₅ + x₆) − (x₁ + x₂ + x₃)|9T²}}，<b>6 段数据全部用上<\/b>。（4 段时：{{frac|(x₃ + x₄) − (x₁ + x₂)|4T²}}；若给距 O 点坐标 d₃、d₆，即为 {{frac|d₆ − 2d₃|9T²}}）<svg class=\"fig\" viewBox=\"0 0 640 132\" width=\"640\" role=\"img\" aria-label=\"逐差法分组示意图\"><path d=\"M61 48 V26 H254 V48\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.4\"/><text x=\"158\" y=\"20\" font-size=\"11\" text-anchor=\"middle\" fill=\"#1661FF\">x₄ − x₁ = 3aT²<\/text><path d=\"M110 48 V36 H351 V48\" fill=\"none\" stroke=\"#12A9C4\" stroke-width=\"1.4\"/><text x=\"230\" y=\"33\" font-size=\"11\" text-anchor=\"middle\" fill=\"#0E8CA3\">x₅ − x₂ = 3aT²<\/text><path d=\"M174 48 V14 H467 V48\" fill=\"none\" stroke=\"#25A870\" stroke-width=\"1.4\"/><text x=\"330\" y=\"11\" font-size=\"11\" text-anchor=\"middle\" fill=\"#17784F\">x₆ − x₃ = 3aT²<\/text><rect x=\"16\" y=\"50\" width=\"600\" height=\"28\" fill=\"#F6F1E3\" stroke=\"#CDBF98\"/><rect x=\"40\" y=\"51\" width=\"170\" height=\"26\" fill=\"#DCE8FF\"/><rect x=\"210\" y=\"51\" width=\"320\" height=\"26\" fill=\"#DCF4EA\"/><g fill=\"#2B2B2B\"><circle cx=\"40\" cy=\"64\" r=\"3\"/><circle cx=\"82\" cy=\"64\" r=\"3\"/><circle cx=\"138\" cy=\"64\" r=\"3\"/><circle cx=\"210\" cy=\"64\" r=\"3\"/><circle cx=\"298\" cy=\"64\" r=\"3\"/><circle cx=\"404\" cy=\"64\" r=\"3\"/><circle cx=\"530\" cy=\"64\" r=\"3\"/><\/g><g font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\"><text x=\"61\" y=\"94\" fill=\"#1661FF\">x₁<\/text><text x=\"110\" y=\"94\" fill=\"#1661FF\">x₂<\/text><text x=\"174\" y=\"94\" fill=\"#1661FF\">x₃<\/text><text x=\"254\" y=\"94\" fill=\"#17784F\">x₄<\/text><text x=\"351\" y=\"94\" fill=\"#17784F\">x₅<\/text><text x=\"467\" y=\"94\" fill=\"#17784F\">x₆<\/text><\/g><path d=\"M40 102 V108 H208 V102\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.4\"/><text x=\"124\" y=\"124\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"600\">前 3 段（共 3T）<\/text><path d=\"M212 102 V108 H530 V102\" fill=\"none\" stroke=\"#17784F\" stroke-width=\"1.4\"/><text x=\"371\" y=\"124\" font-size=\"12\" text-anchor=\"middle\" fill=\"#17784F\" font-weight=\"600\">后 3 段（共 3T）<\/text><\/svg>","<b>注意区分打点周期 T 与计数间隔 5T<\/b>：若题目说“打点周期为 T，相邻计数点间还有 4 个点未画出”，则两计数点间共有 5 个打点间隔，计数间隔为 5T，逐差公式分母变成 9×(5T)² = <b>225T²<\/b>。<svg class=\"fig\" viewBox=\"0 0 640 96\" width=\"640\" role=\"img\" aria-label=\"计数点间隔5T示意图\"><rect x=\"20\" y=\"28\" width=\"600\" height=\"26\" fill=\"#F6F1E3\" stroke=\"#CDBF98\"/><g fill=\"#1661FF\"><circle cx=\"60\" cy=\"41\" r=\"4\"/><circle cx=\"250\" cy=\"41\" r=\"4\"/><circle cx=\"540\" cy=\"41\" r=\"4\"/><\/g><g fill=\"#7D8B9D\"><circle cx=\"90\" cy=\"41\" r=\"2.2\"/><circle cx=\"124\" cy=\"41\" r=\"2.2\"/><circle cx=\"162\" cy=\"41\" r=\"2.2\"/><circle cx=\"204\" cy=\"41\" r=\"2.2\"/><circle cx=\"300\" cy=\"41\" r=\"2.2\"/><circle cx=\"354\" cy=\"41\" r=\"2.2\"/><circle cx=\"412\" cy=\"41\" r=\"2.2\"/><circle cx=\"474\" cy=\"41\" r=\"2.2\"/><\/g><g font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"700\"><text x=\"60\" y=\"18\">计数点 1<\/text><text x=\"250\" y=\"18\">计数点 2<\/text><text x=\"540\" y=\"18\">计数点 3<\/text><\/g><text x=\"155\" y=\"20\" font-size=\"11\" text-anchor=\"middle\" fill=\"#4A5B73\">中间 4 个点未画出（5 个 T）<\/text><path d=\"M60 60 V66 H250 V60\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.4\"/><text x=\"155\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"600\">计数间隔 T₀ = 5T（0.1 s）<\/text><path d=\"M250 60 V66 H540 V60\" fill=\"none\" stroke=\"#1661FF\" stroke-width=\"1.4\"/><text x=\"395\" y=\"84\" font-size=\"12\" text-anchor=\"middle\" fill=\"#1661FF\" font-weight=\"600\">计数间隔 T₀ = 5T（0.1 s）<\/text><\/svg>"]},{"id":"L6","title":"v-t 图像与剪纸带","widget":"vt-demo","html":"<p>用 v<sub>n<\/sub> = {{frac|x<sub>n<\/sub> + x<sub>n+1<\/sub>|2T}} 算出各计数点速度，在坐标纸上描点。<\/p>","steps":["用一条直线拟合各点：让尽可能多的点落在线上，不在线上的点<b>均匀分布在两侧<\/b>，明显偏离的点舍去。","若是一条倾斜直线，说明 v 随 t 均匀增加——小车做匀加速直线运动；<b>斜率就是加速度<\/b> a = Δv/Δt（取线上相距较远的两点计算）。","纵轴截距是计数起点 O 时刻的速度，<b>一般不为零<\/b>——图线不过原点并不是错误。","<b>剪纸带<\/b>：把各计数段剪下按顺序并排贴好。每段宽度相当于时间 T，长度 x<sub>n<\/sub> = {{bar|v}}·T ∝ 该段平均速度，所以纸带上端连线就是 v-t 图像的形状。"]},{"id":"L7","title":"光电门测速","widget":"gate-demo","html":"<p>遮光片宽 d，挡光时间 Δt，数字计时器可精确到 0.01 ms。<\/p>","steps":["v = {{frac|d|Δt}} 是遮光片通过光电门的<b>平均速度<\/b>，d 越窄、Δt 越短，越接近瞬时速度。","两个光电门相距 x：由 v₂² − v₁² = 2ax 得 a = {{frac|v₂² − v₁²|2x}}。","若改用 a = {{frac|v₂ − v₁|t}}（t 为两光电门开始遮光的时间差）：v₁、v₂ 实际是两次遮光<b>中间时刻<\/b>的速度，它们之间的时间间隔比 t 略短，所以算出的 a <b>偏小<\/b>，遮光片越宽偏差越大。"]}],"equipment":[{"id":"em","name":"电磁打点计时器","html":"接约 8 V 交流电。线圈中交流电使振片带动振针上下振动，振针打在复写纸上，在纸带上留下点。纸带穿过限位孔、压在复写纸下面。"},{"id":"spark","name":"电火花计时器","html":"接 220 V 交流电。按下脉冲输出开关，放电针与纸盘轴之间产生火花放电，在纸带上烧出墨粉点。纸带与墨粉纸盘接触面小，阻力较小。"},{"id":"tape","name":"纸带","html":"一端固定在小车尾部，另一端穿过计时器限位孔。纸带随小车运动，点之间的距离记录了小车的位移。"},{"id":"cart","name":"小车","html":"在长木板上运动，由跨过定滑轮的细绳拉动。释放前应停在<b>靠近打点计时器<\/b>的位置。"},{"id":"board","name":"一端附有定滑轮的长木板","html":"打点计时器固定在<b>没有滑轮<\/b>的一端；细绳跨过滑轮，应与木板平行。"},{"id":"weights","name":"槽码","html":"通过细绳拉动小车。质量大小影响加速度大小，但本实验不要求槽码质量远小于小车质量。"},{"id":"ruler","name":"毫米刻度尺","html":"测量计数点间距，读数要估读到最小分度的下一位（0.1 mm），以 cm 为单位时记到小数点后两位。"},{"id":"gate","name":"光电门 + 数字计时器","html":"遮光片挡住光电门的光线时开始计时，离开时停止，显示挡光时间 Δt。两个光电门可同时测出两次遮光时间与两门之间的时间。"}],"procedure":[{"id":"P1","title":"选打点计时器","how":"选电磁打点计时器或电火花计时器，固定在长木板<b>没有滑轮<\/b>的一端。","why":"小车要朝滑轮一端运动，纸带从计时器拉出。"},{"id":"P2","title":"接电源","how":"电磁打点计时器接约 8 V <b>交流<\/b>；电火花计时器接 220 V <b>交流<\/b>。","why":"直流电不能使计时器周期性打点；电压不匹配不能正常工作，电磁计时器接 220 V 会损坏。","errorId":"E2"},{"id":"P3","title":"穿纸带","how":"纸带穿过限位孔：电磁计时器压在复写纸下面；电火花计时器让墨粉纸盘夹在两条纸带之间。纸带一端固定在小车后面。","why":"保证打出的点清晰，纸带运动时与计时器摩擦小。"},{"id":"P4","title":"挂槽码","how":"细绳一端系小车，跨过定滑轮，另一端挂上适量槽码；调节滑轮使细绳与木板平行。","why":"槽码太少小车拉不动或点太密；太多则小车太快、点太少。"},{"id":"P5","title":"小车靠近打点计时器","how":"把小车停在<b>靠近打点计时器<\/b>的位置。","why":"充分利用纸带，打出更多的点。","errorId":"E6"},{"id":"P6","title":"先接通电源，后释放小车","how":"先接通电源，待打点稳定后再释放小车。","why":"否则小车已经运动一段距离计时器才开始打点，纸带开头空白，第一个点不是起点，可用的点变少。","errorId":"E1"},{"id":"P7","title":"到滑轮前按住小车","how":"小车到达定滑轮前及时按住。","why":"防止小车撞击滑轮、槽码落地，损坏器材。","errorId":"E7"},{"id":"P8","title":"关闭电源，取下纸带","how":"关闭电源，取下纸带；换上新纸带重复实验 3 次，选一条点迹清晰的纸带处理。","why":"多次实验，选最好的一条，减小偶然误差。"},{"id":"P9","title":"选计数点","how":"舍去开头过于密集的点，从清晰的点开始，每 5 个点取 1 个计数点，T = 0.1 s。","why":"密集点间距太小，测量相对误差大；取计数点便于测量和计算。","errorId":"E4"},{"id":"P10","title":"测量","how":"刻度尺 0 刻度对准起点 O，依次读出各计数点到 O 的距离，估读到 0.1 mm。","why":"一次放尺、各次读数误差相互独立；逐段测量每段都要重新对零，误差会累积。","errorId":"E5"},{"id":"P11","title":"处理数据","how":"求各计数点速度，作 v-t 图像；用逐差法或图像斜率求 a。计数间隔 T 取 0.1 s。","why":"逐差法用上全部数据；图像法能剔除偏差大的点。","errorId":"E3"}],"errors":[{"id":"E1","name":"先释放小车，后接通电源","noteId":"P6","trigger":"先点“释放小车”，0.3 s 后才“接通电源”","config":{"order":"release-first"},"observe":"把两条纸带的起点对齐，看开头一段有什么不同。","consequence":"错误纸带开头<b>没有<\/b>密集的点，第一段间距就很大；整条纸带上的点也明显变少。","ask":{"stem":"错误纸带开头为什么没有密集的点？","options":["小车质量太大","计时器开始打点时小车已经在运动了","电源电压太低","纸带没有穿过限位孔"],"answer":1,"quizId":"M01:try:E1"},"why":"先释放后通电，计时器开始工作前小车已经运动了一段距离，这段运动没有被记录；第一个点不是运动起点，也浪费了纸带。","questionIds":[]},{"id":"E2","name":"电源接错","noteId":"P2","trigger":"电磁打点计时器接 8 V <b>直流<\/b>","config":{"power":"dc8"},"observe":"接通电源、释放小车后，看纸带上有没有点。","consequence":"接直流电：纸带上<b>一个点也没有<\/b>。（电火花计时器接 8 V 同样不打点；电磁计时器接 220 V 会烧坏线圈，实验台会拒绝运行。）","ask":{"stem":"为什么接直流电不打点？","options":["直流电电压太低","振针要靠电流方向周期性变化才能上下振动","直流电会使小车不动","纸带被烧断了"],"answer":1,"quizId":"M01:try:E2"},"why":"打点计时器靠交流电方向的周期性变化让振针（或放电）周期性动作；直流电只能把振片吸向一边，不会周期性打点。","questionIds":[]},{"id":"E3","name":"计数周期取成 0.02 s","noteId":"P11","trigger":"每 5 个点取 1 个计数点，但计算时 T 取 0.02 s","config":{"Tcalc":0.02},"observe":"用同一组测量数据、两种 T 分别计算加速度，比较结果。","consequence":"T 取 0.02 s 算出的 a 是正确值的 <b>25 倍<\/b>（约 20 m/s²，比自由落体还大，明显不合理）。","ask":{"stem":"为什么偏大恰好是 25 倍？","options":["0.1 / 0.02 = 5，a ∝ 1/T²，所以 5² = 25","因为取了 5 个点","因为逐差法要除以 9","测量误差累积了 25 次"],"answer":0,"quizId":"M01:try:E3"},"why":"相邻计数点间有 5 个打点间隔，T = 5 × 0.02 s = 0.1 s。由 a = Δx/T² 可知，T 取小为 1/5，a 变为 25 倍。看到“还有 4 个点未画出”或“每 5 个点取 1 个计数点”就要想到 T = 0.1 s。","questionIds":[]},{"id":"E4","name":"从开头密集点开始取计数点","noteId":"P9","trigger":"起点 O 选在纸带开头叠在一起的点上","config":{"startAtBlob":true},"observe":"两种起点各重复测量 20 次，看算出的 a 散布有多大。","consequence":"从密集点起取，x₁ 只有零点几厘米，读数误差占比大；且这一团点里分不清哪个才是真正运动开始的点，计数周期对不齐——多次测量的 a 更分散。","ask":{"stem":"为什么要舍去开头过于密集的点？","options":["这些点不是打点计时器打的","点间距太小、相互重叠，测量的相对误差大，也难确定起始时刻","这些点会使小车加速度变大","人教版规定必须舍去 5 个点"],"answer":1,"quizId":"M01:try:E4"},"why":"开头小车静止或速度很小，点重叠或间距极小，既难分辨，也使长度测量的相对误差变大；从点迹清晰处开始取计数点更可靠。","questionIds":[]},{"id":"E5","name":"逐段测量计数点间距","noteId":"P10","trigger":"每一段都重新对零测量","config":{"method":"segment"},"observe":"两种测量方法各重复 20 次，比较各计数点位置误差和 a 的散布。","consequence":"逐段测量时，每段都多了一次“对零”误差，位置误差随段数<b>累积增大<\/b>；算出的 a 也更分散。","ask":{"stem":"从同一起点读数为什么更好？","options":["刻度尺只放一次，各读数的误差相互独立、不累积","可以少读几个数","能消除阻力的影响","可以不估读"],"answer":0,"quizId":"M01:try:E5"},"why":"刻度尺 0 刻度对准 O 后一次放好，依次读各点位置；每个读数只含一次估读误差。逐段测量每段都有对零误差和两次读数误差，累加后越到后面误差越大。","questionIds":[]},{"id":"E6","name":"小车没有靠近打点计时器","noteId":"P5","trigger":"小车放在木板中部释放","config":{"near":false},"observe":"比较两条纸带上有效点的个数。","consequence":"小车只运动了一半距离就到滑轮前，纸带上的有效点<b>少了很多<\/b>，可能不够取 6 段。","ask":{"stem":"小车为什么要靠近打点计时器释放？","options":["可以减小阻力","能充分利用纸带，打出更多点","这样加速度更大","防止纸带被拉断"],"answer":1,"quizId":"M01:try:E6"},"why":"小车离计时器越近，可运动的距离越长，打在纸带上的点越多，便于选取足够多的计数点。","questionIds":[]},{"id":"E7","name":"没有在滑轮前按住小车","noteId":"P7","trigger":"小车运动到末端时不按住","config":{"caught":false},"observe":"看小车到达末端时发生了什么，以及纸带末端的点。","consequence":"小车撞上滑轮突然停下，槽码落地；纸带末端的点突然由疏变成堆在一起。","ask":{"stem":"这样做主要的问题是？","options":["会损坏器材（小车撞滑轮、槽码落地）","加速度会变小","前面的点也会全部作废","计时器会停止打点"],"answer":0,"quizId":"M01:try:E7"},"why":"到滑轮前按住小车是为了保护器材；末端那几段已不是匀加速运动，处理时不要用。","questionIds":[]},{"id":"E9","name":"实际频率 51 Hz，仍按 50 Hz 计算","trigger":"电源实际频率为 51 Hz","config":{"freq":51},"observe":"把两条纸带起点对齐，比较点的疏密，再按 T = 0.1 s 计算 a。","consequence":"51 Hz 时打点周期比 0.02 s 略短，相同时间里点更密、每段更短；仍按 0.1 s 计算，a 的测量值<b>偏小<\/b>。","ask":{"stem":"电源频率实际为 51 Hz，按 50 Hz 计算，a 的测量值？","options":["偏大","偏小","不变","无法判断"],"answer":1,"quizId":"M01:try:E9"},"why":"实际计数间隔 T′ = 5/51 s < 0.1 s，纸带上 Δx = aT′²。计算时用 a测 = Δx/T² = a·(T′/T)² < a，所以偏小。频率偏小（如 49 Hz）则偏大。","questionIds":[]},{"id":"E8","name":"遮光片过宽，且用 a = (v₂ − v₁)/t","trigger":"遮光片宽 30 mm","config":{"flag":0.03},"observe":"比较窄遮光片（2 mm）和宽遮光片（30 mm）两种情况下，两种公式算出的 a。","consequence":"宽遮光片时 a = (v₂² − v₁²)/2x 仍很准，但 a = (v₂ − v₁)/t 明显<b>偏小<\/b>（约 2%）。","ask":{"stem":"用 (v₂ − v₁)/t 算出的 a 为什么偏小？","options":["d/Δt 是遮光过程中间时刻的速度，两个中间时刻的间隔小于 t","遮光片太宽挡住了光","宽遮光片质量大，加速度小","数字计时器精度不够"],"answer":0,"quizId":"M01:try:E8"},"why":"v = d/Δt 是遮光过程的平均速度，等于中间时刻的速度。第一次遮光时间长、第二次短，两次中间时刻的间隔 t′ = t − (Δt₁ − Δt₂)/2 < t；用 t 代替 t′ 使 a 偏小。遮光片越窄，Δt 越短，偏差越小。","questionIds":[]},{"id":"M1","name":"误区：本实验需要补偿阻力吗？","trigger":"比较“不补偿阻力”与“垫高木板恰好补偿阻力”","config":{"compare":"friction"},"observe":"两条纸带的相邻计数段之差 Δx 是否都是常量？v-t 图是否都是直线？","consequence":"两种情况 Δx 都恒定，v-t 图都是直线——小车都做匀加速直线运动，只是加速度大小不同。","ask":{"stem":"“探究小车速度随时间变化的规律”是否需要补偿阻力？","options":["需要，否则小车不做匀变速运动","不需要，阻力恒定时小车仍做匀加速运动","需要，否则打点计时器不工作","不需要，因为本实验没有阻力"],"answer":1,"quizId":"M01:try:M1"},"why":"本实验只研究速度随时间的变化规律，阻力恒定时合力恒定，小车仍做匀加速直线运动；同理也不需要槽码质量远小于小车质量。这两条是“探究加速度与力、质量的关系”实验的要求，不要混淆。","questionIds":[]}],"reverse":[{"id":"R1","show":{"type":"tape","config":{"order":"release-first"}},"stem":"某同学交上来的纸带如下：开头没有密集的点，第一段间距就比较大，点数也偏少。最可能的原因是？","options":["先释放小车，后接通电源","电源电压偏高","槽码太轻","计数点取错"],"answer":[0],"replay":"E1","why":"正确操作（先通电后释放）时，小车静止期间打的点会叠在起点附近。没有这团点，说明打点开始时小车已经在运动。","quizId":"M01:reverse:R1"},{"id":"R2","show":{"type":"calc","config":{"Tcalc":0.02}},"stem":"某同学按“每 5 个点取 1 个计数点”处理纸带，算出 a ≈ 21 m/s²，而同组其他人约 0.85 m/s²。最可能的原因是？","options":["读数时没有估读","计算时计数间隔 T 取成了 0.02 s","小车没有靠近打点计时器","没有补偿阻力"],"answer":[1],"replay":"E3","why":"21 ÷ 0.85 ≈ 25 = 5²，正是把 T = 0.1 s 错取成 0.02 s 的结果。","quizId":"M01:reverse:R2"},{"id":"R3","show":{"type":"calc","config":{"freq":51}},"stem":"实验时电源实际频率为 51 Hz，而做实验的同学并不知道，仍按 50 Hz 计算。加速度的测量值与真实值相比？","options":["偏大","偏小","相等","无法确定"],"answer":[1],"replay":"E9","why":"实际打点周期更短，纸带上 Δx = aT′² 更小，用较大的 T 去除，a 测量值偏小。","quizId":"M01:reverse:R3"},{"id":"R4","show":{"type":"vt"},"stem":"某同学作出的 v-t 图像是一条倾斜直线，但不过原点（纵轴截距为正）。这说明？","options":["实验操作有错误，需要重做","计数起点 O 时刻小车的速度不为零，属正常现象","没有补偿阻力","先释放了小车"],"answer":[1],"replay":null,"why":"计数起点 O 一般选在点迹清晰处，那时小车已经运动了一段，速度不为零。v-t 图的纵截距就是 O 时刻的速度；斜率才是加速度。","quizId":"M01:reverse:R4"}],"summary":{"principle":"打点计时器每隔 0.02 s 打一点；v<sub>n<\/sub> = {{frac|x<sub>n<\/sub>+x<sub>n+1<\/sub>|2T}}；Δx = aT² 判匀变速；逐差法 a = {{frac|(x₄+x₅+x₆)−(x₁+x₂+x₃)|9T²}}；v-t 图斜率 = a。光电门 v = {{frac|d|Δt}}，a = {{frac|v₂²−v₁²|2x}}。","steps":["计时器固定在无滑轮一端，接交流电源","纸带穿限位孔（电磁：压复写纸下）","细绳跨滑轮挂槽码，与木板平行","小车靠近计时器","先接通电源，后释放小车","到滑轮前按住小车，关电源取纸带，重复 3 次","舍密集点、每 5 点取计数点（T = 0.1 s）、同一起点量距离","求 v<sub>n<\/sub>、作 v-t 图、逐差求 a"],"notes":[{"do":"电磁计时器接约 8 V 交流，电火花接 220 V 交流","why":"直流不打点；电压不匹配不能工作或损坏"},{"do":"小车靠近打点计时器释放","why":"充分利用纸带，点更多"},{"do":"先接通电源，后释放小车","why":"否则开头没记录，点变少，起点不确定"},{"do":"到滑轮前按住小车","why":"防止撞击损坏器材"},{"do":"舍去开头密集点","why":"间距小，测量相对误差大"},{"do":"从同一起点读数","why":"读数误差不累积"},{"do":"不需要补偿阻力，不需要 m ≪ M","why":"阻力恒定时仍做匀加速运动"}],"errors":["偶然误差：长度读数、描点作图","系统误差：电源频率偏离 50 Hz（频率偏大→a 偏小）","光电门：d/Δt 是平均速度；用 (v₂−v₁)/t 求 a 偏小"],"conclusions":["“还有 4 个点未画出”→ T = 0.1 s","周期为 T、计数间隔 5T 时，逐差式分母为 225T²","v-t 图不过原点是正常的：截距 = 起点速度","遮光片越窄，d/Δt 越接近瞬时速度"]}}</script>
+<script type="application/json" id="ml-questions">[{"id":"G1","source":"2025·北京卷·第16题","verified":true,"score":10,"stem":"利用打点计时器研究匀变速直线运动的规律，实验装置如图1所示（小车在细线牵引下沿木板运动，装置图略）。","parts":[{"label":"(1)","type":"choice","prompt":"按照图1安装好器材，下列实验步骤正确的操作顺序为____。A. 释放小车　B. 接通打点计时器的电源　C. 调整滑轮位置，使细线与木板平行","options":["CBA","BCA","CAB","ACB"],"answer":0,"replay":"E1","explain":"先调整滑轮使细线与木板平行（C），再接通电源（B），最后释放小车（A）。","quizId":"M01:paper:G1:(1)"},{"label":"(2)","type":"text-choice","prompt":"实验中打出的一条纸带如图2所示，A、B、C 为依次选取的三个计数点（相邻计数点间有 4 个点未画出），可以判断纸带的____与小车相连。<svg viewBox=\"0 0 640 96\" width=\"640\" role=\"img\" aria-label=\"纸带示意\"><rect x=\"10\" y=\"22\" width=\"620\" height=\"24\" fill=\"#F6F1E3\" stroke=\"#bbb\"/><circle cx=\"120\" cy=\"34\" r=\"2.8\" fill=\"#222\"/><text x=\"120\" y=\"16\" font-size=\"13\" text-anchor=\"middle\">A<\/text><circle cx=\"260\" cy=\"34\" r=\"2.8\" fill=\"#222\"/><text x=\"260\" y=\"16\" font-size=\"13\" text-anchor=\"middle\">B<\/text><circle cx=\"500\" cy=\"34\" r=\"2.8\" fill=\"#222\"/><text x=\"500\" y=\"16\" font-size=\"13\" text-anchor=\"middle\">C<\/text><path d=\"M120 53 V59 M260 53 V59 M120 56 H260\" stroke=\"#333\" fill=\"none\"/><text x=\"190.0\" y=\"69\" font-size=\"12\" text-anchor=\"middle\">x₁<\/text><path d=\"M120 73 V79 M500 73 V79 M120 76 H500\" stroke=\"#333\" fill=\"none\"/><text x=\"310.0\" y=\"90\" font-size=\"12\" text-anchor=\"middle\">x₂<\/text><\/svg><div style=\"text-align:center;font-size:13px\">图2（x₁ 为 AB 间距，x₂ 为 AC 间距）<\/div>","options":["左端","右端"],"answer":0,"explain":"小车加速，先打出的点间距小。AB 比 BC 短，说明 A 端先打点；纸带随小车运动，先打点的一端靠近小车，所以左端与小车相连。","quizId":"M01:paper:G1:(2)"},{"label":"(3)","type":"expr","prompt":"图2中相邻计数点间的时间间隔为 T，则打 B 点时小车的速度","lhs":"v =","vars":{"x1":"x₁","x2":"x₂","T":"T"},"extra":["1","2"],"answer":"x2/(2*T)","show":"x₂ ÷ (2T)","explain":"B 是 AC 段的中间时刻，AC 段位移为 x₂、用时 2T，v<sub>B<\/sub> = {{frac|x₂|2T}}。","quizId":"M01:paper:G1:(3)"},{"label":"(4)","type":"numeric","prompt":"某同学用打点计时器研究圆周运动：纸带一端固定在圆盘边缘 M 点，另一端穿过打点计时器，圆盘从静止开始转动。选取的部分纸带如下（以 A 为起点，B、C、D、E 的位置依次为 3.59 cm、8.00 cm、13.22 cm、19.24 cm），相邻计数点间的时间间隔为 0.10 s，圆盘半径 R = 0.10 m。这部分纸带通过打点计时器的加速度大小为（保留两位有效数字）","unit":"m/s²","answer":0.81,"tol":0.005,"sig":2,"explain":"逐差法：a = {{frac|x<sub>CE<\/sub> − x<sub>AC<\/sub>|(2T)²}} = {{frac|(19.24 − 2 × 8.00) × 10⁻² m|4 × (0.10 s)²}} ≈ 0.81 m/s²。","quizId":"M01:paper:G1:(4)"},{"label":"(5)","type":"numeric","prompt":"（接上问）打点计时器打 B 点时，圆盘上 M 点的向心加速度大小为（保留两位有效数字）","unit":"m/s²","answer":1.6,"tol":0.05,"sig":2,"explain":"v<sub>B<\/sub> = {{frac|x<sub>AC<\/sub>|2T}} = {{frac|0.0800 m|0.20 s}} = 0.40 m/s，a<sub>n<\/sub> = {{frac|v<sub>B<\/sub>²|R}} = 1.6 m/s²。纸带测得的是切向加速度，向心加速度要用 v²/R。（原题 (4) 两空，这里拆为 (4)(5)）","quizId":"M01:paper:G1:(5)"}]},{"id":"G2","source":"2026·陕晋青宁卷·第11题","verified":true,"stem":"某同学使用打点计时器进行“测量速度和加速度”的实验。","parts":[{"label":"(1)","type":"choice","prompt":"下述操作正确的是____。","options":["先拉动纸带，再开始打点","先开始打点，再拉动纸带"],"answer":1,"replay":"E1","explain":"先开始打点，待打点稳定后再拉动纸带，既能充分利用纸带，开头的点也稳定。","quizId":"M01:paper:G2:(1)"},{"label":"(2)","type":"numeric","prompt":"该同学用电源频率为 50 Hz 的打点计时器从左至右打出一条纸带，纸带放在毫米刻度尺上，P 点左右相邻两点的刻度分别为 2.40 cm 和 3.62 cm。可用某点左右相邻点间的平均速度代表该点的瞬时速度，则 P 点的瞬时速度为（保留三位有效数字）","unit":"m/s","answer":0.305,"tol":0.0005,"sig":3,"explain":"相邻两点间隔 0.02 s，v<sub>P<\/sub> = {{frac|(3.62 − 2.40) × 10⁻² m|2 × 0.02 s}} = 0.305 m/s。注意这里是连续的打点，不是每 5 个点取一个计数点。","quizId":"M01:paper:G2:(2)"},{"label":"(3)","type":"numeric","prompt":"测得 Q 点的瞬时速度 v<sub>Q<\/sub> = 0.560 m/s，P、Q 两点间有 10 个打点间隔，则 P、Q 两点间的平均加速度为（保留三位有效数字）","unit":"m/s²","answer":1.28,"tol":0.005,"sig":3,"explain":"a = {{frac|v<sub>Q<\/sub> − v<sub>P<\/sub>|Δt}} = {{frac|0.560 − 0.305|10 × 0.02}} m/s² ≈ 1.28 m/s²。","quizId":"M01:paper:G2:(3)"}]},{"id":"G3","source":"2024·天津卷·第9(2)题①②","verified":true,"stem":"某同学用图示装置探究加速度与力的关系（小车、长木板、打点计时器、槽码，装置图略）。","parts":[{"label":"①","type":"choice","prompt":"为补偿打点计时器对小车的阻力及其他阻力，调节木板倾角，使小车在不挂槽码时运动，并打出纸带进行检验。下列纸带中能表明补偿阻力恰当的是____。","options":["点距从密到疏","点距均匀","点距从疏到密","点距先密后疏再密"],"answer":1,"explain":"补偿阻力恰当时小车做匀速直线运动，相等时间内位移相等，点距均匀。","quizId":"M01:paper:G3:①"},{"label":"②","type":"numeric","prompt":"某次实验得到一条纸带，部分计数点如下（每相邻两个计数点间还有 4 个点未画出），测得 s₁ = 6.20 cm，s₂ = 6.70 cm，s₃ = 7.21 cm，s₄ = 7.73 cm，电源频率为 50 Hz。小车的加速度 a =（要求充分利用测量数据，保留两位有效数字）","unit":"m/s²","answer":0.51,"tol":0.005,"sig":2,"replay":"E3","explain":"T = 0.1 s，四段逐差：a = {{frac|(s₃ + s₄) − (s₁ + s₂)|4T²}} = {{frac|(7.73 + 7.21 − 6.70 − 6.20) × 10⁻² m|4 × (0.1 s)²}} = 0.51 m/s²。","quizId":"M01:paper:G3:②"}]},{"id":"G4","source":"2024·广东卷·第11(1)题","verified":true,"stem":"“探究加速度与物体受力、物体质量的关系”实验中得到纸带的一部分，每相邻两计数点间有四个点未画出，打点计时器电源频率为 50 Hz。按打点先后，相邻计数点间距依次为（单位 cm）：<table class=\"dt\"><tr><td>2.01<\/td><td>4.88<\/td><td>7.72<\/td><td>10.59<\/td><td>13.43<\/td><td>16.29<\/td><\/tr><\/table><span style=\"font-size:14px\">（原图中纸带从左到右标的是 16.29、13.43、10.59、7.72、4.88、2.01，即右端先打点。）<\/span>","parts":[{"label":"","type":"numeric","prompt":"小车的加速度大小为（保留 3 位有效数字）","unit":"m/s²","answer":2.86,"tol":0.005,"sig":3,"explain":"T = 0.1 s，六段逐差：a = {{frac|(16.29 + 13.43 + 10.59) − (7.72 + 4.88 + 2.01)|9 × (0.1)²}} × 10⁻² m/s² ≈ 2.86 m/s²。（原题本小问还有一空问“木板右端垫高的目的”，属 M03，此处未收）","quizId":"M01:paper:G4:main"}]},{"id":"G5","source":"2024·浙江1月选考·第16-Ⅰ题(4)","verified":true,"stem":"经正确操作后获得一条纸带，建立以计数点 0 为坐标原点的 x 轴，各计数点的位置坐标分别为 0、x₁、…、x₆（相邻计数点间还有 4 个点未画出）。已知打点计时器的打点周期为 T。","parts":[{"label":"(1)","type":"expr","prompt":"打计数点 5 时小车速度的表达式","lhs":"v =","vars":{"x4":"x₄","x5":"x₅","x6":"x₆","T":"T"},"extra":["1","2","5","0"],"answer":"(x6-x4)/(10*T)","show":"(x₆ − x₄) ÷ (10T)","replay":"E3","explain":"注意 x₁…x₆ 是<b>坐标<\/b>不是段长。相邻计数点间隔 t = 5T，计数点 5 是 4、6 两点的中间时刻：v₅ = {{frac|x₆ − x₄|2 × 5T}} = {{frac|x₆ − x₄|10T}}。","quizId":"M01:paper:G5:(1)"},{"label":"(2)","type":"choice","prompt":"小车加速度的表达式是____。","options":["a = {{frac|x₆ − 2x₃|(15T)²}}","a = {{frac|x₆ − 2x₃|(3T)²}}","a = {{frac|x₅ + x₄ − (x₃ + x₂)|(10T)²}}"],"answer":0,"explain":"前三段总长 x₃，后三段总长 x₆ − x₃。逐差：a = {{frac|(x₆ − x₃) − x₃|(3t)²}} = {{frac|x₆ − 2x₃|(15T)²}}。","quizId":"M01:paper:G5:(2)"}]},{"id":"G6","source":"2024·甘肃卷·第11题(2)","verified":true,"stem":"保持槽码质量不变，改变小车上砝码的质量，得到一系列打点纸带。其中一条纸带的相邻计数点间距离分别为 S₁、S₂、…、S₈，时间间隔均为 T。","parts":[{"label":"","type":"choice","prompt":"下列加速度算式中，最优的是____。","options":["a = {{frac|1|7}}[{{frac|S₈ − S₇|T²}} + {{frac|S₇ − S₆|T²}} + … + {{frac|S₂ − S₁|T²}}]","a = {{frac|1|6}}[{{frac|S₈ − S₆|2T²}} + {{frac|S₇ − S₅|2T²}} + … + {{frac|S₃ − S₁|2T²}}]","a = {{frac|1|5}}[{{frac|S₈ − S₅|3T²}} + {{frac|S₇ − S₄|3T²}} + … + {{frac|S₄ − S₁|3T²}}]","a = {{frac|1|4}}[{{frac|S₈ − S₄|4T²}} + {{frac|S₇ − S₃|4T²}} + {{frac|S₆ − S₂|4T²}} + {{frac|S₅ − S₁|4T²}}]"],"answer":3,"explain":"把 A、B、C 展开求和，中间项相互抵消：A 只剩 S₈ − S₁，B、C 也只用到首尾几段。D 是逐差法，8 个数据每个恰好用一次，偶然误差最小。（学·原理第 5 页可看纸带消去与分组图解）","quizId":"M01:paper:G6:main"}]},{"id":"G7","source":"2025·浙江1月选考·第14题(1)(2)(3)","verified":true,"stem":"“探究加速度与力、质量的关系”的实验装置中使用电火花打点计时器。","parts":[{"label":"(1)","type":"numeric","prompt":"某次实验中得到的纸带放在刻度尺上，每 5 个连续打出的点为一个计数点，电源频率为 50 Hz，计数点 2 对应刻度 8.90 cm，计数点 4 对应刻度 16.70 cm。打下计数点 3 时小车速度为（保留三位有效数字）","unit":"m/s","answer":0.39,"tol":0.0005,"sig":3,"show":"0.390","explain":"T = 0.1 s，v₃ = {{frac|(16.70 − 8.90) × 10⁻² m|0.2 s}} = 0.390 m/s。","quizId":"M01:paper:G7:(1)"},{"label":"(2)","type":"multi","prompt":"下列说法正确的是____（多选）","options":["改变小车总质量，需要重新补偿阻力","将打点计时器接到输出电压为 8 V 的交流电源上","调节滑轮高度，使牵引小车的细线跟长木板保持平行","小车应尽量靠近打点计时器，并应先接通电源，后释放小车"],"answer":[2,3],"replay":"E2","explain":"A 错：补偿阻力时 Mg sinθ = μMg cosθ，质量约掉，不必重新补偿。B 错：本题用的是<b>电火花<\/b>计时器，应接 220 V 交流。C、D 正确。","quizId":"M01:paper:G7:(2)"},{"label":"(3)","type":"expr","prompt":"改用气垫导轨：滑块先后通过两个光电门，遮光时间分别为 Δt₁、Δt₂，两光电门间距为 x，遮光条宽度为 d。滑块加速度","lhs":"a =","vars":{"d":"d","x":"x","t1":"Δt₁","t2":"Δt₂"},"extra":["1","2"],"answer":"d^2/(2*x)*(1/t2^2-1/t1^2)","show":"d²(1/Δt₂² − 1/Δt₁²) ÷ (2x)","replay":"E8","explain":"v₁ = d/Δt₁，v₂ = d/Δt₂，由 v₂² − v₁² = 2ax 得 a = {{frac|d²|2x}}({{frac|1|Δt₂²}} − {{frac|1|Δt₁²}})。（原题本空前还有游标卡尺读数 d = 10.00 mm，需看原图，此处未收）","quizId":"M01:paper:G7:(3)"}]},{"id":"G8","source":"2025·河南卷·第12题(1)(2)","verified":true,"stem":"实验小组利用打点计时器验证机械能守恒定律。可选用的器材有：交流电源（频率 50 Hz）、铁架台、电子天平、重锤、打点计时器、纸带、刻度尺等。","parts":[{"label":"(1)","type":"choice","prompt":"下列步骤中有 4 个是完成实验必需且正确的，按实验顺序排列为____。<br>①先接通电源，打点计时器开始打点，然后再释放纸带　②先释放纸带，然后再接通电源　③用电子天平称量重锤的质量　④将纸带下端固定在重锤上，穿过打点计时器的限位孔，用手捏住纸带上端　⑤在纸带上选取一段，用刻度尺测量该段内各点到起点的距离，记录分析数据　⑥关闭电源，取下纸带","options":["④①⑥⑤","④②⑥⑤","③④①⑤","④①⑤⑥"],"answer":0,"replay":"E1","explain":"先装纸带（④），先通电后释放（①），关电源取纸带（⑥），再测量处理（⑤）。质量在验证式中约掉，不必称量。","quizId":"M01:paper:G8:(1)"},{"label":"(2)","type":"numeric","prompt":"纸带上连续打出的五个点 A、B、C、D、E 到起点的距离依次为 13.20 cm、16.60 cm、20.34 cm、24.50 cm、29.00 cm，则打出 B 点时重锤下落的速度大小为（保留 3 位有效数字）","unit":"m/s","answer":1.79,"tol":0.005,"sig":3,"explain":"连续打点，T = 0.02 s：v<sub>B<\/sub> = {{frac|(20.34 − 13.20) × 10⁻² m|2 × 0.02 s}} ≈ 1.79 m/s。和“每 5 点取 1 个计数点（T = 0.1 s）”对比着记。","quizId":"M01:paper:G8:(2)"}]},{"id":"G9","source":"2024·浙江6月选考·第16-Ⅰ题(2)","verified":true,"stem":"在“验证机械能守恒定律”的实验中，获得一条纸带，截取点迹清晰的一段并测得数据：以点 0 为起点，点 12 的位置为 47.33 cm，点 13 为 53.83 cm，点 14 为 60.69 cm。已知打点的频率为 50 Hz。","parts":[{"label":"","type":"numeric","prompt":"打点“13”时，重锤下落的速度大小为（保留 3 位有效数字）","unit":"m/s","answer":3.34,"tol":0.005,"sig":3,"explain":"v₁₃ = {{frac|(60.69 − 47.33) × 10⁻² m|2 × 0.02 s}} = 3.34 m/s。M01 的“中间时刻速度”同样适用于竖直下落的重锤。（原题 (1) 的答案各来源有分歧，暂未收）","quizId":"M01:paper:G9:main"}]},{"id":"Y1","source":"原创","verified":true,"score":4,"stem":"在“探究小车速度随时间变化的规律”实验中：","parts":[{"label":"","type":"multi","prompt":"下列说法正确的是（　　）","options":["打点计时器应固定在长木板有滑轮的一端","应先释放小车，再接通电源","实验前必须把木板一端垫高以补偿阻力","释放前小车应停在靠近打点计时器的位置","电磁打点计时器应接约 8 V 的交流电源"],"answer":[3,4],"replay":"E1","explain":"计时器固定在<b>没有滑轮<\/b>的一端（A 错）；应先接通电源后释放小车（B 错）；本实验只研究速度随时间变化，阻力恒定时小车仍做匀加速运动，<b>不需要<\/b>补偿阻力（C 错）；D、E 正确。","quizId":"M01:paper:Y1:main"}]},{"id":"Y2","source":"原创","verified":true,"score":10,"stem":"某同学用电磁打点计时器（电源频率 50 Hz）打出一条纸带，从点迹清晰处开始取计数点 O、1、2、…、6，相邻两计数点之间还有 4 个点未画出，测得各段长度如下：<table class=\"dt\"><tr><th>x₁<\/th><th>x₂<\/th><th>x₃<\/th><th>x₄<\/th><th>x₅<\/th><th>x₆<\/th><\/tr><tr><td>1.40 cm<\/td><td>2.19 cm<\/td><td>3.01 cm<\/td><td>3.80 cm<\/td><td>4.61 cm<\/td><td>5.39 cm<\/td><\/tr><\/table>","parts":[{"label":"(1)","type":"numeric","prompt":"相邻两计数点间的时间间隔 T =","unit":"s","answer":0.1,"tol":0.0001,"replay":"E3","explain":"相邻计数点间有 5 个打点间隔，T = 5 × 0.02 s = 0.1 s。","quizId":"M01:paper:Y2:(1)"},{"label":"(2)","type":"numeric","prompt":"打计数点 3 时小车的速度 v₃ =（保留两位有效数字）","unit":"m/s","answer":0.34,"tol":0.005,"sig":2,"explain":"v₃ = {{frac|x₃ + x₄|2T}} = {{frac|(3.01 + 3.80) × 10⁻² m|0.2 s}} ≈ 0.34 m/s。","quizId":"M01:paper:Y2:(2)"},{"label":"(3)","type":"numeric","prompt":"用逐差法求得小车加速度 a =（保留两位有效数字）","unit":"m/s²","answer":0.8,"tol":0.005,"sig":2,"show":"0.80","explain":"a = {{frac|(x₄ + x₅ + x₆) − (x₁ + x₂ + x₃)|9T²}} = {{frac|(13.80 − 6.60) × 10⁻² m|9 × (0.1 s)²}} = 0.80 m/s²。","quizId":"M01:paper:Y2:(3)"},{"label":"(4)","type":"plot","prompt":"算出计数点 1～5 的速度（0.18、0.26、0.34、0.42、0.50 m/s），在坐标纸上描点并作出 v-t 图像（以打 O 点为 t = 0）。由图像可得 a ≈ ____（拖动直线后自动读取斜率）","x":[0,0.6],"y":[0,0.6],"xLabel":"t / s","yLabel":"v / (m·s⁻¹)","slopeUnit":"m/s²","snap":[0.02,0.01],"ptTol":[0.011,0.011],"points":[[0.1,0.18],[0.2,0.26],[0.3,0.34],[0.4,0.42],[0.5,0.5]],"slope":0.8,"tol":0.06,"explain":"五点几乎在一条直线上，说明小车做匀加速直线运动；取线上相距较远的两点算斜率：a = {{frac|0.50 − 0.18|0.5 − 0.1}} m/s² = 0.80 m/s²，与逐差法一致。纵截距约 0.10 m/s，是打 O 点时的速度。","quizId":"M01:paper:Y2:(4)"},{"label":"(5)","type":"text-choice","prompt":"若实验时电源实际频率为 49 Hz，而该同学仍按 50 Hz 计算，则加速度的测量值比真实值","options":["偏大","偏小","不变"],"answer":0,"replay":"E9","explain":"实际打点周期大于 0.02 s，纸带上 Δx = aT′² 偏大，计算时用偏小的 T，a<sub>测<\/sub> = Δx/T² > a，偏大。","quizId":"M01:paper:Y2:(5)"}]},{"id":"Y3","source":"改编自 2025·山东青岛模拟（复习课件 题点训练 1(2)）","verified":true,"score":3,"stem":"实验中打出的一条纸带如图所示，打点计时器打点的周期为 T，在纸带上依次标上 1、2、3、4、5、6、7 等计数点，相邻两个计数点之间还有四个点没有画出来，测得 x₁、x₂、x₃、x₄、x₅、x₆。<svg viewBox=\"0 0 640 70\" width=\"640\" role=\"img\" aria-label=\"纸带示意\"><rect x=\"10\" y=\"14\" width=\"620\" height=\"26\" fill=\"#F6F1E3\" stroke=\"#bbb\"/><g fill=\"#222\"><circle cx=\"30\" cy=\"27\" r=\"3\"/><circle cx=\"80\" cy=\"27\" r=\"3\"/><circle cx=\"145\" cy=\"27\" r=\"3\"/><circle cx=\"225\" cy=\"27\" r=\"3\"/><circle cx=\"320\" cy=\"27\" r=\"3\"/><circle cx=\"430\" cy=\"27\" r=\"3\"/><circle cx=\"555\" cy=\"27\" r=\"3\"/><\/g><g font-size=\"12\" text-anchor=\"middle\" fill=\"#222\"><text x=\"30\" y=\"10\">1<\/text><text x=\"80\" y=\"10\">2<\/text><text x=\"145\" y=\"10\">3<\/text><text x=\"225\" y=\"10\">4<\/text><text x=\"320\" y=\"10\">5<\/text><text x=\"430\" y=\"10\">6<\/text><text x=\"555\" y=\"10\">7<\/text><text x=\"55\" y=\"58\">x₁<\/text><text x=\"112\" y=\"58\">x₂<\/text><text x=\"185\" y=\"58\">x₃<\/text><text x=\"272\" y=\"58\">x₄<\/text><text x=\"375\" y=\"58\">x₅<\/text><text x=\"492\" y=\"58\">x₆<\/text><\/g><\/svg>","parts":[{"label":"","type":"expr","prompt":"利用以上数据可知，加速度的计算式为（用题中字母表示）","lhs":"a =","vars":{"x1":"x₁","x2":"x₂","x3":"x₃","x4":"x₄","x5":"x₅","x6":"x₆","T":"T"},"extra":["1","2","5","9","0"],"answer":"((x4+x5+x6)-(x1+x2+x3))/(225*T^2)","show":"[(x₄+x₅+x₆) − (x₁+x₂+x₃)] ÷ (225T²)","replay":"E3","explain":"计数间隔 T₀ = 5T。逐差法 a = {{frac|(x₄ + x₅ + x₆) − (x₁ + x₂ + x₃)|9T₀²}} = {{frac|(x₄ + x₅ + x₆) − (x₁ + x₂ + x₃)|225T²}}。","quizId":"M01:paper:Y3:main"}]},{"id":"Y4","source":"原创","verified":true,"score":6,"stem":"如图，小车上装有宽度 d = 2.0 mm 的遮光条，小车由静止释放后先后通过相距 x = 39.0 cm 的两个光电门，数字计时器记录遮光时间 Δt₁ = 4.00 ms、Δt₂ = 2.50 ms。<svg viewBox=\"0 0 520 90\" width=\"520\" role=\"img\" aria-label=\"光电门示意\"><rect x=\"10\" y=\"62\" width=\"500\" height=\"8\" fill=\"#D9B98C\"/><rect x=\"40\" y=\"40\" width=\"60\" height=\"20\" rx=\"4\" fill=\"#3E6FD0\"/><rect x=\"96\" y=\"28\" width=\"3\" height=\"14\" fill=\"#222\"/><rect x=\"200\" y=\"14\" width=\"10\" height=\"48\" fill=\"#3B4B60\"/><rect x=\"400\" y=\"14\" width=\"10\" height=\"48\" fill=\"#3B4B60\"/><g font-size=\"12\" fill=\"#222\" text-anchor=\"middle\"><text x=\"205\" y=\"10\">光电门1<\/text><text x=\"405\" y=\"10\">光电门2<\/text><text x=\"305\" y=\"86\">x<\/text><text x=\"98\" y=\"24\">遮光条<\/text><\/g><path d=\"M205 76 V84 M405 76 V84 M205 80 H405\" stroke=\"#222\" /><\/svg>","parts":[{"label":"(1)","type":"numeric","prompt":"小车通过光电门 1 的速度 v₁ =（保留两位有效数字）","unit":"m/s","answer":0.5,"tol":0.005,"sig":2,"show":"0.50","explain":"v₁ = {{frac|d|Δt₁}} = {{frac|2.0 × 10⁻³ m|4.00 × 10⁻³ s}} = 0.50 m/s。","quizId":"M01:paper:Y4:(1)"},{"label":"(2)","type":"numeric","prompt":"小车的加速度 a =（保留两位有效数字）","unit":"m/s²","answer":0.5,"tol":0.005,"sig":2,"show":"0.50","explain":"v₂ = d/Δt₂ = 0.80 m/s，a = {{frac|v₂² − v₁²|2x}} = {{frac|0.64 − 0.25|2 × 0.390}} m/s² = 0.50 m/s²。","quizId":"M01:paper:Y4:(2)"},{"label":"(3)","type":"text-choice","prompt":"若改用两光电门开始遮光的时间差 t，按 a = (v₂ − v₁)/t 计算，结果比真实值","options":["偏大","偏小","相等"],"answer":1,"replay":"E8","explain":"d/Δt 是遮光过程中间时刻的速度。Δt₁ > Δt₂，两个中间时刻的间隔比 t 小，用 t 去除得到的 a 偏小；遮光条越窄偏差越小。","quizId":"M01:paper:Y4:(3)"}]},{"id":"G10","source":"2026·广东卷·第11题（节选·压轴迁移）","verified":true,"stem":"（迁移压轴）某科技小组通过视频处理软件得到自由下落的小球接触薄膜瞬间前连续 3 个时刻的位置 A、B、C（相邻位置的时间间隔均为 T），与毫米刻度尺并排如图。<svg viewBox=\"0 0 460 228\" width=\"460\" role=\"img\" aria-label=\"2026广东卷第11题示意图\"><rect x=\"210\" y=\"14\" width=\"34\" height=\"192\" fill=\"#fff\" stroke=\"#10233F\"/><text x=\"227\" y=\"222\" font-size=\"12\" text-anchor=\"middle\" fill=\"#4A5B73\">毫米刻度尺<\/text><line x1=\"74\" y1=\"197\" x2=\"210\" y2=\"197\" stroke=\"#10233F\" stroke-width=\"2\"/><text x=\"50\" y=\"193\" font-size=\"12\" fill=\"#10233F\">薄膜<\/text><circle cx=\"156\" cy=\"33\" r=\"15\" fill=\"#E69B2D\" stroke=\"#10233F\"/><text x=\"156\" y=\"14\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">A<\/text><circle cx=\"156\" cy=\"105\" r=\"15\" fill=\"#E69B2D\" stroke=\"#10233F\"/><text x=\"156\" y=\"86\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">B<\/text><circle cx=\"156\" cy=\"182\" r=\"15\" fill=\"#E69B2D\" stroke=\"#10233F\"/><text x=\"156\" y=\"163\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"700\">C<\/text><line x1=\"114\" y1=\"48\" x2=\"222\" y2=\"48\" stroke=\"#10233F\"/><line x1=\"114\" y1=\"120\" x2=\"222\" y2=\"120\" stroke=\"#10233F\"/><path d=\"M122 48 V120 M118 54 L122 48 L126 54 M118 114 L122 120 L126 114\" fill=\"none\" stroke=\"#1661FF\"/><text x=\"108\" y=\"88\" font-size=\"13\" text-anchor=\"end\" fill=\"#1661FF\">s₁<\/text><path d=\"M122 120 V197 M118 126 L122 120 L126 126 M118 191 L122 197 L126 191\" fill=\"none\" stroke=\"#1661FF\"/><text x=\"108\" y=\"162\" font-size=\"13\" text-anchor=\"end\" fill=\"#1661FF\">s₂<\/text><g stroke=\"#10233F\" stroke-width=\"1\"><line x1=\"210\" y1=\"30\" x2=\"224\" y2=\"30\"/><line x1=\"210\" y1=\"48\" x2=\"218\" y2=\"48\"/><line x1=\"210\" y1=\"60\" x2=\"224\" y2=\"60\"/><line x1=\"210\" y1=\"90\" x2=\"224\" y2=\"90\"/><line x1=\"210\" y1=\"120\" x2=\"224\" y2=\"120\"/><line x1=\"210\" y1=\"150\" x2=\"224\" y2=\"150\"/><line x1=\"210\" y1=\"180\" x2=\"224\" y2=\"180\"/><\/g><circle cx=\"344\" cy=\"58\" r=\"46\" fill=\"#FBFCFE\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"322\" y1=\"16\" x2=\"322\" y2=\"98\" stroke=\"#10233F\" stroke-width=\"1.2\"/><g stroke=\"#10233F\" stroke-width=\"1\"><line x1=\"322\" y1=\"90\" x2=\"342\" y2=\"90\"/><line x1=\"322\" y1=\"83\" x2=\"332\" y2=\"83\"/><line x1=\"322\" y1=\"76\" x2=\"332\" y2=\"76\"/><line x1=\"322\" y1=\"69\" x2=\"332\" y2=\"69\"/><line x1=\"322\" y1=\"62\" x2=\"332\" y2=\"62\"/><line x1=\"322\" y1=\"55\" x2=\"338\" y2=\"55\"/><line x1=\"322\" y1=\"48\" x2=\"332\" y2=\"48\"/><line x1=\"322\" y1=\"41\" x2=\"332\" y2=\"41\"/><line x1=\"322\" y1=\"34\" x2=\"332\" y2=\"34\"/><line x1=\"322\" y1=\"27\" x2=\"332\" y2=\"27\"/><line x1=\"322\" y1=\"20\" x2=\"342\" y2=\"20\"/><\/g><line x1=\"298\" y1=\"72.5\" x2=\"328\" y2=\"72.5\" stroke=\"#C7374B\" stroke-width=\"1.6\"/><text x=\"354\" y=\"94\" font-size=\"12\" fill=\"#10233F\">26<\/text><text x=\"354\" y=\"25\" font-size=\"12\" fill=\"#10233F\">27 cm<\/text><line x1=\"230\" y1=\"48\" x2=\"298\" y2=\"58\" stroke=\"#12A9C4\" stroke-dasharray=\"4 3\"/><circle cx=\"344\" cy=\"164\" r=\"46\" fill=\"#FBFCFE\" stroke=\"#10233F\" stroke-width=\"1.4\"/><line x1=\"322\" y1=\"120\" x2=\"322\" y2=\"202\" stroke=\"#10233F\" stroke-width=\"1.2\"/><g stroke=\"#10233F\" stroke-width=\"1\"><line x1=\"322\" y1=\"194\" x2=\"342\" y2=\"194\"/><line x1=\"322\" y1=\"187\" x2=\"332\" y2=\"187\"/><line x1=\"322\" y1=\"180\" x2=\"332\" y2=\"180\"/><line x1=\"322\" y1=\"173\" x2=\"332\" y2=\"173\"/><line x1=\"322\" y1=\"166\" x2=\"332\" y2=\"166\"/><line x1=\"322\" y1=\"159\" x2=\"338\" y2=\"159\"/><line x1=\"322\" y1=\"152\" x2=\"332\" y2=\"152\"/><line x1=\"322\" y1=\"145\" x2=\"332\" y2=\"145\"/><line x1=\"322\" y1=\"138\" x2=\"332\" y2=\"138\"/><line x1=\"322\" y1=\"131\" x2=\"332\" y2=\"131\"/><line x1=\"322\" y1=\"124\" x2=\"342\" y2=\"124\"/><\/g><line x1=\"298\" y1=\"194\" x2=\"328\" y2=\"194\" stroke=\"#C7374B\" stroke-width=\"1.6\"/><text x=\"354\" y=\"198\" font-size=\"12\" fill=\"#10233F\">20<\/text><text x=\"354\" y=\"129\" font-size=\"12\" fill=\"#10233F\">21 cm<\/text><line x1=\"230\" y1=\"120\" x2=\"298\" y2=\"164\" stroke=\"#12A9C4\" stroke-dasharray=\"4 3\"/><\/svg>","parts":[{"label":"(1)","type":"numeric","prompt":"分别读出 A、B 球下沿在毫米刻度尺上的刻度，可得距离 s₁ =（已知 s₂ = 6.66 cm）","unit":"cm","answer":6.25,"tol":0.02,"sig":3,"show":"6.25","explain":"毫米刻度尺估读到 0.1 mm（0.01 cm）：B 球下沿对齐 20.00 cm，A 球下沿在 26.25 cm（26.23～26.27 cm 均可），故 s₁ = 26.25 − 20.00 = 6.25 cm。","quizId":"M01:paper:G10:(1)"},{"label":"(2)","type":"expr","prompt":"相邻两个位置的时间间隔为 T，则小球在位置 B 处的速度（用 s₁、s₂ 和 T 表示）","lhs":"v₁ =","vars":{"s1":"s₁","s2":"s₂","T":"T"},"extra":["1","2","3"],"answer":"(s1+s2)/(2*T)","show":"(s₁ + s₂) ÷ (2T)","explain":"B 是 A 到 C 的中间时刻，AC 段位移为 s₁ + s₂、用时 2T，故 v₁ = {{frac|s₁ + s₂|2T}}。这与纸带求中间时刻速度完全相同。","quizId":"M01:paper:G10:(2)"},{"label":"(3)","type":"expr","prompt":"与薄膜接触前瞬间，小球在位置 C 处的速度（用 s₁、s₂ 和 T 表示）","lhs":"v₂ =","vars":{"s1":"s₁","s2":"s₂","T":"T"},"extra":["1","2","3"],"answer":"(3*s2-s1)/(2*T)","show":"(3s₂ − s₁) ÷ (2T)","explain":"由匀变速推论 Δs = s₂ − s₁ = aT²，所以 aT = {{frac|s₂ − s₁|T}}。再由 v₂ = v₁ + aT = {{frac|s₁ + s₂|2T}} + {{frac|s₂ − s₁|T}} = {{frac|3s₂ − s₁|2T}}。","quizId":"M01:paper:G10:(3)"}]}]</script>
+<script type="application/json" id="edusimu-quiz-manifest">{"version":1,"questions":[{"id":"M01:paper:G1:(1)","title":"2025·北京卷·第16题(1) 按照图1安装好器材，下列实验步骤正确的操作顺序为____。A. 释放小车 B. 接通打点计时器的电源 C. 调整滑轮位置，使细线与木板平行","type":"choice","maxScore":1,"options":["A. CBA","B. BCA","C. CAB","D. ACB"],"answer":"A"},{"id":"M01:paper:G1:(2)","title":"2025·北京卷·第16题(2) 实验中打出的一条纸带如图2所示，A、B、C 为依次选取的三个计数点（相邻计数点间有 4 个点未画出），可以判断纸带的____与小车相连。ABCx₁x₂图2（x₁ 为 AB 间距，x₂ 为 AC 间距）","type":"choice","maxScore":1,"options":["A. 左端","B. 右端"],"answer":"A"},{"id":"M01:paper:G1:(3)","title":"2025·北京卷·第16题(3) 图2中相邻计数点间的时间间隔为 T，则打 B 点时小车的速度","type":"expr","maxScore":1,"answer":"x₂ ÷ (2T)"},{"id":"M01:paper:G1:(4)","title":"2025·北京卷·第16题(4) 某同学用打点计时器研究圆周运动：纸带一端固定在圆盘边缘 M 点，另一端穿过打点计时器，圆盘从静止开始转动。选取的部分纸带如下（以 A 为起点，B、C、D、E 的位置依次为 3.59 cm、8.00 cm、13.22 cm、19.24 cm），相邻计数点间的时间间隔为 0.10 s，圆盘半径 R = 0.10 m。这部分纸带通过打点计时器的加速度大小为（保留两位有效","type":"numeric","maxScore":1,"answer":"0.81"},{"id":"M01:paper:G1:(5)","title":"2025·北京卷·第16题(5) （接上问）打点计时器打 B 点时，圆盘上 M 点的向心加速度大小为（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"1.6"},{"id":"M01:paper:G2:(1)","title":"2026·陕晋青宁卷·第11题(1) 下述操作正确的是____。","type":"choice","maxScore":1,"options":["A. 先拉动纸带，再开始打点","B. 先开始打点，再拉动纸带"],"answer":"B"},{"id":"M01:paper:G2:(2)","title":"2026·陕晋青宁卷·第11题(2) 该同学用电源频率为 50 Hz 的打点计时器从左至右打出一条纸带，纸带放在毫米刻度尺上，P 点左右相邻两点的刻度分别为 2.40 cm 和 3.62 cm。可用某点左右相邻点间的平均速度代表该点的瞬时速度，则 P 点的瞬时速度为（保留三位有效数字）","type":"numeric","maxScore":1,"answer":"0.305"},{"id":"M01:paper:G2:(3)","title":"2026·陕晋青宁卷·第11题(3) 测得 Q 点的瞬时速度 vQ = 0.560 m/s，P、Q 两点间有 10 个打点间隔，则 P、Q 两点间的平均加速度为（保留三位有效数字）","type":"numeric","maxScore":1,"answer":"1.28"},{"id":"M01:paper:G3:①","title":"2024·天津卷·第9(2)题①②① 为补偿打点计时器对小车的阻力及其他阻力，调节木板倾角，使小车在不挂槽码时运动，并打出纸带进行检验。下列纸带中能表明补偿阻力恰当的是____。","type":"choice","maxScore":1,"options":["A. 点距从密到疏","B. 点距均匀","C. 点距从疏到密","D. 点距先密后疏再密"],"answer":"B"},{"id":"M01:paper:G3:②","title":"2024·天津卷·第9(2)题①②② 某次实验得到一条纸带，部分计数点如下（每相邻两个计数点间还有 4 个点未画出），测得 s₁ = 6.20 cm，s₂ = 6.70 cm，s₃ = 7.21 cm，s₄ = 7.73 cm，电源频率为 50 Hz。小车的加速度 a =（要求充分利用测量数据，保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.51"},{"id":"M01:paper:G4:main","title":"2024·广东卷·第11(1)题 小车的加速度大小为（保留 3 位有效数字）","type":"numeric","maxScore":1,"answer":"2.86"},{"id":"M01:paper:G5:(1)","title":"2024·浙江1月选考·第16-Ⅰ题(4)(1) 打计数点 5 时小车速度的表达式","type":"expr","maxScore":1,"answer":"(x₆ − x₄) ÷ (10T)"},{"id":"M01:paper:G5:(2)","title":"2024·浙江1月选考·第16-Ⅰ题(4)(2) 小车加速度的表达式是____。","type":"choice","maxScore":1,"options":["A. a = {{frac|x₆ − 2x₃|(15T)²}}","B. a = {{frac|x₆ − 2x₃|(3T)²}}","C. a = {{frac|x₅ + x₄ − (x₃ + x₂)|(10T)²}}"],"answer":"A"},{"id":"M01:paper:G6:main","title":"2024·甘肃卷·第11题(2) 下列加速度算式中，最优的是____。","type":"choice","maxScore":1,"options":["A. a = {{frac|1|7}}[{{frac|S₈ − S₇|T²}} + {{frac|S₇ − S₆|T²}} + … + {{frac|S₂ − S₁|T²}}]","B. a = {{frac|1|6}}[{{frac|S₈ − S₆|2T²}} + {{frac|S₇ − S₅|2T²}} + … + {{frac|S₃ − S₁|2T²}}]","C. a = {{frac|1|5}}[{{frac|S₈ − S₅|3T²}} + {{frac|S₇ − S₄|3T²}} + … + {{frac|S₄ − S₁|3T²}}]","D. a = {{frac|1|4}}[{{frac|S₈ − S₄|4T²}} + {{frac|S₇ − S₃|4T²}} + {{frac|S₆ − S₂|4T²}} + {{frac|S₅ − S₁|4T²}}]"],"answer":"D"},{"id":"M01:paper:G7:(1)","title":"2025·浙江1月选考·第14题(1)(2)(3)(1) 某次实验中得到的纸带放在刻度尺上，每 5 个连续打出的点为一个计数点，电源频率为 50 Hz，计数点 2 对应刻度 8.90 cm，计数点 4 对应刻度 16.70 cm。打下计数点 3 时小车速度为（保留三位有效数字）","type":"numeric","maxScore":1,"answer":"0.39"},{"id":"M01:paper:G7:(2)","title":"2025·浙江1月选考·第14题(1)(2)(3)(2) 下列说法正确的是____（多选）","type":"multi","maxScore":1,"options":["A. 改变小车总质量，需要重新补偿阻力","B. 将打点计时器接到输出电压为 8 V 的交流电源上","C. 调节滑轮高度，使牵引小车的细线跟长木板保持平行","D. 小车应尽量靠近打点计时器，并应先接通电源，后释放小车"],"answer":"C、D"},{"id":"M01:paper:G7:(3)","title":"2025·浙江1月选考·第14题(1)(2)(3)(3) 改用气垫导轨：滑块先后通过两个光电门，遮光时间分别为 Δt₁、Δt₂，两光电门间距为 x，遮光条宽度为 d。滑块加速度","type":"expr","maxScore":1,"answer":"d²(1/Δt₂² − 1/Δt₁²) ÷ (2x)"},{"id":"M01:paper:G8:(1)","title":"2025·河南卷·第12题(1)(2)(1) 下列步骤中有 4 个是完成实验必需且正确的，按实验顺序排列为____。①先接通电源，打点计时器开始打点，然后再释放纸带 ②先释放纸带，然后再接通电源 ③用电子天平称量重锤的质量 ④将纸带下端固定在重锤上，穿过打点计时器的限位孔，用手捏住纸带上端 ⑤在纸带上选取一段，用刻度尺测量该段内各点到起点的距离，记录分析数据 ⑥关闭电源，取下纸带","type":"choice","maxScore":1,"options":["A. ④①⑥⑤","B. ④②⑥⑤","C. ③④①⑤","D. ④①⑤⑥"],"answer":"A"},{"id":"M01:paper:G8:(2)","title":"2025·河南卷·第12题(1)(2)(2) 纸带上连续打出的五个点 A、B、C、D、E 到起点的距离依次为 13.20 cm、16.60 cm、20.34 cm、24.50 cm、29.00 cm，则打出 B 点时重锤下落的速度大小为（保留 3 位有效数字）","type":"numeric","maxScore":1,"answer":"1.79"},{"id":"M01:paper:G9:main","title":"2024·浙江6月选考·第16-Ⅰ题(2) 打点“13”时，重锤下落的速度大小为（保留 3 位有效数字）","type":"numeric","maxScore":1,"answer":"3.34"},{"id":"M01:paper:Y1:main","title":"原创 下列说法正确的是（ ）","type":"multi","maxScore":1,"options":["A. 打点计时器应固定在长木板有滑轮的一端","B. 应先释放小车，再接通电源","C. 实验前必须把木板一端垫高以补偿阻力","D. 释放前小车应停在靠近打点计时器的位置","E. 电磁打点计时器应接约 8 V 的交流电源"],"answer":"D、E"},{"id":"M01:paper:Y2:(1)","title":"原创(1) 相邻两计数点间的时间间隔 T =","type":"numeric","maxScore":1,"answer":"0.1"},{"id":"M01:paper:Y2:(2)","title":"原创(2) 打计数点 3 时小车的速度 v₃ =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.34"},{"id":"M01:paper:Y2:(3)","title":"原创(3) 用逐差法求得小车加速度 a =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.8"},{"id":"M01:paper:Y2:(4)","title":"原创(4) 算出计数点 1～5 的速度（0.18、0.26、0.34、0.42、0.50 m/s），在坐标纸上描点并作出 v-t 图像（以打 O 点为 t = 0）。由图像可得 a ≈ ____（拖动直线后自动读取斜率）","type":"plot","maxScore":1,"answer":"参考斜率 0.8"},{"id":"M01:paper:Y2:(5)","title":"原创(5) 若实验时电源实际频率为 49 Hz，而该同学仍按 50 Hz 计算，则加速度的测量值比真实值","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 不变"],"answer":"A"},{"id":"M01:paper:Y3:main","title":"改编自 2025·山东青岛模拟（复习课件 题点训练 1(2)） 利用以上数据可知，加速度的计算式为（用题中字母表示）","type":"expr","maxScore":1,"answer":"[(x₄+x₅+x₆) − (x₁+x₂+x₃)] ÷ (225T²)"},{"id":"M01:paper:Y4:(1)","title":"原创(1) 小车通过光电门 1 的速度 v₁ =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.5"},{"id":"M01:paper:Y4:(2)","title":"原创(2) 小车的加速度 a =（保留两位有效数字）","type":"numeric","maxScore":1,"answer":"0.5"},{"id":"M01:paper:Y4:(3)","title":"原创(3) 若改用两光电门开始遮光的时间差 t，按 a = (v₂ − v₁)/t 计算，结果比真实值","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 相等"],"answer":"B"},{"id":"M01:paper:G10:(1)","title":"2026·广东卷·第11题（节选·压轴迁移）(1) 分别读出 A、B 球下沿在毫米刻度尺上的刻度，可得距离 s₁ =（已知 s₂ = 6.66 cm）","type":"numeric","maxScore":1,"answer":"6.25"},{"id":"M01:paper:G10:(2)","title":"2026·广东卷·第11题（节选·压轴迁移）(2) 相邻两个位置的时间间隔为 T，则小球在位置 B 处的速度（用 s₁、s₂ 和 T 表示）","type":"expr","maxScore":1,"answer":"(s₁ + s₂) ÷ (2T)"},{"id":"M01:paper:G10:(3)","title":"2026·广东卷·第11题（节选·压轴迁移）(3) 与薄膜接触前瞬间，小球在位置 C 处的速度（用 s₁、s₂ 和 T 表示）","type":"expr","maxScore":1,"answer":"(3s₂ − s₁) ÷ (2T)"},{"id":"M01:try:E1","title":"试一试 · 先释放小车，后接通电源 · 错误纸带开头为什么没有密集的点？","type":"choice","maxScore":1,"options":["A. 小车质量太大","B. 计时器开始打点时小车已经在运动了","C. 电源电压太低","D. 纸带没有穿过限位孔"],"answer":"B"},{"id":"M01:try:E2","title":"试一试 · 电源接错 · 为什么接直流电不打点？","type":"choice","maxScore":1,"options":["A. 直流电电压太低","B. 振针要靠电流方向周期性变化才能上下振动","C. 直流电会使小车不动","D. 纸带被烧断了"],"answer":"B"},{"id":"M01:try:E3","title":"试一试 · 计数周期取成 0.02 s · 为什么偏大恰好是 25 倍？","type":"choice","maxScore":1,"options":["A. 0.1 / 0.02 = 5，a ∝ 1/T²，所以 5² = 25","B. 因为取了 5 个点","C. 因为逐差法要除以 9","D. 测量误差累积了 25 次"],"answer":"A"},{"id":"M01:try:E4","title":"试一试 · 从开头密集点开始取计数点 · 为什么要舍去开头过于密集的点？","type":"choice","maxScore":1,"options":["A. 这些点不是打点计时器打的","B. 点间距太小、相互重叠，测量的相对误差大，也难确定起始时刻","C. 这些点会使小车加速度变大","D. 人教版规定必须舍去 5 个点"],"answer":"B"},{"id":"M01:try:E5","title":"试一试 · 逐段测量计数点间距 · 从同一起点读数为什么更好？","type":"choice","maxScore":1,"options":["A. 刻度尺只放一次，各读数的误差相互独立、不累积","B. 可以少读几个数","C. 能消除阻力的影响","D. 可以不估读"],"answer":"A"},{"id":"M01:try:E6","title":"试一试 · 小车没有靠近打点计时器 · 小车为什么要靠近打点计时器释放？","type":"choice","maxScore":1,"options":["A. 可以减小阻力","B. 能充分利用纸带，打出更多点","C. 这样加速度更大","D. 防止纸带被拉断"],"answer":"B"},{"id":"M01:try:E7","title":"试一试 · 没有在滑轮前按住小车 · 这样做主要的问题是？","type":"choice","maxScore":1,"options":["A. 会损坏器材（小车撞滑轮、槽码落地）","B. 加速度会变小","C. 前面的点也会全部作废","D. 计时器会停止打点"],"answer":"A"},{"id":"M01:try:E9","title":"试一试 · 实际频率 51 Hz，仍按 50 Hz 计算 · 电源频率实际为 51 Hz，按 50 Hz 计算，a 的测量值？","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 不变","D. 无法判断"],"answer":"B"},{"id":"M01:try:E8","title":"试一试 · 遮光片过宽，且用 a = (v₂ − v₁)/t · 用 (v₂ − v₁)/t 算出的 a 为什么偏小？","type":"choice","maxScore":1,"options":["A. d/Δt 是遮光过程中间时刻的速度，两个中间时刻的间隔小于 t","B. 遮光片太宽挡住了光","C. 宽遮光片质量大，加速度小","D. 数字计时器精度不够"],"answer":"A"},{"id":"M01:try:M1","title":"试一试 · 误区：本实验需要补偿阻力吗？ · “探究小车速度随时间变化的规律”是否需要补偿阻力？","type":"choice","maxScore":1,"options":["A. 需要，否则小车不做匀变速运动","B. 不需要，阻力恒定时小车仍做匀加速运动","C. 需要，否则打点计时器不工作","D. 不需要，因为本实验没有阻力"],"answer":"B"},{"id":"M01:reverse:R1","title":"结果反推 · 某同学交上来的纸带如下：开头没有密集的点，第一段间距就比较大，点数也偏少。最可能的原因是？","type":"choice","maxScore":1,"options":["A. 先释放小车，后接通电源","B. 电源电压偏高","C. 槽码太轻","D. 计数点取错"],"answer":"A"},{"id":"M01:reverse:R2","title":"结果反推 · 某同学按“每 5 个点取 1 个计数点”处理纸带，算出 a ≈ 21 m/s²，而同组其他人约 0.85 m/s²。最可能的原因是？","type":"choice","maxScore":1,"options":["A. 读数时没有估读","B. 计算时计数间隔 T 取成了 0.02 s","C. 小车没有靠近打点计时器","D. 没有补偿阻力"],"answer":"B"},{"id":"M01:reverse:R3","title":"结果反推 · 实验时电源实际频率为 51 Hz，而做实验的同学并不知道，仍按 50 Hz 计算。加速度的测量值与真实值相比？","type":"choice","maxScore":1,"options":["A. 偏大","B. 偏小","C. 相等","D. 无法确定"],"answer":"B"},{"id":"M01:reverse:R4","title":"结果反推 · 某同学作出的 v-t 图像是一条倾斜直线，但不过原点（纵轴截距为正）。这说明？","type":"choice","maxScore":1,"options":["A. 实验操作有错误，需要重做","B. 计数起点 O 时刻小车的速度不为零，属正常现象","C. 没有补偿阻力","D. 先释放了小车"],"answer":"B"}]}</script>
 <script>
 /* ==== ml.js ==== */
 /* ML — 命名空间、DOM 助手、存档、事件、提示、性能模式。ES2019，无依赖。 */
@@ -478,7 +481,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     do {
       prev = s;
       s = s.replace(/\{\{frac\|([^{}|]*)\|([^{}]*)\}\}/g, function (_, a, b) { return frac(a, b); })
-        .replace(/\{\{sqrt\|([^{}]*)\}\}/g, function (_, a) { return '<span class="msq">√<span class="msq-in">' + a + '</span></span>'; })
+        .replace(/\{\{sqrt\|([^{}]*)\}\}/g, function (_, a) { return '<span class="msq"><svg class="msq-svg" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M1.2 13.5 L4.4 22.5 L10 0.8 L12 0.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="msq-in">' + a + '</span></span>'; })
         .replace(/\{\{bar\|([^{}]*)\}\}/g, '<span class="mbar">$1</span>');
     } while (s !== prev);
     return s;
@@ -699,6 +702,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
   }
   /** sources: canvas 数组；x,y 为 CSS 坐标（相对 host）；dpr 源画布像素比 */
   Magnifier.prototype.show = function (sources, x, y, dpr, label) {
+    if (document.querySelector('.ml-modal,.ml-sum:not([hidden])')) { this.hide(); return; }
     if (this.host && this.host.isConnected) this._connected = true;
     var s = this.size, z = this.zoom, d = ML.perf.dpr(), c = this.c, ctx = this.ctx;
     if (c.width !== Math.round(s * d)) { c.width = c.height = Math.round(s * d); }
@@ -711,7 +715,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
     });
     ctx.strokeStyle = 'rgba(22,97,255,.55)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(s / 2, 0); ctx.lineTo(s / 2, s); ctx.stroke();
-    if (label) { ctx.fillStyle = 'rgba(16,35,63,.82)'; ctx.fillRect(0, s - 24, s, 24); ctx.fillStyle = '#fff'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, s / 2, s - 7); }
+    if (label) {
+      ctx.font = '600 11.5px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+      var pw = Math.min(s - 28, Math.max(64, ctx.measureText(label).width + 14)), px = (s - pw) / 2, py = s - 36;
+      ctx.fillStyle = 'rgba(16,35,63,.86)';
+      draw.rr(ctx, px, py, pw, 20, 10); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, s / 2, py + 10, pw - 8);
+      ctx.textBaseline = 'alphabetic';
+    }
     var r = this.host && this.host.getBoundingClientRect ? this.host.getBoundingClientRect() : { left: 0, top: 0 };
     var vx = r.left + x, vy = r.top + y;
     var top = vy - s - 80; if (top < 6) top = vy + 60;
@@ -729,7 +741,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ring: function (ctx, x, y, r, color) { ctx.save(); ctx.strokeStyle = color || '#C7374B'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.7, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
   };
 
-  ML.stage = { Stage: Stage, Loop: Loop, pointer: pointer, Magnifier: Magnifier, draw: draw };
+  function hideMags() { mags.forEach(function (m) { m.hide(); }); }
+  ML.stage = { Stage: Stage, Loop: Loop, pointer: pointer, Magnifier: Magnifier, hideMags: hideMags, draw: draw };
 })(window.ML = window.ML || {});
 
 /* ==== chart.js ==== */
@@ -774,7 +787,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
     return [r.x[0] + (px - p.l) / w * (r.x[1] - r.x[0]), r.y[0] + (p.t + hh - py) / hh * (r.y[1] - r.y[0])];
   };
   Chart.prototype._draw = function (ctx, w, hh) {
-    var self = this, o = this.opts, p = this.pad; this.r = this._range();
+    var self = this, o = this.opts, p = this.pad;
+    var leg = this.series.filter(function (s) { return !!s.label; });
+    p.t = leg.length > 2 ? 42 : leg.length ? 28 : 14;
+    this.r = this._range();
     var r = this.r, sx = niceStep(r.x[1] - r.x[0]), sy = niceStep(r.y[1] - r.y[0]);
     var x0 = p.l, y0 = hh - p.b, x1 = w - p.r, y1 = p.t;
     // 坐标纸细格
@@ -831,21 +847,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
     });
     if (this.state) this._drawEdit(ctx);
     ctx.restore();
-    var leg = this.series.filter(function (s) { return !!s.label; });
     if (leg.length) {
       ctx.font = '500 12px "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
-      var maxW = 0;
-      leg.forEach(function (s) { maxW = Math.max(maxW, ctx.measureText(s.label).width); });
-      var boxW = Math.min(x1 - x0 - 8, maxW + 30);
-      var legH = leg.length * 18 + 6;
-      var pos = o.legendPos || 'tr';
-      var lx = pos === 'tl' ? (x0 + 8) : Math.max(x0 + 4, x1 - boxW - 4);
-      var ly = pos === 'br' ? Math.max(y1 + 4, y0 - legH - 4) : (pos === 'tl' ? y1 + 22 : y1 + 4);
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.fillRect(lx - 4, ly - 2, boxW + 4, legH);
+      var lx = x0 + 2, ly = 6;
       leg.forEach(function (s) {
+        var tw = ctx.measureText(s.label).width;
+        if (lx + 24 + tw > x1 && lx > x0 + 2) { lx = x0 + 2; ly += 15; }
         ctx.fillStyle = s.color || '#1661FF'; ctx.fillRect(lx, ly + 5, 14, 3);
-        D.text(ctx, s.label, lx + 20, ly + 11, { size: 12, color: '#10233F' }); ly += 18;
+        D.text(ctx, s.label, lx + 18, ly + 11, { size: 11.5, color: '#10233F' });
+        lx += 28 + tw;
       });
     }
     this.notes.forEach(function (n) { var q = self.toPx(n.x, n.y); D.text(ctx, n.text, q[0], q[1], { size: 12, color: n.color || '#10233F', align: n.align || 'left', weight: 600 }); });
@@ -866,8 +876,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
       [a, b].forEach(function (q) { ctx.fillStyle = 'rgba(18,169,196,.18)'; ctx.beginPath(); ctx.arc(q[0], q[1], 14, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#12A9C4'; ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, Math.PI * 2); ctx.fill(); });
     }
     // 实时显示直线斜率与最近操作点坐标
-    var k = this.slope(), info = [];
-    if (isFinite(k)) info.push('直线斜率 k = ' + (Math.abs(k) < 1e-12 ? '0' : (ML.math && ML.math.sig ? ML.math.sig(k, 3) : k.toFixed(2))));
+    var k = this.slope(), info = [], unitStr = (this.opts.edit && this.opts.edit.slopeUnit) || this.opts.slopeUnit || '';
+    if (isFinite(k)) info.push('直线斜率 k = ' + (Math.abs(k) < 1e-12 ? '0' : (ML.math && ML.math.sig ? ML.math.sig(k, 3) : k.toFixed(2))) + (unitStr ? ' ' + unitStr : ''));
     if (this.lastPt) info.push('点 (' + this.lastPt[0].toFixed(2) + ', ' + this.lastPt[1].toFixed(2) + ')');
     if (info.length) {
       var msg = info.join('  |  '), tx = this.pad.l + 8, ty = this.pad.t + 22;
@@ -1254,9 +1264,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
         var ptsCount = chart.state && chart.state.pts ? chart.state.pts.length : 0;
         var needCount = pt.points ? pt.points.length : 0;
         var last = chart.lastPt ? '　最近点：(' + chart.lastPt[0].toFixed(2) + ', ' + chart.lastPt[1].toFixed(2) + ')' : '';
-        plotStatus.textContent = '已描点：' + ptsCount + (needCount ? ' / ' + needCount : '') + ' 个　当前直线斜率 k ≈ ' + (isFinite(k) ? M.sig(k, 3) : '—') + last;
+        var unitTag = pt.slopeUnit ? ' ' + pt.slopeUnit : '';
+        plotStatus.textContent = '已描点：' + ptsCount + (needCount ? ' / ' + needCount : '') + ' 个　当前直线斜率 k ≈ ' + (isFinite(k) ? M.sig(k, 3) + unitTag : '—') + last;
       }
-      var chart = new ML.Chart(body, { paper: true, x: pt.x, y: pt.y, xLabel: pt.xLabel, yLabel: pt.yLabel, height: 300, edit: { snap: pt.snap, maxPoints: pt.points.length + 4, onChange: function () { updatePlotStatus(); changed(); } } });
+      var chart = new ML.Chart(body, { paper: true, x: pt.x, y: pt.y, xLabel: pt.xLabel, yLabel: pt.yLabel, slopeUnit: pt.slopeUnit, height: 300, edit: { snap: pt.snap, slopeUnit: pt.slopeUnit, maxPoints: pt.points.length + 4, onChange: function () { updatePlotStatus(); changed(); } } });
       body.appendChild(plotStatus);
       body.appendChild(h('div.pp-tip', '点坐标纸描点（可拖动微调位置，轻点已有点删除）；拖动两个青色手柄调整直线，使尽量多的点落在线上，其余点均匀分布在两侧。'));
       chart.setState(saved || null);
@@ -1325,6 +1336,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ML.bus.emit('tab', t.id);
     this.main.scrollTop = 0;
     if (t.id === 'bench') this.fitBench(this.panels[t.id]);
+    if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
   };
   Shell.prototype.fitBench = function (panel) {
     if (this.benchFit || !window.ResizeObserver) return;
@@ -1359,6 +1371,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     this.sumEl.hidden = !on;
     if (this._escSum) { document.removeEventListener('keydown', this._escSum); this._escSum = null; }
     if (on) {
+      if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
       this._escSum = function (e) { if (e.key === 'Escape') self.summary(false); };
       document.addEventListener('keydown', this._escSum);
     }
@@ -1409,14 +1422,17 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var widgetVisible = !references && hasWidget && shown === last;
       caption.textContent = '第 ' + (idx + 1) + ' / ' + pages.length + ' 页' +
         (references ? ' · 方法与器材' : last ? ' · ' + (shown === 0 ? '概览' : widgetVisible ? '互动演示' : '步骤 ' + shown + ' / ' + steps.length) : '');
-      intro.hidden = references || shown !== 0;
+      intro.hidden = references;
       widgetBox.hidden = !widgetVisible;
       refs.hidden = !references;
       ML.clear(stepBox);
-      if (!references && shown > 0 && shown <= steps.length) {
-        stepBox.appendChild(h('div.learn-step', { html: M.tex(steps[shown - 1]) }));
+      if (!references && shown > 0) {
+        var maxStep = Math.min(shown, steps.length);
+        for (var si = 0; si < maxStep; si++) {
+          stepBox.appendChild(h('div.learn-step', { html: M.tex(steps[si]) }));
+        }
       }
-      viewport.scrollTop = 0;
+      viewport.scrollTop = widgetVisible ? viewport.scrollHeight : 0;
       ML.clear(bar);
       if (methods.length || (equipment && equipment.length)) {
         bar.appendChild(h('button.btn.learn-ref-btn', { type: 'button', onclick: function () {
@@ -1431,6 +1447,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (shown < last) {
         bar.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { shown++; renderStep(); } },
           shown === steps.length && hasWidget ? '互动演示' : '下一步（' + shown + '/' + steps.length + '）'));
+        if (shown === steps.length && hasWidget && idx < pages.length - 1) {
+          bar.appendChild(h('button.btn', { type: 'button', onclick: function () { go(idx + 1); } }, '下一页'));
+        }
       } else if (idx < pages.length - 1) {
         bar.appendChild(h('button.btn.primary', { type: 'button', onclick: function () { go(idx + 1); } }, '下一页'));
       } else if (opts.onFinish) {
@@ -1469,10 +1488,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
     };
     activeTryClose = close;
     document.addEventListener('keydown', onKey);
+    if (ML.stage && ML.stage.hideMags) ML.stage.hideMags();
     tryEl = h('div.ml-modal', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '试一试：' + err.name },
       h('div.ml-modal-card.try',
         h('div.try-head', h('div', h('div.try-k', '试一试'), h('h2', err.name)), h('button.btn', { type: 'button', onclick: close }, '关闭')),
-        beatEl, msg, area, qa));
+        h('div.try-body', beatEl, msg, area, qa)));
     document.body.appendChild(tryEl);
     function setBeat(i) { bi = i; ML.$$('li', beatEl).forEach(function (li, k) { li.classList.toggle('on', k === i); li.classList.toggle('done', k < i); }); }
     setBeat(0);
@@ -1482,6 +1502,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     area.appendChild(h('div.try-ready', runBtn));
     runBtn.onclick = function () {
       setBeat(1); ML.clear(area);
+      area.appendChild(h('div.try-ready', h('span.tag', '正在按物理模型运行模拟，请观察变化…')));
       cleanup = adapter.compare(err, area, function () {
         if (closed || !tryEl || !area.isConnected) return;
         setBeat(2);
@@ -1538,6 +1559,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         if (!sel.length) { ML.toast('先选一个原因', 'warn'); return; }
         if (card.classList.contains('done')) return;
         card.classList.add('done');
+        submit.hidden = true;
         var ans = [].concat(c.answer), ok = ans.slice().sort().join() === sel.slice().sort().join();
         ML.quiz.submit(c.quizId, sel, ok, c);
         btns.forEach(function (b, j) { b.classList.toggle('right', ans.indexOf(j) >= 0); b.classList.toggle('wrong', sel.indexOf(j) >= 0 && ans.indexOf(j) < 0); });
@@ -1545,7 +1567,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         out.appendChild(h('div.try-reveal' + (ok ? '.ok' : ''), h('b', ok ? '✓ 正确。' : '答案见绿色选项。'), h('p', { html: M.tex(c.why) }),
           h('div.try-actions',
             c.replay ? h('button.btn.primary', { type: 'button', onclick: function () { adapter.replay(c.replay); } }, '去实验台复现') : null,
-            h('button.btn', { type: 'button', onclick: function () { card.classList.remove('done'); sel = []; btns.forEach(function (b) { b.classList.remove('on', 'right', 'wrong'); }); ML.clear(out); } }, '重做'))));
+            h('button.btn', { type: 'button', onclick: function () { card.classList.remove('done'); submit.hidden = false; sel = []; btns.forEach(function (b) { b.classList.remove('on', 'right', 'wrong'); }); ML.clear(out); } }, '重做'))));
       } }, '提交');
       card.appendChild(h('div.pq-actions', submit));
     });
@@ -1584,15 +1606,19 @@ table.dt th{background:#F3F7FC;font-weight:600}
   function accel(p) {
     p = withDefaults(p);
     if (p.mode === 'drop') {
-      var mBob = p.bob === 'wood' ? 0.040 : p.bob === 'al' ? 0.100 : (p.M !== DEFAULTS.M ? p.M : 0.300);
+      var mBob = p.bobMass != null ? p.bobMass : (p.bob === 'wood' ? 0.040 : p.bob === 'al' ? 0.100 : (p.M !== DEFAULTS.M ? p.M : 0.300));
       var gLoc = p.g != null ? p.g : G;
       var fT = (p.ideal || !p.threaded || p.timer === 'none') ? 0 : (p.timer === 'spark' ? 0.008 : 0.035);
       var fA = p.ideal ? 0 : (p.bob === 'wood' ? 0.045 : p.bob === 'al' ? 0.025 : 0.020);
-      return (mBob * gLoc - fT - fA) / mBob;
+      var fSkew = (!p.ideal && p.tapeSkew) ? 0.12 : 0;
+      return (mBob * gLoc - fT - fA - fSkew) / mBob;
     }
     var r = resist(p), th = p.theta * Math.PI / 180;
-    if (p.m === 0 && p.v0 > 0) return (p.M * G * Math.sin(th) - r.mu * p.M * G * Math.cos(th) - r.fTape) / p.M;
-    return (p.m * G + p.M * G * Math.sin(th) - r.mu * p.M * G * Math.cos(th) - r.fTape) / (p.M + p.m);
+    var fDrive = p.m * G + p.M * G * Math.sin(th);
+    var fRes = r.mu * p.M * G * Math.cos(th) + r.fTape;
+    if (p.v0 <= 0 && fDrive <= fRes) return 0;
+    if (p.m === 0 && p.v0 > 0) return (p.M * G * Math.sin(th) - fRes) / p.M;
+    return (fDrive - fRes) / (p.M + p.m);
   }
   function tension(p) {
     p = withDefaults(p);
@@ -1652,8 +1678,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
           else tEnd = t1 + 0.12;
         }
       } else if (p.caught) {
-        s1 = L - 0.02; t1 = tr + Math.sqrt(2 * s1 / a); v1 = a * (t1 - tr);
-        b = v1 * v1 / (2 * 0.02); tEnd = t1 + v1 / b;
+        var brakeDist = p.mode === 'drop' ? 0.02 : 0.05;
+        s1 = L - brakeDist; t1 = tr + Math.sqrt(2 * s1 / a); v1 = a * (t1 - tr);
+        b = v1 * v1 / (2 * brakeDist); tEnd = t1 + v1 / b;
       } else {
         s1 = L; t1 = tr + Math.sqrt(2 * L / a); v1 = a * (t1 - tr); tEnd = t1 + 0.12;
       }
@@ -1672,7 +1699,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (p.caught) return Math.max(0, v1 - b * (t - t1));
       return 0;
     }
-    var tOff = tEnd + 0.2, dots = [], times = [];
+    var tOff = tEnd + (p.caught && p.mode !== 'drop' ? 0.02 : 0.2), dots = [], times = [];
     if (pc.prints && p.threaded && isFinite(tp) && isFinite(tOff)) {
       var jitter = p.ideal ? 0 : 0.05e-3;
       for (var k = 0; tp + k * T0 <= tOff + 1e-9; k++) {
@@ -1697,7 +1724,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var step = 1e-4, pos = [0], segs = [];
     if (opts.method === 'segment') {
       for (i = 1; i < D.length; i++) {
-        var x = D[i] - D[i - 1] + (ideal ? 0 : rnd.gauss(0.15e-3 * Math.SQRT2) + rnd.gauss(0.20e-3));
+        var x = D[i] - D[i - 1] + (ideal ? 0 : rnd.gauss(0.15e-3 * Math.SQRT2));
         x = P.roundTo(x, step); segs.push(x); pos.push(pos[i - 1] + x);
       }
     } else {
@@ -1934,7 +1961,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (okVal) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '读数正确！', errorId: null };
       return {
         ok: false, okVal: false, okSig: dec === wantDec, code: 'E_VAL', errorId: null,
-        msg: '刻度位置与读数不符（参考 ' + (unit === 'cm' ? d.cmStr + ' cm' : d.mmStr + ' mm') + '），请用放大镜对齐核对。'
+        msg: '刻度位置与读数不符（读数偏' + (vMm < d.lengthMm ? '小' : '大') + '），请用放大镜对齐末端刻线核对。'
       };
     }
   };
@@ -2055,9 +2082,12 @@ table.dt th{background:#F3F7FC;font-weight:600}
         }
       }
       if (Math.abs(Math.abs(vMm - d.trueMm) - 0.5) <= tolMm + 1e-9) {
+        var halfMsg = vMm < d.trueMm
+          ? (d.halfExposed ? '漏加了 0.5 mm 半毫米刻线！' : '固定刻度少读了 0.5 mm，请核对整毫米与半毫米刻线！')
+          : (!d.halfExposed ? '半毫米刻线尚未露出，多加了 0.5 mm！' : '固定刻度多读了 0.5 mm，请核对整毫米与半毫米刻线！');
         return {
           ok: false, okVal: false, okSig: dec === wantDec, code: 'E_MIC_HALF', errorId: 'E3',
-          msg: (vMm < d.trueMm ? '漏加了 0.5 mm 半毫米刻线！' : '半毫米刻线尚未露出，多加了 0.5 mm！') + '可结合可动刻度是否刚过 0 线判断。'
+          msg: halfMsg + '可结合可动刻度是否刚过 0 线判断。'
         };
       }
       var okVal = Math.abs(vMm - d.trueMm) <= tolMm + 1e-9;
@@ -2125,7 +2155,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       if (okVal) return { ok: true, okVal: true, okSig: true, code: 'OK', msg: '读数正确！', errorId: null };
       return {
         ok: false, okVal: false, okSig: dec === 2, code: 'E_VAL', errorId: null,
-        msg: '请看清 0.1 N 刻度并估读一位（参考 ' + d.trueStr + ' N）。'
+        msg: '请看清 0.1 N 刻度并估读一位（读数偏' + (v < d.trueN ? '小' : '大') + '，应保留两位小数）。'
       };
     }
   };
@@ -2136,7 +2166,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var q = +(Math.round(totalSec * 10) / 10).toFixed(1);
       var minInt = Math.floor((q + 1e-9) / 60);
       var remSec = +(q - minInt * 60).toFixed(1);
-      var halfPassed = remSec >= 30.0 - 1e-9;
+      var halfPassed = remSec > 30.0 + 1e-9;
       var handSec = +(halfPassed ? remSec - 30 : remSec).toFixed(1);
       return {
         totalSec: q, minInt: minInt, remSec: remSec, halfPassed: halfPassed,
@@ -2149,10 +2179,17 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var v = parseNum(inputStr);
       if (!isFinite(v)) return badInput(inputStr);
       var dec = decPlaces(inputStr);
-      if (Math.abs(Math.abs(v - d.totalSec) - 30) <= 0.15) {
+      var diff = v - d.totalSec;
+      if (Math.abs(diff + 30) <= 0.15) {
         return {
           ok: false, okVal: false, okSig: dec === 1, code: 'E_SW_HALF', errorId: 'E6',
-          msg: d.halfPassed ? '小表盘分针已过半分钟线，大表盘应读 30～60 s 内圈（需要加 30 s）！' : '小表盘分针未过半分钟线，大表盘应读 0～30 s 外圈（不应加 30 s）！'
+          msg: '读数少了 30 s！' + (d.halfPassed ? '小表盘分针已过半分钟线，大表盘应读 30～60 s 内圈（需要加 30 s）！' : '请核对小表盘分钟数，勿少读 0.5 min（30 s）！')
+        };
+      }
+      if (Math.abs(diff - 30) <= 0.15) {
+        return {
+          ok: false, okVal: false, okSig: dec === 1, code: 'E_SW_HALF', errorId: 'E6',
+          msg: '读数多了 30 s！' + (!d.halfPassed ? '小表盘分针未过半分钟线，大表盘应读 0～30 s 外圈（不应加 30 s）！' : '请核对小表盘分钟数，勿重复再加 30 s！')
         };
       }
       if (d.minInt >= 1) {
@@ -2238,7 +2275,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     for (var c = minCm; c <= maxCm; c++) {
       D.text(ctx, String(c), X(c * 10), ry + 34, { align: 'center', size: 12, weight: 700 });
     }
-    D.text(ctx, 'cm', rx + rw + 4, ry + 34, { align: 'right', size: 11, color: '#4A5B73' });
+    D.text(ctx, 'cm', rx + rw, ry + 48, { align: 'right', size: 11, color: '#4A5B73' });
 
     // 末端局部放大窗（右上）
     var zx = Math.max(rx, w - 210), zy = 12, zw = 192, zh = Math.min(82, ry - 44);
@@ -2274,11 +2311,13 @@ table.dt th{background:#F3F7FC;font-weight:600}
       D.text(ctx, '起点在 ' + (startMm / 10).toFixed(2) + ' cm，需做差！', ox0 + 28, ry + rh + 20, { size: 12, weight: 700, color: '#C7374B' });
     } else if (st.sightShiftMm) {
       var sx = X(d.endMm + st.sightShiftMm);
+      var eyeY = 18;
+      var eyeX = ox1 - (sx - ox1) * ((oy - eyeY) / (ry + 12 - oy));
       ctx.save(); ctx.setLineDash([4, 3]);
-      drawLine(ctx, ox1 + st.sightShiftMm * pxPerMm * 2.2, 22, ox1, oy, '#C7374B', 1.6);
+      drawLine(ctx, eyeX, eyeY, ox1, oy, '#C7374B', 1.6);
       drawLine(ctx, ox1, oy, sx, ry + 12, '#C7374B', 1.6);
       ctx.restore();
-      D.text(ctx, '斜视（未正对刻度线）', ox1 + 10, 26, { size: 12, weight: 700, color: '#C7374B' });
+      D.text(ctx, '斜视（未正对刻度线）', Math.max(ox1 + 10, eyeX + 8), 26, { size: 12, weight: 700, color: '#C7374B' });
     }
     D.text(ctx, '分度值 1 mm · 估读到 0.1 mm（0.01 cm）', 14, hh - 10, { size: 12, color: '#4A5B73' });
   }
@@ -2320,15 +2359,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
       D.text(ctx, String(c), mX(c * 10), beamY + (compact ? 10 : 13), { align: 'center', size: 10, weight: 700 });
     }
 
-    // 被测圆柱（夹在两外量爪之间）
-    var objW = d.q * topPxPerMm, objY = beamY + beamH + objOff;
+    // 被测圆柱（夹在两外量爪之间，避开游标框下缘）
+    var vBoxBot = compact ? 15 : 20;
+    var objY = beamY + beamH + Math.max(objOff, vBoxBot + 3), objW = d.q * topPxPerMm;
     ctx.fillStyle = D.grad(ctx, jawX, objY, jawX + objW, objY, ['#E69B2D', '#F5C469', '#C87E1A']);
     ctx.fillRect(jawX, objY, objW, objH);
     ctx.strokeStyle = '#9A5A00'; ctx.strokeRect(jawX, objY, objW, objH);
 
     // 可动游标框（左边缘在 d.q - 2.0 mm，游标 0 刻线在 d.q mm）
-    var vLeft = mX(d.q - 2.2), vRight = mX(d.q + (div === 10 ? 11 : div === 20 ? 21 : 51));
-    var vBoxBot = compact ? 15 : 20;
+    var vLeft = mX(Math.max(0, d.q - 2.0)), vRight = mX(d.q + (div === 10 ? 11 : div === 20 ? 21 : 51));
     ctx.fillStyle = D.grad(ctx, 0, beamY + beamH - 2, 0, beamY + beamH + vBoxBot + 4, ['#DCE4EC', '#AEB9C6']);
     ctx.beginPath();
     ctx.moveTo(mX(d.q), beamY + beamH + jawDrop); ctx.lineTo(mX(d.q) + 16, beamY + beamH + jawInner);
@@ -2345,18 +2384,22 @@ table.dt th{background:#F3F7FC;font-weight:600}
       D.text(ctx, '这是游标框左边缘（不是 0 线）', vLeft - 8, beamY + beamH + (compact ? 31 : 34), { size: 11, weight: 700, color: '#C7374B' });
     }
 
-    // 下半部分：高倍率刻度放大阅读窗（能清晰分辨 50 分度 0.02 mm）
+    // 下半部分：高倍率刻度放大阅读窗（50 分度支持局部高倍观察窗）
     var zy = compact ? Math.max(Math.round(hh * 0.48), beamY + beamH + 36) : Math.round(hh * 0.45);
     var zh = hh - zy - (compact ? 22 : 26), zx = 14, zw = w - 28;
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#B9C8DA'; ctx.lineWidth = 1.4;
     D.rr(ctx, zx, zy, zw, zh, 12); ctx.fill(); ctx.stroke();
-    D.text(ctx, '局部放大（' + div + ' 分度 · 精度 ' + d.step + ' mm）', zx + 12, zy + 17, { size: 12, weight: 700, color: '#1661FF' });
+    var divNote = div === 50 ? '（每大格 0.1 mm = 5 小格）' : '（' + div + ' 分度 · 精度 ' + d.step + ' mm）';
+    D.text(ctx, '局部放大' + divNote, zx + 12, zy + 17, { size: 12, weight: 700, color: '#1661FF' });
 
     ctx.save();
     ctx.beginPath(); D.rr(ctx, zx + 4, zy + 22, zw - 8, zh - 26, 8); ctx.clip();
     var vernLen = div === 10 ? 9 : div === 20 ? 19 : 49;
-    var winSpan = Math.max(18, vernLen + 9);
-    var winMinMm = Math.max(0, Math.floor(d.q) - 4);
+    var useLoupe = div === 50 && st.loupeCenter != null;
+    var winSpan = useLoupe ? 14 : Math.max(18, vernLen + 9);
+    var winMinMm = useLoupe
+      ? Math.max(0, d.markPosMm(Math.max(0, Math.min(50, st.loupeCenter))) - winSpan / 2)
+      : Math.max(0, Math.floor(d.q) - 4);
     var zScale = (zw - 36) / winSpan;
     var zX = function (mm) { return zx + 18 + (mm - winMinMm) * zScale; };
     var midY = zy + 22 + (zh - 26) * 0.48;
@@ -2386,10 +2429,10 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var vx = zX(d.markPosMm(i));
       var isMajor = div === 10 ? true : (div === 20 ? i % 2 === 0 : i % 5 === 0);
       var isAlign = st.hintAlign && i === d.k;
-      var vLen = i === 0 || i === div ? 22 : (i % 5 === 0 ? 18 : 11);
+      var vLen = (i === 0 || i === div) ? 22 : (div === 20 ? (i % 2 === 0 ? 17 : 10) : (i % 5 === 0 ? 18 : 11));
       drawLine(ctx, vx, midY, vx, midY + vLen, isAlign ? '#25A870' : (i === 0 ? '#1661FF' : '#10233F'), isAlign || i === 0 ? 1.8 : 1);
-      if (isMajor && (div !== 50 || i % 10 === 0 || i === 5)) {
-        var lbl = div === 50 ? String(i / 5) : String(i);
+      if (isMajor) {
+        var lbl = div === 50 ? (i === 50 ? '0' : String(i / 5)) : String(i);
         D.text(ctx, lbl, vx, midY + 35, { align: 'center', size: div === 50 ? 10.5 : 11, weight: i === 0 ? 700 : 500, color: i === 0 ? '#1661FF' : '#10233F' });
       }
     }
@@ -2405,7 +2448,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     }
     ctx.restore();
 
-    D.text(ctx, '主尺读到游标 0 刻线左侧整毫米；拖动量爪或右侧按钮调长度，按住看放大镜', 14, hh - 8, { size: 12, color: '#4A5B73' });
+    D.text(ctx, (st.interactive && !st.locked) ? '主尺读到游标 0 刻线左侧整毫米；可拖动量爪调长度，按住看放大镜' : '主尺读到游标 0 刻线左侧整毫米；对照对齐刻线读出小数部分', 14, hh - 8, { size: 12, color: '#4A5B73' });
   }
 
   /* =====================================================================
@@ -2416,11 +2459,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var pxPerMm = opts.pxPerMm || 28;
     var sleeveW = w * 0.56, zeroX = x + 16;
     var datumY = y + hh * 0.50;
-    var thimbleX = Math.max(zeroX, zeroX + dispMm * pxPerMm);
+    var thimbleX = dispMm < 0 ? Math.max(x + 8, zeroX + dispMm * pxPerMm) : zeroX + dispMm * pxPerMm;
     if (thimbleX > x + sleeveW - 18) {
       var shiftMm = (thimbleX - (x + sleeveW - 18)) / pxPerMm;
       zeroX -= shiftMm * pxPerMm;
-      thimbleX = Math.max(zeroX, zeroX + dispMm * pxPerMm);
+      thimbleX = zeroX + dispMm * pxPerMm;
     }
 
     ctx.save();
@@ -2434,17 +2477,17 @@ table.dt th{background:#F3F7FC;font-weight:600}
     drawLine(ctx, x, datumY + 36, thimbleX, datumY + 36, '#8E99A6', 1);
     drawLine(ctx, Math.min(x, zeroX - 4), datumY, thimbleX, datumY, '#10233F', 1.4);
 
-    // 整毫米（上）与 0.5 mm（下）
-    var maxM = Math.ceil((thimbleX - zeroX) / pxPerMm) + 1;
+    // 整毫米（上）与 0.5 mm（下）— 严格按 dispMm 判定露头，避免 0.5 px 提前露出
+    var maxM = Math.max(0, Math.floor(dispMm + 1e-9));
     var halfExp = (Math.floor((dispMm + 1e-9) / 0.5) % 2) === 1;
     for (var m = 0; m <= maxM; m++) {
       var mx = zeroX + m * pxPerMm;
-      if (mx <= thimbleX + 0.5 && mx >= x + 4) {
+      if (m <= dispMm + 1e-9 && mx >= x + 4 && mx <= thimbleX + 0.05) {
         drawLine(ctx, mx, datumY, mx, datumY - (m % 5 === 0 ? 18 : 12), '#10233F', m % 5 === 0 ? 1.5 : 1.1);
         if (m % 5 === 0) D.text(ctx, String(m), mx, datumY - 22, { align: 'center', size: 11, weight: 700 });
       }
       var hx = zeroX + (m + 0.5) * pxPerMm;
-      if (hx <= thimbleX + 0.5 && hx >= x + 4) {
+      if (m + 0.5 <= dispMm + 1e-9 && hx >= x + 4 && hx <= thimbleX + 0.05) {
         var isHalfMark = opts.markHalf && halfExp && Math.abs(m - Math.floor(dispMm)) < 0.01;
         drawLine(ctx, hx, datumY, hx, datumY + 13, isHalfMark ? '#C7374B' : '#10233F', isHalfMark ? 2 : 1.1);
         if (isHalfMark) D.ring(ctx, hx, datumY + 7, 13, '#C7374B');
@@ -2452,7 +2495,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     }
     if (opts.markHalf && !halfExp && dispMm > 0) {
       D.ring(ctx, thimbleX - 6, datumY + 8, 13, '#C7374B');
-      D.text(ctx, '半mm未露', Math.max(x + 34, thimbleX - 18), datumY + 28, { align: 'center', size: 10.5, weight: 700, color: '#C7374B' });
+      D.text(ctx, '半mm未露', Math.max(x + 62, thimbleX - 14), datumY + 28, { align: 'right', size: 10.5, weight: 700, color: '#C7374B' });
     }
 
     // 可动刻度锥面套筒
@@ -2501,9 +2544,13 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ctx.fillStyle = D.grad(ctx, 0, axisY - 12, 0, axisY + 12, ['#D9B98C', '#C49F6B']);
     ctx.beginPath(); ctx.arc((anvilX + spinX) / 2, axisY, gapW / 2, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#8E6B38'; ctx.stroke();
-    ctx.fillStyle = '#C9D1D9'; ctx.fillRect(spinX, axisY - 6, 48, 12); ctx.strokeStyle = '#6E7B8A'; ctx.strokeRect(spinX, axisY - 6, 48, 12);
+    var sleeveFixedX = anvilX + 74;
+    ctx.fillStyle = '#C9D1D9'; ctx.fillRect(spinX, axisY - 6, Math.max(12, sleeveFixedX - spinX + 18), 12); ctx.strokeStyle = '#6E7B8A'; ctx.strokeRect(spinX, axisY - 6, Math.max(12, sleeveFixedX - spinX + 18), 12);
+    ctx.fillStyle = D.grad(ctx, 0, axisY - 13, 0, axisY + 13, ['#E6ECF2', '#B8C3CF']);
+    ctx.fillRect(sleeveFixedX, axisY - 13, 44, 26); ctx.strokeRect(sleeveFixedX, axisY - 13, 44, 26);
+    var thimbleMoveX = sleeveFixedX + Math.max(10, Math.min(36, d.trueMm * 2.2));
     ctx.fillStyle = D.grad(ctx, 0, axisY - 16, 0, axisY + 16, ['#DCE4EC', '#9AA7B5']);
-    ctx.fillRect(spinX + 46, axisY - 16, 62, 32); ctx.strokeRect(spinX + 46, axisY - 16, 62, 32);
+    ctx.fillRect(thimbleMoveX, axisY - 16, 46, 32); ctx.strokeRect(thimbleMoveX, axisY - 16, 46, 32);
 
     var compact = hh < 270;
     // 零误差参考小窗（若存在零误差）
@@ -2549,8 +2596,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
     }
     var py = yOf(Math.max(0, Math.min(5, d.dispN)));
     drawLine(ctx, cx - 22, py, cx + 18, py, '#C7374B', 2.4);
-    drawLine(ctx, cx, by + bh, cx, by + bh + 18, '#6E7B8A', 2.5);
-    ctx.fillStyle = '#8E99A6'; ctx.fillRect(cx - 14, by + bh + 16, 28, 16);
+    var ext = Math.max(0, Math.min(5, d.dispN)) * 4;
+    drawLine(ctx, cx, by + bh, cx, by + bh + 12 + ext, '#6E7B8A', 2.5);
+    ctx.fillStyle = '#8E99A6'; ctx.fillRect(cx - 14, by + bh + 10 + ext, 28, 16);
     D.text(ctx, '0–5 N', cx, by + 16, { align: 'center', size: 11, weight: 700, color: '#4A5B73' });
 
     // 右侧：指针处高倍率放大窗
@@ -2576,7 +2624,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
     drawLine(ctx, scaleX - 42, zpy, scaleX + 18, zpy, '#C7374B', 2.6);
     ctx.fillStyle = '#C7374B'; ctx.beginPath(); ctx.moveTo(scaleX - 42, zpy - 6); ctx.lineTo(scaleX - 30, zpy); ctx.lineTo(scaleX - 42, zpy + 6); ctx.closePath(); ctx.fill();
     ctx.restore();
-    D.text(ctx, '拖动挂钩或右侧按钮改变拉力', 14, hh - 8, { size: 12, color: '#4A5B73' });
+    D.text(ctx, (st.interactive && !st.locked) ? '拖动挂钩或右侧按钮改变拉力' : '读数时先看分度值，再对照指针所在刻度', 14, hh - 8, { size: 12, color: '#4A5B73' });
   }
 
   /* =====================================================================
@@ -2600,9 +2648,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
     for (var i = 0; i < 300; i++) {
       var ang = (i / 300) * Math.PI * 2 - Math.PI / 2;
       var maj = i % 10 === 0, mid = i % 5 === 0;
-      if (R < 90 && !maj && i % 2 !== 0) continue;
       var rOut = R - 4, rIn = rOut - (maj ? 10 : mid ? 7 : 4);
-      drawLine(ctx, cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn, cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut, '#10233F', maj ? 1.3 : 0.7);
+      drawLine(ctx, cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn, cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut, '#10233F', maj ? 1.3 : (R < 90 ? 0.55 : 0.7));
       if (maj && i % 20 === 0) {
         var s0 = i / 10;
         D.text(ctx, String(s0 === 0 ? 30 : s0), cx + Math.cos(ang) * (R - 20), cy + Math.sin(ang) * (R - 20) + 4, { align: 'center', size: 10.5, weight: 700 });
@@ -2619,6 +2666,9 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var isInt = i % 2 === 0;
       drawLine(ctx, sx + Math.cos(ma) * (sr - (isInt ? 6 : 4)), sy + Math.sin(ma) * (sr - (isInt ? 6 : 4)), sx + Math.cos(ma) * (sr - 1), sy + Math.sin(ma) * (sr - 1), isInt ? '#10233F' : '#C7374B', isInt ? 1.2 : 1);
     }
+    D.text(ctx, '15', sx, sy - sr + 12, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
+    D.text(ctx, '5', sx + sr * 0.55, sy + 2, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
+    D.text(ctx, '10', sx - sr * 0.55, sy + 2, { align: 'center', size: 7.5, weight: 700, color: '#4A5B73' });
     var mAng = (d.minPos / 15) * Math.PI * 2 - Math.PI / 2;
     drawLine(ctx, sx, sy, sx + Math.cos(mAng) * (sr - 5), sy + Math.sin(mAng) * (sr - 5), '#C7374B', 2);
 
@@ -2681,7 +2731,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
   function GaugeBench(container, opts) {
     var self = this; opts = opts || {};
     this.opts = opts;
-    this.st = Object.assign({ type: 'caliper', valMm: 19.0, div: 10, trueMm: 6.860, zeroErrMm: 0, lengthMm: 24.5, startMm: 0, trueForceN: 3.70, zeroOffsetN: 0, totalSec: 54.0 }, opts.state || {});
+    this.st = Object.assign({ interactive: true, type: 'caliper', valMm: 19.0, div: 10, trueMm: 6.860, zeroErrMm: 0, lengthMm: 24.5, startMm: 0, trueForceN: 3.70, zeroOffsetN: 0, totalSec: 54.0 }, opts.state || {});
     this.el = h('div.ml-gauge');
     this.el.style.height = (opts.height || 340) + 'px';
     container.appendChild(this.el);
@@ -2836,8 +2886,8 @@ table.dt th{background:#F3F7FC;font-weight:600}
 
   /* ---------- 几何 ---------- */
   Bench.prototype.geo = function () {
-    var w = this.stage.w, hh = this.stage.h, k = w / 1.36, ox = 0.11 * k;
-    return { k: k, X: function (x) { return ox + x * k; }, top: Math.min(hh * 0.46, 0.30 * k + 60), w: w, h: hh, timerX: 0.08, cart0: 0.16, pulley: 1.12 };
+    var w = this.stage.w, hh = this.stage.h, k = w / 1.40, ox = 0.10 * k;
+    return { k: k, X: function (x) { return ox + x * k; }, top: Math.min(hh * 0.46, 0.30 * k + 60), w: w, h: hh, timerX: 0.08, cart0: 0.16, pulley: 1.048 };
   };
   Bench.prototype.cartRear = function () { var b = this.b; return 0.16 + b.startAt + (b.run ? b.run.s(b.t) : 0); };
   /* ---------- 静态层 ---------- */
@@ -2845,11 +2895,27 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var g = this.geo(), X = g.X, k = g.k, top = g.top;
     ctx.fillStyle = '#EAF1F8'; ctx.fillRect(0, 0, w, hh);
     // 桌面
-    ctx.fillStyle = D.grad(ctx, 0, top + 0.03 * k, 0, hh, ['#C9A97A', '#B48F5C']); ctx.fillRect(0, top + 0.03 * k, X(1.13), hh);
-    ctx.fillStyle = '#A5814F'; ctx.fillRect(0, top + 0.03 * k, X(1.13), 3);
-    // 长木板
+    ctx.fillStyle = D.grad(ctx, 0, top + 0.03 * k, 0, hh, ['#C9A97A', '#B48F5C']); ctx.fillRect(0, top + 0.03 * k, X(1.06), hh);
+    ctx.fillStyle = '#A5814F'; ctx.fillRect(0, top + 0.03 * k, X(1.06), 3);
+    // 长木板（含 M1 垫高倾斜示意）
+    var thDeg = (this.b && this.b.theta) ? this.b.theta : 0;
+    var thVis = thDeg > 0.1 ? Math.min(0.06, thDeg * Math.PI / 180 * 2.2) : 0;
+    ctx.save();
+    if (thVis > 0) {
+      var pivX = X(g.pulley);
+      ctx.translate(pivX, top);
+      ctx.rotate(thVis);
+      ctx.translate(-pivX, -top);
+    }
     ctx.fillStyle = D.grad(ctx, 0, top, 0, top + 0.03 * k, ['#E6CBA2', '#D9B98C', '#C49F6B']);
-    ctx.fillRect(X(-0.02), top, (1.14) * k, 0.03 * k);
+    ctx.fillRect(X(-0.02), top, (1.07) * k, 0.03 * k);
+    ctx.restore();
+    if (thVis > 0) {
+      var wX = X(0.04), liftPx = (X(g.pulley) - wX) * Math.sin(thVis);
+      ctx.fillStyle = '#8E6B38';
+      ctx.fillRect(wX - 10, top + 0.03 * k - liftPx, 20, liftPx);
+      D.text(ctx, '垫高 ' + thDeg.toFixed(2) + '°', wX + 16, top + 0.02 * k - liftPx, { size: 11, weight: 700, color: '#17784F' });
+    }
     // 滑轮
     if (this.apparatus) {
       var px = X(g.pulley), py = top - 0.005 * k, r = 0.028 * k;
@@ -2901,23 +2967,20 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(cx + 6, cy + 4, cartW * k - 12, 3);
     ctx.fillStyle = '#2B2B2B';
     [0.035, 0.125].forEach(function (wx) { ctx.beginPath(); ctx.arc(cx + wx * k, top - 0.008 * k, 0.009 * k, 0, Math.PI * 2); ctx.fill(); });
-    if (this.apparatus === 'gate') { ctx.fillStyle = '#10233F'; ctx.fillRect(cx + cartW * k - 3, cy - 0.04 * k, Math.max(2, this.flag * k), 0.04 * k); D.text(ctx, '遮光片 d=' + (this.flag * 1000) + 'mm', cx + cartW * k, cy - 0.05 * k, { align: 'center', size: 11 }); }
+    if (this.apparatus === 'gate') { ctx.fillStyle = '#10233F'; ctx.fillRect(cx + cartW * k, cy - 0.04 * k, Math.max(2, this.flag * k), 0.04 * k); D.text(ctx, '遮光片 d=' + (this.flag * 1000) + 'mm', cx + cartW * k, cy - 0.05 * k, { align: 'center', size: 11 }); }
     if (!b.running && !b.released) {
       var ch = Math.max(44, cartH * k + 16);
       this.hot.push({ id: 'cart', x: cx - 6, y: top - ch + 6, w: Math.max(44, cartW * k + 12), h: ch, label: '小车' });
     }
     // 细绳 + 槽码
     var px = X(g.pulley), py = top - 0.005 * k, r = 0.028 * k;
-    var drop = (b.run ? b.run.s(b.t) : 0) * k * 0.4;  // 示意：竖直下降按 0.4 比例显示
+    var drop = (b.run ? b.run.s(b.t) : b.startAt) * k * 0.35;  // 示意：竖直下降按 0.35 比例显示
     if (b.m > 0) {
       ctx.strokeStyle = '#4A4A4A'; ctx.lineWidth = 1.2; ctx.beginPath();
       ctx.moveTo(cx + cartW * k, cy + 0.02 * k); ctx.lineTo(px, py - r); ctx.moveTo(px + r, py); ctx.lineTo(px + r, py + 0.12 * k + drop); ctx.stroke();
       var n = Math.round(b.m / 0.01), wy = py + 0.12 * k + drop;
       for (var j = 0; j < Math.min(n, 10); j++) { ctx.fillStyle = j % 2 ? '#8E99A6' : '#A7B1BC'; ctx.fillRect(px + r - 0.022 * k, wy + j * 0.009 * k, 0.044 * k, 0.008 * k); }
       D.text(ctx, '槽码 ' + Math.round(b.m * 1000) + ' g', px + r - 0.03 * k, wy + 0.03 * k, { size: 12, align: 'right' });
-    } else {
-      ctx.fillStyle = '#A7B1BC'; ctx.fillRect(px + 0.01 * k, top + 0.06 * k, 0.05 * k, 0.03 * k);
-      D.text(ctx, '槽码', px + 0.035 * k, top + 0.115 * k, { align: 'center', size: 12 });
     }
     this.hot.push({ id: 'weights', x: px - 10, y: top + 0.02 * k, w: 0.12 * k, h: Math.max(60, 0.25 * k), label: '槽码' });
     // 位置提示
@@ -2941,9 +3004,11 @@ table.dt th{background:#F3F7FC;font-weight:600}
   };
   Bench.prototype.drawPower = function (ctx, g) {
     var X = g.X, k = g.k, top = g.top, b = this.b, x = X(0.02), y = top + 0.09 * k, w = 0.26 * k, hh = 0.11 * k;
-    ctx.fillStyle = D.grad(ctx, 0, y, 0, y + hh, ['#F7F9FB', '#D7DEE6']); D.rr(ctx, x, y, w, hh, 8); ctx.fill();
-    ctx.strokeStyle = '#9AA8B8'; ctx.stroke();
-    D.text(ctx, '学生电源', x + 8, y + 16, { size: 12, weight: 700 });
+    var isMains = b.power === 'ac220';
+    ctx.fillStyle = D.grad(ctx, 0, y, 0, y + hh, isMains ? ['#FFF8EE', '#EAE0CE'] : ['#F7F9FB', '#D7DEE6']);
+    D.rr(ctx, x, y, w, hh, 8); ctx.fill();
+    ctx.strokeStyle = isMains ? '#B8915C' : '#9AA8B8'; ctx.stroke();
+    D.text(ctx, isMains ? '220 V 市电插座' : '学生电源 (8 V)', x + 8, y + 16, { size: 12, weight: 700 });
     D.text(ctx, b.power ? POWER_NAME[b.power] : '未选择档位', x + 8, y + 34, { size: 13, weight: 700, color: b.power ? (b.power === 'dc8' ? '#C7374B' : '#1661FF') : '#E69B2D' });
     // 开关
     var sx = x + w - 0.06 * k, sy = y + hh / 2;
@@ -2960,12 +3025,12 @@ table.dt th{background:#F3F7FC;font-weight:600}
     var bw = Math.min(g.w - x - 12, Math.max(296, 0.58 * g.k)), bh = Math.max(54, 0.12 * g.k);
     ctx.fillStyle = '#10233F'; D.rr(ctx, x, y, bw, bh, 8); ctx.fill();
     var shown = this.b.t;
-    var t1 = r.tAt(0.20), t2 = r.tAt(0.60);
+    var t1Exit = r.tAt(0.20 + this.flag), t2Exit = r.tAt(0.60 + this.flag);
     D.text(ctx, '数字计时器', x + 12, y + 18, { size: 11, color: '#9FB3CC' });
     var colW = (bw - 20) / 3;
-    D.text(ctx, 'Δt₁=' + (shown > t1 ? M.sig(r.dt1 * 1000, 4) + 'ms' : '---'), x + 12, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
-    D.text(ctx, 'Δt₂=' + (shown > t2 ? M.sig(r.dt2 * 1000, 4) + 'ms' : '---'), x + 12 + colW, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
-    D.text(ctx, 't=' + (shown > t2 ? M.sig(r.t * 1000, 4) + 'ms' : '---'), x + 12 + colW * 2, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
+    D.text(ctx, 'Δt₁=' + (shown >= t1Exit ? M.sig(r.dt1 * 1000, 4) + 'ms' : '---'), x + 12, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
+    D.text(ctx, 'Δt₂=' + (shown >= t2Exit ? M.sig(r.dt2 * 1000, 4) + 'ms' : '---'), x + 12 + colW, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
+    D.text(ctx, 't=' + (shown >= t2Exit ? M.sig(r.t * 1000, 4) + 'ms' : '---'), x + 12 + colW * 2, y + 40, { size: 12.5, color: '#7CF0B4', weight: 700 });
   };
 
   /* ---------- 交互 ---------- */
@@ -3110,18 +3175,16 @@ table.dt th{background:#F3F7FC;font-weight:600}
     }
   };
   Bench.prototype.hold = function () {
-    var b = this.b; if (!b.running) return;
-    var s = b.run.s(b.t);
-    if (s < 0.5 * b.run.L) { ML.toast('还没到滑轮前，再等一等', 'info'); return; }
+    var b = this.b; if (!b.running || b.caught) return;
     if (b.t > b.run.tArrive) return;
-    b.caught = true; this.rebuild(); this.holdBtn.hidden = true; ML.toast('按住了小车', 'ok');
+    b.caught = true; this.rebuild(); this.holdBtn.hidden = true; this.renderSide(); ML.toast('已在滑轮前按住小车', 'ok');
   };
   Bench.prototype.tick = function (dt) {
     var b = this.b; if (!b.running) return false;
     b.t += dt * this.speed;
     if (b.run && this.apparatus === 'timer') {
-      var sNow = b.run.s(b.t), win = !b.caught && b.run.moving && sNow >= 0.5 * b.run.L && b.t <= b.run.tArrive;
-      if (this.holdBtn.hidden === win) this.holdBtn.hidden = !win;
+      var win = !b.caught && b.run.moving && b.t <= b.run.tArrive;
+      if (this.holdBtn.hidden === win) { this.holdBtn.hidden = !win; this.renderSide(); }
     }
     var end = b.run ? b.run.tOff : 2;
     this.stage.invalidate('fg');
@@ -3173,14 +3236,15 @@ table.dt th{background:#F3F7FC;font-weight:600}
     ctl.appendChild(row(h('span.side-l', '槽码'), btn('−', false, function () { self.setMass(b.m - 0.01); }), h('b.side-v', Math.round(b.m * 1000) + ' g'), btn('+', false, function () { self.setMass((b.m || 0.04) + 0.01); })));
     ctl.appendChild(row(h('span.side-l', '小车'), btn('靠近计时器', b.startAt < 0.03, function () { if (!b.released) { b.startAt = 0; self.check(); self.stage.invalidate(); } }), btn('木板中部', b.startAt >= 0.03, function () { if (!b.released) { b.startAt = 0.30; self.check(); self.stage.invalidate(); } })));
     if (this.showComp) {
-      var thComp = T.compensateAngle({});
+      var thComp = T.compensateAngle({ timer: b.timer || 'em', ideal: S.ideal });
       ctl.appendChild(row(h('span.side-l', '垫高'),
         btn('0° 水平', (b.theta || 0) < 0.1, function () { if (!b.released) { b.theta = 0; self.renderSide(); self.stage.invalidate(); } }),
-        btn('1.58° 补偿', (b.theta || 0) > 0.5, function () { if (!b.released) { b.theta = thComp; self.renderSide(); self.stage.invalidate(); } })));
+        btn(thComp.toFixed(2) + '° 补偿', (b.theta || 0) > 0.5, function () { if (!b.released) { b.theta = thComp; self.renderSide(); self.stage.invalidate(); } })));
     }
     ctl.appendChild(h('div.side-acts',
       h('button.btn' + (b.powered ? '.cyan' : ''), { type: 'button', onclick: function () { self.powerOn(); }, disabled: b.done }, b.powered ? '电源已接通' : '接通电源'),
       h('button.btn.primary', { type: 'button', onclick: function () { self.release(); }, disabled: b.released }, '释放小车'),
+      (b.running && !b.caught) ? h('button.btn.cyan', { type: 'button', onclick: function () { self.hold(); } }, '在滑轮前按住小车') : null,
       h('button.btn', { type: 'button', onclick: function () { self.takeTape(); }, disabled: !b.done }, '关闭电源，取下纸带'),
       h('button.btn.sm', { type: 'button', onclick: function () { self.reset(); self.saveBench(); self.setBanner(null); } }, '重新装置')));
     side.appendChild(ctl);
@@ -3262,6 +3326,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
             if (best + 1 < dots.length) return '点 #' + best + ' · 间距 ' + ((dots[best + 1] - dots[best]) * 1000).toFixed(1) + ' mm';
             return '点 #' + best + '（末点）';
           }
+          if (self.bn && self.bn.guided() && !self.st.readingsChecked) return '3× 放大（对齐毫米刻度线后估读）';
           var pos = (x - s.X(dots[self.st.meas.idx[0]])) / s.scale;
           return '读数 ≈ ' + (pos * 100).toFixed(2) + ' cm';
         } });
@@ -3364,15 +3429,19 @@ table.dt th{background:#F3F7FC;font-weight:600}
       var self = this, st = this.st, out = this.out, m = st.meas; ML.clear(out);
       if (!m) return;
       if (this.bn && this.bn.guided() && !st.readingsChecked) {
-        var inputs = m.pos.map(function (_, i) { return h('input', { type: 'number', step: '0.01', min: '0', 'aria-label': 'd' + i + '（cm）', style: { width: '82px' } }); });
+        var inputs = m.pos.map(function (_, i) { return h('input', { type: 'text', inputmode: 'decimal', placeholder: '保留2位小数', 'aria-label': 'd' + i + '（cm）', style: { width: '88px' } }); });
         var fb = h('div.ana-hint');
         out.appendChild(h('div.ana-block', h('h3', '我的刻度尺读数'),
-          h('div.muted', '从同一起点 O 对零，依次读取已标出的计数点；单位 cm，估读到 0.01 cm。程序此时尚未代填数据。'),
+          h('div.muted', '从同一起点 O 对零，依次读取已标出的计数点；单位 cm，估读到 0.01 cm（保留两位小数）。程序此时尚未代填数据。'),
           h('div.side-row', inputs.map(function (inp, i) { return h('label', 'd' + sub(i) + ' ', inp); })),
           h('button.btn.primary', { type: 'button', onclick: function () {
-            var vals = inputs.map(function (inp) { return Number(inp.value); });
-            var ok = vals.every(function (v, i) { return inputs[i].value !== '' && isFinite(v) && Math.abs(v - m.pos[i] * 100) <= 0.011; });
-            if (!ok) { fb.textContent = '有读数不符，请检查对零、计数点、单位与估读位数。'; return; }
+            var diags = inputs.map(function (inp, i) {
+              return ML.gauges.ruler.diagnose(inp.value, m.pos[i] * 1000, { unit: 'cm', tolMm: 0.20 });
+            });
+            var badIdx = -1;
+            for (var j = 0; j < diags.length; j++) { if (!diags[j].ok) { badIdx = j; break; } }
+            if (badIdx >= 0) { fb.textContent = 'd' + sub(badIdx) + '：' + diags[badIdx].msg; return; }
+            var vals = inputs.map(function (inp) { return ML.math.parseNum(inp.value); });
             st.meas.pos = vals.map(function (v) { return v / 100; });
             st.meas.segs = st.meas.pos.slice(1).map(function (v, i) { return v - st.meas.pos[i]; });
             st.readingsChecked = true; self.bn.done.P10 = st.method === 'origin'; self.bn.renderSide(); self.update();
@@ -3555,7 +3624,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         var cfg = sh.config, rr = T.run({ ideal: false, freq: cfg.freq || 50 }, seed), x = measureA(rr, { ideal: false });
         vis.appendChild(h('table.dt', h('tr', h('th', '段长 / cm'), x.m.segs.map(function (s, i) { return h('td', 'x' + sub(i + 1) + '=' + cm(s)); }))));
         if (cfg.Tcalc) vis.appendChild(h('div.cmp-note', { html: '该同学算得 a = <b>' + T.analyze(x.m.segs, cfg.Tcalc).aZhuCha.toFixed(1) + ' m/s²</b>' }));
-        else if (cfg.freq && cfg.freq !== 50) vis.appendChild(h('div.cmp-note', { html: '若按 50 Hz（T = 0.10 s）处理此 51 Hz 纸带，算得 a = <b>' + T.analyze(x.m.segs, 0.1).aZhuCha.toFixed(4) + ' m/s²</b>（真实 a = ' + rr.a.toFixed(4) + ' m/s²）' }));
+        else if (cfg.freq && cfg.freq !== 50) vis.appendChild(h('div.cmp-note', { html: '若按 50 Hz（T = 0.10 s）处理此纸带，算得 a = <b>' + T.analyze(x.m.segs, 0.1).aZhuCha.toFixed(4) + ' m/s²</b>（请对比正常频率下同组实验，判断测量值偏大还是偏小）。' }));
       } else if (sh.type === 'vt') {
         var r2 = T.run({ ideal: S.ideal }, seed), y = measureA(r2, { ideal: S.ideal });
         var ch = new ML.Chart(vis, { xLabel: 't / s', yLabel: 'v / (m·s⁻¹)', height: 220, paper: true, x: [0, 0.65], y: [0, 1.0] });
@@ -3589,7 +3658,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
         ana.show(validTape, bench, { noScroll: true });
         var st0 = T.firstClearDot(validTape.run.dots, 1e-3);
         if (errId === 'E4') {
-          ana.pickO(Math.max(0, st0 - 3));
+          ana.pickO(Math.max(0, st0 - 8));
         } else if (errId === 'E5') {
           ana.st.O = st0; ana.st.method = 'segment'; ana.measure();
         } else if (errId === 'E3') {
@@ -3911,7 +3980,7 @@ table.dt th{background:#F3F7FC;font-weight:600}
           var note = PROC[e.noteId];
           var card = h('div.err-card' + ((S.done || {})[e.id] ? '.done' : ''),
             h('div.err-name', ((S.done || {})[e.id] ? '✓ ' : '') + e.name),
-            note ? h('div.err-note', { html: '<b>注意事项：</b>' + M.tex(note.how) + (note.why ? '<div class="st-why">理由：' + M.tex(note.why) + '</div>' : '') }) : null,
+            note ? h('div.err-note', { html: '<b>注意事项：</b>' + M.tex(note.how) + (note.why ? '<div class="st-why">理由：' + M.tex(note.why) + '</div>' : '') }) : h('div.err-note', { html: '<b>现象/结论：</b>' + M.tex(e.consequence) }),
             h('button.btn.primary.sm', { type: 'button', onclick: function () { openTry(e.id); } }, '试一试'));
           cardMap[e.id] = card;
           grid.appendChild(card);

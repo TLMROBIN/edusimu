@@ -531,6 +531,9 @@ class AgentFeedbackCoursewareSummaryItem(BaseModel):
 
 class AgentFeedbackSummaryResponse(BaseModel):
     total_animations: int
+    courseware_count: int
+    courseware_without_feedback: int
+    latest_feedback_at: Optional[datetime] = None
     summary: FeedbackStatusSummary
     items: List[AgentFeedbackCoursewareSummaryItem] = Field(default_factory=list)
 
