@@ -98,7 +98,9 @@ def request_json(path: str, params: Optional[Dict[str, Any]] = None, method: str
         detail = exc.read().decode("utf-8", errors="replace")[:500]
         raise SystemExit(f"接口 {method} {url} 返回 HTTP {exc.code}: {detail}")
     except urllib.error.URLError as exc:  # pragma: no cover - 网络异常分支
-        raise SystemExit(f"无法连接 {url}: {exc.reason}")
+        raise SystemExit(f"无法连接 {url}：{exc.reason}（服务器是否可达？）")
+    except (TimeoutError, OSError) as exc:  # pragma: no cover - 读超时等网络异常
+        raise SystemExit(f"访问 {url} 超时或网络中断：{exc}")
 
 
 def load_state() -> Dict[str, Any]:
@@ -350,6 +352,54 @@ def cmd_patch_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_apply_pending(args: argparse.Namespace) -> int:
+    """按回写清单批量回写反馈（幂等：状态与回复都已一致则跳过）。"""
+    path = Path(args.file)
+    if not path.is_file():
+        raise SystemExit(f"找不到回写清单：{path}")
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    items = payload.get("items", [])
+    if not items:
+        raise SystemExit(f"回写清单为空：{path}")
+
+    current = {
+        item["id"]: item
+        for item in request_json("/api/agent/feedback", {"page_size": 200}).get("items", [])
+    }
+    updated, skipped, failed = [], [], []
+    for entry in items:
+        fid = int(entry["id"])
+        status = entry["status"]
+        reply = (entry.get("reply") or "").strip()
+        existing = current.get(fid)
+        if not existing:
+            failed.append({"id": fid, "error": "线上找不到该反馈"})
+            continue
+        if existing.get("status") == status and (existing.get("reply") or "").strip() == reply:
+            skipped.append(fid)
+            continue
+        try:
+            body: Dict[str, Any] = {"status": status}
+            if reply:
+                body["reply"] = reply
+            result = request_json(f"/api/agent/feedback/{fid}", method="PATCH", body=body)
+            updated.append({"id": fid, "status": result.get("status"), "reply": result.get("reply")})
+        except SystemExit as exc:
+            failed.append({"id": fid, "error": str(exc)[:200]})
+    report = {
+        "file": str(path),
+        "updated": updated,
+        "skipped": skipped,
+        "failed": failed,
+        "summary": {"updated": len(updated), "skipped": len(skipped), "failed": len(failed)},
+    }
+    if args.report:
+        Path(args.report).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.report).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 1 if failed else 0
+
+
 def cmd_state(args: argparse.Namespace) -> int:
     state = load_state()
     if args.advance:
@@ -397,6 +447,11 @@ def main() -> int:
     p_patch = sub.add_parser("patch-status", help="检查补丁是否已上线（线上文件 sha256 比对）")
     p_patch.add_argument("--manifest", default="courseware-patches/manifest.json")
     p_patch.set_defaults(func=cmd_patch_status)
+
+    p_apply = sub.add_parser("apply-pending", help="按回写清单批量回写反馈（幂等）")
+    p_apply.add_argument("--file", required=True, help="回写清单 JSON（含 items[]）")
+    p_apply.add_argument("--report")
+    p_apply.set_defaults(func=cmd_apply_pending)
 
     args = parser.parse_args()
     return args.func(args)
