@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Register the three static unit-review courseware files in the catalogue."""
+"""Register static unit-review courseware in the catalogue."""
 
 from __future__ import annotations
 
@@ -53,6 +53,14 @@ ITEMS = [
         "description": "覆盖动量、冲量、动量定理、动量守恒和碰撞，支持课堂演示、知识图、连续复习和课后作业。",
         "keywords": "单元复习,动量,冲量,动量守恒,碰撞,高中物理",
     },
+    {
+        "slug": "electrostatics-unit",
+        "title": "静电场 · 全单元交互课件",
+        "book": "必修第三册",
+        "chapter": "第九章 静电场及其应用",
+        "description": "高三物理五课时一轮复习，覆盖库仑定律、场强、电势、电容器以及带电粒子在电场中的运动。包括五个交互模型、知识图、连续复习和配套作业。",
+        "keywords": "单元复习,静电场,电场强度,电势,电容器,带电粒子,高中物理",
+    },
 ]
 
 
@@ -94,9 +102,9 @@ def marker_matches(db, item: dict) -> list[Animation]:
     ]
 
 
-def inspect_items(db, subject_id: int) -> list[dict]:
+def inspect_items(db, subject_id: int, selected: list[dict]) -> list[dict]:
     results = []
-    for item in ITEMS:
+    for item in selected:
         path = source_path(item)
         content = path.read_bytes()
         validation_status, summary, errors, warnings = validate_courseware(content)
@@ -174,6 +182,7 @@ def own_for_web(path: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=("inspect", "apply"))
+    parser.add_argument("--slug", choices=[item["slug"] for item in ITEMS])
     parser.add_argument("--report", type=Path, default=ROOT / "tmp" / "unit-review-import-report.json")
     args = parser.parse_args()
 
@@ -187,7 +196,8 @@ def main() -> int:
         creator = db.query(User).filter(User.username == "admin").first()
         if not creator:
             raise RuntimeError("未找到 admin 创建者")
-        items = inspect_items(db, subject.id)
+        selected = [item for item in ITEMS if not args.slug or item["slug"] == args.slug]
+        items = inspect_items(db, subject.id, selected)
         report = {
             "mode": args.action,
             "checked_at": datetime.now(timezone.utc).isoformat(),
@@ -215,7 +225,7 @@ def main() -> int:
             report["database_backup"] = str(database_backup)
 
             old_file_paths = []
-            for item, inspected in zip(ITEMS, items):
+            for item, inspected in zip(selected, items):
                 animation = None
                 if inspected["registered"]:
                     animation = db.query(Animation).filter(

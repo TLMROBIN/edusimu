@@ -137,16 +137,29 @@ fi
 
 if [[ -f "${UNIT_REVIEW_INSPECT_MARKER}" || -f "${UNIT_REVIEW_IMPORT_MARKER}" ]]; then
   UNIT_REVIEW_ACTION="inspect"
+  UNIT_REVIEW_MARKER="${UNIT_REVIEW_INSPECT_MARKER}"
   if [[ -f "${UNIT_REVIEW_IMPORT_MARKER}" ]]; then
     UNIT_REVIEW_ACTION="apply"
+    UNIT_REVIEW_MARKER="${UNIT_REVIEW_IMPORT_MARKER}"
+  fi
+  UNIT_REVIEW_SLUG="$(cat "${UNIT_REVIEW_MARKER}")"
+  UNIT_REVIEW_ARGS=()
+  if [[ -n "${UNIT_REVIEW_SLUG}" ]]; then
+    UNIT_REVIEW_ARGS+=(--slug "${UNIT_REVIEW_SLUG}")
   fi
   rm -f "${UNIT_REVIEW_INSPECT_MARKER}" "${UNIT_REVIEW_IMPORT_MARKER}"
-  echo "核对并登记三套单元复习课件"
+  echo "核对并登记单元复习课件"
   cd "${PROJECT_ROOT}"
   EDUSIMU_BACKEND_DIR="/var/www/edusimu/backend" \
     /var/www/edusimu/backend/venv/bin/python \
-    "${PROJECT_ROOT}/scripts/import_unit_review_courseware.py" "${UNIT_REVIEW_ACTION}"
-  exit $?
+    "${PROJECT_ROOT}/scripts/import_unit_review_courseware.py" "${UNIT_REVIEW_ACTION}" "${UNIT_REVIEW_ARGS[@]}"
+  if [[ "${UNIT_REVIEW_ACTION}" == "apply" && -n "${UNIT_REVIEW_SLUG}" ]]; then
+    UNIT_REVIEW_DEST="/var/www/edusimu/frontend/dist/unit-review/${UNIT_REVIEW_SLUG}"
+    install -d -o www-data -g www-data -m 0755 "${UNIT_REVIEW_DEST}"
+    install -o www-data -g www-data -m 0644 \
+      "${PROJECT_ROOT}/frontend/public/unit-review/${UNIT_REVIEW_SLUG}/index.html" "${UNIT_REVIEW_DEST}/index.html"
+  fi
+  exit 0
 fi
 
 if [[ -f "${MISSING_COURSEWARE_MARKER}" || -f "${ZLMMXWL_MISSING_MARKER}" ]]; then
