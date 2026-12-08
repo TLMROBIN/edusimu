@@ -35,7 +35,9 @@ from sqlalchemy import text  # noqa: E402
 from app.database import SessionLocal  # noqa: E402
 
 MANIFEST_PATH = ROOT / "courseware-patches" / "manifest.json"
-BACKUP_ROOT = Path("/var/www/edusimu/backups/courseware-patches")
+BACKUP_ROOT = Path(
+    os.environ.get("EDUSIMU_BACKUP_ROOT", "/var/www/edusimu/backups/courseware-patches")
+)
 REPORT_PATH = ROOT / "tmp" / "courseware-patch-deploy-report.json"
 
 
@@ -129,6 +131,96 @@ def apply_lag_tags(db, entries: List[Dict[str, Any]], write: bool = True) -> Lis
     return results
 
 
+def apply_file_replacements(db, entries: List[Dict[str, Any]], write: bool = True) -> List[Dict[str, Any]]:
+    """整文件替换线上课件（例如把英文版换成官方中文版），保持线上 URL 不变。
+
+    幂等：线上文件 sha256 已等于期望值就跳过；替换前先备份，替换后校验并还原 www-data 权限。
+    """
+    import hashlib
+    import shutil
+
+    results: List[Dict[str, Any]] = []
+    for entry in entries:
+        animation_id = int(entry["animation_id"])
+        source = ROOT / entry["source"]
+        expected = entry.get("expected_sha256")
+        record: Dict[str, Any] = {
+            "animation_id": animation_id,
+            "title": entry.get("title"),
+            "feedback_ids": entry.get("feedback_ids", []),
+            "source": str(source),
+            "expected_sha256": expected,
+        }
+        if not source.is_file():
+            record["status"] = "failed"
+            record["detail"] = f"补丁源文件不存在：{source}"
+            results.append(record)
+            continue
+        source_digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        record["source_sha256"] = source_digest
+        if expected and source_digest != expected:
+            record["status"] = "failed"
+            record["detail"] = f"补丁源文件 sha256 与清单不符：{source_digest}"
+            results.append(record)
+            continue
+
+        target = resolve_target(db, animation_id)
+        if target is None:
+            record["status"] = "failed"
+            record["detail"] = f"数据库中找不到 animation_id={animation_id}"
+            results.append(record)
+            continue
+        if not target.is_file():
+            record["status"] = "failed"
+            record["detail"] = f"线上课件文件不存在：{target}"
+            results.append(record)
+            continue
+        record["target"] = str(target)
+        current_digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        record["before_sha256"] = current_digest
+        if current_digest == source_digest:
+            record["status"] = "already-applied"
+            results.append(record)
+            continue
+        if not write:
+            record["status"] = "dry-run"
+            results.append(record)
+            continue
+
+        backup_dir = BACKUP_ROOT / datetime.now().strftime("%Y%m%d-%H%M%S")
+        backup_dir.mkdir(parents=True, exist_ok=True)
+        backup_path = backup_dir / f"{animation_id}-{target.name}"
+        shutil.copy2(target, backup_path)
+        record["backup"] = str(backup_path)
+
+        shutil.copyfile(source, target)
+        own_for_web(target)
+        os.chmod(target, 0o644)
+        after_digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        record["after_sha256"] = after_digest
+        if after_digest != source_digest:
+            record["status"] = "failed"
+            record["detail"] = "替换后 sha256 校验失败"
+            results.append(record)
+            continue
+        # 同步文件体积与校验结论，避免后台显示与实际不一致
+        db.execute(
+            text(
+                "UPDATE animations SET file_size = :size, validation_status = 'passed', "
+                "validation_summary = :summary WHERE id = :id"
+            ),
+            {
+                "size": target.stat().st_size,
+                "summary": entry.get("validation_summary") or "巡检换版后重新生成，校验通过",
+                "id": animation_id,
+            },
+        )
+        db.commit()
+        record["status"] = "applied"
+        results.append(record)
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="应用线上课件补丁")
     parser.add_argument("--apply", action="store_true", help="真正写入（默认只做预演）")
@@ -143,6 +235,7 @@ def main() -> int:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     entries: List[Dict[str, Any]] = manifest.get("patches", [])
     lag_entries: List[Dict[str, Any]] = manifest.get("lag_tags", [])
+    replace_entries: List[Dict[str, Any]] = manifest.get("file_replacements", [])
 
     results: List[Dict[str, Any]] = []
     lag_results: List[Dict[str, Any]] = []
@@ -220,11 +313,21 @@ def main() -> int:
             lag_db.close()
         failures += sum(1 for item in lag_results if item.get("status") == "failed")
 
+    replace_results: List[Dict[str, Any]] = []
+    if replace_entries:
+        replace_db = SessionLocal()
+        try:
+            replace_results = apply_file_replacements(replace_db, replace_entries, write=args.apply)
+        finally:
+            replace_db.close()
+        failures += sum(1 for item in replace_results if item.get("status") == "failed")
+
     payload = {
         "mode": "apply" if args.apply else "dry-run",
         "generated_at": datetime.now().isoformat(),
         "results": results,
         "lag_tags": lag_results,
+        "file_replacements": replace_results,
         "failures": failures,
     }
     report_path = Path(args.report)

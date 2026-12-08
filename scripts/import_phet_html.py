@@ -28,9 +28,7 @@ from app.database import SessionLocal
 from app.models import Animation, Subject, TextbookNode, User
 from app.routers.animations import (
     compute_review_state,
-    localize_external_resources,
-    save_upload_file,
-    validate_courseware,
+    process_courseware_upload,
     validate_required_textbook_node,
 )
 
@@ -196,22 +194,11 @@ def import_animation(args: argparse.Namespace) -> int:
         validate_required_textbook_node(db, args.subject_id, args.textbook_node_id)
         creator = resolve_creator(db, args.creator)
 
-        localized_content, localization_errors, localization_warnings = localize_external_resources(
-            processed_content,
-            args.subject_id,
+        localized_content = processed_content
+        # 统一走当前后端的上传流水线：资源本地化 + 离线校验 + 落盘
+        file_path, file_size, validation_status, validation_summary, validation_errors, validation_warnings = (
+            process_courseware_upload(localized_content, "courseware.html", args.subject_id)
         )
-        validation_status, validation_summary, validation_errors, validation_warnings = validate_courseware(
-            localized_content
-        )
-        validation_errors.extend(localization_errors)
-        validation_warnings.extend(localization_warnings)
-        validation_status = "passed" if not validation_errors else "failed"
-        validation_summary = (
-            f"校验{'通过' if validation_status == 'passed' else '未通过'}："
-            f"{len(validation_errors)} 个问题，{len(validation_warnings)} 条提醒"
-        )
-
-        file_path, file_size = save_upload_file(localized_content, args.subject_id)
         author_name = args.author_name or creator.real_name or creator.username
         should_publish, review_status = compute_review_state(
             creator,

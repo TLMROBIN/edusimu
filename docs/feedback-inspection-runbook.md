@@ -70,6 +70,22 @@ python3 scripts/feedback_inspection.py fetch
 - **通道 B：已发布的成品文件**。第三方构建产物（已压缩、体积大、本地无源码）→ 写**补丁规格** JSON（`courseware-patches/<slug>.patch.json`），
   用 `scripts/courseware_patch.py` 定点替换，每处替换声明期望命中次数，再登记到 `courseware-patches/manifest.json`
 
+`courseware-patches/manifest.json` 有三类条目，服务器部署时自动应用（全部幂等）：
+
+| 段 | 用途 | 关键字段 |
+| --- | --- | --- |
+| `patches` | 成品文件内的定点替换 | `spec` / `animation_id` / `expected_sha256` |
+| `file_replacements` | 整文件换版（例如换成官方中文版），线上 URL 不变 | `source`（仓库内文件）/ `expected_sha256` |
+| `lag_tags` | 给课件打/更新"平板可能卡顿"标签 | `animation_id` / `may_lag` / `lag_reason` |
+
+**整文件换版**的标准做法（以 PhET 换中文版为例）：
+
+1. 从官方元数据找到译本（PhET 的 URL 规律：`/sims/<project>/latest/<sim>_<locale>.html`）
+2. `backend/venv/bin/python scripts/build_phet_offline_courseware.py --source-file <下载文件> --title <标题> --subject-id <学科id> --out courseware-patches/<slug>/<文件名>`
+   （脚本内部走平台同一条流水线：清洗 → 资源本地化 → 离线校验 → 落盘）
+3. 浏览器实测该文件（标题/界面语言/console 错误/外联请求），截图留档
+4. 登记 `file_replacements` 条目（写 `expected_sha256`），随发布自动替换线上同名文件
+
 **禁止**：直接改线上 `/var/www/...` 文件、直接改生产库结构、直接改 `backend/uploads/` 里的成品。
 
 ### 步骤 4：修复
