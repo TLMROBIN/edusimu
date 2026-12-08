@@ -42,6 +42,17 @@ MECHANICS_LAB_MARKER="${PROJECT_ROOT}/.import-mechanics-lab"
 MECHANICS_LAB_THUMBNAILS_MARKER="${PROJECT_ROOT}/.update-mechanics-lab-thumbnails"
 ELECTRICITY_LAB_MARKER="${PROJECT_ROOT}/.import-electricity-lab"
 
+# 巡检补丁：按 courseware-patches/manifest.json 幂等修补线上课件文件
+# （虚拟摇杆适配这类改动直接作用在已发布的课件成品上，必须在发布链路里跑）
+if [[ -f "${PROJECT_ROOT}/courseware-patches/manifest.json" ]]; then
+  echo "应用巡检课件补丁（幂等）"
+  cd "${PROJECT_ROOT}"
+  EDUSIMU_BACKEND_DIR="/var/www/edusimu/backend" \
+    "/var/www/edusimu/backend/venv/bin/python" \
+    "${PROJECT_ROOT}/scripts/deploy_courseware_patch.py" --apply || \
+    echo "警告：巡检课件补丁存在失败项，详见 tmp/courseware-patch-deploy-report.json"
+fi
+
 if [[ -f "${MECHANICS_LAB_MARKER}" || -f "${MECHANICS_LAB_THUMBNAILS_MARKER}" ]]; then
   MECHANICS_LAB_ACTION="apply"
   if [[ -f "${MECHANICS_LAB_THUMBNAILS_MARKER}" ]]; then

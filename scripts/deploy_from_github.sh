@@ -75,6 +75,13 @@ run_as_project_user bash -lc "cd '${PROJECT_ROOT}/frontend' && VITE_PUBLIC_BASE=
 echo "[4/5] Publish backend and frontend"
 bash "${PROJECT_ROOT}/scripts/remote_deploy_bundle.sh"
 
+echo "[4.5/5] Apply inspection courseware patches (idempotent)"
+if [[ -f "${PROJECT_ROOT}/courseware-patches/manifest.json" ]]; then
+  bash -lc "cd '${PROJECT_ROOT}' && EDUSIMU_BACKEND_DIR=/var/www/edusimu/backend \
+    /var/www/edusimu/backend/venv/bin/python '${PROJECT_ROOT}/scripts/deploy_courseware_patch.py' --apply" || \
+    echo "警告：巡检课件补丁存在失败项，详见 tmp/courseware-patch-deploy-report.json"
+fi
+
 echo "[5/5] Verify services"
 systemctl is-active postgresql
 systemctl is-active edusimu-backend

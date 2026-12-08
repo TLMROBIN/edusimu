@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-08",
+  "note": "课件补丁清单：服务器部署脚本会按 animation_id 定位线上课件文件并幂等应用补丁。expected_sha256 为应用后文件的期望值，仅用于核对，不一致会在部署报告里标红。",
+  "patches": [
+    {
+      "spec": "courseware-patches/snell-window-touch-controls.patch.json",
+      "animation_id": 265,
+      "title": "水獭的视锥",
+      "feedback_ids": [1, 2, 3, 7, 8, 9, 10],
+      "expected_sha256": "a35673a1e47391bfa13f58dae1c1cf4c1458900b2bcee6b6748f79b3ad6cd612",
+      "note": "触屏设备显示虚拟摇杆 + 触屏教程 + 摇杆提亮"
+    }
+  ]
+}

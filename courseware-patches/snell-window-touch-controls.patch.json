@@ -1,0 +1,34 @@
+{
+  "id": "snell-window-touch-controls",
+  "name": "水獭的视锥：触屏设备显示虚拟摇杆 + 触屏教程 + 摇杆提亮",
+  "animation_id": 265,
+  "courseware_title": "水獭的视锥",
+  "feedback_ids": [1, 2, 3, 7, 8, 9, 10],
+  "diagnosis": "课件内置虚拟摇杆（.joy + bindJoystick 的 pointer 事件），但整块 .touch-ui 被 CSS 门控，只有 body.touch 才显示；body.touch 仅由 matchMedia('(pointer: coarse)') 在加载时判定一次。平台反馈面板把 '(pointer:coarse) 或 maxTouchPoints>0' 都记为『触屏/平板』，因此在『有触摸屏但主指针被判为 fine』的设备（Windows 触屏本、平板桌面模式、外接鼠标的平板）上，平台记的是触屏设备，课件却不给摇杆；同时视口高 614px 触发 @media(max-height:760px) 把 .keys 键盘提示也隐藏，屏幕上零控件，学生只能拖动转头。",
+  "replacements": [
+    {
+      "note": "P0 触屏判定放宽：any-pointer:coarse / maxTouchPoints / ontouchstart 均视为触屏设备；并监听首次 touch 型 pointerdown 兜底",
+      "count": 1,
+      "find": "matchMedia(`(pointer: coarse)`).matches&&document.body.classList.add(`touch`),(window.innerWidth<900||window.innerHeight<560)",
+      "replace": "((matchMedia(`(pointer: coarse)`).matches||matchMedia(`(any-pointer: coarse)`).matches||(navigator.maxTouchPoints||0)>0||`ontouchstart` in window)&&document.body.classList.add(`touch`)),window.addEventListener(`pointerdown`,e=>{`touch`===e.pointerType&&!document.body.classList.contains(`touch`)&&document.body.classList.add(`touch`)},!0),(window.innerWidth<900||window.innerHeight<560)"
+    },
+    {
+      "note": "P1 触屏教程：在「怎么玩」弹窗补充摇杆/触屏按钮说明",
+      "count": 1,
+      "find": "            <ul class=\"keylist\">\n              <li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键</span><em>走、游</em></li>",
+      "replace": "            <ul class=\"keylist\">\n              <li class=\"touch-only\"><span>左下角摇杆 / 右下角按钮</span><em>走、游、上浮、下潜（触屏设备）</em></li>\n              <li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键</span><em>走、游</em></li>"
+    },
+    {
+      "note": "P1 触屏教程条目仅在触屏模式显示，桌面端列表保持原样",
+      "count": 1,
+      "find": ".touch-ui{display:none}body.touch .touch-ui{display:block}body.touch .keys{display:none}.joy{",
+      "replace": ".touch-ui{display:none}body.touch .touch-ui{display:block}body.touch .keys{display:none}body:not(.touch) .touch-only{display:none}.joy{"
+    },
+    {
+      "note": "P2 摇杆可见度：底色由 42% 白提升到 72% 白并加白色描边，避免在浅蓝天空上看不出来",
+      "count": 1,
+      "find": "background:#fff9ee6b;border-radius:50%;position:absolute;bottom:30px;left:26px}",
+      "replace": "background:#fff9eeb8;box-shadow:inset 0 0 0 3px #ffffffd9, var(--shadow-s);border-radius:50%;position:absolute;bottom:30px;left:26px}"
+    }
+  ]
+}

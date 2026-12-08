@@ -1,0 +1,127 @@
+# 课件反馈巡检运行手册
+
+> 每周二 08:00（Asia/Shanghai）由 MCode 定时任务自动执行。任务提示词只指向本文件，本文件是唯一权威流程。
+
+## 0. 为什么要巡检
+
+学生/教师在课件页面底部提交的意见反馈（bug / 内容纠错 / 改进建议）默认只有人看。
+巡检的任务是：把每条反馈**核实成结论**、**给出可执行的修法**、**按结论修好并验收**、**回写给学生**，
+最后出一份可追溯的报告。
+
+只用"新提交的反馈接口"是不够的：老反馈可能一直没人处理。因此默认巡检范围 = **本次运行新增的反馈** + **所有仍处于 open/in_progress 的存量反馈**。
+
+## 1. 工具清单
+
+| 工具 | 作用 |
+| --- | --- |
+| `scripts/feedback_inspection.py fetch` | 拉取反馈并生成巡检工单（新提交 + 存量未处理），按课件分组 |
+| `scripts/feedback_inspection.py summary` | 课件维度聚合统计（含零反馈课件数） |
+| `scripts/feedback_inspection.py reply <id> --status ... --reply "..."` | 回写反馈状态与回复（需 feedback:write 密钥） |
+| `scripts/feedback_inspection.py state --advance` | 记录本次巡检时间（下次按此时间拉新提交） |
+| `scripts/courseware_patch.py apply/verify` | 对已发布的课件成品做**定点补丁**（锚点校验，命中数不符即拒绝修改） |
+| `scripts/deploy_courseware_patch.py --apply` | 服务器发布时把补丁幂等安装到线上课件文件（由部署脚本自动调用） |
+| `scripts/courseware_touch_check.mjs` | 触控可用性验收：在真实平板视口下检查控件可见性与角色可移动性，输出 JSON 证据 |
+
+产物目录：`tmp/feedback-inspection/`（工单、验收 JSON、截图）。报告归档：`docs/reviews/课件反馈巡检-<YYYY-MM-DD>.md`。
+
+## 2. 数据源与凭证
+
+- 接口：`http://10.50.159.62:3003/api/agent/feedback`（`/api/agent/feedback/summary`）
+- 鉴权头：`X-Agent-Api-Key`
+- 密钥读取顺序：环境变量 `EDUSIMU_AGENT_KEY` → `~/.config/edusimu/agent_key`（600 权限，**不得写进仓库、报告或聊天**）
+- 专用密钥记录：生产库 `agent_api_keys` 表，name=`课件反馈巡检自动任务`，scope=`feedback:write`，可随时停用
+
+## 3. 六步法
+
+### 步骤 1：拉取
+
+```bash
+python3 scripts/feedback_inspection.py fetch
+```
+
+读 `tmp/feedback-inspection/worklist.md`：按课件分组、列出每条反馈的正文/分类/设备/时间/提交人。
+`worklist.json` 里 `new_feedback_ids` 是本次新增，其余是存量未处理。
+
+### 步骤 2：论证是否属实（必须给证据）
+
+对每条反馈定位到**具体课件文件**，逐条回答"是不是真的"。可选证据类型（按可信度排序）：
+
+1. **实测**：用 `scripts/courseware_touch_check.mjs` 之类脚本在学生设备画像下跑一遍，贴 JSON 结论与截图
+2. **源码定位**：给出文件路径 + 行号 + 关键代码片段
+3. **数据核对**：查生产库/接口返回的实际数据
+4. **同类比对**：与已确认的历史问题比对（如已有同类补丁）
+
+判定只有四种，写进报告：
+
+- **属实**：证据充分，问题真实存在
+- **部分属实**：核心诉求成立，但描述或原因不准确（要写清差在哪）
+- **不属实**：证据表明功能正常/已是预期行为（要写清正确用法）
+- **待讨论**：需要教师或产品判断（教学口径、内容取舍、是否要改版），**不自动改代码**，回写 in_progress 说明缺什么信息
+
+同一份课件上多条重复反馈要**合并成一个问题**（如"没有摇杆/走不了路/不能移动角色/没有移动键"是同一个问题），报告里按问题分组，反馈编号全部列出。
+
+### 步骤 3：结论与修法
+
+每个问题写清三件事：**结论**（上面四档之一）、**修法**（改哪个文件/加什么补丁规格）、**验收方式**（怎么证明修好了）。
+
+修法只有两条通道：
+
+- **通道 A：仓库内源码**。课件在 `courseware/`、`frontend/public/`、`backend/app/` 等有源码的地方 → 直接改源码
+- **通道 B：已发布的成品文件**。第三方构建产物（已压缩、体积大、本地无源码）→ 写**补丁规格** JSON（`courseware-patches/<slug>.patch.json`），
+  用 `scripts/courseware_patch.py` 定点替换，每处替换声明期望命中次数，再登记到 `courseware-patches/manifest.json`
+
+**禁止**：直接改线上 `/var/www/...` 文件、直接改生产库结构、直接改 `backend/uploads/` 里的成品。
+
+### 步骤 4：修复
+
+- 仓库内改动：按现有代码风格改，写清为什么这么改
+- 补丁规格：先 `apply --dry-run` 预演（命中数不符会被拒绝），再 `apply` 生成结果并记录 sha256
+- 补丁规格必须**幂等**：再打一次要报 `already-applied`，否则每周部署都会重复改
+
+### 步骤 5：验收（不能只靠"看代码"）
+
+- 代码类修复：跑相关测试 / 构建 / 静态检查
+- 交互类修复：用 `scripts/courseware_touch_check.mjs` 之类工具在**学生真实设备画像**下实测
+  （平板视口 1143×614、触屏画像），贴 JSON 证据 + 截图
+- 修复前/修复后对照：同一画像下 before 必须能复现问题，after 必须消失（`tmp/feedback-inspection/` 留档）
+- 验收不通过 = 修复不成立，回步骤 3 换修法，不要硬写"已修复"
+
+### 步骤 6：回写与报告
+
+只有**验收通过**的反馈才回写 `resolved`，并用学生看得懂的话说明修了什么：
+
+```bash
+python3 scripts/feedback_inspection.py reply 12 --status resolved --reply "已在平板上补上左下角摇杆，触屏可直接操作角色。"
+```
+
+- 未修但已定位：`in_progress` + 说明卡在哪
+- 待讨论：`in_progress` + 说明需要谁拍板
+- 不属实：`closed` + 说明正确用法
+
+最后输出报告（结构见第 4 节），并执行 `python3 scripts/feedback_inspection.py state --advance`。
+
+## 4. 报告结构
+
+1. **一句话结论**：本次巡检 N 条反馈，涉及 M 份课件，认定属实 X 条，已修复并验收 Y 条
+2. **分组清单**：每个课件一组，列出反馈编号、提交人、设备、时间
+3. **逐条论证与处置**：结论（属实/部分属实/不属实/待讨论）+ 证据（路径行号/实测 JSON/截图）+ 修法 + 验收结论
+4. **改动清单**：改了哪些文件 / 加了哪些补丁规格，commit 与分支名
+5. **回写状态**：哪些回了 resolved/in_progress/closed
+6. **未解决项与建议**：待讨论的、需要教师定口径的、以及可以批量处理的同类问题
+7. **归档**：报告存到 `docs/reviews/课件反馈巡检-<YYYY-MM-DD>.md`
+
+## 5. 安全边界
+
+- 只能通过 agent 接口回写反馈；**不得**直接写生产库表（除本次已授权创建的专用密钥记录）
+- **不得**直接改线上 `/var/www` 下的课件文件；线上补丁只经由部署脚本 `scripts/deploy_courseware_patch.py` 幂等安装
+- 修复落在**专用分支**并推 Gitee，**不推 main、不自行合并**——由用户合并后服务器自动发布
+- 分支命名：`codex/feedback-inspection-<YYYYMMDD>`，每次运行从最新 main 拉分支
+- 密钥、令牌、内网口令一律不进仓库、不进报告、不进聊天
+- 同一问题已在往期巡检中修过并上线 → 直接回写 resolved，不要重复改
+
+## 6. 巡检节奏与状态
+
+- 触发：每周二 08:00（Asia/Shanghai），MCode 定时任务，每次运行一个独立对话
+- 状态文件：`~/.local/state/edusimu/feedback-inspection.json`（记录 `last_run_at` 与历史运行时间）
+- 报告归档：`docs/reviews/`
+- 已知首轮基线（2026-12-08）：11 条反馈 / 5 份课件；其中《水獭的视锥》7 条同源问题已定为"部分属实"并修复（摇杆门控过严）

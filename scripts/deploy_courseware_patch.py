@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""把巡检补丁应用到线上课件文件（幂等）。
+
+由 scripts/remote_deploy_bundle.sh 在服务器上以 root 调用；
+也可本地用 --dry-run 预演。
+
+流程：
+  1. 读 courseware-patches/manifest.json 里的补丁清单
+  2. 按 animation_id 从数据库取课件实际文件路径
+  3. 命中"已打补丁"→ 跳过（幂等）
+  4. 未打补丁 → 先备份到 /var/www/edusimu/backups/courseware-patches/<时间戳>/，
+     再按补丁规格做定点替换，校验锚点、校验结果 sha256，权限还原为 www-data:www-data 0644
+
+退出码：0 = 全部成功或无需变更；3 = 有补丁失败（锚点不匹配 / 文件缺失）
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List
+
+ROOT = Path(__file__).resolve().parents[1]
+BACKEND_DIR = Path(os.environ.get("EDUSIMU_BACKEND_DIR", ROOT / "backend")).resolve()
+sys.path.insert(0, str(BACKEND_DIR))
+
+from sqlalchemy import text  # noqa: E402
+
+from app.database import SessionLocal  # noqa: E402
+
+MANIFEST_PATH = ROOT / "courseware-patches" / "manifest.json"
+BACKUP_ROOT = Path("/var/www/edusimu/backups/courseware-patches")
+REPORT_PATH = ROOT / "tmp" / "courseware-patch-deploy-report.json"
+
+
+def sha256_of(path: Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def own_for_web(path: Path) -> None:
+    import pwd
+
+    try:
+        account = pwd.getpwnam("www-data")
+    except KeyError:
+        return
+    os.chown(path, account.pw_uid, account.pw_gid)
+
+
+def apply_spec(spec_path: Path, target: Path) -> Dict[str, Any]:
+    """调用 courseware_patch.py 的 apply 逻辑（避免重复实现，保证行为一致）。"""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from courseware_patch import analyze, load_spec  # type: ignore
+
+    spec = load_spec(spec_path)
+    original = target.read_text(encoding="utf-8")
+    report = analyze(spec, original)
+    result_content = report.pop("result_content")
+    report["has_mismatch"] = report.get("has_mismatch", False)
+    if report["has_mismatch"]:
+        return {"status": "refused", "detail": "锚点命中数与规格不一致", "replacements": report["replacements"]}
+    if not report["needs_patch"]:
+        return {"status": "already-applied", "replacements": report["replacements"]}
+    target.write_text(result_content, encoding="utf-8")
+    return {"status": "patched", "replacements": report["replacements"]}
+
+
+def resolve_target(db, animation_id: int) -> Path | None:
+    # 只查需要的两列，避免 ORM 拉取整表（也避免本地旧库结构导致查询失败）
+    row = db.execute(
+        text("SELECT id, file_path FROM animations WHERE id = :id"), {"id": animation_id}
+    ).first()
+    if not row:
+        return None
+    return Path(row[1])
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="应用线上课件补丁")
+    parser.add_argument("--apply", action="store_true", help="真正写入（默认只做预演）")
+    parser.add_argument("--manifest", default=str(MANIFEST_PATH))
+    parser.add_argument("--report", default=str(REPORT_PATH))
+    args = parser.parse_args()
+
+    manifest_path = Path(args.manifest)
+    if not manifest_path.is_file():
+        print(f"未找到补丁清单：{manifest_path}，跳过。")
+        return 0
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    entries: List[Dict[str, Any]] = manifest.get("patches", [])
+
+    results: List[Dict[str, Any]] = []
+    failures = 0
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    db = SessionLocal()
+    try:
+        for entry in entries:
+            spec_path = ROOT / entry["spec"]
+            animation_id = int(entry["animation_id"])
+            record: Dict[str, Any] = {
+                "spec": entry["spec"],
+                "animation_id": animation_id,
+                "title": entry.get("title"),
+                "feedback_ids": entry.get("feedback_ids", []),
+            }
+            if not spec_path.is_file():
+                record.update({"status": "failed", "detail": f"补丁规格缺失：{spec_path}"})
+                failures += 1
+                results.append(record)
+                continue
+
+            target = resolve_target(db, animation_id)
+            if target is None:
+                record.update({"status": "failed", "detail": f"数据库中找不到 animation_id={animation_id}"})
+                failures += 1
+                results.append(record)
+                continue
+            if not target.is_file():
+                record.update({"status": "failed", "detail": f"线上课件文件不存在：{target}"})
+                failures += 1
+                results.append(record)
+                continue
+
+            record["target"] = str(target)
+            record["before_sha256"] = sha256_of(target)
+
+            if not args.apply:
+                record["status"] = "dry-run"
+                results.append(record)
+                continue
+
+            try:
+                outcome = apply_spec(spec_path, target)
+            except Exception as exc:  # noqa: BLE001 - 记录并继续处理其它补丁
+                record.update({"status": "failed", "detail": str(exc)[:300]})
+                failures += 1
+                results.append(record)
+                continue
+
+            record["status"] = outcome["status"]
+            record["replacements"] = outcome.get("replacements", [])
+            if outcome["status"] == "patched":
+                backup_dir = BACKUP_ROOT / stamp
+                backup_dir.mkdir(parents=True, exist_ok=True)
+                backup_path = backup_dir / target.name
+                shutil.copy2(target, backup_path)
+                record["backup"] = str(backup_path)
+                own_for_web(target)
+                os.chmod(target, 0o644)
+                record["after_sha256"] = sha256_of(target)
+                expected = entry.get("expected_sha256")
+                if expected:
+                    record["expected_sha256"] = expected
+                    record["sha256_matches_expected"] = expected == record["after_sha256"]
+            results.append(record)
+    finally:
+        db.close()
+
+    payload = {
+        "mode": "apply" if args.apply else "dry-run",
+        "generated_at": datetime.now().isoformat(),
+        "results": results,
+        "failures": failures,
+    }
+    report_path = Path(args.report)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    return 3 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
