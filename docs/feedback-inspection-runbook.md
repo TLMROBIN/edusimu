@@ -78,6 +78,11 @@ python3 scripts/feedback_inspection.py fetch
 | `file_replacements` | 整文件换版（例如换成官方中文版），线上 URL 不变 | `source`（仓库内文件）/ `expected_sha256` |
 | `lag_tags` | 给课件打/更新"平板可能卡顿"标签 | `animation_id` / `may_lag` / `lag_reason` |
 
+> **发布钩子只能挂在 `scripts/deploy_live_backend.sh`**：校内 Gitee 发布链 `/usr/local/sbin/campus-gitee-deploy`
+> 只调用 `deploy_live_backend.sh` 与 `deploy_live_frontend.sh --skip-build`，**不经过** `remote_deploy_bundle.sh`。
+> 把钩子挂到 `remote_deploy_bundle.sh` 上会导致补丁永远不被安装（2026-12-09 已踩过一次，修复提交 `25078f0`）。
+> 改钩子后必须以"线上 sha 变化"实证，不能只看提交记录。
+
 **整文件换版**的标准做法（以 PhET 换中文版为例）：
 
 1. 从官方元数据找到译本（PhET 的 URL 规律：`/sims/<project>/latest/<sim>_<locale>.html`）
@@ -120,6 +125,22 @@ python3 scripts/feedback_inspection.py patch-status
 
 输出里 `live: true` 才算上线，此时才把对应反馈从 `in_progress` 转成 `resolved`。
 
+**终态回写（修复上线后的第二轮回写）**
+
+1. 确认上线：`patch-status` 全部 `live: true`，并**直接打线上 URL** 再验一次
+   （触控类用 `node scripts/courseware_touch_check.mjs --url <线上URL> --touch --fine-pointer --out ... --screenshot ...`；
+   换版类确认页面语言、console 错误、外联主机与平台既有同类课件一致）
+2. 把回写清单复制一份为终态清单（`docs/reviews/课件反馈巡检-<日期>-终态清单.json`），
+   把已上线且验收通过的条目改成 `resolved` 并把回复改成"已修复并上线"口径
+3. 幂等批量回写：
+
+```bash
+python3 scripts/feedback_inspection.py apply-pending --file "docs/reviews/课件反馈巡检-<日期>-终态清单.json"
+```
+
+`apply-pending` 的语义：**状态与回复都一致才跳过**，内容变了就更新，所以同一份清单可以先写 `in_progress`、
+上线后再写终态，不必手工改数据库。
+
 只有**验收通过**的反馈才回写 `resolved`，并用学生看得懂的话说明修了什么：
 
 ```bash
@@ -146,7 +167,8 @@ python3 scripts/feedback_inspection.py reply 12 --status resolved --reply "已�
 
 - 只能通过 agent 接口回写反馈；**不得**直接写生产库表（除本次已授权创建的专用密钥记录）
 - **不得**直接改线上 `/var/www` 下的课件文件；线上补丁只经由部署脚本 `scripts/deploy_courseware_patch.py` 幂等安装
-- 修复落在**专用分支**并推 Gitee，**不推 main、不自行合并**——由用户合并后服务器自动发布
+- 修复落在**专用分支**并推远端。**默认不推 main、不自行合并**；只有用户明确授权后才合并 main 并推 GitHub+Gitee，
+  由服务器 `edusimu-github-deploy.timer`（每 30 分钟）自动发布
 - 分支命名：`codex/feedback-inspection-<YYYYMMDD>`，每次运行从最新 main 拉分支
 - **仓库工作区常常带着未提交的在制品**：切分支后这些改动会跟着走。提交时**必须逐个文件 `git add <路径>`**，
   禁止 `git add -A` / `git add .` / `git commit -a`，避免把别人的在制品卷进巡检提交
@@ -160,5 +182,9 @@ python3 scripts/feedback_inspection.py reply 12 --status resolved --reply "已�
 - 触发：每周二 08:00（Asia/Shanghai），MCode 定时任务，每次运行一个独立对话
 - 状态文件：`~/.local/state/edusimu/feedback-inspection.json`（记录 `last_run_at` 与历史运行时间）
 - 报告归档：`docs/reviews/`
-- 已知首轮基线（2026-12-08）：11 条反馈 / 5 份课件；其中《水獭的视锥》7 条同源问题已定为"部分属实"并修复（摇杆门控过严），补丁在分支 `codex/feedback-inspection-20261208`，报告见 `docs/reviews/课件反馈巡检-2026-12-08.md`
+- 已知首轮基线（2026-12-08）：11 条反馈 / 5 份课件；已于 2026-12-09 08:21 随发布上线并完成线上验收，
+  终态 **resolved 9 / closed 1 / in_progress 1**（#11 折射定律无法复现，待学生补图），
+  报告见 `docs/reviews/课件反馈巡检-2026-12-08.md`、终态清单 `docs/reviews/课件反馈巡检-2026-12-09-终态清单.json`
+- **同类反馈会一次性涌出**：一份课件在平板上完全不可用 → 一次提交可能带来 5~7 条同源反馈，
+  必须先合并成一个问题再论证，否则重复劳动
 - **网络不可达时**（校内服务器 10.50.159.62 掉线）：拉取会直接报错，此时**如实报告"无法拉取，本次巡检未执行"**，不得凭记忆或旧工单编造结论；恢复后重跑即可
