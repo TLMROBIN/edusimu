@@ -201,3 +201,22 @@ python3 scripts/feedback_inspection.py reply 12 --status resolved --reply "已�
 - **同类反馈会一次性涌出**：一份课件在平板上完全不可用 → 一次提交可能带来 5~7 条同源反馈，
   必须先合并成一个问题再论证，否则重复劳动
 - **网络不可达时**（校内服务器 10.50.159.62 掉线）：拉取会直接报错，此时**如实报告"无法拉取，本次巡检未执行"**，不得凭记忆或旧工单编造结论；恢复后重跑即可
+
+## 7. 踩坑清单（2026-12-09 首轮实战总结）
+
+按"症状 → 对应修法"对照排查，不要泛化猜测根因。
+
+| 症状 | 根因 | 对应修法 |
+| --- | --- | --- |
+| 补丁提交了、发布也跑了，线上文件却没变 | 钩子挂在 `remote_deploy_bundle.sh`，而 Gitee 发布链 `campus-gitee-deploy` 只调 `deploy_live_backend.sh` / `deploy_live_frontend.sh --skip-build` | 钩子挂 `scripts/deploy_live_backend.sh`；改完以**线上 sha 变化**实证，不看提交记录 |
+| 误判"发布还没跑"，一直等 | 服务器时钟比本机慢约 3 分钟 | 一律以服务器时间为准；定时器每 30 分钟一次（约 :21 / :51） |
+| 在服务器上 `curl: 未找到命令` | 服务器没装 curl | 在本机跑 curl，或用 `python3 urllib` |
+| 查错目录，HEAD 一直停在旧提交 | 发布用的是独立树 `edusimu-gitee-release`，`trae_projects/edusimu` 是旧树且有脏改动 | 只认 `edusimu-gitee-release` |
+| 默认 `fetch` 返回 0 条，唯一挂着的反馈不见了 | `created_since` 被同时套在存量上，早于 `last_run_at` 创建的未处理反馈被漏掉 | 存量（open/in_progress）不传 `created_since`；新增路单独识别新提交 |
+| 二次发布把部署搞挂（`refused` → 回滚） | 补丁规格锚点命中数与线上现状对不上 | 提交前拉线上文件用 `analyze()` 预演：应全为 `already_applied`、`has_mismatch=false` |
+| 触控验收"点了没反应" | 合成 `PointerEvent` 不触发 `setPointerCapture` | 用 CDP `Input.dispatchTouchEvent` 真实派发触摸 |
+| 本地验收通过，线上仍然有问题 | 验收跑的是本地副本，不是学生拿到的那份 | 必须打线上 URL 复验，并补跑**反馈里记录的设备分辨率**（首轮为 1098×614） |
+| 推送被拒 / 合并后线上回退 | Gitee main 上有本地缺失的已发布提交（静电场课件 v1.3.1、校园发布流程） | 先 `fetch` 确认基底再合并；勿 `reset` 到旧 `origin/main`，勿 force push |
+| 回写时机不对 | 用户可能指定回写时点（如"等次日 8 点以后"） | 等到指定时点再执行，不提前 |
+| 给学生写了没有跟踪项支撑的"已排进后续计划" | 承诺没有承接 | 只承诺已做到的；需要跟进的写进报告未解决项（负责人 + 触发条件 + 处置顺序） |
+| 以为卡顿标签学生看不到 | 以为只在后台可见 | 学生端可见：播放器 `AnimationPlayer.vue:10`、首页 `Home.vue:301,332`、`CollectionDetail`；后端 `serialize_animation`（`animations.py:1715-1716`）下发 `may_lag`/`lag_reason` |
