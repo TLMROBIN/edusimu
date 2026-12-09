@@ -97,6 +97,16 @@ PY
 systemctl restart edusimu-backend
 systemctl is-active edusimu-backend
 
+# 巡检课件补丁：定点补丁 / 整文件换版 / 平板卡顿标签（幂等，失败不阻断发布）
+# 注意：Gitee 自动发布链只调用本脚本，巡检钩子必须挂在这里才会真正执行
+if [[ -f "${PROJECT_ROOT}/courseware-patches/manifest.json" ]]; then
+  echo "应用巡检课件补丁（幂等）"
+  EDUSIMU_BACKEND_DIR="${LIVE_BACKEND_DIR}" \
+    "${LIVE_BACKEND_DIR}/venv/bin/python" \
+    "${PROJECT_ROOT}/scripts/deploy_courseware_patch.py" --apply || \
+    echo "警告：巡检课件补丁存在失败项，详见 tmp/courseware-patch-deploy-report.json"
+fi
+
 python - <<'PY'
 from sqlalchemy import text
 from app.database import SessionLocal
