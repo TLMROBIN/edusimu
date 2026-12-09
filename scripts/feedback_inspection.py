@@ -207,11 +207,13 @@ def group_by_animation(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 def render_worklist_markdown(worklist: Dict[str, Any]) -> str:
+    backlog = worklist.get("backlog_feedback_ids") or []
     lines = [
         "# 课件反馈巡检工单",
         "",
         f"- 生成时间：{worklist['generated_at']}",
         f"- 新提交（{worklist['created_since'] or '不限'} 之后）：{len(worklist['new_feedback_ids'])} 条",
+        f"- 存量未处理（open/in_progress，不受时间窗口限制）：{len(backlog)} 条",
         f"- 巡检范围合计：{worklist['total_feedbacks']} 条，覆盖 {worklist['courseware_count']} 份课件",
         f"- 涉及课件目录：{worklist['courseware_without_feedback']} 份零反馈课件（仅统计参考）",
         "",
@@ -235,25 +237,51 @@ def render_worklist_markdown(worklist: Dict[str, Any]) -> str:
 
 def cmd_fetch(args: argparse.Namespace) -> int:
     state = load_state()
-    created_since = args.since
-    if created_since is None and not args.new_only and state.get("last_run_at"):
-        created_since = state["last_run_at"]
-    statuses = None if args.new_only else args.status
-    items = collect_feedback(created_since=created_since, statuses=statuses, page_size=args.page_size)
+    cutoff = args.since
+    if cutoff is None:
+        # 未显式指定 --since 时，一律回落到上次巡检时间（--new-only 也需要它来界定"新提交"）
+        cutoff = state.get("last_run_at")
+
+    if args.new_only:
+        # 只看新提交：窗口内新建的全部反馈，不加状态过滤
+        items = collect_feedback(created_since=cutoff, statuses=None, page_size=args.page_size)
+        backlog_ids: List[int] = []
+        new_ids = [item["id"] for item in items]
+    else:
+        # 存量：所有仍处于 open/in_progress 的反馈，**不受创建时间窗口限制**
+        # （runbook 定义的巡检范围＝新提交 ＋ 全部未处理存量；只按时间窗口取会漏掉
+        #   上轮遗留、创建时间早于 last_run_at 的未处理反馈）
+        backlog = collect_feedback(created_since=None, statuses=args.status, page_size=args.page_size)
+        # 新增：窗口内新建的反馈，状态不限，避免"新建但已被别处处理"的记录被漏掉
+        fresh: List[Dict[str, Any]] = []
+        if cutoff:
+            fresh = collect_feedback(
+                created_since=cutoff,
+                statuses=f"{args.status},resolved,closed",
+                page_size=args.page_size,
+            )
+        merged: Dict[int, Dict[str, Any]] = {}
+        for item in backlog + fresh:
+            merged.setdefault(item["id"], item)
+        items = list(merged.values())
+        items.sort(key=lambda it: (it.get("created_at") or "", it.get("id") or 0))
+        backlog_ids = [item["id"] for item in backlog]
+        new_ids = []
+        if cutoff:
+            c = parse_iso(cutoff)
+            for item in items:
+                created = parse_iso(item.get("created_at"))
+                if created and c and created >= c:
+                    new_ids.append(item["id"])
+
     groups = group_by_animation(items)
-    new_ids = []
-    if created_since:
-        cutoff = parse_iso(created_since)
-        for item in items:
-            created = parse_iso(item.get("created_at"))
-            if created and cutoff and created >= cutoff:
-                new_ids.append(item["id"])
     worklist = {
         "generated_at": now_cn().isoformat(),
         "base_url": BASE_URL,
-        "created_since": created_since,
+        "created_since": cutoff,
         "total_feedbacks": len(items),
         "new_feedback_ids": new_ids,
+        "backlog_feedback_ids": backlog_ids,
         "groups": groups,
     }
     summary = request_json("/api/agent/feedback/summary", {"only_open": True, "limit": 200})

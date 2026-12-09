@@ -40,7 +40,19 @@ python3 scripts/feedback_inspection.py fetch
 ```
 
 读 `tmp/feedback-inspection/worklist.md`：按课件分组、列出每条反馈的正文/分类/设备/时间/提交人。
-`worklist.json` 里 `new_feedback_ids` 是本次新增，其余是存量未处理。
+
+拉取范围由两部分合并而成（**存量部分不受时间窗口限制**）：
+
+| 部分 | 过滤条件 | 作用 |
+| --- | --- | --- |
+| 存量 | `status=open,in_progress`，**不带** `created_since` | 上轮遗留、创建时间早于 `last_run_at` 的未处理反馈也必须进来 |
+| 新增 | `created_since=last_run_at`，状态不限 | 识别本轮新提交 |
+
+> 2026-12-09 修过的坑：早期实现把 `created_since` 同时套在存量上，导致唯一剩下的 in_progress 反馈（#11，创建于 12-08）
+> 在 12-09 的窗口之后**被整条漏掉**，默认 `fetch` 返回 0 条——若不修，下周二巡检会误判"没有待处理反馈"。
+> 修好后默认 `fetch` 必须能拉回所有 open/in_progress 条目（哪怕一条新建都没有）。
+
+`worklist.json` 里 `new_feedback_ids` 是本次新增、`backlog_feedback_ids` 是存量未处理，两者都要处理。
 
 ### 步骤 2：论证是否属实（必须给证据）
 
