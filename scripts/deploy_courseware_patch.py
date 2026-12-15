@@ -278,10 +278,17 @@ def main() -> int:
                 results.append(record)
                 continue
 
+            # 备份必须发生在 apply_spec 之前：apply_spec 会就地改写目标文件，
+            # 先改后拷贝会把「补丁后的文件」当成备份存下来，回滚时还原不回原版。
+            backup_dir = BACKUP_ROOT / stamp
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            backup_path = backup_dir / target.name
+            shutil.copy2(target, backup_path)
+
             try:
                 outcome = apply_spec(spec_path, target)
             except Exception as exc:  # noqa: BLE001 - 记录并继续处理其它补丁
-                record.update({"status": "failed", "detail": str(exc)[:300]})
+                record.update({"status": "failed", "detail": str(exc)[:300], "backup": str(backup_path)})
                 failures += 1
                 results.append(record)
                 continue
@@ -289,10 +296,6 @@ def main() -> int:
             record["status"] = outcome["status"]
             record["replacements"] = outcome.get("replacements", [])
             if outcome["status"] == "patched":
-                backup_dir = BACKUP_ROOT / stamp
-                backup_dir.mkdir(parents=True, exist_ok=True)
-                backup_path = backup_dir / target.name
-                shutil.copy2(target, backup_path)
                 record["backup"] = str(backup_path)
                 own_for_web(target)
                 os.chmod(target, 0o644)
@@ -301,6 +304,12 @@ def main() -> int:
                 if expected:
                     record["expected_sha256"] = expected
                     record["sha256_matches_expected"] = expected == record["after_sha256"]
+            else:
+                # 目标文件没有被改动（already-applied），这份备份是多余的，直接清掉
+                try:
+                    backup_path.unlink()
+                except OSError:
+                    pass
             results.append(record)
     finally:
         db.close()

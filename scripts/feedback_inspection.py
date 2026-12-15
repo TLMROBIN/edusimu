@@ -479,7 +479,8 @@ def cmd_patch_status(args: argparse.Namespace) -> int:
             )
             record["deploy_status"] = applied.get("status")
             record["db_matches_manifest"] = same
-            record["live"] = same and applied.get("status") == "already-applied"
+            # 发布脚本写库成功（applied）本身就是上线；already-applied 只是重跑时的幂等状态
+            record["live"] = same and applied.get("status") in ("already-applied", "applied")
             record["status"] = "live" if record["live"] else "not-live-yet"
         lag_results.append(record)
     payload["lag_tags"] = lag_results
