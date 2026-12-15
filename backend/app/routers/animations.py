@@ -109,7 +109,7 @@ STATIC_EXTENSIONS = {
     ".woff", ".woff2", ".ttf", ".otf", ".eot", ".mp3", ".wav", ".ogg", ".mp4", ".webm",
 }
 ALLOWED_UPLOAD_EXTENSIONS = {".html", ".zip"}
-VALID_SOURCE_TYPES = {"phet", "original", "geogebra"}
+VALID_SOURCE_TYPES = {"phet", "original", "geogebra", "tudong_bench", "tudong_figure"}
 GEOGEBRA_MATERIAL_URL_PATTERNS = [
     re.compile(r"geogebra\.org/m/(?P<id>[A-Za-z0-9]+)", re.IGNORECASE),
     re.compile(r"geogebra\.org/material/show/id/(?P<id>[A-Za-z0-9]+)", re.IGNORECASE),

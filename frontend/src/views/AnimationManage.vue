@@ -677,7 +677,9 @@ const textbookProps = {
 const sourceOptions = [
   { label: 'PhET', value: 'phet' },
   { label: 'GeoGebra', value: 'geogebra' },
-  { label: '原创', value: 'original' }
+  { label: '原创', value: 'original' },
+  { label: '图动实验台', value: 'tudong_bench' },
+  { label: '图动插图', value: 'tudong_figure' }
 ]
 
 const recommendedGuidePrompt = `请为校内平板教学生成一个单文件 HTML 互动课件。
@@ -773,6 +775,12 @@ const formatSourceType = (sourceType) => {
   }
   if (sourceType === 'geogebra') {
     return 'GeoGebra'
+  }
+  if (sourceType === 'tudong_bench') {
+    return '图动实验台'
+  }
+  if (sourceType === 'tudong_figure') {
+    return '图动插图'
   }
   return '原创'
 }

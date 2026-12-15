@@ -468,7 +468,9 @@ const checkWelcomeIntro = async (userId) => {
 const sourceOptions = [
   { label: 'PhET', value: 'phet' },
   { label: 'GeoGebra', value: 'geogebra' },
-  { label: '原创课件', value: 'original' }
+  { label: '原创课件', value: 'original' },
+  { label: '图动实验台课件', value: 'tudong_bench' },
+  { label: '图动插图课件', value: 'tudong_figure' }
 ]
 const validSourceTypes = sourceOptions.map(item => item.value)
 const canUseSourceFilter = computed(() => ['teacher', 'admin'].includes(userStore.user?.role))
@@ -575,6 +577,8 @@ const textbookPlaceholder = computed(() => {
 const formatSourceType = (sourceType) => {
   if (sourceType === 'phet') return 'PhET'
   if (sourceType === 'geogebra') return 'GeoGebra'
+  if (sourceType === 'tudong_bench') return '图动实验台课件'
+  if (sourceType === 'tudong_figure') return '图动插图课件'
   if (sourceType === 'original') return '原创课件'
   return '其他课件'
 }
