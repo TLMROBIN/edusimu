@@ -125,6 +125,20 @@ else
   echo "跳过图动实验室课件导入（未找到载荷目录或导入脚本）"
 fi
 
+# 图动实验室课件缩略图：复制真实截图到 uploads/thumbnails 并回填 thumbnail 字段（幂等）
+# 缩略图同样走 rsync 载荷目录，不进 git 仓库。
+if [[ -d "${TUDONGLAB_LIBRARY_DIR}/缩略图" && -f "${PROJECT_ROOT}/scripts/import_tudonglab_thumbnails.py" ]]; then
+  echo "回填图动实验室课件缩略图"
+  EDUSIMU_BACKEND_DIR="${LIVE_BACKEND_DIR}" \
+    "${LIVE_BACKEND_DIR}/venv/bin/python" \
+    "${PROJECT_ROOT}/scripts/import_tudonglab_thumbnails.py" \
+    --library-dir "${TUDONGLAB_LIBRARY_DIR}" \
+    --apply || \
+    echo "警告：图动实验室课件缩略图回填存在失败项，详见 ${TUDONGLAB_LIBRARY_DIR}/缩略图报告.json"
+else
+  echo "跳过图动实验室课件缩略图回填（未找到缩略图载荷或脚本）"
+fi
+
 python - <<'PY'
 from sqlalchemy import text
 from app.database import SessionLocal

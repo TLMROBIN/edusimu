@@ -473,7 +473,8 @@ const sourceOptions = [
   { label: '图动插图课件', value: 'tudong_figure' }
 ]
 const validSourceTypes = sourceOptions.map(item => item.value)
-const canUseSourceFilter = computed(() => ['teacher', 'admin'].includes(userStore.user?.role))
+// 来源筛选对全部角色开放：学生也能按「图动实验台 / 图动插图 / PhET / GeoGebra / 原创」筛课件
+const canUseSourceFilter = computed(() => true)
 const textbookProps = {
   value: 'id',
   label: 'name',
