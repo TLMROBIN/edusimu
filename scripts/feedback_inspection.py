@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import os
 import sys
@@ -74,6 +75,22 @@ def load_agent_key() -> str:
     )
 
 
+def _direct_opener() -> urllib.request.OpenerDirector:
+    """内网地址直连，绕过环境变量里的 http_proxy。
+
+    urllib 的 proxy_bypass 不认 NO_PROXY 里的 CIDR 写法（10.50.0.0/16），
+    宿主机设了 http_proxy 时内网请求会被丢给本地代理并超时。
+    """
+    host = urllib.parse.urlsplit(BASE_URL).hostname or ""
+    try:
+        is_internal = ipaddress.ip_address(host).is_private or ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        is_internal = host in {"localhost", "127.0.0.1", "::1"}
+    if is_internal:
+        return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    return urllib.request.build_opener()
+
+
 def request_json(path: str, params: Optional[Dict[str, Any]] = None, method: str = "GET", body: Optional[dict] = None) -> Any:
     url = f"{BASE_URL}{path}"
     if params:
@@ -92,7 +109,7 @@ def request_json(path: str, params: Optional[Dict[str, Any]] = None, method: str
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with _direct_opener().open(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:  # pragma: no cover - 网络异常分支
         detail = exc.read().decode("utf-8", errors="replace")[:500]

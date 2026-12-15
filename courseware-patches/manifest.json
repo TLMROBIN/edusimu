@@ -1,32 +1,64 @@
 {
-  "version": 1,
-  "updated_at": "2026-12-08",
+  "version": 2,
+  "updated_at": "2026-12-15",
   "note": "课件补丁清单：服务器部署脚本会按 animation_id 定位线上课件文件并幂等应用补丁。expected_sha256 为应用后文件的期望值，仅用于核对，不一致会在部署报告里标红。",
   "patches": [
     {
       "spec": "courseware-patches/snell-window-touch-controls.patch.json",
       "animation_id": 265,
       "title": "水獭的视锥",
-      "feedback_ids": [1, 2, 3, 7, 8, 9, 10],
+      "feedback_ids": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        9,
+        10
+      ],
       "expected_sha256": "a35673a1e47391bfa13f58dae1c1cf4c1458900b2bcee6b6748f79b3ad6cd612",
       "note": "触屏设备显示虚拟摇杆 + 触屏教程 + 摇杆提亮"
+    },
+    {
+      "spec": "courseware-patches/snell-law-mathjax-inline.patch.json",
+      "animation_id": 228,
+      "title": "折射定律",
+      "feedback_ids": [
+        11
+      ],
+      "expected_sha256": "9438e14b1ee9e659b281fb7d898c8e96f846ecace82983c2d149094da6c5a806",
+      "note": "启用 MathJax 的 $...$ 行内公式排版：课件公式原本以 LaTeX 源码显示（$n \\approx 1.00$、$\\frac{\\sin i}{\\sin r}$），学生看不懂"
     }
   ],
   "lag_tags": [
     {
       "animation_id": 289,
       "title": "侯氏制碱",
-      "feedback_ids": [4],
+      "feedback_ids": [
+        4
+      ],
       "may_lag": true,
       "lag_reason": "交互复杂，低配平板可能卡顿（实测 1098×614 触屏下长任务多、帧率偏低）",
       "note": "学生反馈卡顿属实：实测主线程长任务 57 个、累计阻塞约 7.9 秒、帧率约 8 FPS"
+    },
+    {
+      "animation_id": 263,
+      "title": "饕餮的一勺",
+      "feedback_ids": [
+        12
+      ],
+      "may_lag": true,
+      "lag_reason": "交互复杂且包体较大（2.1MB），低配平板上实测帧率偏低，可能卡顿。课堂演示建议先用电脑端打开。",
+      "note": "学生反馈卡顿属实：实测真实 GPU 约 50 FPS；无 GPU 加速（软件渲染）时约 5 FPS，交互期间帧时间均值 197ms、最长 235ms。课件自带动态降分辨率（最低 0.7 倍）但仍不足"
     }
   ],
   "file_replacements": [
     {
       "animation_id": 211,
       "title": "膜运输",
-      "feedback_ids": [5],
+      "feedback_ids": [
+        5
+      ],
       "source": "courseware-patches/membrane-transport-zh/membrane-transport_zh_CN.html",
       "expected_sha256": "7a589d03a27cf7c185988d1f3896f45518ba8ba9eb9374341dc9fdec1a890ef5",
       "validation_summary": "巡检换版：改用 PhET 官方中文版（膜转运），离线校验通过",

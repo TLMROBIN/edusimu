@@ -161,7 +161,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="课件定点补丁工具")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    for name, handler in (("apply", cmd_apply), ("verify", cmd_verify), ("status", cmd_status)):
+    for name, handler in (("apply", cmd_apply), ("verify", cmd_verify), ("status", cmd_status), ("analyze", cmd_verify)):
         p = sub.add_parser(name)
         p.add_argument("--spec", required=True)
         p.add_argument("--target", required=True)

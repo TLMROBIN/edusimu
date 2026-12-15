@@ -1,0 +1,19 @@
+{
+  "id": "snell-law-mathjax-inline-math",
+  "name": "折射定律：启用 MathJax 的 $...$ 行内公式排版",
+  "animation_id": 228,
+  "title": "折射定律",
+  "feedback_ids": [
+    11
+  ],
+  "created_at": "2026-12-15",
+  "note": "根因：课件内页用 $...$ 写行内公式，而 MathJax 3 默认只排版 \\(...\\)，导致学生看到的是 LaTeX 源码（$n \\approx 1.00$、$\\frac{\\sin i}{\\sin r}$）。修法：在 mathjax.js 之前注入 MathJax 配置，追加 $...$（以及 $$...$$）为行内/行间分隔符。补丁作用在 iframe srcdoc 属性内，因此实体与转义按 srcdoc 规则书写。",
+  "replacements": [
+    {
+      "note": "在 mathjax.js 之前注入 MathJax 分隔符配置",
+      "find": "    &lt;!-- MathJax --&gt;\n    &lt;script src=&quot;./_localized/mathjax.js&quot;&gt;&lt;/script&gt;",
+      "replace": "    &lt;!-- MathJax --&gt;\n    &lt;script&gt;window.MathJax = { tex: { inlineMath: [['$','$'],['\\\\(','\\\\)']], displayMath: [['$$','$$'],['\\\\[','\\\\]']] } };&lt;/script&gt;\n    &lt;script src=&quot;./_localized/mathjax.js&quot;&gt;&lt;/script&gt;",
+      "count": 1
+    }
+  ]
+}
