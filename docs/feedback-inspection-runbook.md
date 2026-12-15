@@ -220,3 +220,5 @@ python3 scripts/feedback_inspection.py reply 12 --status resolved --reply "已�
 | 回写时机不对 | 用户可能指定回写时点（如"等次日 8 点以后"） | 等到指定时点再执行，不提前 |
 | 给学生写了没有跟踪项支撑的"已排进后续计划" | 承诺没有承接 | 只承诺已做到的；需要跟进的写进报告未解决项（负责人 + 触发条件 + 处置顺序） |
 | 以为卡顿标签学生看不到 | 以为只在后台可见 | 学生端可见：播放器 `AnimationPlayer.vue:10`、首页 `Home.vue:301,332`、`CollectionDetail`；后端 `serialize_animation`（`animations.py:1715-1716`）下发 `may_lag`/`lag_reason` |
+| `fetch` 报"访问 … 超时或网络中断"，但 curl 同一地址 200 | 宿主机设了 `http_proxy`，而 `NO_PROXY` 只写 CIDR（如 `10.50.0.0/16`）；urllib 的 proxy_bypass **不认 CIDR**，内网请求被丢给本地代理后超时（curl 认 CIDR，所以 curl 正常） | 巡检脚本对内网地址显式绕过代理（`scripts/feedback_inspection.py` 的 `_direct_opener()`），不要靠临时改 `no_proxy` 兜 |
+| WebGL/three.js 课件 headless 实测只有 5 FPS，判成"卡到不能用" | headless Chromium 的 WebGL 走 **SwiftShader 软件渲染**，与真实 GPU 差一个数量级 | 必须双测：有头模式（`--use-angle=metal --enable-gpu`）对照。实测同一课件软件渲染 5.4 FPS / 真实 GPU 50.1 FPS——只测 headless 会把流畅课件误判为卡死；结论要写明"真实 GPU vs 软件渲染"两组数 |

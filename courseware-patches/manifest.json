@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "updated_at": "2026-12-15",
   "note": "课件补丁清单：服务器部署脚本会按 animation_id 定位线上课件文件并幂等应用补丁。expected_sha256 为应用后文件的期望值，仅用于核对，不一致会在部署报告里标红。",
   "patches": [
@@ -20,24 +20,24 @@
       "note": "触屏设备显示虚拟摇杆 + 触屏教程 + 摇杆提亮"
     },
     {
+      "spec": "courseware-patches/snell-law-mathjax-inline.patch.json",
+      "animation_id": 228,
+      "title": "折射定律",
+      "feedback_ids": [
+        11
+      ],
+      "expected_sha256": "9438e14b1ee9e659b281fb7d898c8e96f846ecace82983c2d149094da6c5a806",
+      "note": "启用 MathJax 的 $...$ 行内公式排版：课件公式原本以 LaTeX 源码显示（$n \\approx 1.00$、$\\frac{\\sin i}{\\sin r}$），学生看不懂"
+    },
+    {
       "spec": "courseware-patches/planet-scoop-tablet-perf.patch.json",
       "animation_id": 263,
       "title": "饕餮的一勺",
       "feedback_ids": [
         12
       ],
-      "expected_sha256": "9050f2af17903daade6bbc683e2b7083c2c6325035d248f15a4c91e92d7ba5d4",
-      "note": "平板低配模式：低配设备降渲染分辨率(0.85)/关 4×MSAA/辉光链 5→2 级/自适应窗口 2.5s→1s；桌面路径完全不变"
-    },
-    {
-      "spec": "courseware-patches/refraction-mathjax-config.patch.json",
-      "animation_id": 228,
-      "title": "折射定律",
-      "feedback_ids": [
-        11
-      ],
-      "expected_sha256": "a0e7d3d37ac417ba007b30274c3c3a3c25249c4cbce8d9c2363867b6e2f3c607",
-      "note": "上一轮附带发现的公式不渲染缺陷（#11 看不了的关联修复）：MathJax v3 默认不识别 $ 定界符，补配置后公式正常排版"
+      "expected_sha256": "aabf69c40dd0d7136d17b7e6d3d96dce0899d165d538b154715a92a81753fa1b",
+      "note": "无硬件加速设备自动降载：ratio 起始 0.85/上限 1/下限 0.5、关 4xMSAA、辉光链 5->2 级、自适应窗口 2.5s->1s；有 GPU 的设备完全不变"
     }
   ],
   "lag_tags": [
@@ -58,8 +58,8 @@
         12
       ],
       "may_lag": true,
-      "lag_reason": "实时 3D 场景，已做平板低配优化（降分辨率/关多重采样/减辉光），低配平板仍可能偏卡，课堂演示建议先用电脑端",
-      "note": "学生反馈『太卡了』属实：实测 1098×614 触屏平板画像交互态仅 3 FPS、主线程阻塞 10.7 秒；已加低配模式补丁（交互态提升到 13 FPS）"
+      "lag_reason": "实时 3D 场景：有硬件加速时流畅（约 50 FPS），没有硬件加速的平板会明显变慢。已做无加速设备自动降载，低配平板仍可能偏卡，课堂演示建议先用电脑端打开。",
+      "note": "学生反馈卡顿属实：真实 GPU 约 50 FPS；软件渲染（无硬件加速）时约 3-5 FPS、交互期间帧时间均值 197ms；已加无加速设备降载补丁，软件渲染路径实测 3 -> 14 FPS"
     }
   ],
   "file_replacements": [

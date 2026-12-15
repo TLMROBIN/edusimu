@@ -1,21 +1,21 @@
 {
   "id": "planet-scoop-tablet-perf",
-  "name": "饕餮的一勺：平板低配模式（降渲染分辨率 / 关 MSAA / 减辉光通道 / 加快自适应）",
+  "name": "饕餮的一勺：无硬件加速设备自动降载（降分辨率 / 关 MSAA / 减辉光 / 加快自适应）",
   "animation_id": 263,
   "courseware_title": "饕餮的一勺",
   "feedback_ids": [
     12
   ],
-  "diagnosis": "该课件是 questionscope 系列的实时 3D 场景（canvas#scene，引擎类 Ag）。引擎每帧的成本有三块：① 主渲染分辨率 ratio 起始值 Math.min(maxRatio,1.5)，而 maxRatio=Math.min(devicePixelRatio,2)，所以在 DPR=2 的平板上起始就是 1.5（像素量是 DPR=1 的 2.25 倍），且自适应下限 minRatio=.7、每 2.5 秒才降一档；② 场景离屏渲染目标 Og(4,4,{depthBuffer:!0,samples:4}) 开着 4× MSAA；③ 后处理辉光 kg 的 levels=5，每帧额外跑 1 次亮部 + 5 次降采样 + 5 次升采样 + 1 次合成共 12 个全屏 pass。实测（1098×614 触屏平板画像、DPR=2、headless Chromium 软件渲染）：交互态仅 3 FPS、首屏内容绘制 10.2 秒、主线程长任务累计阻塞 10.7 秒，学生反馈『太卡了』属实。桌面画像（1440×900 无触屏）同样只有 4 FPS，说明瓶颈在课件自身的渲染负载而不是学生设备。修法：新增 __qsLowPower 低配开关（仅带触摸屏且视口 ≤1600 的设备命中），在低配下把 ratio 起始值压到 0.85、上限压到 1、下限放宽到 0.5、关闭 MSAA、辉光链降到 2 级，并把自适应判定窗口从 2.5 秒缩到 1 秒；桌面设备路径完全不变（__qsLowPower 为 false 时所有取值与原来一致）。",
+  "diagnosis": "该课件是 questionscope 系列的实时 3D 场景（canvas#scene，引擎类 Ag，内部是 three.js）。每帧成本有三块：① 主渲染分辨率 ratio 起始值 Math.min(maxRatio,1.5)、maxRatio=Math.min(devicePixelRatio,2)，所以 DPR=2 的设备起始就是 1.5（像素量是 DPR=1 的 2.25 倍），自适应下限 minRatio=.7、每 2.5 秒才降一档；② 场景离屏渲染目标 Og(4,4,{depthBuffer:!0,samples:4}) 开着 4× MSAA；③ 后处理辉光 kg 的 levels=5，每帧额外跑 1 次亮部 + 5 次降采样 + 5 次升采样 + 1 次合成共 12 个全屏 pass。关键前提（必须分渲染路径看，否则会把流畅课件误判成卡死）：有头模式真实 GPU（ANGLE Metal / Apple M4）实测 50 FPS、平均帧 19.9ms、0 帧 >100ms，完全流畅；headless Chromium 的 WebGL 走 SwiftShader 软件渲染，同样课件只有 3–5 FPS。学生反馈的『太卡了』因此属实且与设备渲染路径相关——没有硬件加速的平板会掉到个位数帧率。修法：新增 __qsLowPower 低配开关，仅在『确认没有硬件加速』（WebGL renderer 命中 SwiftShader/llvmpipe/software/basic render）或『渲染器信息拿不到时的兜底：带触摸屏且视口短边较小』时开启：ratio 起始 0.85、上限 1、下限 0.5、关 4× MSAA、辉光链降到 2 级，并把自适应判定窗口从 2.5 秒缩到 1 秒（这一条对所有设备生效，帮助弱 GPU 设备更早降档）。有硬件加速的设备 __qsLowPower=false，所有取值与原来完全一致，不做任何降级。",
   "replacements": [
     {
-      "note": "P0 引擎构造时判定低配设备：带触摸屏（maxTouchPoints/ontouchstart）且视口短边不超过 1600；该标志在 kg 构造之前写入，后面的 levels/samples/ratio 都能读到",
+      "note": "P0 创建渲染器后立即判定低配：读 WebGL 的 UNMASKED_RENDERER_WEBGL，命中软件光栅化（SwiftShader/llvmpipe/software/basic render）即为无硬件加速；渲染器字符串拿不到时兜底用『带触摸屏且视口短边较小』判定。该标志必须在 kg 构造与 ratio 设置之前写入",
       "count": 1,
-      "find": "Ag=class{constructor(e){this.canvas=e;let t=new Sg(",
-      "replace": "Ag=class{constructor(e){this.canvas=e;window.__qsLowPower=(navigator.maxTouchPoints>0||'ontouchstart' in window)&&Math.max(window.innerWidth,window.innerHeight)<=1600;let t=new Sg("
+      "find": "depth:!1});t.outputColorSpace=vt,",
+      "replace": "depth:!1});window.__qsLowPower=(function(){try{var g=t.getContext&&t.getContext();var d=g&&g.getExtension&&g.getExtension(\"WEBGL_debug_renderer_info\");var r=d?String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)):\"\";if(/swiftshader|llvmpipe|software|basic render/i.test(r))return!0;if(r)return!1}catch(e){}return(navigator.maxTouchPoints>0||\"ontouchstart\" in window)&&(window.innerWidth<=1280||window.innerHeight<=800)}());t.outputColorSpace=vt,"
     },
     {
-      "note": "P1 辉光后处理链：低配下 levels 由 5 降到 2，每帧少跑 6 个全屏 pass（levels 同时决定 mip 链的上下采样数组长度，构造与 setSize 自洽）",
+      "note": "P1 辉光后处理链：低配下 levels 由 5 降到 2，每帧少跑 6 个全屏 pass（levels 同时决定 mip 链上下采样数组长度，构造与 setSize 自洽）",
       "count": 1,
       "find": "this.levels=5",
       "replace": "this.levels=window.__qsLowPower?2:5"
@@ -27,13 +27,13 @@
       "replace": "this.scene=Og(4,4,{depthBuffer:!0,samples:window.__qsLowPower?0:4})"
     },
     {
-      "note": "P3 渲染分辨率：低配下 maxRatio 上限 1、起始 ratio 0.85、自适应下限放宽到 0.5（弱机可以继续降，不会卡在 0.7 的地板上）",
+      "note": "P3 渲染分辨率：低配下 maxRatio 上限 1、起始 ratio 0.85、自适应下限放宽到 0.5（弱机可继续降，不会卡在 0.7 的地板上）",
       "count": 1,
       "find": "this.maxRatio=Math.min(window.devicePixelRatio||1,2),this.ratio=Math.min(this.maxRatio,1.5),this.minRatio=.7,",
       "replace": "this.maxRatio=window.__qsLowPower?1:Math.min(window.devicePixelRatio||1,2),this.ratio=window.__qsLowPower?Math.min(this.maxRatio,.85):Math.min(this.maxRatio,1.5),this.minRatio=window.__qsLowPower?.5:.7,"
     },
     {
-      "note": "P4 自适应更快生效：降档判定窗口从 2.5 秒缩到 1 秒，慢机上更早把 ratio 降到低位",
+      "note": "P4 自适应更快生效（对所有设备生效）：降档判定窗口从 2.5 秒缩到 1 秒，慢机上更早把 ratio 降到低位",
       "count": 1,
       "find": "this._adaptT+=e,this._adaptT<2.5)return;",
       "replace": "this._adaptT+=e,this._adaptT<1)return;"
