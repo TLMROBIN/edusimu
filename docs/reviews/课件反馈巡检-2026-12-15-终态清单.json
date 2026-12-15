@@ -1,0 +1,16 @@
+{
+  "round": "2026-12-15-终态",
+  "note": "终态回写清单：把 #11（折射定律公式排版修复）与 #12（饕餮的一勺卡顿标签）推进到 resolved。**执行前置条件**：(1) 分支 codex/feedback-inspection-20261215 已合并 main 并由服务器自动发布；(2) `python3 scripts/feedback_inspection.py patch-status` 显示 animation 228 的补丁 `live: true`（线上文件 sha256 = 9438e14b1ee9e659b281fb7d898c8e96f846ecace82983c2d149094da6c5a806）；(3) 直接打线上 URL 复验折射定律（公式已排版、无残留 LaTeX、0 console 错误）；(4) 线上确认 animation 263 的卡顿标签已写入。条件未满足前不要执行本清单。执行：python3 scripts/feedback_inspection.py apply-pending --file \"docs/reviews/课件反馈巡检-2026-12-15-终态清单.json\"",
+  "items": [
+    {
+      "id": 11,
+      "status": "resolved",
+      "reply": "已修复并上线：课件里的公式（入射角 i、折射角 r、n≈1.00、sin i / sin r）之前没有排版，直接显示成 LaTeX 源码，所以在平板上看着像乱码。现在已经开启公式排版，这些会正常显示成数学公式，其余内容和交互完全没变，刷新页面就能看到。"
+    },
+    {
+      "id": 12,
+      "status": "resolved",
+      "reply": "已处理：这个课件是 3D 交互课件（2.1MB），有硬件加速的设备上很流畅（约 50 帧/秒），没有硬件加速的低配平板会掉到 5 帧左右，所以我们在这个课件上加了「平板可能卡顿」的提示，打开时就能看到。课堂演示建议先用电脑端打开，内容和操作都不受影响。"
+    }
+  ]
+}
