@@ -192,7 +192,11 @@ python3 scripts/feedback_inspection.py reply 12 --status resolved --reply "已�
 
 ## 6. 巡检节奏与状态
 
-- 触发：每周二 08:00（Asia/Shanghai），MCode 定时任务，每次运行一个独立对话
+- 触发：每周二 08:00（Asia/Shanghai），**Orca 自动化** `88ae8956-51c1-4d5c-85a3-3f0f0397a6e7`「课件反馈巡检（每周二 08:00）」
+  （provider `minimax-code`、rrule `0 8 * * 2`、`workspaceMode=new_per_run` → 每次分配独立 worktree），每次运行一个独立对话
+- **同一条巡检任务只保留一个调度源**：MCode 本机 cron（`local_runtime_v2_cron_definitions`）已于 2026-12-15 停用
+  （调度作业 `b75085b1-523b-4748-aab2-9a56bd82fe2f` 状态 `cancelled`）。
+  若再在 MCode 侧建同名 cron，两个触发源会在同一时刻并发，且共用按日期命名的同一分支与同一状态文件 → 必然撞车
 - 状态文件：`~/.local/state/edusimu/feedback-inspection.json`（记录 `last_run_at` 与历史运行时间）
 - 报告归档：`docs/reviews/`
 - 已知首轮基线（2026-12-08）：11 条反馈 / 5 份课件；已于 2026-12-09 08:21 随发布上线并完成线上验收，
@@ -222,3 +226,5 @@ python3 scripts/feedback_inspection.py reply 12 --status resolved --reply "已�
 | 以为卡顿标签学生看不到 | 以为只在后台可见 | 学生端可见：播放器 `AnimationPlayer.vue:10`、首页 `Home.vue:301,332`、`CollectionDetail`；后端 `serialize_animation`（`animations.py:1715-1716`）下发 `may_lag`/`lag_reason` |
 | `fetch` 报"访问 … 超时或网络中断"，但 curl 同一地址 200 | 宿主机设了 `http_proxy`，而 `NO_PROXY` 只写 CIDR（如 `10.50.0.0/16`）；urllib 的 proxy_bypass **不认 CIDR**，内网请求被丢给本地代理后超时（curl 认 CIDR，所以 curl 正常） | 巡检脚本对内网地址显式绕过代理（`scripts/feedback_inspection.py` 的 `_direct_opener()`），不要靠临时改 `no_proxy` 兜 |
 | WebGL/three.js 课件 headless 实测只有 5 FPS，判成"卡到不能用" | headless Chromium 的 WebGL 走 **SwiftShader 软件渲染**，与真实 GPU 差一个数量级 | 必须双测：有头模式（`--use-angle=metal --enable-gpu`）对照。实测同一课件软件渲染 5.4 FPS / 真实 GPU 50.1 FPS——只测 headless 会把流畅课件误判为卡死；结论要写明"真实 GPU vs 软件渲染"两组数 |
+| 同一天跑出两份巡检结果、推送被非快进拒绝 | 任务同时挂在 **MCode 本机 cron** 和 **Orca 自动化** 两个调度源上，调度时刻完全相同必然并发，且共用按日期命名的同一分支与同一状态文件 | 确认唯一调度源（本项目现为 Orca 自动化 `88ae8956…`，MCode 侧 cron 已停用）；并发产出用 **merge（非 force push）** 合并，两边成果都不丢 |
+| 补丁"备份"里存的是补丁后的文件，回滚还原不回原版 | `scripts/deploy_courseware_patch.py` 原来在 `apply_spec()` 就地改写目标**之后**才 `copy2` 备份 | 备份必须发生在改写**之前**；未改动的目标（`already-applied`）自动删掉多余备份。验证方式是核对备份目录里文件的 sha 等于改写前的 sha |
