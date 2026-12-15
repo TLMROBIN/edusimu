@@ -197,6 +197,7 @@ python3 scripts/feedback_inspection.py reply 12 --status resolved --reply "已�
 - **同一条巡检任务只保留一个调度源**：MCode 本机 cron（`local_runtime_v2_cron_definitions`）已于 2026-12-15 停用
   （调度作业 `b75085b1-523b-4748-aab2-9a56bd82fe2f` 状态 `cancelled`）。
   若再在 MCode 侧建同名 cron，两个触发源会在同一时刻并发，且共用按日期命名的同一分支与同一状态文件 → 必然撞车
+  （停用 = 定义行保留 + 调度作业 `cancelled`，runtime 的 `restoreJob()` 对非 `active` 作业直接跳过，重启不会复活）
 - 状态文件：`~/.local/state/edusimu/feedback-inspection.json`（记录 `last_run_at` 与历史运行时间）
 - 报告归档：`docs/reviews/`
 - 已知首轮基线（2026-12-08）：11 条反馈 / 5 份课件；已于 2026-12-09 08:21 随发布上线并完成线上验收，
