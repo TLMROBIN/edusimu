@@ -17,8 +17,11 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import os
+import shlex
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -74,6 +77,22 @@ def load_agent_key() -> str:
     )
 
 
+def _direct_opener() -> urllib.request.OpenerDirector:
+    """内网地址直连，绕过环境变量里的 http_proxy。
+
+    urllib 的 proxy_bypass 不认 NO_PROXY 里的 CIDR 写法（10.50.0.0/16），
+    宿主机设了 http_proxy 时内网请求会被丢给本地代理并超时。
+    """
+    host = urllib.parse.urlsplit(BASE_URL).hostname or ""
+    try:
+        is_internal = ipaddress.ip_address(host).is_private or ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        is_internal = host in {"localhost", "127.0.0.1", "::1"}
+    if is_internal:
+        return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    return urllib.request.build_opener()
+
+
 def request_json(path: str, params: Optional[Dict[str, Any]] = None, method: str = "GET", body: Optional[dict] = None) -> Any:
     url = f"{BASE_URL}{path}"
     if params:
@@ -92,7 +111,7 @@ def request_json(path: str, params: Optional[Dict[str, Any]] = None, method: str
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with _direct_opener().open(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:  # pragma: no cover - 网络异常分支
         detail = exc.read().decode("utf-8", errors="replace")[:500]
@@ -324,11 +343,42 @@ def cmd_reply(args: argparse.Namespace) -> int:
     return 0
 
 
+def remote_sha256(user: str, host: str, remote_path: str) -> tuple[str, str]:
+    """返回 (线上文件 sha256, 错误信息)；任一为空都表示没能取到。"""
+    command = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", f"{user}@{host}",
+               f"sha256sum {shlex.quote(remote_path)}"]
+    try:
+        output = subprocess.run(command, capture_output=True, text=True, timeout=30)
+    except Exception as exc:  # noqa: BLE001 - 网络异常不应中断整轮巡检
+        return "", str(exc)[:200]
+    digest = output.stdout.split()[0] if output.stdout.strip() else ""
+    if not digest:
+        return "", (output.stderr or "ssh 未返回 sha256").strip()[:200]
+    return digest, ""
+
+
+DEPLOY_REPORT_RELPATH = "/home/yub/文档/trae_projects/edusimu-gitee-release/tmp/courseware-patch-deploy-report.json"
+
+
+def fetch_deploy_report(user: str, host: str) -> Optional[Dict[str, Any]]:
+    """读取服务器上的补丁部署报告（发布脚本写库时的 lag_tags 比对结果在里面）。"""
+    command = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", f"{user}@{host}",
+               f"cat {shlex.quote(DEPLOY_REPORT_RELPATH)} 2>/dev/null"]
+    try:
+        output = subprocess.run(command, capture_output=True, text=True, timeout=30)
+    except Exception:  # noqa: BLE001 - 取不到就当作没有报告
+        return None
+    text = output.stdout.strip()
+    if not text:
+        return None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return None
+
+
 def cmd_patch_status(args: argparse.Namespace) -> int:
     """检查 courseware-patches/manifest.json 里的补丁是否已经上线（线上文件 sha256 与期望值一致）。"""
-    import shlex
-    import subprocess
-
     manifest_path = Path(args.manifest)
     if not manifest_path.is_file():
         print(f"未找到补丁清单：{manifest_path}")
@@ -361,13 +411,9 @@ def cmd_patch_status(args: argparse.Namespace) -> int:
             record["status"] = "unknown-target"
             results.append(record)
             continue
-        command = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", f"{user}@{host}",
-                   f"sha256sum {shlex.quote(remote_path)}"]
-        try:
-            output = subprocess.run(command, capture_output=True, text=True, timeout=30)
-            digest = output.stdout.split()[0] if output.stdout.strip() else ""
-        except Exception as exc:  # noqa: BLE001 - 网络异常不应中断整轮巡检
-            record.update({"status": "ssh-failed", "detail": str(exc)[:200]})
+        digest, err = remote_sha256(user, host, remote_path)
+        if err:
+            record.update({"status": "ssh-failed", "detail": err})
             results.append(record)
             continue
         record["live_sha256"] = digest
@@ -376,6 +422,70 @@ def cmd_patch_status(args: argparse.Namespace) -> int:
         results.append(record)
 
     payload = {"checked_at": now_cn().isoformat(), "patches": results}
+
+    # ---- file_replacements：整文件换版，比对线上文件 sha256 与 expected_sha256 ----
+    replace_results = []
+    for entry in manifest.get("file_replacements", []):
+        animation_id = int(entry["animation_id"])
+        remote_path = paths_by_animation.get(animation_id, "")
+        record: Dict[str, Any] = {
+            "animation_id": animation_id,
+            "title": entry.get("title"),
+            "feedback_ids": entry.get("feedback_ids", []),
+            "expected_sha256": entry.get("expected_sha256"),
+            "remote_path": remote_path,
+        }
+        if not remote_path:
+            record["status"] = "unknown-target"
+            replace_results.append(record)
+            continue
+        digest, err = remote_sha256(user, host, remote_path)
+        if err:
+            record.update({"status": "ssh-failed", "detail": err})
+            replace_results.append(record)
+            continue
+        record["live_sha256"] = digest
+        record["live"] = bool(digest) and digest == entry.get("expected_sha256")
+        record["status"] = "live" if record["live"] else "not-live-yet"
+        replace_results.append(record)
+    payload["file_replacements"] = replace_results
+
+    # ---- lag_tags：卡顿标签要跟库里 may_lag/lag_reason 完全一致才算已应用 ----
+    # 巡检账号读不到生产库（.env 不可读），库内比对由发布脚本在部署时完成并写进部署报告；
+    # 这里直接读服务器上的部署报告，把上次部署时做过的比对结果取回来。
+    lag_results = []
+    deploy_report = fetch_deploy_report(user, host)
+    for entry in manifest.get("lag_tags", []):
+        animation_id = int(entry["animation_id"])
+        record: Dict[str, Any] = {
+            "animation_id": animation_id,
+            "title": entry.get("title"),
+            "feedback_ids": entry.get("feedback_ids", []),
+            "may_lag": entry.get("may_lag"),
+            "lag_reason": entry.get("lag_reason"),
+        }
+        applied = None
+        for item in (deploy_report or {}).get("lag_tags", []):
+            if int(item.get("animation_id", -1)) == animation_id:
+                applied = item
+                break
+        if applied is None:
+            record["status"] = "not-verified"
+            record["detail"] = "服务器部署报告里没有这条标签的记录，需等下一次发布时由发布脚本写库并比对"
+        else:
+            same = (
+                bool(applied.get("may_lag")) == bool(entry.get("may_lag"))
+                and (applied.get("lag_reason") or None) == ((entry.get("lag_reason") or "").strip() or None)
+            )
+            record["deploy_status"] = applied.get("status")
+            record["db_matches_manifest"] = same
+            record["live"] = same and applied.get("status") == "already-applied"
+            record["status"] = "live" if record["live"] else "not-live-yet"
+        lag_results.append(record)
+    payload["lag_tags"] = lag_results
+    if deploy_report:
+        payload["deploy_report_generated_at"] = deploy_report.get("generated_at")
+
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
 

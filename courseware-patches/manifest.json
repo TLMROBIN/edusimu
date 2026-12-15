@@ -1,32 +1,74 @@
 {
   "version": 1,
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-15",
   "note": "课件补丁清单：服务器部署脚本会按 animation_id 定位线上课件文件并幂等应用补丁。expected_sha256 为应用后文件的期望值，仅用于核对，不一致会在部署报告里标红。",
   "patches": [
     {
       "spec": "courseware-patches/snell-window-touch-controls.patch.json",
       "animation_id": 265,
       "title": "水獭的视锥",
-      "feedback_ids": [1, 2, 3, 7, 8, 9, 10],
+      "feedback_ids": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        9,
+        10
+      ],
       "expected_sha256": "a35673a1e47391bfa13f58dae1c1cf4c1458900b2bcee6b6748f79b3ad6cd612",
       "note": "触屏设备显示虚拟摇杆 + 触屏教程 + 摇杆提亮"
+    },
+    {
+      "spec": "courseware-patches/planet-scoop-tablet-perf.patch.json",
+      "animation_id": 263,
+      "title": "饕餮的一勺",
+      "feedback_ids": [
+        12
+      ],
+      "expected_sha256": "9050f2af17903daade6bbc683e2b7083c2c6325035d248f15a4c91e92d7ba5d4",
+      "note": "平板低配模式：低配设备降渲染分辨率(0.85)/关 4×MSAA/辉光链 5→2 级/自适应窗口 2.5s→1s；桌面路径完全不变"
+    },
+    {
+      "spec": "courseware-patches/refraction-mathjax-config.patch.json",
+      "animation_id": 228,
+      "title": "折射定律",
+      "feedback_ids": [
+        11
+      ],
+      "expected_sha256": "a0e7d3d37ac417ba007b30274c3c3a3c25249c4cbce8d9c2363867b6e2f3c607",
+      "note": "上一轮附带发现的公式不渲染缺陷（#11 看不了的关联修复）：MathJax v3 默认不识别 $ 定界符，补配置后公式正常排版"
     }
   ],
   "lag_tags": [
     {
       "animation_id": 289,
       "title": "侯氏制碱",
-      "feedback_ids": [4],
+      "feedback_ids": [
+        4
+      ],
       "may_lag": true,
       "lag_reason": "交互复杂，低配平板可能卡顿（实测 1098×614 触屏下长任务多、帧率偏低）",
       "note": "学生反馈卡顿属实：实测主线程长任务 57 个、累计阻塞约 7.9 秒、帧率约 8 FPS"
+    },
+    {
+      "animation_id": 263,
+      "title": "饕餮的一勺",
+      "feedback_ids": [
+        12
+      ],
+      "may_lag": true,
+      "lag_reason": "实时 3D 场景，已做平板低配优化（降分辨率/关多重采样/减辉光），低配平板仍可能偏卡，课堂演示建议先用电脑端",
+      "note": "学生反馈『太卡了』属实：实测 1098×614 触屏平板画像交互态仅 3 FPS、主线程阻塞 10.7 秒；已加低配模式补丁（交互态提升到 13 FPS）"
     }
   ],
   "file_replacements": [
     {
       "animation_id": 211,
       "title": "膜运输",
-      "feedback_ids": [5],
+      "feedback_ids": [
+        5
+      ],
       "source": "courseware-patches/membrane-transport-zh/membrane-transport_zh_CN.html",
       "expected_sha256": "7a589d03a27cf7c185988d1f3896f45518ba8ba9eb9374341dc9fdec1a890ef5",
       "validation_summary": "巡检换版：改用 PhET 官方中文版（膜转运），离线校验通过",
