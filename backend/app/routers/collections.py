@@ -10,7 +10,7 @@ from ..auth import get_current_active_user, require_role
 from ..database import get_db, settings
 from ..models import Animation, AnimationCollection, CollectionItem, User
 from ..schemas import CollectionCreate, CollectionDetail, CollectionSummary, CollectionUpdate
-from .animations import serialize_animation
+from .animations import serialize_animations
 
 router = APIRouter(prefix="/api/collections", tags=["动画合集"])
 
@@ -65,7 +65,7 @@ def serialize_collection_detail(collection: AnimationCollection, db: Session) ->
     summary = serialize_collection_summary(collection)
     return CollectionDetail(
         **summary.model_dump(),
-        animations=[serialize_animation(item.animation, db) for item in published_items(collection)],
+        animations=serialize_animations([item.animation for item in published_items(collection)], db),
     )
 
 

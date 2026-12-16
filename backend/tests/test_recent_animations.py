@@ -3,11 +3,11 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from backend.app.database import Base
-from backend.app.models import Animation, Subject, User, ViewHistory
+from backend.app.models import Animation, Rating, Subject, User, ViewHistory
 from backend.app.routers.animations import get_recent_animations
 
 
@@ -72,6 +72,24 @@ class RecentAnimationsTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual([item.id for item in recent], [self.first.id, self.second.id])
         self.assertTrue(all(item.is_published for item in recent))
+
+    async def test_recent_courseware_batches_ratings_and_keeps_unrated_defaults(self):
+        self.db.add(Rating(user_id=self.user.id, animation_id=self.first.id, score=4))
+        self.db.commit()
+        rating_queries = []
+
+        def capture_rating_query(conn, cursor, statement, params, context, executemany):
+            if "FROM ratings" in statement:
+                rating_queries.append(statement)
+
+        event.listen(self.engine, "before_cursor_execute", capture_rating_query)
+        try:
+            recent = await get_recent_animations(limit=2, current_user=self.user, db=self.db)
+        finally:
+            event.remove(self.engine, "before_cursor_execute", capture_rating_query)
+
+        self.assertEqual([(item.avg_rating, item.rating_count) for item in recent], [(4.0, 1), (None, 0)])
+        self.assertEqual(len(rating_queries), 1)
 
 
 if __name__ == "__main__":

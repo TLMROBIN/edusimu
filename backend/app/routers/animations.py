@@ -1699,8 +1699,25 @@ def build_ai_guidance(errors: List[str], warnings: List[str]) -> str:
 
 
 def serialize_animation(animation: Animation, db: Session) -> AnimationResponse:
-    avg_rating = db.query(func.avg(Rating.score)).filter(Rating.animation_id == animation.id).scalar()
-    rating_count = db.query(func.count(Rating.id)).filter(Rating.animation_id == animation.id).scalar()
+    return serialize_animations([animation], db)[0]
+
+
+def serialize_animations(animations: List[Animation], db: Session) -> List[AnimationResponse]:
+    animation_ids = [animation.id for animation in animations]
+    ratings = {}
+    # Keep each IN clause within the bind limit of older SQLite versions.
+    for offset in range(0, len(animation_ids), 500):
+        rows = db.query(Rating.animation_id, func.avg(Rating.score), func.count(Rating.id)).filter(
+            Rating.animation_id.in_(animation_ids[offset:offset + 500]),
+        ).group_by(Rating.animation_id).all()
+        ratings.update({animation_id: (average, count) for animation_id, average, count in rows})
+    return [
+        _serialize_animation(animation, *ratings.get(animation.id, (None, 0)))
+        for animation in animations
+    ]
+
+
+def _serialize_animation(animation: Animation, avg_rating, rating_count: int) -> AnimationResponse:
     creator_name = animation.creator.real_name or animation.creator.username if animation.creator else None
     subject_name = animation.subject.display_name if animation.subject else None
     textbook_path = build_textbook_path(animation.textbook_node)
@@ -2003,7 +2020,7 @@ async def get_animations(
     )
 
     animations = query.order_by(Animation.created_at.desc(), Animation.id.desc()).offset(skip).limit(limit).all()
-    return [serialize_animation(animation, db) for animation in animations]
+    return serialize_animations(animations, db)
 
 
 @router.get("/count")
@@ -2072,11 +2089,11 @@ async def get_recent_animations(
     )
     animations_by_id = {animation.id: animation for animation in accessible_animations}
     ordered_animations = [
-        serialize_animation(animations_by_id[animation_id], db)
+        animations_by_id[animation_id]
         for animation_id in recent_ids
         if animation_id in animations_by_id
     ]
-    return ordered_animations[:limit]
+    return serialize_animations(ordered_animations[:limit], db)
 
 
 @router.post("/import-geogebra-link", response_model=AnimationResponse, status_code=status.HTTP_201_CREATED)
