@@ -63,6 +63,20 @@
         </section>
 
         <section class="glass-panel filter-panel">
+          <form class="catalog-filters" aria-label="检索课件" @submit.prevent="searchCatalog">
+            <el-input
+              v-model="filterSearch"
+              aria-label="搜索标题、描述或分类"
+              placeholder="输入标题、描述或分类"
+              clearable
+              @clear="searchCatalog"
+            >
+              <template #append><el-button native-type="submit">搜索</el-button></template>
+            </el-input>
+            <el-select v-model="filterCategory" aria-label="筛选课件分类" placeholder="全部分类" clearable @change="applyFilters">
+              <el-option v-for="option in coursewareCategories" :key="option.value" v-bind="option" />
+            </el-select>
+          </form>
         <el-row :gutter="16">
           <el-col :xs="24" :sm="12" :md="4">
             <el-select v-model="filterSubject" placeholder="筛选学科" clearable @change="applyFilters">
@@ -140,6 +154,9 @@
           <el-table-column v-if="isAdmin" type="selection" width="55" reserve-selection />
           <el-table-column prop="title" label="标题" min-width="180" show-overflow-tooltip />
           <el-table-column prop="subject_name" label="学科" width="100" />
+          <el-table-column label="分类" width="110">
+            <template #default="{ row }">{{ coursewareCategoryLabel(row.category) || '待分类' }}</template>
+          </el-table-column>
           <el-table-column label="来源" width="150">
             <template #default="scope">
               <div style="display: flex; flex-wrap: wrap; gap: 4px">
@@ -283,6 +300,11 @@
                   :label="subject.display_name"
                   :value="subject.id"
                 />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="课件分类" required>
+              <el-select v-model="uploadForm.category" placeholder="选择主要教学用途">
+                <el-option v-for="option in coursewareCategories" :key="option.value" v-bind="option" />
               </el-select>
             </el-form-item>
             <el-form-item label="教材目录">
@@ -508,6 +530,11 @@
                 />
               </el-select>
             </el-form-item>
+            <el-form-item label="课件分类" required>
+              <el-select v-model="editForm.category" placeholder="选择主要教学用途">
+                <el-option v-for="option in coursewareCategories" :key="option.value" v-bind="option" />
+              </el-select>
+            </el-form-item>
             <el-form-item label="教材目录">
               <el-cascader
                 v-model="editForm.textbook_path_ids"
@@ -601,6 +628,7 @@ import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
 import axios from 'axios'
+import { coursewareCategories, coursewareCategoryLabel } from '../utils/coursewareCategory'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { createLatestRequest } from '../utils/latestRequest'
 import CoursewareQuizStatsPanel from '../components/CoursewareQuizStatsPanel.vue'
@@ -609,7 +637,7 @@ const router = useRouter()
 const userStore = useUserStore()
 const isAdmin = computed(() => userStore.user?.role === 'admin')
 const pageTitle = computed(() => (isAdmin.value ? '课件审核与管理' : '我的课件'))
-const tableMinWidth = computed(() => (isAdmin.value ? '1560px' : '1340px'))
+const tableMinWidth = computed(() => (isAdmin.value ? '1670px' : '1450px'))
 
 const animations = ref([])
 const animationTable = ref(null)
@@ -651,6 +679,9 @@ const textbookOptions = ref([])
 const editTextbookOptions = ref([])
 const filterSubject = ref('')
 const filterSourceType = ref('')
+const filterCategory = ref('')
+const filterSearch = ref('')
+const submittedSearch = ref('')
 const filterReviewStatus = ref('')
 const filterValidationStatus = ref('')
 const filterMayLag = ref('')
@@ -668,6 +699,7 @@ const replaceTarget = ref(null)
 const editTarget = ref(null)
 const uploadForm = ref({
   title: '',
+  category: '',
   subject_id: null,
   textbook_path_ids: [],
   description: '',
@@ -681,6 +713,7 @@ const replaceForm = ref({
 const editForm = ref({
   title: '',
   author: '',
+  category: '',
   subject_id: null,
   textbook_path_ids: [],
   description: '',
@@ -901,6 +934,11 @@ const showUploadError = async (error, title = '上传失败') => {
   })
 }
 
+const searchCatalog = () => {
+  submittedSearch.value = filterSearch.value.trim()
+  applyFilters()
+}
+
 const applyFilters = () => {
   currentPage.value = 1
   loadAnimations()
@@ -946,6 +984,8 @@ const loadAnimations = () => {
   const filters = {
     subject_id: filterSubject.value || undefined,
     source_type: filterSourceType.value || undefined,
+    category: filterCategory.value || undefined,
+    search: submittedSearch.value || undefined,
     review_status: filterReviewStatus.value || undefined,
     validation_status: filterValidationStatus.value || undefined,
     may_lag: filterMayLag.value || undefined,
@@ -982,6 +1022,7 @@ const resetUploadDialog = () => {
   showUploadDialog.value = false
   uploadForm.value = {
     title: '',
+    category: '',
     subject_id: null,
     textbook_path_ids: [],
     description: '',
@@ -1017,6 +1058,7 @@ const resetEditDialog = () => {
   editForm.value = {
     title: '',
     author: '',
+    category: '',
     subject_id: null,
     textbook_path_ids: [],
     description: '',
@@ -1036,6 +1078,10 @@ const uploadAnimation = async () => {
     ElMessage.error('请先选择课件所属章节')
     return
   }
+  if (!uploadForm.value.category) {
+    ElMessage.error('请选择课件分类')
+    return
+  }
   if (!fileInput.value?.files?.[0]) {
     ElMessage.error('请选择 HTML 文件或 ZIP 课件包')
     return
@@ -1043,6 +1089,7 @@ const uploadAnimation = async () => {
 
   const formData = new FormData()
   formData.append('title', uploadForm.value.title)
+  formData.append('category', uploadForm.value.category)
   formData.append('subject_id', uploadForm.value.subject_id)
   if (uploadForm.value.textbook_path_ids?.length) {
     formData.append('textbook_node_id', uploadForm.value.textbook_path_ids[uploadForm.value.textbook_path_ids.length - 1])
@@ -1198,6 +1245,7 @@ const openEditDialog = async (animation) => {
   editForm.value = {
     title: animation.title || '',
     author: animation.author || '',
+    category: animation.category || '',
     subject_id: animation.subject_id || null,
     textbook_path_ids: [],
     description: animation.description || '',
@@ -1221,9 +1269,15 @@ const submitEditDialog = async () => {
     return
   }
 
+  if (!editForm.value.category) {
+    ElMessage.error('请选择课件分类')
+    return
+  }
+
   try {
     await axios.put(`/api/animations/${editTarget.value.id}`, {
       title: editForm.value.title,
+      ...(editForm.value.category !== editTarget.value.category ? { category: editForm.value.category } : {}),
       author: editForm.value.author,
       subject_id: editForm.value.subject_id,
       textbook_node_id: editForm.value.textbook_path_ids[editForm.value.textbook_path_ids.length - 1],
@@ -1367,6 +1421,14 @@ onMounted(() => {
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid rgba(84, 125, 173, 0.18);
   font-weight: 600;
+}
+
+.catalog-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 160px);
+  gap: 12px;
+  max-width: 550px;
+  margin-bottom: 12px;
 }
 
 .filter-panel {

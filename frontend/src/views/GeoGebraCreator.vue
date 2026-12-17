@@ -82,6 +82,11 @@
                       />
                     </el-select>
                   </el-form-item>
+                  <el-form-item label="课件分类" required>
+                    <el-select v-model="form.category" placeholder="选择主要教学用途">
+                      <el-option v-for="option in coursewareCategories" :key="option.value" v-bind="option" />
+                    </el-select>
+                  </el-form-item>
                   <el-form-item label="教材目录">
                     <el-cascader
                       v-model="form.textbook_path_ids"
@@ -284,6 +289,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import axios from 'axios'
+import { coursewareCategories } from '../utils/coursewareCategory'
 import { useUserStore } from '../stores/user'
 import {
   DEFAULT_GEOGEBRA_SCRIPT,
@@ -326,6 +332,7 @@ const cloneSettings = () => JSON.parse(JSON.stringify(DEFAULT_GEOGEBRA_SETTINGS)
 
 const createDefaultForm = () => ({
   title: 'GeoGebra 示例课件',
+  category: '',
   subject_id: null,
   textbook_path_ids: [],
   description: '请在左侧修改标题、章节和脚本，然后点击“渲染预览”查看效果。',
@@ -533,6 +540,7 @@ const loadExistingAnimation = async (animationId) => {
     form.value = {
       ...createDefaultForm(),
       title: animation.title || manifest.title || 'GeoGebra 课件',
+      category: animation.category || '',
       subject_id: animation.subject_id || null,
       textbook_path_ids: [],
       description: animation.description || manifest.description || '',
@@ -600,6 +608,10 @@ const validateBeforeUpload = () => {
     ElMessage.error('请填写标题并选择学科')
     return false
   }
+  if (!form.value.category) {
+    ElMessage.error('请选择课件分类')
+    return false
+  }
   if (!form.value.textbook_path_ids.length) {
     ElMessage.error('请先选择所属章节')
     return false
@@ -643,6 +655,9 @@ const submitCourseware = async ({ publishRequested = false } = {}) => {
       const replaceData = new FormData()
       replaceData.append('file', file)
       replaceData.append('title', form.value.title)
+      if (form.value.category !== loadedAnimation.value?.category) {
+        replaceData.append('category', form.value.category)
+      }
       replaceData.append('subject_id', form.value.subject_id)
       replaceData.append('textbook_node_id', form.value.textbook_path_ids[form.value.textbook_path_ids.length - 1])
       replaceData.append('description', form.value.description)
@@ -662,6 +677,7 @@ const submitCourseware = async ({ publishRequested = false } = {}) => {
     } else {
       const formData = new FormData()
       formData.append('title', form.value.title)
+      formData.append('category', form.value.category)
       formData.append('subject_id', form.value.subject_id)
       formData.append('textbook_node_id', form.value.textbook_path_ids[form.value.textbook_path_ids.length - 1])
       formData.append('description', form.value.description)
@@ -714,6 +730,10 @@ const importGeoGebraLink = async () => {
     ElMessage.error('请先选择学科')
     return
   }
+  if (!form.value.category) {
+    ElMessage.error('请选择课件分类')
+    return
+  }
   if (!form.value.textbook_path_ids.length) {
     ElMessage.error('请先选择所属章节')
     return
@@ -746,6 +766,7 @@ const importGeoGebraLink = async () => {
     const response = await axios.post('/api/animations/import-geogebra-link', {
       link,
       title: form.value.title?.trim() || undefined,
+      category: form.value.category,
       subject_id: form.value.subject_id,
       textbook_node_id: form.value.textbook_path_ids[form.value.textbook_path_ids.length - 1],
       description: form.value.description?.trim() || undefined,

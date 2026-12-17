@@ -84,6 +84,8 @@ class Animation(Base):
     grade_level = Column(String(50))
     keywords = Column(Text)
     source_type = Column(String(20), default="original", nullable=False, index=True)
+    category = Column(String(20), index=True)
+    category_backfill_batch = Column(String(64))
     view_count = Column(Integer, default=0)
     created_by = Column(Integer, ForeignKey("users.id"))
     is_published = Column(Boolean, default=False, index=True)

@@ -92,8 +92,8 @@
                   <span>搜索课件</span>
                   <el-input
                     v-model="searchText"
-                    aria-label="搜索课件标题、关键词或章节"
-                    placeholder="输入标题、关键词或章节"
+                    aria-label="搜索课件标题、描述、分类、关键词或章节"
+                    placeholder="输入标题、描述或分类"
                     clearable
                     @clear="searchAnimations"
                   >
@@ -103,47 +103,32 @@
                   </el-input>
                 </label>
 
-                <section class="subject-nav" aria-labelledby="subject-title">
-                  <div class="subsection-heading">
-                    <h3 id="subject-title" tabindex="-1">选择学科</h3>
-                    <button
-                      v-if="selectedSubjectId"
-                      type="button"
-                      class="text-action"
-                      @click="filterBySubject(selectedSubjectId)"
-                    >
-                      全部学科
-                    </button>
-                  </div>
+                <label class="filter-field filter-select">
+                  <span>学科</span>
+                  <el-select
+                    :model-value="selectedSubjectId ?? 0"
+                    aria-label="按学科筛选"
+                    :loading="subjectStatus === 'loading'"
+                    :placeholder="subjectStatus === 'loading' ? '加载学科中…' : '全部学科'"
+                    :disabled="subjectStatus !== 'success'"
+                    @change="filterBySubject"
+                  >
+                    <el-option :value="0" label="全部学科" />
+                    <el-option v-for="subject in subjects" :key="subject.id" :value="subject.id" :label="subject.display_name" />
+                  </el-select>
+                </label>
+                <div v-if="subjectStatus === 'error'" class="filter-error" role="alert">
+                  <span>{{ subjectError }}</span>
+                  <button type="button" class="text-action" @click="loadSubjects">重新加载学科</button>
+                </div>
 
-                  <div v-if="subjectStatus === 'loading'" class="subject-skeletons" role="status" aria-live="polite">
-                    <span class="sr-only">正在加载学科…</span>
-                    <span v-for="index in 6" :key="index" class="subject-skeleton" aria-hidden="true"></span>
-                  </div>
-                  <div v-else-if="subjectStatus === 'error'" class="state-panel error-state" role="alert">
-                    <strong>学科列表没有加载成功</strong>
-                    <p>{{ subjectError }}</p>
-                    <el-button @click="loadSubjects">重新加载学科</el-button>
-                  </div>
-                  <div v-else-if="subjects.length" class="subject-list" role="group" aria-label="学科列表">
-                    <button
-                      v-for="subject in subjects"
-                      :key="subject.id"
-                      type="button"
-                      class="subject-button"
-                      :class="{ active: selectedSubjectId === subject.id }"
-                      :aria-pressed="selectedSubjectId === subject.id"
-                      @click="filterBySubject(subject.id)"
-                    >
-                      <span>{{ subject.display_name }}</span>
-                      <span v-if="selectedSubjectId === subject.id" class="selected-mark">已选</span>
-                    </button>
-                  </div>
-                  <div v-else class="state-panel">
-                    <strong>暂时没有可选学科</strong>
-                    <p>请联系教师或管理员先配置学科与教材目录。</p>
-                  </div>
-                </section>
+                <label class="filter-field filter-select">
+                  <span>课件分类</span>
+                  <el-select v-model="selectedCategory" aria-label="按课件分类筛选" placeholder="全部分类" @change="applyFilters">
+                    <el-option value="" label="全部分类" />
+                    <el-option v-for="option in coursewareCategories" :key="option.value" v-bind="option" />
+                  </el-select>
+                </label>
 
                 <label class="filter-field">
                   <span>教材章节</span>
@@ -157,7 +142,7 @@
                     clearable
                     filterable
                     :placeholder="textbookPlaceholder"
-                    @change="filterByTextbook"
+                    @change="applyFilters"
                   />
                 </label>
 
@@ -168,7 +153,7 @@
                     aria-label="按课件来源筛选"
                     placeholder="全部来源"
                     clearable
-                    @change="filterBySource"
+                    @change="applyFilters"
                   >
                     <el-option
                       v-for="option in sourceOptions"
@@ -196,7 +181,7 @@
               <div class="section-heading directory-heading">
                 <div>
                   <h2 id="directory-title" tabindex="-1">课件资源目录</h2>
-                  <p>按学科、教材章节或关键词缩小范围。</p>
+                  <p>按学科、分类、教材章节或关键词缩小范围。</p>
                 </div>
                 <span v-if="resourceStatus === 'success'" class="result-count" aria-live="polite">
                   找到 {{ totalAnimations }} 个课件
@@ -213,6 +198,15 @@
                   @click="clearFilter('subject')"
                 >
                   学科：{{ selectedSubjectName }} <span aria-hidden="true">×</span>
+                </button>
+                <button
+                  v-if="selectedCategory"
+                  type="button"
+                  class="filter-chip"
+                  :aria-label="`移除分类筛选：${coursewareCategoryLabel(selectedCategory)}`"
+                  @click="clearFilter('category')"
+                >
+                  分类：{{ coursewareCategoryLabel(selectedCategory) }} <span aria-hidden="true">×</span>
                 </button>
                 <button
                   v-if="canUseSourceFilter && selectedSourceLabel"
@@ -233,13 +227,13 @@
                   章节：{{ selectedTextbookLabel }} <span aria-hidden="true">×</span>
                 </button>
                 <button
-                  v-if="searchText"
+                  v-if="appliedSearch"
                   type="button"
                   class="filter-chip"
-                  :aria-label="`移除关键词筛选：${searchText}`"
+                  :aria-label="`移除关键词筛选：${appliedSearch}`"
                   @click="clearFilter('search')"
                 >
-                  关键词：{{ searchText }} <span aria-hidden="true">×</span>
+                  关键词：{{ appliedSearch }} <span aria-hidden="true">×</span>
                 </button>
               </div>
 
@@ -295,6 +289,7 @@
                       <strong>{{ animation.title }}</strong>
                       <span class="resource-path">{{ animation.textbook_path || '未标注教材章节' }}</span>
                       <span class="resource-meta">
+                        <span v-if="animation.category">{{ coursewareCategoryLabel(animation.category) }}</span>
                         <span v-if="canUseSourceFilter">{{ formatSourceType(animation.source_type) }}</span>
                         <span v-if="animation.has_quiz" class="quiz-badge">含随堂练</span>
                         <span
@@ -326,7 +321,8 @@
                       <span class="resource-description">{{ animation.description || '该课件暂无补充说明' }}</span>
                     </span>
                     <span class="resource-row-meta">
-                      <span>{{ animation.subject_name || '未分类' }}</span>
+                      <span>{{ animation.subject_name || '未标注学科' }}</span>
+                      <span v-if="animation.category">{{ coursewareCategoryLabel(animation.category) }}</span>
                       <span v-if="canUseSourceFilter">{{ formatSourceType(animation.source_type) }}</span>
                       <span
                         v-if="animation.may_lag"
@@ -373,6 +369,7 @@ import { useUserStore } from '../stores/user'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { resolveAssetUrl } from '../utils/apiBase'
+import { coursewareCategories, coursewareCategoryLabel } from '../utils/coursewareCategory'
 import CollectionBanner from '../components/CollectionBanner.vue'
 import WelcomeIntroDialog, { WELCOME_NOTICE_VERSION } from '../components/WelcomeIntroDialog.vue'
 
@@ -386,6 +383,8 @@ const animations = ref([])
 const recentAnimations = ref([])
 const totalAnimations = ref(0)
 const searchText = ref('')
+const appliedSearch = ref('')
+const selectedCategory = ref('')
 const selectedSubjectId = ref(null)
 const selectedSourceType = ref('')
 const selectedTextbookPath = ref([])
@@ -403,6 +402,7 @@ const recentError = ref('')
 
 const pageSize = 20
 let resourceRequestId = 0
+let textbookRequestId = 0
 
 const showWelcomeDialog = ref(false)
 const welcomeIsFirstLogin = ref(false)
@@ -514,7 +514,8 @@ const buildHomeQuery = () => {
   if (selectedSubjectId.value) query.subject = String(selectedSubjectId.value)
   if (canUseSourceFilter.value && selectedSourceType.value) query.source = selectedSourceType.value
   if (selectedTextbookPath.value.length) query.textbook = selectedTextbookPath.value.join(',')
-  if (searchText.value.trim()) query.search = searchText.value.trim()
+  if (appliedSearch.value) query.search = appliedSearch.value
+  if (selectedCategory.value) query.category = selectedCategory.value
   if (viewMode.value !== 'grid') query.view = viewMode.value
   return query
 }
@@ -525,8 +526,11 @@ const applyRouteState = () => {
   selectedSourceType.value = canUseSourceFilter.value && typeof route.query.source === 'string' && validSourceTypes.includes(route.query.source)
     ? route.query.source
     : ''
-  selectedTextbookPath.value = normalizeTextbookPath(route.query.textbook)
-  searchText.value = typeof route.query.search === 'string' ? route.query.search : ''
+  selectedTextbookPath.value = selectedSubjectId.value ? normalizeTextbookPath(route.query.textbook) : []
+  const routeSearch = typeof route.query.search === 'string' ? route.query.search.trim() : ''
+  if (appliedSearch.value !== routeSearch) searchText.value = routeSearch
+  appliedSearch.value = routeSearch
+  selectedCategory.value = coursewareCategoryLabel(route.query.category) ? route.query.category : ''
   const queryViewMode = typeof route.query.view === 'string' ? route.query.view : ''
   if (['grid', 'list'].includes(queryViewMode)) viewMode.value = queryViewMode
 }
@@ -564,7 +568,8 @@ const hasActiveFilters = computed(() => Boolean(
   selectedSubjectId.value ||
   selectedSourceType.value ||
   selectedTextbookPath.value.length ||
-  searchText.value.trim()
+  selectedCategory.value ||
+  appliedSearch.value
 ))
 
 const textbookPlaceholder = computed(() => {
@@ -613,6 +618,7 @@ const loadRecentAnimations = async () => {
 }
 
 const loadTextbookTree = async () => {
+  const requestId = ++textbookRequestId
   textbookError.value = ''
   if (!selectedSubjectId.value) {
     textbookOptions.value = []
@@ -625,9 +631,11 @@ const loadTextbookTree = async () => {
     const response = await axios.get('/api/animations/textbook-tree', {
       params: { subject_id: selectedSubjectId.value }
     })
+    if (requestId !== textbookRequestId) return
     textbookOptions.value = Array.isArray(response.data) ? response.data : []
     textbookStatus.value = 'success'
   } catch (error) {
+    if (requestId !== textbookRequestId) return
     textbookOptions.value = []
     textbookStatus.value = 'error'
     textbookError.value = describeRequestError(error, '教材目录暂时无法读取，请重新加载。')
@@ -645,7 +653,8 @@ const buildAnimationParams = () => {
     params.textbook_node_id = selectedTextbookPath.value[selectedTextbookPath.value.length - 1]
   }
   if (selectedSourceType.value) params.source_type = selectedSourceType.value
-  if (searchText.value.trim()) params.search = searchText.value.trim()
+  if (appliedSearch.value) params.search = appliedSearch.value
+  if (selectedCategory.value) params.category = selectedCategory.value
   return params
 }
 
@@ -674,7 +683,7 @@ const loadAnimations = async () => {
 }
 
 const filterBySubject = async (subjectId) => {
-  selectedSubjectId.value = selectedSubjectId.value === subjectId ? null : subjectId
+  selectedSubjectId.value = parsePositiveInt(subjectId, null)
   selectedTextbookPath.value = []
   textbookOptions.value = []
   currentPage.value = 1
@@ -682,22 +691,15 @@ const filterBySubject = async (subjectId) => {
   if (!routeChanged) await Promise.all([loadTextbookTree(), loadAnimations()])
 }
 
-const filterByTextbook = async () => {
+const applyFilters = async () => {
   currentPage.value = 1
   const routeChanged = await syncRouteState()
   if (!routeChanged) await loadAnimations()
 }
 
-const filterBySource = async () => {
-  currentPage.value = 1
-  const routeChanged = await syncRouteState()
-  if (!routeChanged) await loadAnimations()
-}
-
-const searchAnimations = async () => {
-  currentPage.value = 1
-  const routeChanged = await syncRouteState()
-  if (!routeChanged) await loadAnimations()
+const searchAnimations = () => {
+  appliedSearch.value = searchText.value.trim()
+  return applyFilters()
 }
 
 const resetFilters = async () => {
@@ -705,6 +707,8 @@ const resetFilters = async () => {
   selectedSourceType.value = ''
   selectedTextbookPath.value = []
   searchText.value = ''
+  appliedSearch.value = ''
+  selectedCategory.value = ''
   textbookOptions.value = []
   textbookStatus.value = 'idle'
   currentPage.value = 1
@@ -721,7 +725,11 @@ const clearFilter = async (filterName) => {
   }
   if (filterName === 'source') selectedSourceType.value = ''
   if (filterName === 'textbook') selectedTextbookPath.value = []
-  if (filterName === 'search') searchText.value = ''
+  if (filterName === 'category') selectedCategory.value = ''
+  if (filterName === 'search') {
+    searchText.value = ''
+    appliedSearch.value = ''
+  }
 
   currentPage.value = 1
   const routeChanged = await syncRouteState()
@@ -762,9 +770,7 @@ const handleLogout = async () => {
 onMounted(async () => {
   if (!['grid', 'list'].includes(viewMode.value)) viewMode.value = 'grid'
   applyRouteState()
-  const routeChanged = await syncRouteState()
-  await Promise.all([loadSubjects(), loadRecentAnimations()])
-  if (!routeChanged) await Promise.all([loadTextbookTree(), loadAnimations()])
+  await Promise.all([loadSubjects(), loadRecentAnimations(), loadTextbookTree(), loadAnimations()])
 })
 
 watch(viewMode, async (value) => {
@@ -773,16 +779,17 @@ watch(viewMode, async (value) => {
 })
 
 watch(
-  () => [
-    route.query.subject,
-    route.query.source,
-    route.query.textbook,
-    route.query.search,
-    route.query.page
+  [
+    () => route.query.subject,
+    () => route.query.source,
+    () => route.query.category,
+    () => route.query.textbook,
+    () => route.query.search,
+    () => route.query.page
   ],
-  async () => {
+  async ([subject], [previousSubject]) => {
     applyRouteState()
-    await Promise.all([loadTextbookTree(), loadAnimations()])
+    await Promise.all([subject !== previousSubject && loadTextbookTree(), loadAnimations()])
   }
 )
 
@@ -890,7 +897,6 @@ watch(
 }
 
 .section-heading,
-.subsection-heading,
 .panel-heading,
 .resource-toolbar {
   display: flex;
@@ -901,7 +907,6 @@ watch(
 
 .section-heading h2,
 .resource-toolbar h3,
-.subsection-heading h3,
 .panel-heading h2,
 .filter-panel > h2,
 .recent-title {
@@ -1084,65 +1089,19 @@ watch(
   color: var(--home-ink);
 }
 
-.subsection-heading {
-  align-items: center;
-}
-
-.subsection-heading h3 {
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 .resource-toolbar h3 {
   font-size: 20px;
   line-height: 1.5;
 }
 
-.subject-list,
-.subject-skeletons {
-  margin-top: 10px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.subject-button,
-.subject-skeleton {
-  min-width: 0;
-  min-height: 44px;
-  border-radius: 14px;
-}
-
-.subject-button {
-  padding: 8px 10px;
-  display: inline-flex;
+.filter-select {
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 1px solid var(--home-border);
-  background: var(--home-surface);
-  color: var(--home-ink);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
-  cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  gap: 12px;
 }
 
-.subject-button:hover {
-  border-color: var(--home-border-strong);
-  background: #f3f8fd;
-}
-
-.subject-button.active {
-  border-color: var(--home-primary);
-  background: #e6f0fb;
-  color: var(--home-primary);
-}
-
-.selected-mark {
-  font-size: 11px;
+.filter-select :deep(.el-select__wrapper) {
+  min-height: 44px;
 }
 
 .filter-panel {
@@ -1503,7 +1462,6 @@ watch(
   border-radius: 14px;
 }
 
-.subject-skeleton,
 .resource-skeleton span {
   background: #e6f0fb;
   animation: skeleton-pulse 1.4s ease-in-out infinite;
@@ -1596,7 +1554,6 @@ watch(
 
 button:focus-visible,
 .directory-heading h2:focus-visible,
-.subsection-heading h3:focus-visible,
 .home-shell :deep(.el-button:focus-visible),
 .home-shell :deep(.el-input__wrapper:focus-within),
 .home-shell :deep(.el-select__wrapper:focus-within) {
@@ -1678,11 +1635,6 @@ button:focus-visible,
     display: none;
   }
 
-  .subject-list,
-  .subject-skeletons {
-    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-  }
-
   .resource-loading {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1738,19 +1690,9 @@ button:focus-visible,
     width: 100%;
     margin-left: 0;
   }
-
-  .subject-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .subject-button {
-    min-width: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .subject-button,
   .resource-card {
     transition: none;
   }
@@ -1760,7 +1702,6 @@ button:focus-visible,
   }
 
   .status-dot,
-  .subject-skeleton,
   .resource-skeleton span {
     animation: none;
   }

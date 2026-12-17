@@ -5,6 +5,7 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field, StrictBool, field_serializer, field_validator
 
+from .courseware_categories import CoursewareCategory
 from .database import settings
 
 class UserBase(BaseModel):
@@ -43,6 +44,7 @@ class AnimationBase(BaseModel):
     description: Optional[str] = None
     grade_level: Optional[str] = Field(None, max_length=50)
     keywords: Optional[str] = None
+    category: Optional[CoursewareCategory] = None
     is_published: bool = False
 
 class AnimationCreate(AnimationBase):
@@ -57,6 +59,7 @@ class GeoGebraImportRequest(BaseModel):
     description: Optional[str] = None
     grade_level: Optional[str] = Field(None, max_length=50)
     keywords: Optional[str] = None
+    category: Optional[CoursewareCategory] = None
     is_published: bool = False
     force_publish: bool = False
 
@@ -68,11 +71,19 @@ class AnimationUpdate(BaseModel):
     description: Optional[str] = None
     grade_level: Optional[str] = Field(None, max_length=50)
     keywords: Optional[str] = None
+    category: Optional[CoursewareCategory] = None
     is_published: Optional[bool] = None
     review_notes: Optional[str] = None
     force_publish: Optional[bool] = None
     may_lag: Optional[bool] = None
     lag_reason: Optional[str] = None
+
+    @field_validator("category")
+    @classmethod
+    def validate_category(cls, value: Optional[CoursewareCategory]) -> CoursewareCategory:
+        if value is None:
+            raise ValueError("请选择课件分类")
+        return value
 
 class AiPromptSuggestion(BaseModel):
     title: str

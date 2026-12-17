@@ -12,7 +12,7 @@ import time
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import List, Optional, Set
+from typing import Annotated, List, Optional, Set
 from urllib import error as urllib_error
 from urllib import parse as urllib_parse
 from urllib import request as urllib_request
@@ -21,8 +21,10 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from fastapi.responses import FileResponse
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm.attributes import flag_modified
 
 from ..auth import get_current_active_user, require_role
+from ..courseware_categories import CATEGORY_LABELS, CoursewareCategory
 from ..database import get_db, settings
 from ..models import (
     Animation, AnimationFeedback, AnimationInteraction, CoursewareQuizAttempt, DanmakuMessage, DanmakuSession, DanmakuUpvote,
@@ -1790,6 +1792,14 @@ def ensure_animation_access(animation: Animation, current_user: User):
         raise HTTPException(status_code=403, detail="无权访问此动画")
 
 
+def set_courseware_category(animation: Animation, category: CoursewareCategory) -> None:
+    animation.category = category.value
+    animation.category_backfill_batch = None
+    # Persist explicit selections even if a backfill or rollback raced with this session.
+    flag_modified(animation, "category")
+    flag_modified(animation, "category_backfill_batch")
+
+
 def build_animation_query(
     db: Session,
     current_user: User,
@@ -1803,6 +1813,7 @@ def build_animation_query(
     review_status: Optional[str] = None,
     validation_status: Optional[str] = None,
     may_lag: Optional[bool] = None,
+    category: Optional[CoursewareCategory] = None,
 ):
     query = db.query(Animation).outerjoin(TextbookNode, Animation.textbook_node_id == TextbookNode.id)
 
@@ -1810,13 +1821,17 @@ def build_animation_query(
         query = query.filter(Animation.subject_id == subject_id)
     if grade_level:
         query = query.filter(Animation.grade_level == grade_level)
-    if search:
+    if category:
+        query = query.filter(Animation.category == category.value)
+    if search and (search := search.strip()):
+        category_matches = [value.value for value, label in CATEGORY_LABELS.items() if search in label]
         query = query.filter(
-            (Animation.title.ilike(f"%{search}%"))
-            | (Animation.keywords.ilike(f"%{search}%"))
-            | (Animation.description.ilike(f"%{search}%"))
-            | (Animation.author.ilike(f"%{search}%"))
-            | (TextbookNode.name.ilike(f"%{search}%"))
+            Animation.title.icontains(search, autoescape=True)
+            | Animation.keywords.icontains(search, autoescape=True)
+            | Animation.description.icontains(search, autoescape=True)
+            | Animation.author.icontains(search, autoescape=True)
+            | TextbookNode.name.icontains(search, autoescape=True)
+            | Animation.category.in_(category_matches)
         )
     if textbook_node_id:
         query = query.filter(Animation.textbook_node_id == textbook_node_id)
@@ -2010,6 +2025,7 @@ async def get_animations(
     limit: int = 20,
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
+    category: Optional[CoursewareCategory] = None,
 ):
     query = build_animation_query(
         db=db,
@@ -2024,6 +2040,7 @@ async def get_animations(
         review_status=review_status,
         validation_status=validation_status,
         may_lag=may_lag,
+        category=category,
     )
 
     animations = (
@@ -2048,6 +2065,7 @@ async def get_animation_count(
     may_lag: Optional[bool] = None,
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
+    category: Optional[CoursewareCategory] = None,
 ):
     query = build_animation_query(
         db=db,
@@ -2062,6 +2080,7 @@ async def get_animation_count(
         review_status=review_status,
         validation_status=validation_status,
         may_lag=may_lag,
+        category=category,
 )
     return {"total": query.count()}
 
@@ -2158,6 +2177,7 @@ async def import_geogebra_link(
         grade_level=payload.grade_level,
         keywords=payload.keywords,
         source_type="geogebra",
+        category=payload.category.value if payload.category else None,
         is_published=should_publish,
         review_status=review_status_value,
         validation_status=validation_status,
@@ -2204,6 +2224,7 @@ async def create_animation(
     thumbnail: Optional[UploadFile] = File(None),
     current_user: User = Depends(require_role(["teacher", "admin"])),
     db: Session = Depends(get_db),
+    category: Annotated[Optional[CoursewareCategory], Form()] = None,
 ):
     if not file.filename or os.path.splitext(file.filename)[1].lower() not in ALLOWED_UPLOAD_EXTENSIONS:
         raise HTTPException(status_code=400, detail="只支持 HTML 文件或 ZIP 课件包")
@@ -2265,6 +2286,7 @@ async def create_animation(
         grade_level=grade_level,
         keywords=keywords,
         source_type=normalized_source_type,
+        category=category.value if category else None,
         is_published=should_publish,
         review_status=review_status_value,
         validation_status=validation_status,
@@ -2301,6 +2323,7 @@ async def replace_animation_file(
     is_published: bool = Form(False),
     current_user: User = Depends(require_role(["teacher", "admin"])),
     db: Session = Depends(get_db),
+    category: Annotated[Optional[CoursewareCategory], Form()] = None,
 ):
     animation = db.query(Animation).filter(Animation.id == animation_id).first()
     if not animation:
@@ -2361,6 +2384,8 @@ async def replace_animation_file(
     animation.subject_id = target_subject_id
     animation.textbook_node_id = target_textbook_node_id
     animation.source_type = normalized_source_type
+    if category is not None:
+        set_courseware_category(animation, category)
     may_lag_flag, lag_reason_text = evaluate_animation_file_performance(
         new_file_path,
         saved_size,
@@ -2419,6 +2444,9 @@ async def update_animation(
 
     was_published = bool(animation.is_published)
     update_data = animation_data.model_dump(exclude_unset=True)
+    category = update_data.pop("category", None)
+    if category is not None:
+        set_courseware_category(animation, category)
     review_notes = update_data.pop("review_notes", None)
     if "keywords" in update_data and has_isolation_keyword(animation.keywords):
         update_data["keywords"] = add_isolation_keyword(update_data["keywords"])
