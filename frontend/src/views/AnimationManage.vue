@@ -57,7 +57,7 @@
             </div>
           </div>
           <div class="summary-tag-group">
-            <span class="summary-tag">{{ filteredAnimations.length }} 条结果</span>
+            <span class="summary-tag">{{ totalAnimations }} 条结果</span>
             <span class="summary-tag">{{ selectedAnimations.length }} 条已选</span>
           </div>
         </section>
@@ -129,12 +129,15 @@
         <div class="responsive-table">
         <el-table
           class="manage-table"
-          :data="filteredAnimations"
+          :data="animations"
+          v-loading="listLoading"
+          row-key="id"
+          ref="animationTable"
           :style="{ minWidth: tableMinWidth }"
           style="width: 100%"
           @selection-change="handleSelectionChange"
         >
-          <el-table-column v-if="isAdmin" type="selection" width="55" />
+          <el-table-column v-if="isAdmin" type="selection" width="55" reserve-selection />
           <el-table-column prop="title" label="标题" min-width="180" show-overflow-tooltip />
           <el-table-column prop="subject_name" label="学科" width="100" />
           <el-table-column label="来源" width="150">
@@ -249,6 +252,17 @@
           </el-table-column>
         </el-table>
         </div>
+
+        <el-alert v-if="listError" :title="listError" type="error" :closable="false" />
+        <el-pagination
+          v-if="totalAnimations > pageSize"
+          :current-page="currentPage"
+          :page-size="pageSize"
+          :total="totalAnimations"
+          layout="prev, pager, next"
+          aria-label="课件分页"
+          @update:current-page="changePage"
+        />
 
         <el-dialog v-model="showUploadDialog" title="上传 HTML 课件" width="560px">
           <el-alert
@@ -588,6 +602,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { createLatestRequest } from '../utils/latestRequest'
 import CoursewareQuizStatsPanel from '../components/CoursewareQuizStatsPanel.vue'
 
 const router = useRouter()
@@ -597,7 +612,13 @@ const pageTitle = computed(() => (isAdmin.value ? '课件审核与管理' : '我
 const tableMinWidth = computed(() => (isAdmin.value ? '1560px' : '1340px'))
 
 const animations = ref([])
-const filteredAnimations = ref([])
+const animationTable = ref(null)
+const pageSize = 50
+const currentPage = ref(1)
+const totalAnimations = ref(0)
+const listLoading = ref(false)
+const listError = ref('')
+const latestList = createLatestRequest(listLoading, listError)
 const selectedAnimations = ref([])
 const subjects = ref([])
 const showQuizStats = ref(false)
@@ -881,27 +902,14 @@ const showUploadError = async (error, title = '上传失败') => {
 }
 
 const applyFilters = () => {
-  let result = [...animations.value]
+  currentPage.value = 1
+  loadAnimations()
+}
 
-  if (filterSubject.value) {
-    result = result.filter(item => item.subject_id === filterSubject.value)
-  }
-  if (filterSourceType.value) {
-    result = result.filter(item => item.source_type === filterSourceType.value)
-  }
-  if (filterReviewStatus.value) {
-    result = result.filter(item => item.review_status === filterReviewStatus.value)
-  }
-  if (filterValidationStatus.value) {
-    result = result.filter(item => item.validation_status === filterValidationStatus.value)
-  }
-  if (filterMayLag.value === 'true') {
-    result = result.filter(item => Boolean(item.may_lag))
-  } else if (filterMayLag.value === 'false') {
-    result = result.filter(item => !item.may_lag)
-  }
-
-  filteredAnimations.value = result
+const changePage = (page) => {
+  if (page === currentPage.value) return
+  currentPage.value = page
+  loadAnimations()
 }
 
 const handleSelectionChange = (selection) => {
@@ -933,20 +941,41 @@ const loadTextbookTree = async (subjectId) => {
   }
 }
 
-const loadAnimations = async () => {
-  try {
-    const response = await axios.get('/api/animations/', {
-      params: {
-        limit: 500,
-        ...(isAdmin.value ? {} : { mine_only: true })
-      }
-    })
-    animations.value = response.data
-    applyFilters()
-  } catch (error) {
-    console.error('加载课件失败:', error)
-    ElMessage.error('加载课件失败')
+const loadAnimations = () => {
+  const page = currentPage.value
+  const filters = {
+    subject_id: filterSubject.value || undefined,
+    source_type: filterSourceType.value || undefined,
+    review_status: filterReviewStatus.value || undefined,
+    validation_status: filterValidationStatus.value || undefined,
+    may_lag: filterMayLag.value || undefined,
+    ...(isAdmin.value ? {} : { mine_only: true })
   }
+
+  return latestList.load(
+    () => Promise.all([
+      axios.get('/api/animations/count', { params: filters }),
+      axios.get('/api/animations/', {
+        params: { ...filters, limit: pageSize, skip: (page - 1) * pageSize }
+      })
+    ]),
+    ([countResponse, listResponse]) => {
+      const total = countResponse.data.total
+      const lastPage = Math.max(1, Math.ceil(total / pageSize))
+      if (page > lastPage) {
+        currentPage.value = lastPage
+        loadAnimations()
+        return
+      }
+      totalAnimations.value = total
+      animations.value = listResponse.data
+    },
+    () => {
+      totalAnimations.value = 0
+      animations.value = []
+    },
+    '加载课件失败'
+  )
 }
 
 const resetUploadDialog = () => {
@@ -1100,7 +1129,7 @@ const batchPublish = async () => {
   if (!selectedAnimations.value.length) return
 
   let successCount = 0
-  for (const animation of selectedAnimations.value) {
+  for (const animation of [...selectedAnimations.value]) {
     if (animation.validation_status !== 'passed' || animation.is_published) {
       continue
     }
@@ -1114,7 +1143,7 @@ const batchPublish = async () => {
   }
 
   ElMessage.success(`成功发布 ${successCount} 个课件`)
-  selectedAnimations.value = []
+  animationTable.value?.clearSelection()
   loadAnimations()
 }
 

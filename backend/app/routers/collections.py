@@ -10,7 +10,7 @@ from ..auth import get_current_active_user, require_role
 from ..database import get_db, settings
 from ..models import Animation, AnimationCollection, CollectionItem, User
 from ..schemas import CollectionCreate, CollectionDetail, CollectionSummary, CollectionUpdate
-from .animations import serialize_animations
+from .animations import ANIMATION_RESPONSE_LOADERS, serialize_animations
 
 router = APIRouter(prefix="/api/collections", tags=["动画合集"])
 
@@ -24,14 +24,15 @@ COVER_SIGNATURES = {
 }
 
 
-def collection_query(db: Session):
-    return db.query(AnimationCollection).options(
-        selectinload(AnimationCollection.items).selectinload(CollectionItem.animation)
-    )
+def collection_query(db: Session, *, detail=False):
+    loader = selectinload(AnimationCollection.items).selectinload(CollectionItem.animation)
+    if detail:
+        loader = loader.options(*ANIMATION_RESPONSE_LOADERS)
+    return db.query(AnimationCollection).options(loader)
 
 
-def get_collection_or_404(db: Session, collection_id: int, *, for_update=False) -> AnimationCollection:
-    query = collection_query(db).filter(AnimationCollection.id == collection_id)
+def get_collection_or_404(db: Session, collection_id: int, *, for_update=False, detail=False) -> AnimationCollection:
+    query = collection_query(db, detail=detail).filter(AnimationCollection.id == collection_id)
     if for_update:
         query = query.with_for_update()
     collection = query.first()
@@ -121,7 +122,7 @@ async def get_collection(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    collection = get_collection_or_404(db, collection_id)
+    collection = get_collection_or_404(db, collection_id, detail=True)
     return serialize_collection_detail(collection, db)
 
 
@@ -147,7 +148,7 @@ async def create_collection(
         collection.items.append(CollectionItem(animation=animation, sort_order=sort_order))
     db.commit()
     db.refresh(collection)
-    return serialize_collection_detail(get_collection_or_404(db, collection.id), db)
+    return serialize_collection_detail(get_collection_or_404(db, collection.id, detail=True), db)
 
 
 @router.put("/{collection_id}", response_model=CollectionDetail)
@@ -179,7 +180,7 @@ async def update_collection(
             raise HTTPException(status_code=400, detail="首页 Banner 至少需要一个已发布课件")
 
     db.commit()
-    return serialize_collection_detail(get_collection_or_404(db, collection.id), db)
+    return serialize_collection_detail(get_collection_or_404(db, collection.id, detail=True), db)
 
 
 @router.post("/{collection_id}/cover", response_model=CollectionDetail)
@@ -219,7 +220,7 @@ async def upload_collection_cover(
         raise
     if old_cover != collection.cover_image:
         remove_cover_file(old_cover)
-    return serialize_collection_detail(get_collection_or_404(db, collection.id), db)
+    return serialize_collection_detail(get_collection_or_404(db, collection.id, detail=True), db)
 
 
 @router.delete("/{collection_id}")

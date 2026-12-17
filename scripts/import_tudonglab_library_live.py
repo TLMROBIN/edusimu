@@ -4,7 +4,7 @@
 与 scripts/import_tudonglab_library.py（本地 SQLite 演练版）同一条链路：
   process_courseware_upload（资源本地化 + 离线校验 + 落盘）→ 写 animations 行。
 
-本脚本由 scripts/deploy_live_backend.sh 以 root 调用，连的是线上 PostgreSQL：
+本脚本为显式内容操作，按后端配置连接数据库：
   - 教材节点按「册名 + 章节序号 + 小节序号」解析，不依赖本地库里的 node_id；
   - 章节序号取自平台节点名里的「第N章」，册名精确匹配；
   - 已在库的同名旧版本（作者=图动实验室）原地替换文件与分类，保持行 id 不变；
@@ -331,8 +331,8 @@ def main() -> int:
     created = 0
     replaced = 0
     skipped = 0
-    new_paths = []
-    old_paths = []
+    already = 0
+    uncommitted_paths = set()
     report = []
     try:
         subject = db.query(Subject).filter(Subject.name == PHYSICS_SUBJECT_NAME).first()
@@ -367,27 +367,8 @@ def main() -> int:
             existing.setdefault(row.title, row)
         print("库中已有图动实验室行 " + str(len(existing)) + " 条")
 
-        already_published = (
-            len(existing) == len(items)
-            and all(
-                row.is_published
-                and row.source_type in (SOURCE_TYPE_BENCH, SOURCE_TYPE_FIGURE)
-                for row in existing.values()
-            )
-        )
-        if already_published and not args.apply:
-            print("DRY RUN：库中已是完整的已发布图动课件 " + str(len(existing)) + " 条，无需重跑")
-            return 0
-        if already_published and args.apply:
-            print("库中已是完整的已发布图动课件 " + str(len(existing)) + " 条，跳过导入")
-            return 0
-
         for item in items:
             source = library / item["stage"] / item["bookName"] / item["file"]
-            if not source.is_file():
-                print("  跳过（源文件缺失）", source.name)
-                skipped += 1
-                continue
             node, expected_names = resolve_section(index, item["bookName"], item["sec"])
             if node is None:
                 print("  跳过（平台节点无法解析）", item["bookName"], item["sec"])
@@ -406,6 +387,25 @@ def main() -> int:
                 skipped += 1
                 continue
             title = title_of(item)
+            source_type = SOURCE_TYPE_BENCH if item["kind"] == "bench" else SOURCE_TYPE_FIGURE
+            row = existing.get(title)
+            if (
+                row is not None
+                and row.subject_id == subject.id
+                and row.textbook_node_id == node.id
+                and row.source_type == source_type
+                and row.is_published
+                and row.review_status == "approved"
+                and row.validation_status == "passed"
+                and row.file_path
+                and Path(row.file_path).is_file()
+            ):
+                already += 1
+                continue
+            if not source.is_file():
+                print("  跳过（源文件缺失）", source.name)
+                skipped += 1
+                continue
             content = source.read_bytes()
             try:
                 entry_path, size, status, summary, errors, warnings = process_courseware_upload(
@@ -415,16 +415,15 @@ def main() -> int:
                 print("  跳过（上传处理失败）", source.name, str(exc)[:160])
                 skipped += 1
                 continue
-            new_paths.append(entry_path)
+            uncommitted_paths.add(entry_path)
             fix_ownership(entry_path)
             if status != "passed":
                 print("  跳过（校验未通过）", source.name, errors)
                 remove_courseware_path(entry_path)
-                new_paths.pop()
+                uncommitted_paths.discard(entry_path)
                 skipped += 1
                 continue
 
-            source_type = SOURCE_TYPE_BENCH if item["kind"] == "bench" else SOURCE_TYPE_FIGURE
             description = DESCRIPTION_BENCH if item["kind"] == "bench" else DESCRIPTION_FIGURE
             may_lag, heuristic = evaluate_animation_file_performance(
                 entry_path, size, source_type=source_type
@@ -441,9 +440,8 @@ def main() -> int:
                 lag_reason = "未实测；平台启发式原判：" + str(heuristic or "无")
             has_quiz, quiz_manifest, keywords = read_courseware_quiz_metadata(entry_path, None)
 
-            row = existing.get(title)
+            previous = row.file_path if row is not None else None
             if row is not None:
-                previous = row.file_path
                 row.file_path = entry_path
                 row.file_size = size
                 row.textbook_node_id = node.id
@@ -465,8 +463,6 @@ def main() -> int:
                 row.keywords = keywords
                 row.source_type = source_type
                 row.updated_at = datetime.now()
-                if previous and previous != entry_path:
-                    old_paths.append(previous)
                 replaced += 1
                 action = "替换 id=" + str(row.id)
             else:
@@ -507,6 +503,8 @@ def main() -> int:
                     "book": item["bookName"],
                     "sec": item["sec"],
                     "action": action,
+                    "previous_file_path": previous,
+                    "file_path": entry_path,
                     "size": size,
                     "may_lag": bool(may_lag),
                     "fps": (measured or {}).get("fps"),
@@ -517,7 +515,11 @@ def main() -> int:
                 + " " + node.name + " | " + source_type + " | " + str(size // 1024) + "KB"
             )
             if args.apply:
+                db.flush()
+                # A commit error can occur after persistence. Keep the file once commit is attempted.
+                uncommitted_paths.remove(entry_path)
                 db.commit()
+            existing[title] = row
 
         report_path = library / "导入报告.json"
         report_path.write_text(
@@ -528,6 +530,7 @@ def main() -> int:
                     "created": created,
                     "replaced": replaced,
                     "skipped": skipped,
+                    "already": already,
                     "items": report,
                 },
                 ensure_ascii=False,
@@ -538,7 +541,7 @@ def main() -> int:
 
         if not args.apply:
             db.rollback()
-            for path in new_paths:
+            for path in uncommitted_paths:
                 remove_courseware_path(path)
             print("")
             print("DRY RUN：新建 " + str(created) + " / 替换 " + str(replaced)
@@ -549,15 +552,15 @@ def main() -> int:
         print("")
         print("导入完成：新建 " + str(created) + " / 替换 " + str(replaced)
               + " / 跳过 " + str(skipped))
-        print("全部已发布（is_published=True, review_status=approved）")
+        print("已核实且无需导入：" + str(already))
         print("节点核对报告：" + str(report_path))
-        for path in old_paths:
-            remove_courseware_path(path)
-        return 0
+        return 3 if skipped else 0
     except Exception:
-        db.rollback()
-        for path in new_paths:
-            remove_courseware_path(path)
+        try:
+            db.rollback()
+        finally:
+            for path in uncommitted_paths:
+                remove_courseware_path(path)
         raise
     finally:
         db.close()

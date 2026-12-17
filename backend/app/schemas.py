@@ -1,7 +1,11 @@
+import re
 from datetime import datetime
+from pathlib import Path
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, Field, StrictBool, field_validator
+from pydantic import BaseModel, Field, StrictBool, field_serializer, field_validator
+
+from .database import settings
 
 class UserBase(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
@@ -104,6 +108,16 @@ class AnimationResponse(AnimationBase):
     avg_rating: Optional[float] = None
     rating_count: int = 0
     
+    @field_serializer("thumbnail")
+    def serialize_thumbnail(self, value: Optional[str]) -> Optional[str]:
+        if not value or not re.fullmatch(r"/uploads/thumbnails/tudong_[a-f0-9]{12}\.webp", value):
+            return value
+        try:
+            path = Path(settings.upload_dir) / "thumbnails" / Path(value).name
+            return f"{value}?v={path.stat().st_mtime_ns}"
+        except OSError:
+            return value
+
     class Config:
         from_attributes = True
 

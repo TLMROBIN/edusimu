@@ -46,7 +46,9 @@ def ensure_animation_columns(db: Session):
         "validation_status = COALESCE(validation_status, CASE WHEN is_published THEN 'passed' ELSE 'pending' END), "
         "source_type = COALESCE(NULLIF(source_type, ''), 'original'), "
         "may_lag = COALESCE(may_lag, FALSE), "
-        "has_quiz = COALESCE(has_quiz, FALSE)"
+        "has_quiz = COALESCE(has_quiz, FALSE) "
+        "WHERE review_status IS NULL OR validation_status IS NULL "
+        "OR source_type IS NULL OR source_type = '' OR may_lag IS NULL OR has_quiz IS NULL"
     ))
     db.execute(text("CREATE INDEX IF NOT EXISTS ix_animations_source_type ON animations (source_type)"))
     db.execute(text("CREATE INDEX IF NOT EXISTS ix_animations_may_lag ON animations (may_lag)"))

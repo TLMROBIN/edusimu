@@ -38,7 +38,9 @@ finally:
     db.close()
 PY
 
-python - <<'PY'
+# 只发布应用代码时保留既有教材目录。
+if [[ "${EDUSIMU_APPLY_CONTENT_PATCHES:-1}" == 1 ]]; then
+  python - <<'PY'
 from sqlalchemy import text
 
 from app.database import SessionLocal
@@ -93,13 +95,14 @@ try:
 finally:
     db.close()
 PY
+fi
 
 systemctl restart edusimu-backend
 systemctl is-active edusimu-backend
 
 # 巡检课件补丁：定点补丁 / 整文件换版 / 平板卡顿标签（幂等，失败不阻断发布）
 # 注意：Gitee 自动发布链只调用本脚本，巡检钩子必须挂在这里才会真正执行
-if [[ -f "${PROJECT_ROOT}/courseware-patches/manifest.json" ]]; then
+if [[ "${EDUSIMU_APPLY_CONTENT_PATCHES:-1}" == 1 && -f "${PROJECT_ROOT}/courseware-patches/manifest.json" ]]; then
   echo "应用巡检课件补丁（幂等）"
   EDUSIMU_BACKEND_DIR="${LIVE_BACKEND_DIR}" \
     "${LIVE_BACKEND_DIR}/venv/bin/python" \
@@ -107,27 +110,10 @@ if [[ -f "${PROJECT_ROOT}/courseware-patches/manifest.json" ]]; then
     echo "警告：巡检课件补丁存在失败项，详见 tmp/courseware-patch-deploy-report.json"
 fi
 
-# 图动实验室全册高中课件：导入并发布（幂等，失败不阻断发布）
-# 载荷 768MB 不进 git 仓库，由校内主机上的 rsync 目录提供；仓库内只带导入脚本。
-# 导入脚本按「册名 + 章节序号 + 小节序号」解析教材节点，并逐条核对节点名，
-# 校验不过就跳过并打印，绝不把课件挂到错误小节。
 TUDONGLAB_LIBRARY_DIR="${TUDONGLAB_LIBRARY_DIR:-/home/yub/文档/trae_projects/tudonglab-courseware}"
-if [[ -f "${TUDONGLAB_LIBRARY_DIR}/_edusimu映射.json" && -f "${PROJECT_ROOT}/scripts/import_tudonglab_library_live.py" ]]; then
-  echo "导入并发布图动实验室全册高中课件"
-  EDUSIMU_BACKEND_DIR="${LIVE_BACKEND_DIR}" \
-    "${LIVE_BACKEND_DIR}/venv/bin/python" \
-    "${PROJECT_ROOT}/scripts/import_tudonglab_library_live.py" \
-    --library-dir "${TUDONGLAB_LIBRARY_DIR}" \
-    --fps "${TUDONGLAB_LIBRARY_DIR}/fps.jsonl" \
-    --apply || \
-    echo "警告：图动实验室课件导入存在失败项，详见 ${TUDONGLAB_LIBRARY_DIR}/导入报告.json"
-else
-  echo "跳过图动实验室课件导入（未找到载荷目录或导入脚本）"
-fi
-
 # 图动实验室课件缩略图：复制真实截图到 uploads/thumbnails 并回填 thumbnail 字段（幂等）
 # 缩略图同样走 rsync 载荷目录，不进 git 仓库。
-if [[ -d "${TUDONGLAB_LIBRARY_DIR}/缩略图" && -f "${PROJECT_ROOT}/scripts/import_tudonglab_thumbnails.py" ]]; then
+if [[ "${EDUSIMU_APPLY_CONTENT_PATCHES:-1}" == 1 && -d "${TUDONGLAB_LIBRARY_DIR}/缩略图" && -f "${PROJECT_ROOT}/scripts/import_tudonglab_thumbnails.py" ]]; then
   echo "回填图动实验室课件缩略图"
   EDUSIMU_BACKEND_DIR="${LIVE_BACKEND_DIR}" \
     "${LIVE_BACKEND_DIR}/venv/bin/python" \

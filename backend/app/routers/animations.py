@@ -20,7 +20,7 @@ from urllib import request as urllib_request
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy import delete, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from ..auth import get_current_active_user, require_role
 from ..database import get_db, settings
@@ -1698,6 +1698,13 @@ def build_ai_guidance(errors: List[str], warnings: List[str]) -> str:
     )
 
 
+ANIMATION_RESPONSE_LOADERS = (
+    selectinload(Animation.creator),
+    selectinload(Animation.subject),
+    selectinload(Animation.textbook_node).selectinload(TextbookNode.parent).selectinload(TextbookNode.parent),
+)
+
+
 def serialize_animation(animation: Animation, db: Session) -> AnimationResponse:
     return serialize_animations([animation], db)[0]
 
@@ -2019,7 +2026,11 @@ async def get_animations(
         may_lag=may_lag,
     )
 
-    animations = query.order_by(Animation.created_at.desc(), Animation.id.desc()).offset(skip).limit(limit).all()
+    animations = (
+        query.options(*ANIMATION_RESPONSE_LOADERS)
+        .order_by(Animation.created_at.desc(), Animation.id.desc())
+        .offset(skip).limit(limit).all()
+    )
     return serialize_animations(animations, db)
 
 
@@ -2084,6 +2095,7 @@ async def get_recent_animations(
             current_user=current_user,
             is_published=True,
         )
+        .options(*ANIMATION_RESPONSE_LOADERS)
         .filter(Animation.id.in_(recent_ids))
         .all()
     )

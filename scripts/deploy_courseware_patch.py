@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把巡检补丁应用到线上课件文件（幂等）。
 
-由 scripts/remote_deploy_bundle.sh 在服务器上以 root 调用；
+由 scripts/deploy_live_backend.sh 在服务器上以 root 调用；
 也可本地用 --dry-run 预演。
 
 流程：
@@ -9,7 +9,7 @@
   2. 按 animation_id 从数据库取课件实际文件路径
   3. 命中"已打补丁"→ 跳过（幂等）
   4. 未打补丁 → 先备份到 /var/www/edusimu/backups/courseware-patches/<时间戳>/，
-     再按补丁规格做定点替换，校验锚点、校验结果 sha256，权限还原为 www-data:www-data 0644
+     再原子替换线上文件，记录哈希并保留原文件权限。
 
 退出码：0 = 全部成功或无需变更；3 = 有补丁失败（锚点不匹配 / 文件缺失）
 """
@@ -17,13 +17,15 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
+import hashlib
 import json
 import os
 import shutil
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from tempfile import mkdtemp
 from typing import Any, Dict, List
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,42 +43,25 @@ BACKUP_ROOT = Path(
 REPORT_PATH = ROOT / "tmp" / "courseware-patch-deploy-report.json"
 
 
-def sha256_of(path: Path) -> str:
-    import hashlib
-
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from courseware_files import atomic_replace_bytes, preserve_permissions
+from courseware_patch import analyze, load_spec, sha256_of
 
 
-def own_for_web(path: Path) -> None:
-    import pwd
-
-    try:
-        account = pwd.getpwnam("www-data")
-    except KeyError:
-        return
-    os.chown(path, account.pw_uid, account.pw_gid)
-
-
-def apply_spec(spec_path: Path, target: Path) -> Dict[str, Any]:
-    """调用 courseware_patch.py 的 apply 逻辑（避免重复实现，保证行为一致）。"""
-    sys.path.insert(0, str(ROOT / "scripts"))
-    from courseware_patch import analyze, load_spec  # type: ignore
-
-    spec = load_spec(spec_path)
-    original = target.read_text(encoding="utf-8")
-    report = analyze(spec, original)
-    result_content = report.pop("result_content")
-    report["has_mismatch"] = report.get("has_mismatch", False)
-    if report["has_mismatch"]:
-        return {"status": "refused", "detail": "锚点命中数与规格不一致", "replacements": report["replacements"]}
-    if not report["needs_patch"]:
-        return {"status": "already-applied", "replacements": report["replacements"]}
-    target.write_text(result_content, encoding="utf-8")
-    return {"status": "patched", "replacements": report["replacements"]}
+def replace_with_backup(target: Path, content: bytes, record: Dict[str, Any], batch: Path) -> None:
+    target = target.resolve(strict=True)
+    metadata = target.stat()
+    backup_dir = Path(mkdtemp(prefix=f"{record['animation_id']}-", dir=batch))
+    backup_path = backup_dir / target.name
+    shutil.copy2(target, backup_path)
+    preserve_permissions(backup_path, metadata)
+    if sha256_of(backup_path) != record["before_sha256"] or sha256_of(target) != record["before_sha256"]:
+        raise OSError("原件在备份期间变化，已拒绝写入")
+    # Persist recovery metadata before touching the served file.
+    record["backup"] = str(backup_path)
+    record["target"] = str(target)
+    record["after_sha256"] = hashlib.sha256(content).hexdigest()
+    (backup_dir / "backup.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_replace_bytes(target, content, metadata)
 
 
 def resolve_target(db, animation_id: int) -> Path | None:
@@ -131,14 +116,11 @@ def apply_lag_tags(db, entries: List[Dict[str, Any]], write: bool = True) -> Lis
     return results
 
 
-def apply_file_replacements(db, entries: List[Dict[str, Any]], write: bool = True) -> List[Dict[str, Any]]:
+def apply_file_replacements(db, entries: List[Dict[str, Any]], batch: Path | None) -> List[Dict[str, Any]]:
     """整文件替换线上课件（例如把英文版换成官方中文版），保持线上 URL 不变。
 
     幂等：线上文件 sha256 已等于期望值就跳过；替换前先备份，替换后校验并还原 www-data 权限。
     """
-    import hashlib
-    import shutil
-
     results: List[Dict[str, Any]] = []
     for entry in entries:
         animation_id = int(entry["animation_id"])
@@ -156,7 +138,8 @@ def apply_file_replacements(db, entries: List[Dict[str, Any]], write: bool = Tru
             record["detail"] = f"补丁源文件不存在：{source}"
             results.append(record)
             continue
-        source_digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        content = source.read_bytes()
+        source_digest = hashlib.sha256(content).hexdigest()
         record["source_sha256"] = source_digest
         if expected and source_digest != expected:
             record["status"] = "failed"
@@ -176,31 +159,21 @@ def apply_file_replacements(db, entries: List[Dict[str, Any]], write: bool = Tru
             results.append(record)
             continue
         record["target"] = str(target)
-        current_digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        current_digest = sha256_of(target)
         record["before_sha256"] = current_digest
         if current_digest == source_digest:
             record["status"] = "already-applied"
             results.append(record)
             continue
-        if not write:
+        if batch is None:
             record["status"] = "dry-run"
             results.append(record)
             continue
 
-        backup_dir = BACKUP_ROOT / datetime.now().strftime("%Y%m%d-%H%M%S")
-        backup_dir.mkdir(parents=True, exist_ok=True)
-        backup_path = backup_dir / f"{animation_id}-{target.name}"
-        shutil.copy2(target, backup_path)
-        record["backup"] = str(backup_path)
-
-        shutil.copyfile(source, target)
-        own_for_web(target)
-        os.chmod(target, 0o644)
-        after_digest = hashlib.sha256(target.read_bytes()).hexdigest()
-        record["after_sha256"] = after_digest
-        if after_digest != source_digest:
-            record["status"] = "failed"
-            record["detail"] = "替换后 sha256 校验失败"
+        try:
+            replace_with_backup(target, content, record, batch)
+        except OSError as exc:
+            record.update(status="failed", detail=str(exc)[:300])
             results.append(record)
             continue
         # 同步文件体积与校验结论，避免后台显示与实际不一致
@@ -233,14 +206,28 @@ def main() -> int:
         print(f"未找到补丁清单：{manifest_path}，跳过。")
         return 0
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    entries: List[Dict[str, Any]] = manifest.get("patches", [])
-    lag_entries: List[Dict[str, Any]] = manifest.get("lag_tags", [])
-    replace_entries: List[Dict[str, Any]] = manifest.get("file_replacements", [])
 
+    if not args.apply:
+        return deploy(manifest, Path(args.report))
+    BACKUP_ROOT.mkdir(parents=True, exist_ok=True)
+    with (BACKUP_ROOT / ".apply.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        batch = Path(mkdtemp(prefix=f"{stamp}-", dir=BACKUP_ROOT))
+        try:
+            return deploy(manifest, Path(args.report), batch)
+        finally:
+            if not any(batch.iterdir()):
+                batch.rmdir()
+
+
+def deploy(manifest: dict, report_path: Path, batch: Path | None = None) -> int:
+    entries = manifest.get("patches", [])
+    lag_entries = manifest.get("lag_tags", [])
+    replace_entries = manifest.get("file_replacements", [])
     results: List[Dict[str, Any]] = []
     lag_results: List[Dict[str, Any]] = []
     failures = 0
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     db = SessionLocal()
     try:
         for entry in entries:
@@ -271,45 +258,29 @@ def main() -> int:
                 continue
 
             record["target"] = str(target)
-            record["before_sha256"] = sha256_of(target)
-
-            if not args.apply:
-                record["status"] = "dry-run"
-                results.append(record)
-                continue
-
-            # 备份必须发生在 apply_spec 之前：apply_spec 会就地改写目标文件，
-            # 先改后拷贝会把「补丁后的文件」当成备份存下来，回滚时还原不回原版。
-            backup_dir = BACKUP_ROOT / stamp
-            backup_dir.mkdir(parents=True, exist_ok=True)
-            backup_path = backup_dir / target.name
-            shutil.copy2(target, backup_path)
-
             try:
-                outcome = apply_spec(spec_path, target)
-            except Exception as exc:  # noqa: BLE001 - 记录并继续处理其它补丁
-                record.update({"status": "failed", "detail": str(exc)[:300], "backup": str(backup_path)})
-                failures += 1
-                results.append(record)
-                continue
-
-            record["status"] = outcome["status"]
-            record["replacements"] = outcome.get("replacements", [])
-            if outcome["status"] == "patched":
-                record["backup"] = str(backup_path)
-                own_for_web(target)
-                os.chmod(target, 0o644)
-                record["after_sha256"] = sha256_of(target)
+                original = target.read_bytes()
+                record["before_sha256"] = hashlib.sha256(original).hexdigest()
+                outcome = analyze(load_spec(spec_path), original.decode("utf-8"))
+                record["replacements"] = outcome["replacements"]
+                if outcome["has_mismatch"]:
+                    record.update(status="refused", detail="锚点命中数与规格不一致")
+                    failures += 1
+                elif not outcome["needs_patch"]:
+                    record["status"] = "already-applied"
+                elif batch is None:
+                    record["status"] = "dry-run"
+                else:
+                    content = outcome["result_content"].encode("utf-8")
+                    replace_with_backup(target, content, record, batch)
+                    record["status"] = "patched"
                 expected = entry.get("expected_sha256")
-                if expected:
+                if expected and record["status"] in ("patched", "already-applied"):
                     record["expected_sha256"] = expected
-                    record["sha256_matches_expected"] = expected == record["after_sha256"]
-            else:
-                # 目标文件没有被改动（already-applied），这份备份是多余的，直接清掉
-                try:
-                    backup_path.unlink()
-                except OSError:
-                    pass
+                    record["sha256_matches_expected"] = expected == record.get("after_sha256", record["before_sha256"])
+            except (OSError, ValueError, KeyError, SystemExit) as exc:
+                record.update(status="failed", detail=str(exc)[:300])
+                failures += 1
             results.append(record)
     finally:
         db.close()
@@ -317,7 +288,7 @@ def main() -> int:
     if lag_entries:
         lag_db = SessionLocal()
         try:
-            lag_results = apply_lag_tags(lag_db, lag_entries, write=args.apply)
+            lag_results = apply_lag_tags(lag_db, lag_entries, write=batch is not None)
         finally:
             lag_db.close()
         failures += sum(1 for item in lag_results if item.get("status") == "failed")
@@ -326,23 +297,25 @@ def main() -> int:
     if replace_entries:
         replace_db = SessionLocal()
         try:
-            replace_results = apply_file_replacements(replace_db, replace_entries, write=args.apply)
+            replace_results = apply_file_replacements(replace_db, replace_entries, batch)
         finally:
             replace_db.close()
         failures += sum(1 for item in replace_results if item.get("status") == "failed")
 
     payload = {
-        "mode": "apply" if args.apply else "dry-run",
+        "mode": "apply" if batch is not None else "dry-run",
         "generated_at": datetime.now().isoformat(),
         "results": results,
         "lag_tags": lag_results,
         "file_replacements": replace_results,
         "failures": failures,
     }
-    report_path = Path(args.report)
+    report = json.dumps(payload, ensure_ascii=False, indent=2)
+    if batch is not None and (any(batch.iterdir()) or any(item["status"] == "applied" for item in lag_results)):
+        (batch / "report.json").write_text(report, encoding="utf-8")
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    report_path.write_text(report, encoding="utf-8")
+    print(report)
     return 3 if failures else 0
 
 

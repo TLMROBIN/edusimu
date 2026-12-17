@@ -21,7 +21,6 @@ import argparse
 import hashlib
 import json
 import os
-import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -32,6 +31,8 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 from app.database import SessionLocal, settings  # noqa: E402
 from app.models import Animation  # noqa: E402
+from courseware_files import atomic_replace_bytes  # noqa: E402
+from courseware_patch import sha256_of  # noqa: E402
 
 AUTHOR = "图动实验室"
 THUMBNAIL_SUBDIR = "缩略图"
@@ -116,13 +117,25 @@ def main() -> int:
                 continue
             target_file = target_dir / name
             thumbnail_path = THUMBNAIL_PREFIX + name
-            if row.thumbnail == thumbnail_path and target_file.is_file():
+            content = source_file.read_bytes()
+            target_exists = target_file.is_file()
+            same_content = target_exists and sha256_of(target_file) == hashlib.sha256(content).hexdigest()
+            if row.thumbnail == thumbnail_path and same_content:
                 already += 1
                 records.append({"title": title, "status": "已存在", "thumbnail": thumbnail_path})
                 continue
             if args.apply:
-                shutil.copy2(source_file, target_file)
-                fix_ownership(target_file)
+                if not same_content:
+                    def prepare_new(path):
+                        path.chmod(source_file.stat().st_mode & 0o777)
+                        fix_ownership(path)
+
+                    atomic_replace_bytes(
+                        target_file,
+                        content,
+                        target_file.stat() if target_exists else None,
+                        prepare_new=prepare_new,
+                    )
                 row.thumbnail = thumbnail_path
                 row.updated_at = datetime.now()
             applied += 1
@@ -131,7 +144,7 @@ def main() -> int:
                     "title": title,
                     "status": "已回填" if args.apply else "待回填",
                     "thumbnail": thumbnail_path,
-                    "bytes": source_file.stat().st_size,
+                    "bytes": len(content),
                 }
             )
 
