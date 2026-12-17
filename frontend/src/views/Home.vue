@@ -33,7 +33,7 @@
         <CollectionBanner />
         <section id="resource-directory" class="directory-section" aria-labelledby="directory-title">
           <div class="directory-layout">
-            <aside class="directory-sidebar" aria-label="继续学习与课件筛选">
+            <el-scrollbar class="directory-sidebar" tag="aside" aria-label="继续学习与课件筛选" always>
               <section class="continue-panel" aria-labelledby="continue-title">
                 <div class="panel-heading">
                   <h2 id="continue-title">继续学习</h2>
@@ -190,7 +190,7 @@
                   </el-button>
                 </div>
               </form>
-            </aside>
+            </el-scrollbar>
 
             <div class="directory-main">
               <div class="section-heading directory-heading">
@@ -943,23 +943,29 @@ watch(
 }
 
 .directory-sidebar {
+  --el-scrollbar-bg-color: #4877a6;
+  --el-scrollbar-opacity: 0.8;
+  --el-scrollbar-hover-bg-color: var(--el-color-primary);
+  --el-scrollbar-hover-opacity: 1;
   position: sticky;
   top: 16px;
   min-width: 0;
+  height: auto;
+}
+
+.directory-sidebar > :deep(.el-scrollbar__wrap) {
   max-height: calc(100vh - 32px);
-  overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(84, 125, 173, 0.42) transparent;
 }
 
-.directory-sidebar::-webkit-scrollbar {
-  width: 6px;
+.directory-sidebar > :deep(.el-scrollbar__bar.is-vertical) {
+  right: 6px;
+  width: 8px;
 }
 
-.directory-sidebar::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(84, 125, 173, 0.42);
+/* Element Plus 只在内容溢出时为滑块设置高度。 */
+.directory-sidebar > :deep(.el-scrollbar__bar.is-vertical:has(.el-scrollbar__thumb[style*="height:"])) {
+  background: #e2edf7;
 }
 
 .directory-main {
@@ -1661,8 +1667,15 @@ button:focus-visible,
 
   .directory-sidebar {
     position: static;
+  }
+
+  .directory-sidebar > :deep(.el-scrollbar__wrap) {
     max-height: none;
     overflow: visible;
+  }
+
+  .directory-sidebar > :deep(.el-scrollbar__bar) {
+    display: none;
   }
 
   .subject-list,
