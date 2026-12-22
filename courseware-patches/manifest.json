@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-22",
   "note": "课件补丁清单：服务器部署脚本会按 animation_id 定位线上课件文件并幂等应用补丁。expected_sha256 为应用后文件的期望值，仅用于核对，不一致会在部署报告里标红。",
   "patches": [
     {
@@ -38,6 +38,16 @@
       ],
       "expected_sha256": "aabf69c40dd0d7136d17b7e6d3d96dce0899d165d538b154715a92a81753fa1b",
       "note": "无硬件加速设备自动降载：ratio 起始 0.85/上限 1/下限 0.5、关 4xMSAA、辉光链 5->2 级、自适应窗口 2.5s->1s；有 GPU 的设备完全不变"
+    },
+    {
+      "spec": "courseware-patches/electron-double-slit-tablet-perf.patch.json",
+      "animation_id": 712,
+      "title": "电子双缝干涉",
+      "feedback_ids": [
+        14
+      ],
+      "expected_sha256": "93238360229f68eccac06bb18742c0e26054c5c490e9ceab9c5f5448b07ed5f3",
+      "note": "平板可操作性 + 无硬件加速降载：实验操作按钮行 sticky 吸底（1098×614 与播放器内嵌时按钮不再被底部 dock 覆盖或出屏）；无硬件加速设备关 MSAA、DPR 上限降到 1、阴影贴图 2048→1024、shadow.radius 5→1；有硬件加速设备取值不变"
     }
   ],
   "lag_tags": [
@@ -60,6 +70,16 @@
       "may_lag": true,
       "lag_reason": "实时 3D 场景：有硬件加速时流畅（约 50 FPS），没有硬件加速的平板会明显变慢。已做无加速设备自动降载，低配平板仍可能偏卡，课堂演示建议先用电脑端打开。",
       "note": "学生反馈卡顿属实：真实 GPU 约 50 FPS；软件渲染（无硬件加速）时约 3-5 FPS、交互期间帧时间均值 197ms；已加无加速设备降载补丁，软件渲染路径实测 3 -> 14 FPS"
+    },
+    {
+      "animation_id": 712,
+      "title": "电子双缝干涉",
+      "feedback_ids": [
+        14
+      ],
+      "may_lag": true,
+      "lag_reason": "实时 3D 实验台：有硬件加速时流畅（约 50 FPS），没有硬件加速的平板会明显变慢。已做无加速设备自动降载，软件渲染实测约 2 帧 → 15 帧，低配平板仍可能偏卡，课堂演示建议先用电脑端打开。",
+      "note": "学生反馈「无法播放」属实：双缝实验台在学生平板分辨率下操作按钮够不着，且无硬件加速设备仅约 2 FPS。已加 sticky 按钮行 + 无加速降载补丁；直开 2.1→15 FPS、平台内嵌 4.8→16.8 FPS，真实 GPU 50.4→50.3 FPS 无回归"
     }
   ],
   "file_replacements": [

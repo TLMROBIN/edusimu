@@ -1,0 +1,36 @@
+{
+  "id": "electron-double-slit-tablet-perf",
+  "name": "电子双缝干涉：平板操作按钮常驻可见 + 无硬件加速设备自动降载",
+  "animation_id": 712,
+  "courseware_title": "电子双缝干涉",
+  "feedback_ids": [
+    14
+  ],
+  "diagnosis": "《电子双缝干涉》是图动实验室原子物理实验台（单文件离线课件，three.js 渲染，app-version 746735872f8a，__TPL_QUERY__=t=electron-interference），仓库内无源码，属通道 B 定点补丁。线上文件 /var/www/edusimu/backend/uploads/4/pkg_1797304971204_6838/index.html（1,877,364 B，sha256 1bd00fd4…）。学生（周彭程，高三7班，触屏/平板 1098×614）反馈「无法播放」。实测认定两个真实缺陷：①操作面板的按钮在学生分辨率下够不着——弹出面板 #pop.lab-pop（position:fixed，max-height:calc(100vh - 86px)，overflow-y:auto）在 1098×614 下 scrollHeight 652 / clientHeight 504，footer 里的「单发 10 电子 / 快进 +500 电子 / 清空荧光屏 / 开启关闭电子枪」被底部 dock 覆盖或直接落在视口外（elementFromPoint 命中 dock 按钮或 OFFSCREEN）；嵌在平台播放器里（iframe 内高 503）四个按钮全部 offscreen。②没有硬件加速的平板只有约 2 FPS：渲染器固定 antialias:!0、DPR 上限 2（canvas 2196×1228）、阴影贴图 2048×2048、shadow.radius 5，每帧成本过高。渲染路径必须双测：headless Chromium 的 WebGL 走 SwiftShader 软件渲染，同机有头模式（ANGLE Metal / Apple M4）实测 50.2 FPS——所以「卡」只在没有硬件加速的设备上成立。修法：①把实验按钮所在 footer 改为 sticky 吸底（position:sticky; bottom:0; 半透明毛玻璃背景），按钮行永远在面板可视区内，不需要先滚动面板；②新增 __labLowPower 低配开关，仅在确认没有硬件加速（WebGL UNMASKED_RENDERER_WEBGL 命中 SwiftShader/llvmpipe/software/basic render）或渲染器信息取不到时的兜底（带触摸屏且视口短边较小）时开启：关 MSAA、DPR 上限降到 1、阴影贴图 2048→1024、shadow.radius 5→1。探测用的临时 canvas 用 WEBGL_lose_context 立刻释放，避免占用上下文槽位。有硬件加速的设备 __labLowPower=false，取值与原来完全一致，画布仍是 2196×1228、约 50 FPS，不做任何降级。",
+  "replacements": [
+    {
+      "note": "P0 实验操作面板：footer（单发/快进/清空/电子枪按钮所在行）改为 sticky 吸底，带毛玻璃背景，保证在 1098×614 以及平台播放器内嵌（iframe 内高 503）时按钮始终可见可点，不必先滚动面板。锚点跨过插入点（footer 规则 + 下一条 .pop-btn 规则），保证二次执行判 already_applied、不重复追加 CSS",
+      "count": 1,
+      "find": ".lab-pop footer { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px; margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--line); }\n.pop-btn {",
+      "replace": ".lab-pop footer { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px; margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--line); }\n.lab-pop footer:not(.pop-row) { position: sticky; bottom: 0; z-index: 2; background: var(--glass); -webkit-backdrop-filter: saturate(1.3) blur(18px); backdrop-filter: saturate(1.3) blur(18px); }\n.pop-btn {"
+    },
+    {
+      "note": "P1 创建渲染器前判定低配：读 WebGL 的 UNMASKED_RENDERER_WEBGL，命中软件光栅化（SwiftShader/llvmpipe/software/basic render）即为无硬件加速；渲染器字符串取不到时兜底用「带触摸屏且视口短边较小」判定。探测用的临时 canvas 用 WEBGL_lose_context 立即释放上下文槽位。低配时关 MSAA 且 DPR 上限降到 1",
+      "count": 1,
+      "find": "function $v(e,{desk:t=null,rise:n=0}={}){let i=new m.WebGLRenderer({canvas:e,antialias:!0,alpha:!0,powerPreference:\"high-performance\"});i.setPixelRatio(Math.min(devicePixelRatio||1,2)),",
+      "replace": "function $v(e,{desk:t=null,rise:n=0}={}){window.__labLowPower=(function(){try{var c=document.createElement(\"canvas\"),g=c.getContext(\"webgl2\")||c.getContext(\"webgl\");if(!g)return!1;var d=g.getExtension&&g.getExtension(\"WEBGL_debug_renderer_info\"),r=d?String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)):\"\";var lc=g.getExtension&&g.getExtension(\"WEBGL_lose_context\");lc&&lc.loseContext();if(/swiftshader|llvmpipe|software|basic render/i.test(r))return!0;if(r)return!1}catch(e){}return(navigator.maxTouchPoints>0||\"ontouchstart\" in window)&&(window.innerWidth<=1280||window.innerHeight<=800)}());let i=new m.WebGLRenderer({canvas:e,antialias:!window.__labLowPower,alpha:!0,powerPreference:\"high-performance\"});i.setPixelRatio(window.__labLowPower?Math.min(devicePixelRatio||1,1):Math.min(devicePixelRatio||1,2)),"
+    },
+    {
+      "note": "P2 阴影贴图分辨率：低配下 2048→1024（软件渲染时阴影 pass 是主要开销之一）",
+      "count": 1,
+      "find": "r.shadow.mapSize.set(2048,2048)",
+      "replace": "r.shadow.mapSize.set(window.__labLowPower?1024:2048,window.__labLowPower?1024:2048)"
+    },
+    {
+      "note": "P3 阴影软化半径：低配下 5→1（阴影采样成本随半径增大）",
+      "count": 1,
+      "find": "r.shadow.radius=5",
+      "replace": "r.shadow.radius=window.__labLowPower?1:5"
+    }
+  ]
+}
