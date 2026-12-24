@@ -96,6 +96,8 @@
         </template>
       </div>
     </el-main>
+
+    <SystemFooter />
   </el-container>
 </template>
 

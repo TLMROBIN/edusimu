@@ -354,6 +354,8 @@
       </div>
     </el-main>
 
+    <SystemFooter />
+
     <WelcomeIntroDialog
       v-model="showWelcomeDialog"
       :first-login="welcomeIsFirstLogin"

@@ -5,6 +5,7 @@ import 'element-plus/dist/index.css'
 import axios from 'axios'
 import App from './App.vue'
 import AnnouncementNavButton from './components/AnnouncementNavButton.vue'
+import SystemFooter from './components/SystemFooter.vue'
 import ToolboxLink from './components/ToolboxLink.vue'
 import router from './router'
 import './assets/style.css'
@@ -18,6 +19,7 @@ const pinia = createPinia()
 
 app.component('ToolboxLink', ToolboxLink)
 app.component('AnnouncementNavButton', AnnouncementNavButton)
+app.component('SystemFooter', SystemFooter)
 app.use(pinia)
 app.use(router)
 app.use(ElementPlus)

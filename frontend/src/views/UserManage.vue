@@ -254,6 +254,8 @@
         </el-dialog>
       </el-main>
     </el-container>
+
+    <SystemFooter max-width="100%" />
   </el-container>
 </template>
 

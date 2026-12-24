@@ -38,6 +38,8 @@
         </el-button>
       </section>
     </div>
+
+    <SystemFooter max-width="1120px" flush />
   </div>
 </template>
 
@@ -53,14 +55,14 @@ const handleSsoLogin = () => {
 <style scoped>
 .login-container {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   min-height: 100vh;
-  padding: 32px;
+  padding: 32px 32px 20px;
 }
 
 .login-layout {
   width: min(1120px, 100%);
-  min-height: calc(100vh - 64px);
+  flex: 1 0 auto;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
@@ -158,12 +160,12 @@ const handleSsoLogin = () => {
 
 @media (max-width: 900px) {
   .login-container {
-    padding: 48px 24px;
+    padding: 48px 24px 20px;
   }
 
   .login-layout {
     width: min(640px, 100%);
-    min-height: auto;
+    flex: 1 0 auto;
     grid-template-columns: 1fr;
     gap: 48px;
   }
@@ -175,7 +177,7 @@ const handleSsoLogin = () => {
 
 @media (max-width: 520px) {
   .login-container {
-    padding: 32px 16px;
+    padding: 32px 16px 18px;
   }
 
   .login-layout {

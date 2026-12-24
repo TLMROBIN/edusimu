@@ -220,6 +220,8 @@
       </el-row>
       </div>
     </el-main>
+
+    <SystemFooter v-if="!isPresentationMode" max-width="100%" />
   </el-container>
 </template>
 

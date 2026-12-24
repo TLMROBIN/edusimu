@@ -61,6 +61,8 @@
         </el-tab-pane>
       </el-tabs>
     </el-main>
+
+    <SystemFooter max-width="100%" />
   </el-container>
 </template>
 
