@@ -1,6 +1,6 @@
 <template>
   <div class="app-shell-background">
-    <router-view />
+    <router-view :key="$route.name === 'AnimationPlayer' ? $route.fullPath : $route.name" />
   </div>
 </template>
 

@@ -1,15 +1,19 @@
 from pathlib import Path
+from dotenv import dotenv_values
 from urllib.parse import urlsplit
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_DB_PATH = BACKEND_DIR / "edusimu.db"
 DEFAULT_UPLOAD_DIR = BACKEND_DIR / "uploads"
+
+INTEGRATION_ENV = {k: v for k, v in dotenv_values(BACKEND_DIR / ".env").items()
+                   if k.startswith("INTEGRATION_") and v is not None}
 
 class Settings(BaseSettings):
     database_url: str = f"sqlite:///{DEFAULT_DB_PATH}"
@@ -31,7 +35,7 @@ class Settings(BaseSettings):
     upload_dir: str = str(DEFAULT_UPLOAD_DIR)
     max_file_size: int = 52428800
 
-    model_config = SettingsConfigDict(env_file=str(BACKEND_DIR / ".env"))
+    model_config = SettingsConfigDict(env_file=str(BACKEND_DIR / ".env"), extra="ignore")
 
     @field_validator("cors_origins")
     @classmethod
@@ -63,6 +67,12 @@ else:
     engine_kwargs["max_overflow"] = 40
 
 engine = create_engine(settings.database_url, **engine_kwargs)
+
+if engine.dialect.name == "sqlite":
+    @event.listens_for(engine, "connect")
+    def _sqlite_integrity(connection, _):
+        connection.execute("PRAGMA foreign_keys=ON")
+
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

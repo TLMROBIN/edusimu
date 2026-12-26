@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Session, joinedload
 
-from ..auth import decode_token, get_current_active_user, require_role
+from ..auth import revoked, decode_token, get_current_active_user, require_role
 from ..database import get_db, settings
 from ..models import AgentApiKey, Animation, AnimationFeedback, Subject, User
 from ..schemas import (
@@ -289,7 +289,7 @@ async def authenticate_agent(
             )
             .first()
         )
-        if admin_user:
+        if admin_user and token_data.local_user_id in (None, admin_user.id) and not revoked(db, token_data):
             return AgentPrincipal(auth_type="admin_jwt", scope="feedback:write", user=admin_user)
 
     raise HTTPException(

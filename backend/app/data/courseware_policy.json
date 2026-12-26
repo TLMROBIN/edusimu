@@ -1,0 +1,6 @@
+{
+  "excluded_ids": [],
+  "excluded_prefixes": ["astronomy/", "系统天文课程/", "unit-review/"],
+  "excluded_hashes": [],
+  "trusted_single_html": {}
+}

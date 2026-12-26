@@ -3,10 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <style>
+    [hidden] {display:none!important}
+    #integration-mask {min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#f7f9fc; color:#10233f; font:18px/1.6 sans-serif}
+    #integration-mask a, #integration-mask button {min-width:44px;min-height:44px;line-height:44px;margin:10px;padding:0 18px;font:inherit;color:#134895}
+    #integration-mask a {line-height:44px}
+  </style>
   <title>教育动画展示系统</title>
 </head>
 <body>
-  <div id="app"></div>
+  <main id="integration-mask" role="status"><p>正在打开课件…</p><button hidden>重新连接</button><a href="./home">返回首页</a><a id="integration-login" hidden>确认本人身份继续</a></main>
+  <div id="app" hidden></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

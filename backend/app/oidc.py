@@ -5,13 +5,14 @@ import hashlib
 import json
 import re
 import secrets
+import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from jose import jwt
 from sqlalchemy.orm import Session
 
-from .auth import create_access_token
+from .auth import verified_token
 from .database import settings
 from .models import User
 
@@ -32,10 +33,15 @@ def _base64url(value: bytes) -> str:
     return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
 
 
-def create_login_state(*, change_password: bool = False) -> dict[str, str]:
+def login_nonce(state: str, verifier: str) -> str:
+    """Bind the ordinary login nonce to the existing host-only PKCE cookie."""
+    return _base64url(hashlib.sha256((state + "/" + verifier).encode()).digest())
+
+
+def create_login_state(*, change_password: bool = False, nonce=None, prompt=None) -> dict[str, str]:
     verifier = secrets.token_urlsafe(48)
     challenge = _base64url(hashlib.sha256(verifier.encode("ascii")).digest())
-    state = secrets.token_urlsafe(24)
+    state = secrets.token_urlsafe(32 if nonce else 24)
     params = {
         "response_type": "code",
         "client_id": settings.oidc_client_id,
@@ -45,6 +51,9 @@ def create_login_state(*, change_password: bool = False) -> dict[str, str]:
         "code_challenge": challenge,
         "code_challenge_method": "S256",
     }
+    params["nonce"] = nonce or login_nonce(state, verifier)
+    if prompt:
+        params["prompt"] = prompt
     if change_password:
         params["kc_action"] = "UPDATE_PASSWORD"
     return {
@@ -66,7 +75,9 @@ def _get_json(url: str) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
-def exchange_code_for_claims(code: str, code_verifier: str, include_id_token_hint: bool = False) -> dict | tuple[dict, str]:
+def exchange_code_for_claims(
+    code: str, code_verifier: str, include_id_token_hint: bool = False, nonce=None
+) -> dict | tuple[dict, str]:
     token_data = {
         "grant_type": "authorization_code",
         "client_id": settings.oidc_client_id,
@@ -90,9 +101,17 @@ def exchange_code_for_claims(code: str, code_verifier: str, include_id_token_hin
             jwks,
             algorithms=["RS256"],
             audience=settings.oidc_client_id,
-            issuer=settings.oidc_issuer.rstrip("/"),
+            issuer=settings.oidc_issuer,
+            options={"require_exp": True, "require_sub": True, "require_aud": True, "require_iss": True},
             access_token=token_payload.get("access_token"),
         )
+        if not claims.get("sub") or claims.get("exp", 0) <= time.time():
+            raise OidcAuthError("Invalid OIDC claims")
+        if "azp" in claims or isinstance(claims["aud"], list) and len(claims["aud"]) > 1:
+            if claims.get("azp") != settings.oidc_client_id:
+                raise OidcAuthError("Invalid OIDC client")
+        if nonce and not secrets.compare_digest(claims.get("nonce", ""), nonce):
+            raise OidcAuthError("Invalid OIDC nonce")
         if include_id_token_hint:
             return claims, id_token
         return claims
@@ -172,8 +191,6 @@ def _username_candidates(claims: dict) -> list[str]:
         if isinstance(value, str) and value.strip():
             candidate = value.strip()
             candidates.append(candidate)
-            if key == "email" and "@" in candidate:
-                candidates.append(candidate.split("@", 1)[0])
 
     unique_candidates = []
     for candidate in candidates:
@@ -187,7 +204,10 @@ def issue_local_token_for_claims(db: Session, claims: dict) -> str:
     username = username_candidates[0] if username_candidates else None
     if not username:
         raise OidcAuthError("OIDC claims did not include a usable username")
-    user = db.query(User).filter(User.username.in_(username_candidates)).first()
+    candidates = db.query(User).filter(User.username.in_(username_candidates)).all()
+    if len(candidates) > 1:
+        raise OidcAuthError("Ambiguous OIDC user")
+    user = candidates[0] if candidates else None
     if user is None:
         role = _infer_role_from_claims(claims)
         if role is None:
@@ -206,4 +226,4 @@ def issue_local_token_for_claims(db: Session, claims: dict) -> str:
         db.refresh(user)
     if not user.is_active:
         raise OidcAuthError("OIDC user is disabled")
-    return create_access_token({"sub": user.username, "role": user.role})
+    return verified_token(user, "oidc", claims.get("sub"))

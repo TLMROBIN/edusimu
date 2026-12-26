@@ -2206,7 +2206,21 @@ async def get_animation(
         raise HTTPException(status_code=404, detail="动画不存在")
 
     ensure_animation_access(animation, current_user)
-    return serialize_animation(animation, db)
+    result = serialize_animation(animation, db)
+    from ..integration_protocol import Denied, enabled
+    from ..integration_resources import Catalogue, quizzes, trusted_path
+    result.trusted_courseware = trusted_path(animation.file_path)
+    if enabled() and current_user.role == "student":
+        try:
+            item = Catalogue(db).get(animation_id)
+            wrong = quizzes(db, current_user.id, animation_id)
+            result.integration = {
+                "parameter_schema": item["schema"],
+                "quizzes": [{"key": k, "title": q["question_title"]} for k, q in wrong.items()],
+            }
+        except Denied:
+            pass
+    return result
 
 
 @router.post("/", response_model=AnimationResponse, status_code=status.HTTP_201_CREATED)

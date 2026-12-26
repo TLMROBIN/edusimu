@@ -90,6 +90,8 @@ class AiPromptSuggestion(BaseModel):
     prompt: str
 
 class AnimationResponse(AnimationBase):
+    integration: Optional[dict] = None
+    trusted_courseware: bool = False
     id: int
     author: Optional[str] = None
     source_type: str = "original"
@@ -365,6 +367,14 @@ class Token(BaseModel):
     token_type: str
 
 class TokenData(BaseModel):
+    local_user_id: Optional[int] = None
+    integration_auth: Optional[str] = None
+    integration_sub: Optional[str] = None
+    issuer: Optional[str] = None
+    scid: Optional[str] = None
+    external_id: Optional[str] = None
+    jti: Optional[str] = None
+    exp: Optional[int] = None
     username: Optional[str] = None
     role: Optional[str] = None
 

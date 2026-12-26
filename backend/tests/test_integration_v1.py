@@ -1,0 +1,937 @@
+"""Synthetic-only integration checks. No external service or developer database."""
+
+import copy
+import json
+import os
+import tempfile
+import unittest
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+
+from fastapi.testclient import TestClient
+from jsonschema import Draft202012Validator
+from sqlalchemy import MetaData, create_engine, inspect, select, text
+from sqlalchemy.dialects import postgresql
+from sqlalchemy.orm import Session
+from sqlalchemy.schema import CreateIndex, CreateTable
+
+from backend.app import auth, main
+from backend.app import integration as svc
+from backend.app import integration_protocol as wire
+from backend.app.database import Base, get_db, settings
+from backend.app.init_db import seed_textbook_nodes
+from backend.app.integration_identity import evidence, resolve
+from backend.app.integration_migration import migrate
+from backend.app.integration_resources import SEED, Catalogue, scan
+from backend.app.models import (
+    Animation,
+    CampusAccount,
+    CoursewareQuizAttempt,
+    Subject,
+    TextbookNode,
+    User,
+)
+
+FIX = Path(__file__).parent / "fixtures"
+CASES = wire.parse((FIX / "integration_v1.json").read_bytes())
+API = "/api/integration/v1/"
+ORIGIN = "http://127.0.0.1:18080"
+ISSUER = "https://id.example.test/r"
+PATH = "/edusimu/animations/9"
+
+
+def sample(name, n=0):
+    return copy.deepcopy([v for k, v in CASES if k == name][n])
+
+
+def key(n):
+    return bytes([n]) * 32
+
+
+class Contract(unittest.TestCase):
+    def test_artifacts(self):
+        for name, digest in [
+            (
+                "integration_v1.schema.json",
+                "6689145cd340f6debec130066a50f114677cf6b96bbabee1674dac88fd00a4f4",
+            ),
+            ("integration_v1.json", "6ff5f7cc975004c944318e6d68b75172c09de729593aa0fae891100fc52c6b20"),
+        ]:
+            raw = (FIX / name).read_bytes()
+            self.assertTrue(raw.endswith(b"\n"))
+            self.assertEqual(wire.sha(raw), digest)
+        self.assertEqual(
+            (FIX / "integration_v1.schema.json").read_bytes(),
+            (wire.DATA / "integration_v1.schema.json").read_bytes(),
+        )
+        self.assertEqual(
+            wire.sha(wire.jcs(SEED)), "d4dbcd6246410e02b3413b8cf6897019bdeb618f241988921fd9a4a3b0ab74f7"
+        )
+        self.assertEqual(len(wire.DEFS["Code"]["enum"]), 158)
+        Draft202012Validator.check_schema(wire.SCHEMA)
+
+    def test_58_and_structural_negatives(self):
+        self.assertEqual(len(CASES), 58)
+        rejected = 0
+        for name, data in CASES:
+            with self.subTest(name=name):
+                self.assertEqual(wire.validate(name, wire.parse(wire.jcs(data))), data)
+                for k in data:
+                    with self.assertRaises(wire.Denied):
+                        wire.validate(name, {**data, k: {"bogus": []}})
+                    rejected += 1
+                with self.assertRaises(wire.Denied):
+                    wire.validate(name, {**data, "!unknown": None})
+        self.assertGreater(rejected, 130)
+        for name, obj in [
+            ("Identity", {**sample("Identity"), "campus_external_id": ""}),
+            ("Receipt", {**sample("Receipt"), "day": "2026-02-31"}),
+            ("ACard", {**sample("Animations")["animations"][0], "version": "q:1"}),
+            ("Create", {**sample("Create"), "epoch_hash": None}),
+            ("Create", {**sample("Create"), "identity": sample("Create", 1)["identity"]}),
+            ("Create", {**sample("Create"), "nav_id": str(uuid.uuid4())}),
+            ("Create", {k: v for k, v in sample("Create").items() if k != "context"}),
+            ("Context", {"context": sample("Create", 3)["context"]}),
+            (
+                "TrialResult",
+                {**sample("TrialResult"), "state": "open", "trial": sample("Submitted")["trial"]},
+            ),
+            ("SARef", dict(kind="chat", conversation_id=1.0, message_id=1)),
+            ("Code", "K.PEP2019.R1.C01.S99"),
+            ("Consume", {**sample("Consume"), "target_path": "/physics/app?module=wrong&trial=1"}),
+            ("ParameterSchema", {"speed": {"type": "number", "min": 8, "max": 7}}),
+        ]:
+            with self.subTest(name=name), self.assertRaises(wire.Denied):
+                wire.validate(name, obj)
+        for value in (
+            b'{"x":1,"x":2}',
+            b"1e400",
+            b"NaN",
+            b"Infinity",
+            b"9007199254740992",
+            b'"\\ud800"',
+            b'"\xff"',
+        ):
+            with self.assertRaises(wire.Denied):
+                wire.parse(value)
+        for value in (
+            "//bad",
+            "/physics/app?module=wrong&module=bank",
+            "/studyagent/student?c=1%252f",
+            "/physics/app?next=x",
+            "/physics/app?trial=../1",
+            "/physics/app?start_question=x",
+            "/edusimu/animations/9?back_id=1",
+            "/studyagent/student",
+            "/edusimu/animations/9#msg-0",
+        ):
+            with self.assertRaises(wire.Denied):
+                wire.path(value, True)
+
+    def test_vectors(self):
+        c = sample("Create")
+        raw = wire.jcs(c).encode()
+        digest = wire.sha(raw)
+        self.assertEqual(digest, "684817f01bb4450585b7c8b1fa67fc0c1b91c6389a5eae02ec76857ce78ecb4d")
+        epoch = wire.b64(key(1))
+        self.assertEqual(wire.sha(epoch), c["epoch_hash"])
+        proof = wire.prf(key(2), "proof-v1", "edusimu", "hsp", c["nav_id"], c["issued_ms"], c["epoch_hash"])
+        self.assertEqual(wire.sha(proof), c["proof_hash"])
+        ticket = wire.prf(
+            key(3), "ticket-v1", "edusimu", "hsp", c["request_id"], c["nav_id"], c["issued_ms"], digest
+        )
+        self.assertEqual(ticket, sample("Created")["handoff_id"])
+        self.assertEqual(
+            wire.sha(ticket), "b32c7c98deb30cddc7765e0ba96855121fa6157e99d4d1be676c17ae959e04c0"
+        )
+        args = (1800000000, wire.b64(key(0)), wire.INTERNAL + "handoffs", raw)
+        self.assertEqual(
+            wire.signature(key(4), "edusimu", "hsp", *args),
+            "27bd6c679d97927819bba71046d2df1a9f8082b759ae82f62b4ec2b20b05b433",
+        )
+        response = wire.jcs(sample("Created")).encode()
+        sig = wire.signature(key(4), "hsp", "edusimu", *args, 200, response)
+        self.assertEqual(sig, "5863051753bf94754f1671d183db8a1666e08e42a5ca29fff5903b7f0501210e")
+        self.assertNotEqual(sig, wire.signature(key(4), "hsp", "edusimu", *args, 201, response))
+
+    def test_network_allowlist(self):
+        good = "http://127.0.0.1:18765"
+        bad = [
+            "http://localhost:80",
+            "http://127.1:80",
+            "http://8.8.8.8:80",
+            "http://169.254.1.1:8080",
+            "http://user@10.0.0.1:80",
+            "http://10.0.0.1:80/",
+            "http://10.0.0.1",
+            "http://10.0.0.1:80?a=1",
+        ]
+        with patch.dict(
+            os.environ, INTEGRATION_HTTP_ORIGINS=",".join([good, *bad]), INTEGRATION_ALLOW_INTRANET_HTTP="1"
+        ):
+            self.assertEqual(wire.origin(good, True), good)
+            for url in bad:
+                with self.assertRaises(wire.Denied):
+                    wire.origin(url, True)
+            os.environ["INTEGRATION_ALLOW_INTRANET_HTTP"] = "0"
+            with self.assertRaises(wire.Denied):
+                wire.origin(good, True)
+
+
+class Integration(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve()
+        self.root = root
+        campus = root / "campus.json"
+        campus.write_text(
+            json.dumps(
+                dict(
+                    token_url="https://test.invalid/token", school_id="school1", project_id="es", roster={}
+                )
+            )
+        )
+        cfg = dict(
+            ENABLED="1",
+            PUBLIC_ORIGIN=ORIGIN,
+            SCHOOL_ID="demo",
+            USER_KEYS="*",
+            HANDOFF_ENABLED="1",
+            RECOMMENDATIONS_ENABLED="1",
+            CAMPUS_BRIDGE_ENABLED="1",
+            IDENTITY_FILE="",
+            LOCAL_KEY=wire.b64(key(2)),
+            HSP_EDUSIMU_KEY=wire.b64(key(4)),
+            EDUSIMU_STUDYAGENT_KEY=wire.b64(key(5)),
+            HSP_BASE_URL="http://127.0.0.1:18765",
+            STUDYAGENT_BASE_URL="http://127.0.0.1:18002",
+            ALLOW_INTRANET_HTTP="1",
+            HTTP_ORIGINS="http://127.0.0.1:18765,http://127.0.0.1:18002",
+        )
+        self.enterContext(patch.dict(os.environ, {"INTEGRATION_" + k: v for k, v in cfg.items()}))
+        self.enterContext(
+            patch.multiple(
+                settings,
+                oidc_enabled=True,
+                oidc_issuer=ISSUER,
+                secret_key=wire.b64(key(7)),
+                oidc_redirect_uri=ORIGIN + "/edusimu/api/auth/oidc/callback",
+                upload_dir=str(root),
+                campus_sso_config_file=str(campus),
+            )
+        )
+        engine = create_engine(
+            "sqlite:///" + str(root / "test.db"), connect_args={"check_same_thread": False}
+        )
+        self.engine = engine
+        self.addCleanup(engine.dispose)
+        Base.metadata.create_all(engine)
+        self.file = root / "test.html"
+        self.file.write_text("<title>质点与参考系</title>")
+        with Session(engine) as db:
+            db.add_all(
+                [
+                    Subject(id=i, name=k, display_name=k)
+                    for i, k in enumerate(("physics", "math", "biology", "english", "chemistry"), 1)
+                ]
+            )
+            db.commit()
+            seed_textbook_nodes(db)
+            node = db.scalar(select(TextbookNode.id).where(TextbookNode.name == "1. 质点 参考系"))
+            self.node = node
+            db.add(
+                Animation(
+                    id=9,
+                    title="质点与参考系",
+                    file_path=str(self.file),
+                    subject_id=1,
+                    textbook_node_id=node,
+                    review_status="approved",
+                    validation_status="passed",
+                    is_published=True,
+                )
+            )
+            self.tokens = []
+            for n in (1, 2):
+                u = User(id=n, username=f"student{n}", password_hash="none", role="student", is_active=True)
+                db.add(u)
+                db.flush()
+                db.add(CampusAccount(school_id="school1", number=f"n{n}", external_id=f"ext{n}", user_id=n))
+                self.tokens.append(auth.verified_token(u, "campus", scid="school1", external_id=f"ext{n}"))
+            db.commit()
+        self.stats = migrate(engine)
+        with Session(engine) as db:
+            for n in (1, 2):
+                db.execute(
+                    text("INSERT INTO integration_oidc_binding VALUES('demo',:i,:s,:u)"),
+                    dict(i=ISSUER, s=f"s{n}", u=n),
+                )
+            db.commit()
+            self.item = Catalogue(db).get(9)
+
+        def local():
+            with Session(engine) as db:
+                yield db
+
+        self.enterContext(patch.dict(main.app.dependency_overrides, {get_db: local}))
+
+        async def loopback(scope, receive, send):
+            if scope["path"].startswith("/edusimu/api/auth/"):
+                scope["path"] = scope["path"][8:]
+                scope["raw_path"] = scope["raw_path"][8:]
+            scope["client"] = ("127.0.0.1", 10001)
+            await main.app(scope, receive, send)
+
+        self.client = TestClient(loopback, base_url=ORIGIN, follow_redirects=False)
+        self.internal = TestClient(loopback, base_url=ORIGIN)
+        self.addCleanup(self.internal.close)
+        self.addCleanup(self.client.close)
+        self.epoch = wire.opaque()
+        self.proof = wire.opaque()
+
+    def web(self, url, body=None, user=None, extra=None, method=None):
+        h = {"Origin": ORIGIN, "X-Campus-Request": "1", "X-Forwarded-Prefix": "/edusimu"}
+        if user:
+            h["Authorization"] = "Bearer " + self.tokens[user - 1]
+        h.update(extra or {})
+        return self.client.request(method or ("GET" if body is None else "POST"), url, headers=h, json=body)
+
+    def send(self, route, data, src="hsp", nonce=None, check=True):
+        raw = wire.jcs(data).encode()
+        path = wire.INTERNAL + route
+        nonce = nonce or wire.opaque()
+        h = wire.headers(wire.pair(src), src, "edusimu", nonce, path, raw)
+        r = self.internal.post(path, content=raw, headers={**h, "Content-Type": "application/json"})
+        if check:
+            self.assertEqual(r.headers.get("X-Integration-From"), "edusimu", r.text)
+            self.assertEqual(r.headers.get("X-Integration-To"), src)
+            self.assertEqual(r.headers.get("X-Integration-Nonce"), nonce)
+            sig = wire.signature(
+                wire.pair(src),
+                "edusimu",
+                src,
+                r.headers["X-Integration-Time"],
+                nonce,
+                path,
+                raw,
+                r.status_code,
+                r.content,
+            )
+            self.assertEqual(r.headers["X-Integration-Signature"], sig)
+        return r
+
+    def request(self, campus=True, t=None):
+        c = sample("Create", 4)
+        c["target"]["version"] = self.item["card"]["version"]
+        c["issued_ms"] = t or wire.now()
+        if campus:
+            c["identity"]["integration_auth"] = "campus"
+            c.update(
+                proof_hash=wire.sha(self.proof),
+                epoch_hash=wire.sha(self.epoch),
+                proof_expires_ms=c["issued_ms"] + 120000,
+            )
+        return c
+
+    def ticket(self, c=None):
+        c = c or self.request()
+        r = self.send("handoffs", c)
+        self.assertEqual(r.status_code, 200, r.text)
+        nav = c["nav_id"]
+        url = API + "handoffs/" + r.json()["handoff_id"] + "/consume"
+        body = dict(consume_id=nav, nav_id=nav, target_path=PATH, return_to=c["return_to"])
+        return url, body, {"Cookie": f"{svc.EPOCH}={self.epoch}; {svc.PROOF}{nav}={self.proof}"}
+
+    def change(self, **changes):
+        with Session(self.engine) as db:
+            a = db.get(Animation, 9)
+            for k, v in changes.items():
+                setattr(a, k, v)
+            db.commit()
+
+    def test_migration_repeat_legacy_pg_compile(self):
+        def snapshot():
+            with self.engine.connect() as db:
+                return db.execute(text("SELECT * FROM sqlite_master ORDER BY name")).all()
+
+        before = snapshot()
+        self.assertEqual(migrate(self.engine), self.stats)
+        self.assertEqual(snapshot(), before)
+        self.assertEqual(
+            [
+                self.stats[k]
+                for k in ("matched", "confirmed", "pending", "eligible", "missing", "ambiguous")
+            ],
+            [127, 125, 2, 1, 0, 0],
+        )
+        with Session(self.engine) as db:
+            self.assertEqual(db.get(Animation, 9).title, "质点与参考系")
+            self.assertEqual(db.execute(text("PRAGMA foreign_key_check")).all(), [])
+            self.assertEqual(db.execute(text("PRAGMA integrity_check")).scalar(), "ok")
+            db.execute(
+                text("UPDATE integration_node_map SET status='rejected',map_version=2 WHERE node_id=:n"),
+                {"n": self.node},
+            )
+            db.commit()
+        self.assertEqual(migrate(self.engine)["rejected"], 1)
+        md = MetaData()
+        md.reflect(
+            self.engine,
+            only=[n for n in inspect(self.engine).get_table_names() if n.startswith("integration_")],
+        )
+        tables = [t for t in md.tables.values() if t.name.startswith("integration_")]
+        indexes = [i for t in tables for i in t.indexes]
+        self.assertEqual((len(tables), len(indexes)), (9, 3))
+        for obj in [*(CreateTable(t) for t in tables), *(CreateIndex(i) for i in indexes)]:
+            self.assertIn("CREATE", str(obj.compile(dialect=postgresql.dialect())))
+
+    def test_schema_collision_rolls_back(self):
+        with self.engine.begin() as conn:
+            conn.execute(text("DROP TABLE integration_nonce"))
+            conn.execute(text("ALTER TABLE integration_nav ADD COLUMN unexpected TEXT"))
+        with self.assertRaises(RuntimeError):
+            migrate(self.engine)
+        self.assertFalse(inspect(self.engine).has_table("integration_nonce"))
+
+    def test_physics_only_all_surfaces(self):
+        for subject in (2, 3, 4, 5):
+            self.change(subject_id=subject)
+            response = self.web("/api/animations/9", user=1)
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertIsNone(response.json()["integration"])
+            self.assertEqual(self.send("animations/search", sample("Search")).json(), {"animations": []})
+        self.change(subject_id=1)
+        for title in (
+            "系统天文课程",
+            "天 文 课",
+            "日地月",
+            "Ａｓｔｒｏｎｏｍｙ",
+            "高中数学",
+            "化学",
+            "生物学",
+            "英语",
+        ):
+            self.change(title=title + " 参考系")
+            self.assertIsNone(self.web("/api/animations/9", user=1).json()["integration"])
+            self.assertEqual(self.send("handoffs", self.request()).status_code, 403)
+            with Session(self.engine) as db:
+                scan(db)
+        self.assertEqual(
+            self.send("animations/feed", sample("FeedRequest"), "studyagent").json()["items"], []
+        )
+        self.change(title="参考系")
+        for field, value, original in (
+            ("review_status", "pending_review", "approved"),
+            ("validation_status", "failed", "passed"),
+            ("is_published", False, True),
+            ("textbook_node_id", None, self.node),
+        ):
+            self.change(**{field: value})
+            self.assertEqual(self.send("animations/search", sample("Search")).json()["animations"], [])
+            self.change(**{field: original})
+
+    def test_feed_update_withdrawal_and_check(self):
+        url, body, proof = self.ticket()
+        self.assertEqual(len(self.send("animations/search", sample("Search")).json()["animations"]), 1)
+        candidate = sample("Search", 1)
+        self.assertEqual(self.send("animations/search", candidate, "studyagent").json()["animations"], [])
+        check = sample("Check", 1)
+        check.update(version=self.item["card"]["version"])
+        self.assertEqual(self.send("contexts/check", check, "studyagent").json(), {"allowed": True})
+        with Session(self.engine) as db:
+            scan(db)
+        self.file.write_text("<title>参考系</title>修改")
+        self.assertEqual(self.web(url, body, extra=proof).status_code, 409)
+        self.assertEqual(self.send("contexts/check", check, "studyagent").status_code, 409)
+        with Session(self.engine) as db:
+            scan(db)
+        self.change(is_published=False)
+        self.assertEqual(self.web(url, body, extra=proof).status_code, 410)
+        with Session(self.engine) as db:
+            scan(db)
+            scan(db)
+        page = self.send("animations/feed", sample("FeedRequest"), "studyagent").json()
+        self.assertEqual([c["op"] for c in page["items"]], ["upsert", "delete", "upsert", "delete"])
+        self.assertEqual([c["seq"] for c in page["items"]], [1, 2, 3, 4])
+        self.assertEqual(page["next_after"], 4)
+        self.assertFalse(page["has_more"])
+
+    def test_nonce_replay_and_headers(self):
+        data = sample("Search")
+        nonce = wire.opaque()
+        self.assertEqual(self.send("animations/search", {}, nonce=nonce).status_code, 422)
+        self.assertEqual(
+            self.send("animations/search", data, nonce=nonce).json()["error"], "nonce_replayed"
+        )
+        route = wire.INTERNAL + "animations/search"
+        raw = wire.jcs(data).encode()
+        h = wire.headers(key(4), "hsp", "edusimu", wire.opaque(), route, raw)
+        h["Content-Type"] = "application/json"
+        for path in (
+            route + "/",
+            route + "?x=1",
+            "/edusimu" + route,
+            "/physics" + route,
+            "/studyagent" + route,
+        ):
+            self.assertEqual(self.client.post(path, content=raw, headers=h).status_code, 404)
+        for body, headers in (
+            (raw + b" ", h),
+            (raw, {**h, "X-Integration-To": "hsp"}),
+            (raw, list(h.items()) + [("X-Integration-Time", "1")]),
+        ):
+            self.assertEqual(self.client.post(route, content=body, headers=headers).status_code, 401)
+        with patch.object(wire, "now", return_value=wire.now() + 61000):
+            self.assertEqual(self.client.post(route, content=raw, headers=h).json()["error"], "clock_skew")
+
+    def test_consume_once_and_lost_delivery(self):
+        c = self.request()
+        url, body, h = self.ticket(c)
+        self.assertEqual(self.ticket(c)[0], url)
+        self.assertEqual(
+            self.send(
+                "handoffs",
+                {**c, "issued_ms": c["issued_ms"] + 1, "proof_expires_ms": c["proof_expires_ms"] + 1},
+            ).status_code,
+            409,
+        )
+        self.assertEqual(
+            self.web(url, body, extra={"Cookie": h["Cookie"] + "; " + h["Cookie"]}).status_code, 400
+        )
+        self.assertEqual(self.web(url, body, user=2).status_code, 409)
+        r = self.web(url, body, 2, h)
+        self.assertEqual(r.status_code, 200, r.text)
+        delivered = r.json()["session"]["token"]
+        self.assertEqual(auth.decode_token(delivered).local_user_id, 1)
+        self.assertEqual(self.web(url, body, extra=h).status_code, 401)
+        self.assertIsNone(self.web(url, body, user=1).json()["session"])
+        self.assertEqual(self.send("handoffs", c).json()["error"], "handoff_used")
+        with Session(self.engine) as db:
+            row = db.execute(text("SELECT * FROM integration_handoff")).mappings().one()
+            for k in ("epoch_hash", "proof_hash", "proof_expires_ms", "payload_json"):
+                self.assertIsNone(row[k])
+            self.assertIsNone(json.loads(row["result_json"])["session"])
+            self.assertNotIn(delivered, str(row))
+        self.assertEqual(self.web("/api/auth/me", user=2).status_code, 401)
+
+    def test_two_tabs(self):
+        url, body, h = self.ticket()
+        with ThreadPoolExecutor(2) as pool:
+            statuses = list(pool.map(lambda _: self.web(url, body, extra=h).status_code, range(2)))
+        self.assertEqual(sorted(statuses), [200, 401])
+
+    def test_proof_expired_bad_epoch_and_ticket_expiry(self):
+        c = self.request(t=wire.now() - 120000)
+        url, body, h = self.ticket(c)
+        self.assertEqual(self.web(url, body, extra=h).status_code, 401)
+        self.assertEqual(self.web(url, body, extra={"Origin": "http://bad"}).status_code, 403)
+        with patch.object(svc, "now", return_value=c["issued_ms"] + 300000):
+            self.assertEqual(self.web(url, body, extra=h).status_code, 410)
+        self.assertEqual(self.web(url, body, 1).status_code, 200)
+
+    def test_config_preference_open_and_idempotency(self):
+        result = self.web("/edusimu" + API + "config", user=1)
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertTrue(result.json()["ask"], result.text)
+        self.assertIn(svc.EPOCH, result.cookies)
+        self.assertEqual(
+            self.web(API + "preference", {"auto_expand": True}, 1, method="PUT").status_code, 200
+        )
+        self.assertTrue(self.web(API + "config", user=1).json()["auto_expand"])
+        create = []
+
+        def upstream(dest, route, raw, definition):
+            if route == "questions/search":
+                return sample("Questions")
+            create.append(wire.parse(raw))
+            return dict(handoff_id=wire.opaque(), expires_at=create[-1]["issued_ms"] + 300000)
+
+        with patch.object(svc, "remote", side_effect=upstream):
+            self.assertTrue(self.web(API + "recommendations", sample("Recommend"), 1).json()["questions"])
+            v = sample("Open")
+            a = self.web(API + "open", v, 1)
+            self.assertEqual(a.status_code, 200, a.text)
+            self.assertIn(svc.PROOF + a.json()["nav_id"], a.cookies)
+            b = self.web(API + "open", {**v, "parent_id": None}, 1)
+            self.assertEqual(a.json()["nav_id"], b.json()["nav_id"])
+            self.assertEqual(create[0], create[1])
+            self.assertEqual(create[0]["request_id"], a.json()["nav_id"])
+            v["target"] = {"app": "studyagent"}
+            self.assertEqual(self.web(API + "open", v, 1).status_code, 409)
+            v["request_id"] = str(uuid.uuid4())
+            self.assertEqual(self.web(API + "open", {**v, "parameters": {"speed": 1}}, 1).status_code, 422)
+            self.assertEqual(self.web(API + "open", v, 1).status_code, 200)
+            self.assertTrue(create[-1]["context"]["principle"])
+            self.assertEqual(create[-1]["context"]["parameters"], {})
+            self.assertEqual(
+                self.web(API + "navigation/" + a.json()["nav_id"], user=1).json()["return_to"], PATH
+            )
+
+    def test_oidc_recovery_interactive_and_replay(self):
+        url, body, _ = self.ticket(self.request(False))
+        r = self.web(url, body, user=2)
+        self.assertEqual(r.status_code, 409, r.text)
+        login = "/edusimu/api/auth/oidc/login?resume=" + r.json()["resume"]
+        first = self.client.get(login)
+        self.assertEqual(first.status_code, 303, first.text)
+        params = parse_qs(urlsplit(first.headers["location"]).query)
+        self.assertEqual(params["prompt"], ["none"])
+        callback = "/edusimu/api/auth/oidc/callback?state=" + params["state"][0]
+        self.assertEqual(self.client.get(callback + "bad&error=login_required").status_code, 400)
+        fail = self.client.get(callback + "&error=login_required")
+        self.assertIn("确认本人身份继续", fail.text)
+        self.assertEqual(self.client.get(callback + "&error=login_required").status_code, 400)
+        handle = fail.text.split("resume=")[1].split("&")[0]
+        second = self.client.get("/edusimu/api/auth/oidc/login?resume=" + handle + "&interactive=1")
+        params = parse_qs(urlsplit(second.headers["location"]).query)
+        self.assertEqual(params["prompt"], ["login"])
+        callback = "/edusimu/api/auth/oidc/callback?state=" + params["state"][0] + "&code=ok"
+        claims = dict(sub="s1", iss=ISSUER, nonce=params["nonce"][0])
+        with patch(
+            "backend.app.routers.auth.exchange_code_for_claims", return_value=(claims, "synthetic")
+        ) as exchange:
+            success = self.client.get(callback)
+            self.assertEqual(success.status_code, 200, success.text)
+            self.assertIn(PATH + "?handoff_id=", success.text)
+            self.assertEqual(self.client.get(callback).status_code, 400)
+            self.assertEqual(exchange.call_count, 1)
+
+    def test_identity_conflicts_and_directory_snapshot(self):
+        path = self.root / "identities.json"
+        os.environ["INTEGRATION_IDENTITY_FILE"] = str(path)
+        doc = sample("IdentityFile")
+        path.write_text(wire.jcs(doc))
+        path.chmod(0o600)
+        v = evidence("oidc", "s1", ISSUER)
+        with Session(self.engine) as db:
+            p = resolve(db, v)
+            self.assertEqual(p.uuid, doc["rows"][0]["expected_user_key"])
+            path.unlink()
+            with self.assertLogs(level="ERROR"):
+                self.assertEqual(resolve(db, v).key, p.key)
+            for bad in (
+                {**v, "school_id": "other"},
+                {**p.identity, "campus_external_id": "ext2"},
+                dict(p.identity, expected_user_key=str(uuid.uuid4())),
+            ):
+                with (
+                    patch("backend.app.integration_identity.logging.error"),
+                    self.assertRaises(wire.Denied),
+                ):
+                    resolve(db, bad)
+            path.write_text(wire.jcs(doc))
+            path.chmod(0o644)
+            with self.assertRaises(wire.Denied):
+                resolve(db, v)
+
+    def test_parameter_override_and_own_quiz(self):
+        self.change(
+            has_quiz=True,
+            quiz_manifest=json.dumps(
+                {"version": 1, "questions": [dict(id="q1", title="选择参考系", type="single", answer="B")]}
+            ),
+        )
+        with Session(self.engine) as db:
+            item = Catalogue(db).get(9)
+            db.execute(
+                text("""INSERT INTO integration_animation_review(animation_id,content_hash,category,status,parameter_schema)
+                 VALUES(9,:hash,'physics','confirmed',:schema)"""),
+                dict(hash=item["content_hash"], schema=wire.jcs(sample("ParameterSchema", 1))),
+            )
+            db.add(
+                CoursewareQuizAttempt(
+                    user_id=1,
+                    animation_id=9,
+                    question_key="q1",
+                    question_title="选择参考系",
+                    question_type="single",
+                    is_correct=False,
+                    first_is_correct=False,
+                    student_answer="A",
+                    expected_answer="B",
+                )
+            )
+            db.commit()
+            item = Catalogue(db).get(9)
+            ref = dict(kind="animation", animation_id=9, quiz_key="q1")
+            with self.assertRaises(wire.Denied):
+                svc.context(db, 1, item, ref, {"speed": 11})
+            with self.assertRaises(wire.Denied):
+                svc.context(db, 2, item, ref, {"speed": 1})
+            data = svc.context(db, 1, item, ref, {"speed": 3})
+            self.assertEqual(data["quiz"]["student_answer"], "A")
+            self.assertNotIn("expected_answer", str(data))
+            self.file.write_text("<title>参考系修改</title>")
+            with self.assertRaises(wire.Denied):
+                Catalogue(db).get(9)
+
+    def test_exact_time_boundaries_and_no_untrusted_gateway(self):
+        c = self.request()
+        url, body, h = self.ticket(c)
+        now = c["issued_ms"]
+        for wrong in (
+            {**h, "X-Forwarded-Prefix": "/wrong"},
+            {"Cookie": h["Cookie"].replace(self.epoch, wire.opaque())},
+            {"Cookie": h["Cookie"].replace(self.proof, wire.opaque())},
+        ):
+            self.assertEqual(self.web(url, body, extra=wrong).status_code, 401)
+        with patch.object(svc, "now", return_value=now + 120000):
+            self.assertEqual(self.web(url, body, extra=h).status_code, 401)
+        with patch.object(svc, "now", return_value=now + 119999):
+            self.assertEqual(self.web(url, body, extra=h).status_code, 200)
+        c = self.request(False)
+        c["nav_id"] = c["request_id"] = str(uuid.uuid4())
+        url, body, h = self.ticket(c)
+        with patch.object(svc, "now", return_value=c["issued_ms"] + 300000):
+            self.assertEqual(self.web(url, body, 1).status_code, 410)
+        with patch.object(svc, "now", return_value=c["issued_ms"] + 299999):
+            self.assertEqual(self.web(url, body, 1).status_code, 200)
+        with patch.object(svc, "now", return_value=c["issued_ms"] + 599999):
+            self.assertEqual(self.web(url, body, 1).json()["error"], "handoff_used")
+
+    def test_no_provisioning_wrong_oidc_user_or_duplicate_callback(self):
+        url, body, _ = self.ticket(self.request(False))
+        handle = self.web(url, body).json()["resume"]
+        login = "/edusimu/api/auth/oidc/login?resume=" + handle
+        self.assertEqual(self.internal.get(login, follow_redirects=False).status_code, 400)
+        r = self.client.get(login)
+        self.assertEqual(r.status_code, 303)
+        params = parse_qs(urlsplit(r.headers["location"]).query)
+        self.assertEqual(self.client.get(login).status_code, 400)
+        cb = "/edusimu/api/auth/oidc/callback?state=" + params["state"][0] + "&code=ok"
+        claims = dict(
+            sub="s2", iss=ISSUER, nonce=params["nonce"][0], preferred_username="student2", role="student"
+        )
+        with patch(
+            "backend.app.routers.auth.exchange_code_for_claims", return_value=(claims, "synthetic")
+        ) as exchange:
+            failed = self.client.get(cb)
+            self.assertEqual(failed.status_code, 409)
+            self.assertNotIn("token", failed.text)
+            self.assertEqual(self.client.get(cb).status_code, 400)
+            self.assertEqual(exchange.call_count, 1)
+        with Session(self.engine) as db:
+            self.assertEqual(db.query(User).count(), 2)
+            self.assertIsNone(db.execute(text("SELECT consumed_ms FROM integration_handoff")).scalar())
+
+    def test_logout_clears_cookies_cancels_flow_and_revokes_jwt(self):
+        url, body, h = self.ticket(self.request(False))
+        r = self.web(url, body, user=2)
+        handle = r.json()["resume"]
+        self.assertIn(svc.FLOW, r.cookies)
+        self.assertIn("Path=/edusimu", r.headers["set-cookie"])
+        h["Cookie"] += "; " + svc.FLOW + "=" + r.cookies[svc.FLOW]
+        logout = self.web("/api/auth/logout", {}, 2, h)
+        self.assertEqual(logout.status_code, 200)
+        for k in (svc.FLOW, svc.EPOCH, svc.PROOF + body["nav_id"]):
+            self.assertTrue(
+                any(
+                    f.startswith(k + "=") and "Max-Age=0" in f
+                    for f in logout.headers.get_list("set-cookie")
+                )
+            )
+        self.assertEqual(self.web("/api/auth/me", user=2).status_code, 401)
+        r = self.client.get("/edusimu/api/auth/oidc/login?resume=" + handle, headers=h)
+        self.assertIn(r.status_code, [400, 410])
+
+    def test_invalid_source_and_cleanup_retention(self):
+        c = self.request()
+        denied = {**c, "return_to": "/studyagent/student?c=1"}
+        self.assertEqual(self.send("handoffs", denied).status_code, 422)
+        self.assertEqual(self.send("handoffs", c, "studyagent").status_code, 403)
+        url, body, h = self.ticket(c)
+        with Session(self.engine) as db:
+            with patch.object(svc, "now", return_value=c["issued_ms"] + 300000):
+                svc.cleanup(db)
+                row = db.execute(text("SELECT * FROM integration_handoff")).mappings().one()
+                self.assertIsNone(row["payload_json"])
+                self.assertIsNone(row["proof_hash"])
+                self.assertTrue(row["return_path"])
+            with patch.object(svc, "now", return_value=c["issued_ms"] + 7200000):
+                svc.cleanup(db)
+                self.assertIsNone(db.execute(text("SELECT return_path FROM integration_handoff")).scalar())
+            with patch.object(svc, "now", return_value=c["issued_ms"] + 86400000):
+                svc.cleanup(db)
+                self.assertEqual(db.execute(text("SELECT count(*) FROM integration_handoff")).scalar(), 0)
+
+    def test_review_exclusions_file_ownership_and_stale_paths(self):
+        for category, status in (
+            ("astronomy", "confirmed"),
+            ("physics", "rejected"),
+            ("other", "pending"),
+            ("unknown", "pending"),
+        ):
+            with Session(self.engine) as db:
+                db.execute(text("DELETE FROM integration_animation_review"))
+                db.execute(
+                    text("""INSERT INTO integration_animation_review(animation_id,category,status)
+                       VALUES(9,:cat,:status)"""),
+                    {"cat": category, "status": status},
+                )
+                db.commit()
+                with self.assertRaises(wire.Denied):
+                    Catalogue(db).get(9)
+        with Session(self.engine) as db:
+            db.execute(text("DELETE FROM integration_animation_review"))
+            db.commit()
+            self.file.write_text(
+                '<title>参考系</title><script src="https://invalid.example/test.js"></script>'
+            )
+            with self.assertRaises(wire.Denied):
+                Catalogue(db).get(9)
+            self.file.write_text('<title>参考系</title><script src="link.js"></script>')
+            (self.root / "link.js").symlink_to(self.file)
+            with self.assertRaises(wire.Denied):
+                Catalogue(db).get(9)
+            self.file.write_text("<title>参考系</title>")
+            db.get(TextbookNode, self.node).name = "changed"
+            db.commit()
+            with self.assertRaises(wire.Denied):
+                Catalogue(db).get(9)
+        self.assertEqual(migrate(self.engine)["missing"], 1)
+
+    def test_unbound_inactive_and_limited_rollout(self):
+        c = self.request()
+        c["identity"].update(expected_subject="missing", oidc_issuer=ISSUER)
+        self.assertEqual(self.send("handoffs", c).json()["error"], "identity_unbound")
+        with patch.dict(
+            os.environ, INTEGRATION_USER_KEYS=sample("IdentityFile")["rows"][0]["expected_user_key"]
+        ):
+            self.assertFalse(self.web(API + "config", user=1).json()["enabled"])
+            self.assertEqual(self.send("handoffs", self.request()).status_code, 404)
+        with patch.dict(os.environ, INTEGRATION_ENABLED="0"):
+            self.assertFalse(self.web(API + "config", user=1).json()["enabled"])
+            self.assertEqual(self.send("animations/search", sample("Search")).status_code, 404)
+        with Session(self.engine) as db:
+            user = db.get(User, 1)
+            user.is_active = False
+            db.commit()
+        self.assertEqual(self.send("handoffs", self.request()).status_code, 403)
+        self.assertEqual(self.web(API + "config", user=1).status_code, 401)
+
+    def test_response_authentication_and_request_shape(self):
+        from starlette.datastructures import Headers
+
+        nonce = wire.opaque()
+        raw = wire.jcs(sample("Search")).encode()
+        response = wire.jcs(sample("Questions")).encode()
+        path = wire.INTERNAL + "questions/search"
+        h = Headers(wire.headers(key(4), "hsp", "edusimu", nonce, path, raw, 200, response))
+        wire.verify(h, path, raw, 200, response, ("hsp", nonce))
+        for status, data, expected in [
+            (202, response, nonce),
+            (200, response + b" ", nonce),
+            (200, response, wire.opaque()),
+        ]:
+            with self.assertRaises(wire.Denied):
+                wire.verify(h, path, raw, status, data, ("hsp", expected))
+        self.assertEqual(
+            self.web(API + "preference", {"auto_expand": "yes"}, 1, method="PUT").status_code, 422
+        )
+        self.assertEqual(
+            self.web(
+                API + "recommendations", sample("Recommend"), 1, {"X-Campus-Request": "0"}
+            ).status_code,
+            403,
+        )
+        self.assertEqual(self.web(API + "config?x=1", user=1).status_code, 400)
+        self.assertEqual(
+            self.web(API + "resume", {**sample("Resume"), "target_path": PATH}, 1).status_code, 409
+        )
+        self.assertEqual(
+            self.web(API + "resume", {**sample("Resume"), "target_path": PATH}).status_code, 200
+        )
+
+    def test_outbound_http_exact_retry_bytes_and_signed_error_handling(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        from threading import Thread
+
+        sent = []
+
+        class Peer(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                raw = self.rfile.read(int(self.headers["Content-Length"]))
+                src = self.headers["X-Integration-From"]
+                dest = self.headers["X-Integration-To"]
+                nonce = self.headers["X-Integration-Nonce"]
+                sig = wire.signature(
+                    key(5), src, dest, self.headers["X-Integration-Time"], nonce, self.path, raw
+                )
+                sent.append(
+                    (
+                        raw,
+                        nonce,
+                        self.headers.get("Authorization"),
+                        self.headers.get("Cookie"),
+                        self.headers["X-Integration-Signature"] == sig,
+                    )
+                )
+                create = wire.parse(raw)
+                reply = wire.jcs(
+                    {"handoff_id": wire.b64(key(10)), "expires_at": create["issued_ms"] + 300000}
+                ).encode()
+                headers = wire.headers(key(5), dest, src, nonce, self.path, raw, 200, reply)
+                if len(sent) == 1:
+                    reply += b" "
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                for k, v in headers.items():
+                    self.send_header(k, v)
+                self.end_headers()
+                self.wfile.write(reply)
+
+        with HTTPServer(("127.0.0.1", 0), Peer) as server:
+            base = "http://127.0.0.1:" + str(server.server_port)
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with patch.dict(
+                    os.environ, INTEGRATION_STUDYAGENT_BASE_URL=base, INTEGRATION_HTTP_ORIGINS=base
+                ):
+                    v = {**sample("Open"), "target": {"app": "studyagent"}}
+                    self.assertEqual(self.web(API + "open", v, 1).status_code, 502)
+                    success = self.web(API + "open", v, 1)
+                    self.assertEqual(success.status_code, 200, success.text)
+                    self.assertTrue(
+                        success.json()["url"].startswith(ORIGIN + "/studyagent/student?handoff_id=")
+                    )
+            finally:
+                server.shutdown()
+                thread.join()
+        self.assertEqual(len(sent), 2)
+        self.assertEqual(sent[0][0], sent[1][0])
+        self.assertNotEqual(sent[0][1], sent[1][1])
+        for record in sent:
+            self.assertEqual(record[2:], (None, None, True))
+
+    def test_ambiguous_path_and_sensitive_metadata(self):
+        with Session(self.engine) as db:
+            n = db.get(TextbookNode, self.node)
+            clone = TextbookNode(
+                subject_id=n.subject_id, parent_id=n.parent_id, node_type="section", name=n.name
+            )
+            db.add(clone)
+            db.commit()
+            with self.assertRaises(wire.Denied):
+                Catalogue(db).get(9)
+        self.assertEqual(migrate(self.engine)["ambiguous"], 1)
+
+    def test_blind_public_projection(self):
+        self.change(description="标准答案 B，姓名：合成样本", keywords="学号 123456")
+        with Session(self.engine) as db:
+            item = Catalogue(db).get(9)
+            self.assertNotIn("合成样本", str(item))
+            self.assertNotIn("123456", str(item))
+            self.assertEqual(item["schema"], {})
+            self.assertEqual(
+                item["context"]["prompts"],
+                ["观察《质点与参考系》时，哪个现象与【质点 参考系】有关？请指出你的依据。"],
+            )
+            self.assertEqual(item["context"]["principle"], "本课件围绕《质点与参考系》探究【质点 参考系】")

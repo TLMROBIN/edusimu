@@ -1,80 +1,109 @@
+import { clearNavigation, storedToken } from '../utils/integration'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import axios from 'axios'
 
 export const useUserStore = defineStore('user', () => {
   const user = ref(null)
-  const token = ref(localStorage.getItem('token') || null)
-  
+  const token = ref(storedToken())
+  const generation = ref(0)
+
   const isLoggedIn = computed(() => !!token.value)
   const isCampusSso = computed(() => isLoggedIn.value && localStorage.getItem('edusimu_campus_sso') === '1')
-  
+
   const login = async (username, password) => {
     try {
       const formData = new FormData()
       formData.append('username', username)
       formData.append('password', password)
-      
+
       const response = await axios.post('/api/auth/login', formData)
       token.value = response.data.access_token
       localStorage.setItem('token', response.data.access_token)
       localStorage.removeItem('edusimu_sso')
       localStorage.removeItem('edusimu_campus_sso')
       localStorage.removeItem('edusimu_id_token_hint')
-      
+
       axios.defaults.headers.common['Authorization'] = `Bearer ${token.value}`
-      
+
       await fetchUser()
       return true
     } catch (error) {
-      console.error('登录失败:', error)
+      console.error('登录失败')
       return false
     }
   }
-  
+
+  const forget = () => {
+    generation.value++
+    user.value = null
+    token.value = null
+    delete axios.defaults.headers.common.Authorization
+  }
+  const installCampus = (next) => {
+    clearNavigation()
+    forget()
+    for (const key of ['token', 'edusimu_id_token_hint', 'edusimu_sso', 'edusimu_campus_sso'])
+      localStorage.removeItem(key)
+    localStorage.setItem('edusimu_campus_sso', '1')
+    localStorage.setItem('token', next)
+    if (storedToken() !== next) throw new Error('无法安全保存登录状态')
+    token.value = next
+    axios.defaults.headers.common.Authorization = 'Bearer ' + next
+  }
+
   const fetchUser = async () => {
+    const expected = generation.value
     try {
       const response = await axios.get('/api/auth/me')
-      user.value = response.data
+      if (expected === generation.value && token.value === storedToken()) user.value = response.data
     } catch (error) {
-      console.error('获取用户信息失败:', error)
-      logout()
+      if (expected === generation.value) forget()
     }
   }
-  
+
+  const finishLogout = async () => {
+    try {
+      if (!localStorage.getItem('edusimu_logout_pending')) return
+      await axios.post('/api/auth/logout')
+      localStorage.removeItem('edusimu_logout_pending')
+    } catch {
+      /* Stay locked until the next online event. */
+    }
+  }
+
   const logout = async () => {
     const ssoSession = localStorage.getItem('edusimu_sso')
     const idTokenHint = localStorage.getItem('edusimu_id_token_hint') || ''
+    const old = token.value
+    clearNavigation()
+    forget()
+    localStorage.setItem('edusimu_logout_pending', '1')
+    for (const key of ['token', 'edusimu_campus_sso', 'edusimu_sso', 'edusimu_id_token_hint'])
+      localStorage.removeItem(key)
     try {
-      await axios.post('/api/auth/logout')
-    } catch (error) {
-      console.error('登出失败:', error)
-    } finally {
-      user.value = null
-      token.value = null
-      localStorage.removeItem('token')
-      localStorage.removeItem('edusimu_campus_sso')
-      delete axios.defaults.headers.common['Authorization']
-      // SSO（统一认证）登录的用户联动登出 Keycloak；本地密码登录维持原行为
-      localStorage.removeItem('edusimu_id_token_hint')
-      if (ssoSession) {
-        localStorage.removeItem('edusimu_sso')
-        const origin = window.location.origin
-        const logoutUrl = new URL('/auth/realms/school-platform/protocol/openid-connect/logout', origin)
-        logoutUrl.searchParams.set('client_id', 'edusimu')
-        if (idTokenHint) {
-          logoutUrl.searchParams.set('id_token_hint', idTokenHint)
-        }
-        logoutUrl.searchParams.set(
-          'post_logout_redirect_uri',
-          new URL('/directory-admin/api/auth/login', origin).toString()
-        )
-        window.location.href = logoutUrl.toString()
+      await axios.post('/api/auth/logout', {}, { headers: { Authorization: 'Bearer ' + old } })
+      localStorage.removeItem('edusimu_logout_pending')
+    } catch {
+      return false
+    }
+    if (ssoSession) {
+      localStorage.removeItem('edusimu_sso')
+      const origin = window.location.origin
+      const logoutUrl = new URL('/auth/realms/school-platform/protocol/openid-connect/logout', origin)
+      logoutUrl.searchParams.set('client_id', 'edusimu')
+      if (idTokenHint) {
+        logoutUrl.searchParams.set('id_token_hint', idTokenHint)
       }
+      logoutUrl.searchParams.set(
+        'post_logout_redirect_uri',
+        new URL('/directory-admin/api/auth/login', origin).toString(),
+      )
+      window.location.href = logoutUrl.toString()
     }
     return Boolean(ssoSession)
   }
-  
+
   const initAuth = () => {
     if (token.value) {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token.value}`
@@ -82,7 +111,7 @@ export const useUserStore = defineStore('user', () => {
     }
     return Promise.resolve()
   }
-  
+
   return {
     user,
     token,
@@ -91,6 +120,10 @@ export const useUserStore = defineStore('user', () => {
     login,
     fetchUser,
     logout,
-    initAuth
+    initAuth,
+    generation,
+    forget,
+    installCampus,
+    finishLogout,
   }
 })

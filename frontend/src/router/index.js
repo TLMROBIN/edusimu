@@ -1,3 +1,4 @@
+import { beforeLogin, reveal } from '../utils/integration'
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '../stores/user'
 
@@ -93,6 +94,8 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const userStore = useUserStore()
 
+  const action = await beforeLogin(to, userStore)
+  if (action !== true) return next(action)
   if (userStore.token && !userStore.user) {
     await userStore.initAuth()
   }
@@ -104,6 +107,10 @@ router.beforeEach(async (to, from, next) => {
   } else {
     next()
   }
+})
+
+router.afterEach((_to,_from,failure) => {
+  if (!failure) reveal()
 })
 
 export default router

@@ -14,7 +14,7 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .auth import create_access_token
+from .auth import create_access_token, verified_claims
 from .database import settings
 from .models import CampusAccount, CampusLoginAttempt, User
 
@@ -199,4 +199,4 @@ def confirm_campus_login(db: Session, ticket: str) -> str:
         user = _validated_user(db.get(User, binding.user_id), identity)
         db.execute(delete(CampusLoginAttempt).where(CampusLoginAttempt.ticket_hash == _ticket_hash(ticket)))
         db.commit()
-    return create_access_token({"sub": user.username, "role": user.role})
+    return create_access_token(verified_claims(user, "campus", scid=identity["school_id"], external_id=identity["external_id"]))

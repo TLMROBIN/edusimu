@@ -49,6 +49,8 @@
       </div>
     </el-header>
     
+    <PhysicsLinks v-if="animation && !isTeacher" v-show="!isPresentationMode"
+      :key="animation.id" :animation="animation" :parameters="sampledParameters" />
     <el-main :class="{ 'presentation-main': isPresentationMode }">
       <div ref="playerContainer" class="player-shell" :class="{ presentation: isPresentationMode }" :style="presentationStyle">
       <div
@@ -145,6 +147,9 @@
           <el-card class="player-card" :body-style="{ padding: isPresentationMode ? '0' : '20px' }">
             <iframe
               ref="animationFrame"
+              v-if="animationUrl"
+              :sandbox="trustedFrame ? undefined : 'allow-scripts allow-pointer-lock allow-downloads'"
+              referrerpolicy="no-referrer"
               :src="animationUrl"
               class="player-frame"
               allow="fullscreen"
@@ -227,6 +232,8 @@
 
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import PhysicsLinks from '../components/PhysicsLinks.vue'
+import { restoreScroll } from '../utils/integration'
 import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
@@ -286,16 +293,19 @@ const isIsolatedCourseware = computed(() =>
   hasIsolatedCoursewareMarker(animation.value?.keywords)
 )
 
+const trustedFrame = computed(() => animation.value?.trusted_courseware === true && !isIsolatedCourseware.value)
+const sampledParameters = ref({})
 const loadAnimation = async () => {
   try {
     const response = await axios.get(`/api/animations/${route.params.id}`)
     animation.value = response.data
     animationUrl.value = resolveAssetUrl(animation.value.file_url || `/api/animations/${route.params.id}/file`)
     
+    requestAnimationFrame(restoreScroll)
     const favResponse = await axios.get('/api/favorites/')
     isFavorited.value = favResponse.data.some(fav => fav.animation_id === parseInt(route.params.id))
   } catch (error) {
-    console.error('加载动画失败:', error)
+    console.error('加载动画失败')
     ElMessage.error('加载动画失败')
   }
 }
@@ -306,7 +316,7 @@ const addToFavorites = async () => {
     isFavorited.value = true
     ElMessage.success('收藏成功')
   } catch (error) {
-    console.error('收藏失败:', error)
+    console.error('收藏失败')
     ElMessage.error('收藏失败')
   }
 }
@@ -317,7 +327,7 @@ const removeFromFavorites = async () => {
     isFavorited.value = false
     ElMessage.success('已取消收藏')
   } catch (error) {
-    console.error('取消收藏失败:', error)
+    console.error('取消收藏失败')
     ElMessage.error('取消收藏失败')
   }
 }
@@ -332,7 +342,7 @@ const submitRating = async () => {
     ElMessage.success('评分成功')
     ratingComment.value = ''
   } catch (error) {
-    console.error('评分失败:', error)
+    console.error('评分失败')
     ElMessage.error('评分失败')
   }
 }
@@ -553,14 +563,16 @@ watch(currentUser, initializeClassroom, { immediate: true })
 // 身份桥：同源课件发 EDUSIMU_HELLO，播放器回 EDUSIMU_CONTEXT（含 token，仅回给本页 iframe）。
 const sendCoursewareContext = () => {
   // Isolated third-party lessons use a data-only bridge and never receive this context.
-  if (isIsolatedCourseware.value) return
+  if (!trustedFrame.value) return
   const frameWindow = animationFrame.value?.contentWindow
   const token = userStore.token
   const user = userStore.user
-  if (!frameWindow || !token || !user) return
+  if (!frameWindow || !token || !user || document.hidden) return
   let frameOrigin = ''
   try {
-    frameOrigin = new URL(animationUrl.value, window.location.href).origin
+    const expected = new URL(animationUrl.value, window.location.href)
+    if (frameWindow.location.href !== expected.href) return
+    frameOrigin = expected.origin
   } catch (error) {
     return
   }
@@ -596,13 +608,33 @@ const queueQuizAttempt = message => {
       score: message.score,
       mistakeTag: message.mistakeTag
     })
+    if (animation.value.integration) {
+      const {data} = await axios.get(`/api/animations/${animationId.value}`)
+      animation.value.integration = data.integration
+    }
   }).catch(error => {
-    console.error('记录课件作答失败:', error)
+    console.error('记录课件作答失败')
   })
 }
 
 const handleInteraction = (event) => {
-  const message = readCoursewareMessage(event, animationFrame.value?.contentWindow, window.location.origin, isIsolatedCourseware.value)
+  const frame = animationFrame.value?.contentWindow
+  const origin = trustedFrame.value ? window.location.origin : 'null'
+  if (!frame || event.source !== frame || event.origin !== origin) return
+  if (event.data?.type === 'EDUSIMU_PARAMETERS' && animation.value?.integration &&
+      event.data.animation_id === animation.value.id) {
+    const sample = {}
+    const schema = animation.value.integration.parameter_schema
+    for (const [k,spec] of Object.entries(schema)) {
+      const v = event.data.parameters?.[k]
+      if ((spec.type === 'number' && Number.isFinite(v) && spec.min <= v && v <= spec.max) ||
+          (spec.type === 'boolean' && typeof v === 'boolean') ||
+          (spec.type === 'string' && spec.values.includes(v))) sample[k] = v
+    }
+    sampledParameters.value = sample
+    return
+  }
+  const message = readCoursewareMessage(event, frame, origin, isIsolatedCourseware.value)
   if (!message) return
   if (message.type === 'hello') {
     sendCoursewareContext()
@@ -619,7 +651,7 @@ const handleInteraction = (event) => {
       interaction_type: message.interactionType,
       interaction_data: message.serialized
     }).catch(error => {
-      console.error('记录交互失败:', error)
+      console.error('记录交互失败')
     })
   }
 }
@@ -646,7 +678,7 @@ const ensureViewRecorded = () => {
         animation.value.view_count += 1
       }
     } catch (error) {
-      console.error('记录观看失败:', error)
+      console.error('记录观看失败')
     } finally {
       viewRecordPromise = null
     }
@@ -678,7 +710,7 @@ const flushViewRecord = async (useKeepalive = false) => {
 
     await axios.patch(url, payload)
   } catch (error) {
-    console.error('更新观看记录失败:', error)
+    console.error('更新观看记录失败')
   }
 }
 
@@ -728,7 +760,7 @@ const togglePresentationMode = async () => {
       showFullscreenControls()
     }
   } catch (error) {
-    console.error('切换沉浸模式失败:', error)
+    console.error('切换沉浸模式失败')
     immersiveMode.value = true
     showFullscreenControls()
   }

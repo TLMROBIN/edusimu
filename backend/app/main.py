@@ -1,3 +1,5 @@
+import asyncio
+import logging
 import os
 
 from fastapi import FastAPI
@@ -16,15 +18,14 @@ from .routers import (
     favorites_ratings,
     feedback,
     game,
+    integration,
     stats,
     users,
     welcome,
 )
 
 app = FastAPI(
-    title="教育动画展示系统",
-    description="支持HTML动画上传、播放、互动和学习记录追踪",
-    version="1.0.0"
+    title="教育动画展示系统", description="支持HTML动画上传、播放、互动和学习记录追踪", version="1.0.0"
 )
 
 if settings.cors_origins:
@@ -39,6 +40,10 @@ if settings.cors_origins:
 os.makedirs(settings.upload_dir, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 
+app.add_middleware(integration.Boundary)
+app.include_router(integration.router)
+app.include_router(integration.router, prefix="/edusimu")
+app.include_router(integration.internal)
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(animations.router)
@@ -54,18 +59,41 @@ app.include_router(announcements.router)
 app.include_router(announcements.agent_router)
 app.include_router(welcome.router)
 
+
 @app.on_event("startup")
 def startup():
     db = SessionLocal()
     try:
         init_database(db)
+        from sqlalchemy import inspect
+
+        from .integration_migration import migrate
+        from .integration_protocol import enabled
+
+        app.state.integration = enabled() or inspect(db.get_bind()).has_table("integration_nav")
+        if app.state.integration:
+            migrate(db.get_bind(), report=False)
     finally:
         db.close()
+
 
 @app.get("/")
 async def root():
     return {"message": "教育动画展示系统 API", "version": "1.0.0"}
 
+
 @app.get("/health")
 async def health_check():
     return {"status": "healthy"}
+
+
+@app.on_event("startup")
+async def start_integration():
+    logging.getLogger("uvicorn.access").disabled = True
+    if app.state.integration:
+        app.state.feed_task = asyncio.create_task(integration.maintenance_loop())
+
+
+@app.on_event("shutdown")
+async def stop_integration():
+    await integration.stop(getattr(app.state, "feed_task", None))

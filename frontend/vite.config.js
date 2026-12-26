@@ -19,6 +19,8 @@ export default defineConfig({
     }
   },
   build: {
+    target: 'chrome83',
+    cssTarget: 'chrome83',
     outDir: 'dist',
     assetsDir: 'assets'
   }
