@@ -178,6 +178,14 @@ def seed_textbook_nodes(db: Session):
     db.commit()
 
 def init_database(db: Session):
+    try:
+        _init_database(db)
+    finally:
+        # The existing-node count starts a read transaction even after the seed commit.
+        db.close()
+
+
+def _init_database(db: Session):
     Base.metadata.create_all(bind=engine)
     ensure_user_columns(db)
     ensure_animation_columns(db)
@@ -221,8 +229,4 @@ def init_database(db: Session):
     print("数据库初始化完成！")
 
 if __name__ == "__main__":
-    db = SessionLocal()
-    try:
-        init_database(db)
-    finally:
-        db.close()
+    init_database(SessionLocal())

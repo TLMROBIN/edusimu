@@ -6,7 +6,7 @@ from collections import Counter
 from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
-from .integration_protocol import DATA, begin, sql
+from .integration_protocol import DATA, begin, jcs, sha, sql
 from .integration_resources import Catalogue, seed_nodes
 
 DDL = [
@@ -14,6 +14,9 @@ DDL = [
     for s in re.sub(r"(?m)^--.*$", "", (DATA / "integration_v1.sql").read_text()).split(";")
     if s.strip()
 ]
+# sha(jcs(tables)) on a clean PostgreSQL 16.2 migration. Other renderings
+# still get the full comparison below, never a version-only bypass.
+PG_V1 = "5148f85cda06a1a2e885ca7f70952815d13b0658adb25dd9ce87585e09c0f618"
 
 
 def _normalized(s):
@@ -28,24 +31,40 @@ def _pg_definition(db, name):
            FROM pg_attribute LEFT JOIN pg_attrdef ON adrelid=attrelid AND adnum=attnum
            WHERE attrelid=to_regclass(:name) AND attnum>0 AND NOT attisdropped ORDER BY attnum""",
         """SELECT contype,pg_get_constraintdef(oid) FROM pg_constraint
-           WHERE conrelid=to_regclass(:name) ORDER BY 1,2""",
+           WHERE conrelid=to_regclass(:name)""",
     ):
-        rows.append(sql(db, query, name=name).all())
+        rows.append([list(row) for row in sql(db, query, name=name)])
+    rows[1].sort()
     return rows
 
 
-def _apply(db, statement, sqlite):
+def _pg_expected(db, statement, name):
+    # Never attach a probe to a live parent. Check the real FK definitions separately.
+    probe = "es_shape_" + name
+    fk = r"(\w+)( INTEGER (?:NOT NULL|PRIMARY KEY)) (REFERENCES \w+\(id\)(?: ON DELETE CASCADE)?)"
+    foreign = [["f", f"FOREIGN KEY ({col}) {ref}"] for col, _, ref in re.findall(fk, statement)]
+    shape = re.sub(fk, r"\1\2", statement)
+    if re.search(r"\bREFERENCES\b", shape, re.I):
+        raise RuntimeError("Unsupported integration foreign key: " + name)
+    shape = shape.replace("CREATE TABLE IF NOT EXISTS " + name, "CREATE TEMP TABLE " + probe, 1)
+    db.execute(text(shape + " ON COMMIT DROP"))
+    columns, constraints = _pg_definition(db, "pg_temp." + probe)
+    return [columns, sorted(constraints + foreign)]
+
+
+def _apply(db, statement, sqlite, tables):
     kind, name = re.match(r"CREATE (TABLE|INDEX) IF NOT EXISTS (\w+)", statement).groups()
-    db.execute(text(statement))
+    lookup = "SELECT sql FROM sqlite_master WHERE name=:name" if sqlite else "SELECT to_regclass(:name)"
+    actual = sql(db, lookup, name=name).scalar()
+    if actual is None:
+        db.execute(text(statement))
+        if sqlite:
+            actual = sql(db, lookup, name=name).scalar()
     if sqlite:
-        actual = sql(db, "SELECT sql FROM sqlite_master WHERE name=:name", name=name).scalar()
         same = actual and _normalized(actual) == _normalized(statement)
     elif kind == "TABLE":
-        # A regular short-lived relation in this transaction preserves FKs to permanent parents.
-        probe = "es_expected_" + name
-        db.execute(text(statement.replace("IF NOT EXISTS " + name, probe, 1)))
-        same = _pg_definition(db, probe) == _pg_definition(db, name)
-        db.execute(text("DROP TABLE " + probe))
+        tables[name] = [statement, _pg_definition(db, name)]
+        return
     else:
         table, columns = re.search(r"ON (\w+)\(([^)]+)\)", statement).groups()
         actual = sql(db, "SELECT pg_get_indexdef(to_regclass(:name))", name=name).scalar()
@@ -91,8 +110,13 @@ def migrate(engine, report=True):
         }.items():
             if not columns.issubset(c["name"] for c in inspector.get_columns(table)):
                 raise RuntimeError("Incomplete legacy schema: " + table)
+        tables = {}
         for statement in DDL:
-            _apply(db, statement, sqlite)
+            _apply(db, statement, sqlite, tables)
+        if not sqlite and sha(jcs(tables)) != PG_V1:
+            for name, (statement, actual) in tables.items():
+                if actual != _pg_expected(db, statement, name):
+                    raise RuntimeError("Incompatible integration schema: " + name)
         stats = seed_nodes(db)
         if report:
             excluded = Counter()

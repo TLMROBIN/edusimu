@@ -62,19 +62,18 @@ app.include_router(welcome.router)
 
 @app.on_event("startup")
 def startup():
-    db = SessionLocal()
-    try:
+    from sqlalchemy import inspect
+
+    from .integration_migration import migrate
+    from .integration_protocol import enabled
+
+    with SessionLocal() as db:
+        engine = db.get_bind()
         init_database(db)
-        from sqlalchemy import inspect
 
-        from .integration_migration import migrate
-        from .integration_protocol import enabled
-
-        app.state.integration = enabled() or inspect(db.get_bind()).has_table("integration_nav")
-        if app.state.integration:
-            migrate(db.get_bind(), report=False)
-    finally:
-        db.close()
+    app.state.integration = enabled() or inspect(engine).has_table("integration_nav")
+    if app.state.integration:
+        migrate(engine, report=False)
 
 
 @app.get("/")

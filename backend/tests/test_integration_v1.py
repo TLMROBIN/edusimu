@@ -3,13 +3,14 @@
 import copy
 import json
 import os
+import re
 import shlex
 import tempfile
 import unittest
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
 from cryptography.hazmat.primitives import serialization
@@ -17,13 +18,13 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from jose import jwk, jwt
 from jsonschema import Draft202012Validator
-from sqlalchemy import MetaData, create_engine, inspect, select, text
+from sqlalchemy import MetaData, create_engine, event, inspect, select, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateIndex, CreateTable
 from uvicorn.main import main as uvicorn_cli
 
-from backend.app import auth, main, oidc
+from backend.app import auth, init_db, integration_migration, main, oidc
 from backend.app import integration as svc
 from backend.app import integration_protocol as wire
 from backend.app.database import Base, get_db, settings
@@ -57,6 +58,38 @@ def key(n):
 
 
 class Contract(unittest.TestCase):
+    def test_3003_blocks_internal_routes_before_fallback(self):
+        config = (Path(__file__).resolve().parents[2] / "nginx/edusimu.conf").read_text()
+        deny = re.search(r"location ~ (\S+) \{\s*access_log off;\s*return 404;", config)
+        self.assertIsNotNone(deny)
+        for prefix in ("", "/physics", "/edusimu", "/studyagent"):
+            for path in ("/api/internal", "/api/internal/", "/api/internal/v1/handoffs"):
+                self.assertRegex(prefix + path, deny[1])
+            self.assertNotRegex(prefix + "/api/integration/v1/config", deny[1])
+
+    def test_pg_shape_checks_foreign_keys_without_attaching_them(self):
+        db = Mock()
+        foreign = []
+        with patch.object(integration_migration, "_pg_definition", return_value=[[], []]):
+            for statement in integration_migration.DDL:
+                if statement.startswith("CREATE TABLE"):
+                    name = statement.split("EXISTS ")[1].split("(")[0]
+                    _, constraints = integration_migration._pg_expected(db, statement, name)
+                    foreign.extend(constraints)
+        self.assertEqual(
+            foreign,
+            [
+                ["f", "FOREIGN KEY (local_user_id) REFERENCES users(id)"],
+                ["f", "FOREIGN KEY (node_id) REFERENCES textbook_nodes(id)"],
+                ["f", "FOREIGN KEY (animation_id) REFERENCES animations(id) ON DELETE CASCADE"],
+            ],
+        )
+        self.assertEqual(db.execute.call_count, 9)
+        for call in db.execute.call_args_list:
+            ddl = str(call.args[0].compile(dialect=postgresql.dialect()))
+            self.assertTrue(ddl.startswith("CREATE TEMP TABLE ") and ddl.endswith(" ON COMMIT DROP"))
+            self.assertNotRegex(ddl, r"(?i)REFERENCES|es_expected_|DROP TABLE")
+
     def test_default_courseware_exclusions(self):
         excluded = POLICY["excluded_ids"]
         self.assertEqual(excluded, [104, 114, 145, 237, 342])
@@ -375,6 +408,67 @@ class Integration(unittest.TestCase):
             for k, v in changes.items():
                 setattr(a, k, v)
             db.commit()
+
+    def test_init_releases_existing_node_read_even_on_error(self):
+        with patch.object(init_db, "engine", self.engine), Session(self.engine) as db:
+            init_db.init_database(db)
+            self.assertFalse(db.in_transaction())
+            self.assertEqual(self.engine.pool.checkedout(), 0)
+
+            def failing_seed(session):
+                session.query(TextbookNode).count()
+                raise RuntimeError("seed failed")
+
+            with patch.object(init_db, "seed_textbook_nodes", failing_seed):
+                with self.assertRaisesRegex(RuntimeError, "seed failed"):
+                    init_db.init_database(db)
+            self.assertFalse(db.in_transaction())
+            self.assertEqual(self.engine.pool.checkedout(), 0)
+
+    def test_startup_closes_session_before_existing_schema_migration(self):
+        db = Session(self.engine)
+        self.addCleanup(db.close)
+        calls = []
+
+        def initialize(session):
+            session.query(TextbookNode).count()
+            calls.append("init")
+
+        def check_migration(engine, report):
+            self.assertIs(engine, self.engine)
+            self.assertFalse(report)
+            self.assertFalse(db.in_transaction())
+            self.assertEqual(engine.pool.checkedout(), 0)
+            calls.append("migrate")
+
+        with (
+            patch.object(main, "SessionLocal", return_value=db),
+            patch.object(main, "init_database", initialize),
+            patch.object(main.app, "state"),
+            patch.object(wire, "enabled", return_value=False),
+            patch.object(integration_migration, "migrate", check_migration),
+        ):
+            main.startup()
+        self.assertEqual(calls, ["init", "migrate"])
+
+    def test_ready_migration_issues_no_ddl_with_concurrent_reader(self):
+        statements = []
+
+        def capture(conn, cursor, statement, parameters, context, executemany):
+            statements.append(statement)
+
+        with self.engine.connect() as reader:
+            # A rollback journal blocks every BEGIN IMMEDIATE commit behind a reader.
+            self.assertEqual(reader.exec_driver_sql("PRAGMA journal_mode=WAL").scalar(), "wal")
+            reader.exec_driver_sql("BEGIN")
+            for table in ("textbook_nodes", "users", "animations"):
+                reader.exec_driver_sql(f"SELECT count(*) FROM {table}").scalar()
+            event.listen(self.engine, "before_cursor_execute", capture)
+            try:
+                self.assertEqual(migrate(self.engine), self.stats)
+            finally:
+                event.remove(self.engine, "before_cursor_execute", capture)
+        self.assertNotRegex("\n".join(statements), r"(?im)^\s*(CREATE|DROP|ALTER)\b|es_expected_")
 
     def test_migration_repeat_legacy_pg_compile(self):
         def snapshot():
