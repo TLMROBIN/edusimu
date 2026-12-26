@@ -10,10 +10,12 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from jose import jwt
+from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 
 from .auth import verified_token
 from .database import settings
+from .integration_protocol import env, sql
 from .models import User
 
 
@@ -204,7 +206,7 @@ def issue_local_token_for_claims(db: Session, claims: dict) -> str:
     username = username_candidates[0] if username_candidates else None
     if not username:
         raise OidcAuthError("OIDC claims did not include a usable username")
-    candidates = db.query(User).filter(User.username.in_(username_candidates)).all()
+    candidates = db.query(User).filter(User.username.in_(username_candidates)).with_for_update().all()
     if len(candidates) > 1:
         raise OidcAuthError("Ambiguous OIDC user")
     user = candidates[0] if candidates else None
@@ -222,8 +224,34 @@ def issue_local_token_for_claims(db: Session, claims: dict) -> str:
             is_active=True,
         )
         db.add(user)
-        db.commit()
-        db.refresh(user)
+        db.flush()
     if not user.is_active:
         raise OidcAuthError("OIDC user is disabled")
-    return verified_token(user, "oidc", claims.get("sub"))
+    school, issuer, subject = env("SCHOOL_ID"), claims.get("iss"), claims.get("sub")
+    if (
+        user.role == "student"
+        and env("USER_KEYS") == "*"
+        and not env("IDENTITY_FILE")
+        and school.strip()
+        and issuer == settings.oidc_issuer
+        and issuer.strip()
+        and isinstance(subject, str)
+        and subject.strip()
+        and inspect(db.connection()).has_table("integration_oidc_binding")
+    ):
+        # Both unique keys include issuer. The locked user row also guards issuer changes.
+        sql(
+            db,
+            """INSERT INTO integration_oidc_binding(school_id, issuer, subject, local_user_id)
+               SELECT :school, :issuer, :subject, :uid
+               WHERE NOT EXISTS (SELECT 1 FROM integration_oidc_binding
+                                 WHERE school_id=:school AND local_user_id=:uid)
+               ON CONFLICT DO NOTHING""",
+            school=school,
+            issuer=issuer,
+            subject=subject,
+            uid=user.id,
+        )
+    token = verified_token(user, "oidc", subject)
+    db.commit()
+    return token

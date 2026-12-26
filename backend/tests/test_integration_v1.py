@@ -12,7 +12,10 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
+from jose import jwk, jwt
 from jsonschema import Draft202012Validator
 from sqlalchemy import MetaData, create_engine, inspect, select, text
 from sqlalchemy.dialects import postgresql
@@ -20,7 +23,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateIndex, CreateTable
 from uvicorn.main import main as uvicorn_cli
 
-from backend.app import auth, main
+from backend.app import auth, main, oidc
 from backend.app import integration as svc
 from backend.app import integration_protocol as wire
 from backend.app.database import Base, get_db, settings
@@ -607,6 +610,108 @@ class Integration(unittest.TestCase):
             self.assertEqual(
                 self.web(API + "navigation/" + a.json()["nav_id"], user=1).json()["return_to"], PATH
             )
+
+    def ordinary_oidc_login(self, username, sub, status=200):
+        login = self.client.get("/edusimu/api/auth/oidc/login")
+        params = parse_qs(urlsplit(login.headers["location"]).query)
+        claims = {
+            "iss": settings.oidc_issuer,
+            "sub": sub,
+            "preferred_username": username,
+            "aud": settings.oidc_client_id,
+            "exp": wire.now() // 1000 + 60,
+            "nonce": params["nonce"][0],
+        }
+        pem = rsa.generate_private_key(public_exponent=65537, key_size=2048).private_bytes(
+            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+        )
+        signing_key = jwk.construct(pem, "RS256")
+        token = jwt.encode(claims, signing_key, algorithm="RS256")
+        with (
+            patch("backend.app.oidc._post_form", return_value={"id_token": token}),
+            patch("backend.app.oidc._get_json", return_value={"keys": [signing_key.public_key().to_dict()]}),
+        ):
+            result = self.client.get(
+                "/edusimu/api/auth/oidc/callback", params={"state": params["state"][0], "code": "ok"}
+            )
+        self.assertEqual(result.status_code, status)
+        if status == 200:
+            return json.loads(result.text.split('localStorage.setItem("token", ')[1].split(");")[0])
+
+    def oidc_bindings(self):
+        with self.engine.connect() as db:
+            return db.execute(text("SELECT * FROM integration_oidc_binding ORDER BY local_user_id")).all()
+
+    def test_ordinary_oidc_first_login_and_repeat(self):
+        with self.engine.begin() as db:
+            db.execute(text("DELETE FROM integration_oidc_binding"))
+        self.tokens[0] = self.ordinary_oidc_login("student1", "s1")
+        self.assertEqual(self.oidc_bindings(), [("demo", ISSUER, "s1", 1)])
+        self.assertTrue(self.web(API + "config", user=1).json()["enabled"])
+        request = self.request(False)
+        request["identity"] = evidence("oidc", "s1", ISSUER)
+        url, body, _ = self.ticket(request)
+        result = self.web(url, body, user=1)
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertIsNone(result.json()["session"])
+        self.ordinary_oidc_login("student1", "s1")
+        self.assertEqual(self.oidc_bindings(), [("demo", ISSUER, "s1", 1)])
+
+    def test_ordinary_oidc_conflicts_leave_bindings_unchanged(self):
+        with self.engine.begin() as db:
+            db.execute(text("DELETE FROM integration_oidc_binding WHERE local_user_id=2"))
+        original = self.oidc_bindings()
+        for username, sub, issuer in (
+            ("student1", "new", ISSUER),
+            ("student2", "s1", ISSUER),
+            ("student1", "s1", ISSUER + "/other"),
+        ):
+            with self.subTest(username=username, sub=sub), patch.object(settings, "oidc_issuer", issuer):
+                self.tokens[0] = self.ordinary_oidc_login(username, sub)
+                self.assertEqual(self.oidc_bindings(), original)
+                self.assertFalse(self.web(API + "config", user=1).json()["enabled"])
+                denied = self.web(API + "navigation/" + str(uuid.uuid4()), user=1)
+                self.assertEqual(denied.json()["error"], "identity_unbound")
+
+    def test_ordinary_oidc_binding_guards(self):
+        with self.engine.begin() as db:
+            db.execute(text("DELETE FROM integration_oidc_binding"))
+            db.execute(text("UPDATE users SET role='teacher' WHERE id=2"))
+        self.ordinary_oidc_login("student2", "s2")
+        self.ordinary_oidc_login("student1", "", status=401)
+        with patch.dict(os.environ, INTEGRATION_IDENTITY_FILE=str(self.root / "identities.json")):
+            self.ordinary_oidc_login("student1", "s1")
+        with patch.dict(os.environ, INTEGRATION_USER_KEYS=str(uuid.uuid4())):
+            self.ordinary_oidc_login("student1", "s1")
+        with self.engine.begin() as db:
+            db.execute(text("UPDATE users SET is_active=false WHERE id=1"))
+        self.ordinary_oidc_login("student1", "s1", status=401)
+        self.assertEqual(self.oidc_bindings(), [])
+
+    def test_concurrent_oidc_binding_never_reassigns_subject(self):
+        with self.engine.begin() as db:
+            db.execute(text("DELETE FROM integration_oidc_binding"))
+
+        def login(n):
+            with Session(self.engine) as db:
+                claims = {"iss": ISSUER, "sub": "shared", "preferred_username": f"student{n}"}
+                return oidc.issue_local_token_for_claims(db, claims)
+
+        with ThreadPoolExecutor(2) as pool:
+            self.tokens = list(pool.map(login, (1, 2)))
+        bindings = self.oidc_bindings()
+        self.assertEqual(len(bindings), 1)
+        for n in (1, 2):
+            self.assertEqual(
+                self.web(API + "config", user=n).json()["enabled"], n == bindings[0].local_user_id
+            )
+
+    def test_ordinary_oidc_pre_migration(self):
+        with self.engine.begin() as db:
+            db.execute(text("DROP TABLE integration_oidc_binding"))
+        token = self.ordinary_oidc_login("student1", "s1")
+        self.assertEqual(auth.decode_token(token).local_user_id, 1)
+        self.assertFalse(inspect(self.engine).has_table("integration_oidc_binding"))
 
     def test_oidc_recovery_interactive_and_replay(self):
         url, body, _ = self.ticket(self.request(False))
