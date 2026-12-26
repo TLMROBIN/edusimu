@@ -27,7 +27,7 @@ from backend.app.database import Base, get_db, settings
 from backend.app.init_db import seed_textbook_nodes
 from backend.app.integration_identity import evidence, resolve
 from backend.app.integration_migration import migrate
-from backend.app.integration_resources import SEED, Catalogue, scan
+from backend.app.integration_resources import POLICY, SEED, Catalogue, scan
 from backend.app.models import (
     Animation,
     CampusAccount,
@@ -54,6 +54,12 @@ def key(n):
 
 
 class Contract(unittest.TestCase):
+    def test_default_courseware_exclusions(self):
+        excluded = POLICY["excluded_ids"]
+        self.assertEqual(excluded, [104, 114, 145, 237, 342])
+        for animation_id in (27, 135, 142, 155, 219, 374):
+            self.assertNotIn(animation_id, excluded)
+
     def test_uvicorn_preserves_peer_and_disables_access_log(self):
         root = Path(__file__).resolve().parents[2]
         for path in ("nginx/edusimu-backend.service", "scripts/run_integration_local.sh"):
