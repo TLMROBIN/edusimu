@@ -1,12 +1,12 @@
 <template>
   <el-container :class="{ 'presentation-page': isPresentationMode }">
-    <el-header v-if="!isPresentationMode">
+    <el-header v-if="!isPresentationMode" class="player-header">
       <div class="page-header-bar">
         <div class="toolbox-heading">
           <ToolboxLink />
-          <div class="page-header-copy" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
-            <el-button @click="$router.back()" icon="ArrowLeft" circle />
-            <h2 style="margin: 0">{{ animation?.title }}</h2>
+          <div class="page-header-copy">
+            <el-button @click="$router.back()" aria-label="返回上一页" circle>←</el-button>
+            <h2>{{ animation?.title }}</h2>
             <el-tag v-if="animation?.may_lag" type="warning" effect="light">可能卡顿</el-tag>
           </div>
         </div>
@@ -837,10 +837,6 @@ onBeforeUnmount(() => {
 .player-shell {
   position: relative;
   width: 100%;
-}
-
-.page-header-actions {
-  flex-wrap: wrap;
 }
 
 .classroom-class-select {

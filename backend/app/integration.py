@@ -69,7 +69,8 @@ def cookie(response, name, value="", age=0):
     )
 
 
-def gateway(request):
+def gateway_peer(request):
+    # Uvicorn must preserve the socket peer. X-Forwarded-For describes the browser.
     base = urlsplit(env("PUBLIC_ORIGIN"))
     return (
         flag("CAMPUS_BRIDGE")
@@ -77,8 +78,11 @@ def gateway(request):
         and request.client.host in ("127.0.0.1", "::1")
         and request.headers.getlist("host") == [base.netloc]
         and request.headers.getlist("x-forwarded-prefix") == [PREFIX]
-        and request.headers.getlist("origin") == [env("PUBLIC_ORIGIN")]
     )
+
+
+def gateway(request):
+    return gateway_peer(request) and request.headers.getlist("origin") == [env("PUBLIC_ORIGIN")]
 
 
 def clear_login(db, request, response, login=False):
@@ -167,16 +171,10 @@ def config(db, request, response):
     )
     if (
         p.identity["integration_auth"] == "campus"
-        and flag("CAMPUS_BRIDGE")
+        and gateway_peer(request)
         and EPOCH not in cookies(request)
     ):
-        if (
-            request.client
-            and request.client.host in ("127.0.0.1", "::1")
-            and request.headers.getlist("host") == [urlsplit(env("PUBLIC_ORIGIN")).netloc]
-            and request.headers.getlist("x-forwarded-prefix") == [PREFIX]
-        ):
-            cookie(response, EPOCH, opaque(), None)
+        cookie(response, EPOCH, opaque(), None)
     return result
 
 

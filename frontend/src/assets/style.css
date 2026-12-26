@@ -58,6 +58,11 @@ a {
   letter-spacing: 0;
 }
 
+.el-header.player-header {
+  height: auto;
+  min-height: 60px;
+}
+
 .el-main {
   padding: 20px;
   min-width: 0;
@@ -374,6 +379,43 @@ a {
   flex-wrap: wrap;
   gap: 12px;
   min-width: 0;
+}
+
+/* Use margins for the player on WebView 83. Reset shared gaps on newer browsers. */
+.player-header .page-header-bar,
+.player-header .page-header-actions,
+.player-header .toolbox-heading {
+  gap: 0;
+}
+
+.player-header .toolbox-heading {
+  flex: 1 1 420px;
+  margin-right: 16px;
+}
+
+.player-header .toolbox-link {
+  margin: 6px 12px 6px 0;
+}
+
+.player-header .page-header-copy {
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  margin: 6px 0;
+}
+
+.player-header .page-header-copy h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0 12px;
+}
+
+.player-header .page-header-actions > * {
+  margin: 6px 12px 6px 0;
+}
+
+.player-header .page-header-actions > :last-child {
+  margin-right: 0;
 }
 
 .toolbox-link {

@@ -1,6 +1,7 @@
 import { resolveApiBase } from './apiBase.js'
 
 const STACK = 'campus_learning_nav_stack'
+const OWNER = 'edusimu_nav_user'
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
 const OPAQUE = /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/
 const titles = { studyagent: '返回答疑', hsp: '返回练习', edusimu: '返回动画' }
@@ -116,14 +117,38 @@ function writeStack(frames) {
   }
 }
 
-export function clearNavigation() {
+export function resetNavigation() {
   generation++
   navigation = null
+  resumeScroll = 0
+}
+
+export function clearNavigation() {
+  resetNavigation()
   try {
     sessionStorage.removeItem(STACK)
+    sessionStorage.removeItem(OWNER)
   } catch {
     /* storage disabled */
   }
+}
+
+// Only /me identifies the user. An initial login or token rotation can belong
+// to the same student who already navigated through the other applications.
+export function confirmNavigationUser(id) {
+  if (!Number.isSafeInteger(id)) return
+  try {
+    const previous = sessionStorage.getItem(OWNER)
+    if (previous && previous !== String(id)) clearNavigation()
+    sessionStorage.setItem(OWNER, String(id))
+  } catch {
+    /* No persistent stack when session storage is disabled. */
+  }
+}
+
+function animationIndex(frames, path) {
+  const resource = path.split('#')[0]
+  return frames.findIndex((f) => f.source_app === 'edusimu' && f.path.split('#')[0] === resource)
 }
 
 function frame(id, path, scroll = 0) {
@@ -204,13 +229,17 @@ function authenticate(handle) {
 
 async function verifySession(token) {
   ensure(token)
+  const expected = generation
   const r = await fetch(base + '/api/auth/me', {
     headers: { Authorization: 'Bearer ' + token },
     cache: 'no-store',
     mode: 'same-origin',
     redirect: 'error',
   })
-  ensure(r.ok && (await r.json()).role === 'student' && token === storedToken())
+  ensure(r.ok)
+  const user = await r.json()
+  ensure(user.role === 'student' && expected === generation && token === storedToken())
+  confirmNavigationUser(user.id)
 }
 
 export async function beforeLogin(to, store) {
@@ -237,7 +266,6 @@ export async function beforeLogin(to, store) {
     ensure(!to.hash && (location.origin + path).length <= 4096)
     link = parseLink(path)
     const { ticket, nav, back, from } = link
-    const frames = readStack()
     if (direct) {
       const flow = await api('resume', { target_path: link.path, nav_id: null, back_id: null })
       return authenticate(flow.resume)
@@ -253,14 +281,15 @@ export async function beforeLogin(to, store) {
       if (result.session) {
         ensure(result.session.app === 'edusimu' && result.session.token)
         store.installCampus(result.session.token)
-        frames.length = 0
       }
       await verifySession(storedToken())
-      const loop = frames.findIndex((f) => f.path.split('#')[0] === link.path)
-      if (loop >= 0) frames.splice(loop)
-      else if (!frames.some((f) => f.nav_id === nav)) frames.push(frame(nav, from))
-      writeStack(frames)
-      const parent = loop < 0 ? nav : frames[frames.length - 1]?.nav_id
+      const frames = readStack()
+      const loop = animationIndex(frames, link.path)
+      const kept = loop >= 0 ? frames.slice(0, loop) : frames
+      const top = kept[kept.length - 1]
+      if (loop < 0 && (!top || top.nav_id !== nav || top.path !== from)) kept.push(frame(nav, from))
+      writeStack(kept)
+      const parent = kept[kept.length - 1]?.nav_id
       pending = false
       return { path: to.path, query: parent ? { nav_id: parent } : {}, replace: true }
     }
@@ -280,6 +309,7 @@ export async function beforeLogin(to, store) {
     await verifySession(storedToken())
     if (back) {
       ensure(record.return_to === link.path)
+      const frames = readStack()
       const index = frames.findIndex((f) => f.nav_id === back && f.path === link.path)
       resumeScroll = index >= 0 ? Math.min(Number(frames[index].scroll_y) || 0, 1e7) : 0
       const kept = index >= 0 ? frames.slice(0, index) : []
@@ -337,7 +367,10 @@ export async function leave(body) {
       OPAQUE.test(target.searchParams.get('handoff_id')) &&
       target.searchParams.get('return_to') === body.return_to,
   )
-  const frames = readStack().filter((f) => f.nav_id !== result.nav_id)
+  // Only the destination can detect a loop after a successful consume.
+  const frames = readStack()
+  const self = animationIndex(frames, body.return_to)
+  if (self >= 0) frames.splice(self)
   frames.push(frame(result.nav_id, body.return_to, window.scrollY))
   writeStack(frames)
   pending = true
@@ -363,7 +396,8 @@ export function watchSession(store) {
   const reset = () => {
     pending = true
     showMask()
-    clearNavigation()
+    if (storedToken()) resetNavigation()
+    else clearNavigation()
     store.forget()
     location.replace(base + '/login')
   }

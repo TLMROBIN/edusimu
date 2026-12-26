@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import shlex
 import tempfile
 import unittest
 import uuid
@@ -17,6 +18,7 @@ from sqlalchemy import MetaData, create_engine, inspect, select, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateIndex, CreateTable
+from uvicorn.main import main as uvicorn_cli
 
 from backend.app import auth, main
 from backend.app import integration as svc
@@ -52,6 +54,16 @@ def key(n):
 
 
 class Contract(unittest.TestCase):
+    def test_uvicorn_preserves_peer_and_disables_access_log(self):
+        root = Path(__file__).resolve().parents[2]
+        for path in ("nginx/edusimu-backend.service", "scripts/run_integration_local.sh"):
+            with self.subTest(path=path):
+                line = next(s for s in (root / path).read_text().splitlines() if "uvicorn app.main:app" in s)
+                args = shlex.split(line.split("uvicorn ", 1)[1])
+                with uvicorn_cli.make_context("uvicorn", args) as ctx:
+                    self.assertFalse(ctx.params["proxy_headers"])
+                    self.assertFalse(ctx.params["access_log"])
+
     def test_artifacts(self):
         for name, digest in [
             (
@@ -279,11 +291,13 @@ class Integration(unittest.TestCase):
 
         self.enterContext(patch.dict(main.app.dependency_overrides, {get_db: local}))
 
+        self.peer = "127.0.0.1"
+
         async def loopback(scope, receive, send):
             if scope["path"].startswith("/edusimu/api/auth/"):
                 scope["path"] = scope["path"][8:]
                 scope["raw_path"] = scope["raw_path"][8:]
-            scope["client"] = ("127.0.0.1", 10001)
+            scope["client"] = (self.peer, 10001)
             await main.app(scope, receive, send)
 
         self.client = TestClient(loopback, base_url=ORIGIN, follow_redirects=False)
@@ -533,6 +547,23 @@ class Integration(unittest.TestCase):
             self.assertEqual(self.web(url, body, extra=h).status_code, 410)
         self.assertEqual(self.web(url, body, 1).status_code, 200)
 
+    def test_gateway_epoch_and_proof_use_direct_peer_not_forwarded_client(self):
+        browser = {"X-Forwarded-For": "10.10.20.30"}
+        spoof = {"X-Forwarded-For": "127.0.0.1"}
+        self.peer = "10.10.20.30"
+        self.assertNotIn(svc.EPOCH, self.web(API + "config", user=1, extra=spoof).cookies)
+        self.peer = "127.0.0.1"
+        config = self.web(API + "config", user=1, extra=browser)
+        self.assertEqual(config.status_code, 200, config.text)
+        self.epoch = config.cookies[svc.EPOCH]
+        url, body, proof = self.ticket()
+        self.peer = "10.10.20.30"
+        self.assertEqual(self.web(url, body, extra={**proof, **spoof}).status_code, 401)
+        self.peer = "127.0.0.1"
+        result = self.web(url, body, extra={**proof, **browser})
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertEqual(auth.decode_token(result.json()["session"]["token"]).local_user_id, 1)
+
     def test_config_preference_open_and_idempotency(self):
         result = self.web("/edusimu" + API + "config", user=1)
         self.assertEqual(result.status_code, 200, result.text)
@@ -597,8 +628,21 @@ class Integration(unittest.TestCase):
             success = self.client.get(callback)
             self.assertEqual(success.status_code, 200, success.text)
             self.assertIn(PATH + "?handoff_id=", success.text)
+            self.assertNotIn("campus_learning_nav_stack", success.text)
             self.assertEqual(self.client.get(callback).status_code, 400)
             self.assertEqual(exchange.call_count, 1)
+
+    def test_campus_confirmation_leaves_stack_for_verified_user_check(self):
+        ticket = wire.opaque()
+        with patch("backend.app.routers.auth.confirm_campus_login", return_value=self.tokens[0]):
+            response = self.client.post(
+                "/api/auth/campus/confirm",
+                headers={"Cookie": "edusimu_campus_confirmation=" + ticket},
+                data={"confirmation": ticket},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('localStorage.setItem("token"', response.text)
+        self.assertNotIn("campus_learning_nav_stack", response.text)
 
     def test_identity_conflicts_and_directory_snapshot(self):
         path = self.root / "identities.json"

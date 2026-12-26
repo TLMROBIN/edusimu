@@ -213,7 +213,6 @@ async def oidc_callback(
 <body>
 <p>统一认证成功，正在进入 edusimu...</p>
 <script nonce="{nonce}">
-try {{ sessionStorage.removeItem("campus_learning_nav_stack") }} catch (_) {{}}
 localStorage.removeItem("token");
 localStorage.removeItem("edusimu_campus_sso");
 localStorage.removeItem("edusimu_logout_pending");
@@ -330,7 +329,6 @@ def campus_confirm(
         response = _campus_page(
             "<p>正在进入 EduSimu…</p>"
             f'<script nonce="{nonce}">'
-            'try { sessionStorage.removeItem("campus_learning_nav_stack") } catch (_) {}'
             'localStorage.removeItem("token");'
             'localStorage.removeItem("edusimu_logout_pending");'
             'localStorage.removeItem("edusimu_sso");'

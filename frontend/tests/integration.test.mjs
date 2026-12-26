@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { webcrypto } from 'node:crypto'
+import axios from 'axios'
+import { createPinia } from 'pinia'
+import { useUserStore } from '../src/stores/user.js'
 import {
   parseLink,
   returnLink,
@@ -43,8 +46,16 @@ test('fallback UUID uses getRandomValues and sets RFC 4122 bits', () => {
   assert.notEqual(uuid(), nav)
 })
 
-test('departure retains at most five frames and return validates origin, path and ownership first', async () => {
+function storage() {
   const data = new Map()
+  return {
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => data.set(k, v),
+    removeItem: (k) => data.delete(k),
+  }
+}
+
+function browser() {
   const origin = 'http://127.0.0.1:18080'
   const mask = {
     querySelector() {
@@ -54,17 +65,16 @@ test('departure retains at most five frames and return validates origin, path an
   globalThis.document = { getElementById: () => mask }
   globalThis.location = { origin, replace() {} }
   globalThis.window = { scrollY: 900 }
-  globalThis.sessionStorage = {
-    getItem: (k) => data.get(k),
-    setItem: (k, v) => data.set(k, v),
-    removeItem: (k) => data.delete(k),
-  }
-  globalThis.localStorage = { getItem: (k) => (k === 'token' ? 'synthetic' : null) }
+  globalThis.sessionStorage = storage()
+  globalThis.localStorage = storage()
+  localStorage.setItem('token', 'synthetic')
+  clearNavigation()
+  const state = { userId: 1, session: null }
   const ok = (body) => ({ ok: true, json: async () => body })
-  let last
   globalThis.fetch = async (url, options) => {
     if (url.endsWith('/open')) {
-      last = uuid()
+      const last = uuid()
+      state.last = last
       const v = JSON.parse(options.body)
       return ok({
         nav_id: last,
@@ -78,13 +88,26 @@ test('departure retains at most five frames and return validates origin, path an
           encodeURIComponent(v.return_to),
       })
     }
-    if (url.endsWith('/me')) return ok({ role: 'student' })
-    if (url.endsWith('/consume')) return ok({ path, session: null, nav_id: nav, return_to: from })
-    if (url.endsWith(last)) return ok({ return_to: path })
+    if (url.endsWith('/me')) return ok({ role: 'student', id: state.userId })
+    if (url.endsWith('/consume')) {
+      const { nav_id, return_to, target_path } = JSON.parse(options.body)
+      return ok({ path: target_path, session: state.session, nav_id, return_to })
+    }
+    if (url.endsWith(state.last)) return ok({ return_to: path })
     return ok({ return_to: from })
   }
+  return state
+}
+
+const stack = () => JSON.parse(sessionStorage.getItem(stackKey)).frames
+const seed = (...frames) => sessionStorage.setItem(stackKey, JSON.stringify({ v: 1, frames }))
+const peer = (source_app, path, nav_id = uuid()) => ({ source_app, path, nav_id, created_at: Date.now() })
+
+test('departure retains at most five frames and return validates origin, path and ownership first', async () => {
+  const state = browser()
   for (let i = 1; i <= 6; i++) await leave({ target: { app: 'hsp' }, return_to: '/edusimu/animations/' + i })
-  const frames = JSON.parse(data.get(stackKey)).frames
+  const { last } = state
+  const frames = stack()
   assert.equal(frames.length, 5)
   assert.equal(frames[0].path, '/edusimu/animations/2')
   assert.equal(JSON.stringify(frames).includes('synthetic'), false)
@@ -92,10 +115,10 @@ test('departure retains at most five frames and return validates origin, path an
   const restored = await beforeLogin(back, {})
   assert.equal(restored.replace, true)
   assert.equal(restored.query.nav_id, undefined)
-  data.set(stackKey, JSON.stringify({ v: 1, frames: [{ ...frames[0], path }, frames[1]] }))
+  seed({ ...frames[0], path }, frames[1])
   const loop = await beforeLogin(to, {})
   assert.deepEqual(loop.query, {})
-  assert.equal(JSON.parse(data.get(stackKey)).frames.length, 0)
+  assert.equal(stack().length, 0)
   clearNavigation()
   globalThis.sessionStorage = {
     getItem() {
@@ -112,4 +135,94 @@ test('departure retains at most five frames and return validates origin, path an
     true,
   )
   assert.equal(activeFrame().path, from)
+})
+
+for (const cold of [false, true]) {
+  test(`ES9 → HSP → SA → ES9 with ${cold ? 'cold' : 'warm'} login leaves no return bar or nav_id`, async () => {
+    const state = browser()
+    await leave({ target: { app: 'hsp' }, return_to: path })
+    const [root] = stack()
+    assert.equal(root.path, path)
+    const chat = '/studyagent/student?c=7#msg-3'
+    // The other apps append their own frames before leaving.
+    seed(root, peer('hsp', from), peer('studyagent', chat, nav))
+    if (cold) {
+      localStorage.removeItem('token')
+      state.session = { app: 'edusimu', token: 'new-campus-session' }
+    }
+    const store = useUserStore(createPinia())
+    const result = await beforeLogin({
+      ...to,
+      fullPath: to.fullPath.replace(encodeURIComponent(from), encodeURIComponent(chat)),
+      query: { ...query, return_to: chat },
+    }, store)
+    assert.equal(store.token, cold ? state.session.token : 'synthetic')
+    assert.deepEqual(result, { path: '/animations/9', query: {}, replace: true })
+    assert.deepEqual(stack(), [])
+    assert.equal(await beforeLogin({ ...result, fullPath: result.path, name: to.name }, store), true)
+    assert.equal(activeFrame(), null)
+  })
+}
+
+test('departure replaces only the current animation and arrival keeps only its ancestors', async () => {
+  browser()
+  const parent = peer('hsp', from)
+  const stale = peer('edusimu', path + '#q-old')
+  seed(parent, stale, peer('studyagent', '/studyagent/student?c=1'))
+  await leave({ target: { app: 'hsp' }, return_to: path })
+  const frames = stack()
+  assert.deepEqual(frames.map((f) => f.path), [from, path])
+  assert.notEqual(frames[1].nav_id, stale.nav_id)
+  seed(...frames, peer('hsp', from, nav))
+  assert.deepEqual((await beforeLogin(to, {})).query, { nav_id: parent.nav_id })
+  assert.deepEqual(stack(), [parent])
+})
+
+test('only the top incoming frame suppresses a push, and a repeat consume preserves its scroll', async () => {
+  browser()
+  const incoming = { ...peer('hsp', from, nav), scroll_y: 120 }
+  seed(incoming)
+  await beforeLogin(to, {})
+  assert.deepEqual(stack(), [incoming])
+  seed(incoming, peer('studyagent', '/studyagent/student?c=1'))
+  await beforeLogin(to, {})
+  assert.equal(stack().length, 3)
+  assert.equal(stack()[2].nav_id, nav)
+})
+
+test('cold login and same-user renewal retain ancestors, another user and logout clear them', async (t) => {
+  const state = browser()
+  localStorage.removeItem('token')
+  const store = useUserStore(createPinia())
+  const parent = peer('studyagent', '/studyagent/student?c=7')
+  seed(parent)
+  state.session = { app: 'edusimu', token: 'first' }
+  await beforeLogin(to, store)
+  assert.deepEqual(stack().map((f) => f.path), [parent.path, from])
+  state.session.token = 'renewed'
+  await beforeLogin(to, store)
+  assert.deepEqual(stack().map((f) => f.path), [parent.path, from])
+  state.session.token = 'another'
+  state.userId = 2
+  await beforeLogin(to, store)
+  assert.deepEqual(stack().map((f) => f.path), [from])
+  t.mock.method(axios, 'post', async () => ({}))
+  await store.logout()
+  assert.equal(sessionStorage.getItem(stackKey), null)
+  assert.equal(activeFrame(), null)
+})
+
+test('full-page login callbacks compare the last verified account across store instances', async (t) => {
+  const state = browser()
+  t.mock.method(axios, 'get', async () => ({ data: { id: state.userId, role: 'student' } }))
+  const parent = peer('hsp', from)
+  seed(parent)
+  await useUserStore(createPinia()).initAuth()
+  localStorage.setItem('token', 'renewed')
+  await useUserStore(createPinia()).initAuth()
+  assert.deepEqual(stack(), [parent])
+  state.userId = 2
+  localStorage.setItem('token', 'another')
+  await useUserStore(createPinia()).initAuth()
+  assert.equal(sessionStorage.getItem(stackKey), null)
 })

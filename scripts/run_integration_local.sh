@@ -51,4 +51,4 @@ with SessionLocal() as db:
     print("Wave 4 local sample", Catalogue(db).get(9)["card"])
 PY
 echo "Temporary test directory $work. Readiness: curl -fsS http://127.0.0.1:18000/health"
-exec "$python_bin" -m uvicorn app.main:app --host 127.0.0.1 --port 18000 --no-access-log --no-proxy-headers
+exec "$python_bin" -m uvicorn app.main:app --host 127.0.0.1 --port 18000 --no-proxy-headers --no-access-log

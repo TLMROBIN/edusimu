@@ -1,4 +1,4 @@
-import { clearNavigation, storedToken } from '../utils/integration'
+import { clearNavigation, confirmNavigationUser, resetNavigation, storedToken } from '../utils/integration.js'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import axios from 'axios'
@@ -41,7 +41,7 @@ export const useUserStore = defineStore('user', () => {
     delete axios.defaults.headers.common.Authorization
   }
   const installCampus = (next) => {
-    clearNavigation()
+    resetNavigation()
     forget()
     for (const key of ['token', 'edusimu_id_token_hint', 'edusimu_sso', 'edusimu_campus_sso'])
       localStorage.removeItem(key)
@@ -56,7 +56,10 @@ export const useUserStore = defineStore('user', () => {
     const expected = generation.value
     try {
       const response = await axios.get('/api/auth/me')
-      if (expected === generation.value && token.value === storedToken()) user.value = response.data
+      if (expected === generation.value && token.value === storedToken()) {
+        confirmNavigationUser(response.data.id)
+        user.value = response.data
+      }
     } catch (error) {
       if (expected === generation.value) forget()
     }
