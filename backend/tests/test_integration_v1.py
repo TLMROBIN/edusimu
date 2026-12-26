@@ -27,6 +27,7 @@ from uvicorn.main import main as uvicorn_cli
 from backend.app import auth, init_db, integration_migration, main, oidc
 from backend.app import integration as svc
 from backend.app import integration_protocol as wire
+from backend.app import integration_resources as resources
 from backend.app.database import Base, get_db, settings
 from backend.app.init_db import seed_textbook_nodes
 from backend.app.integration_identity import evidence, resolve
@@ -1042,6 +1043,161 @@ class Integration(unittest.TestCase):
             with self.assertRaises(wire.Denied):
                 Catalogue(db).get(9)
         self.assertEqual(migrate(self.engine)["missing"], 1)
+
+    def test_static_references_ignore_expressions_and_keep_real_loads(self):
+        self.file.write_text("""<title>参考系</title>
+            <a href="/">导航</a><a href="/edusimu/animations/9">站内</a>
+            <a href="javascript:void(0)">按钮</a><a href="#here">锚点</a>
+            <svg xmlns="http://www.w3.org/2000/svg"><use href="#arrow"/></svg>
+            <style>/* url(fake.png) */ x { background:url(data:image/png;base64,abc) }</style>
+            <script>// https://comments.example.org
+            /* import("fake.js"); https://example.test/ */
+            obj.fetch(x); fetch(urlVar); getURL(x); el.href = cond ? 'a:1' : 'b:2'; el.src = expr;
+            document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            const s = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+            </script>""")
+        with Session(self.engine) as db:
+            self.assertEqual(Catalogue(db).get(9)["card"]["animation_id"], 9)
+            for tag in (
+                '<img src="absent.png">',
+                '<script src="./missing.js"></script>',
+                '<img src="../../etc/passwd">',
+                '<a href="/edusimu/%2e%2e/foo">link</a>',
+                '<script src="https://cdn.example.com/app.js"></script>',
+                '<img src="//cdn.example.org/x">',
+                '<a href="https://example.test/">x</a>',
+                '<script>fetch("https://cdn.example.test/x")</script>',
+                '<script>fetch("http://www.w3.org/2000/svg/not-a-namespace.js")</script>',
+                '<script type="module">import x from "./absent.js"</script>',
+                '<script type="module">export * from "./absent.js"</script>',
+                '<script type="module">import(/* chunk */ "./absent.js")</script>',
+                '<link rel="stylesheet" href="absent.css">',
+                '<video poster="absent.jpg"></video>',
+                '<source srcset="data:image/png;base64,abc 1x, absent.png 2x">',
+                '<audio src="absent.mp3">',
+                '<iframe src="absent.html"></iframe>',
+                '<embed src="absent.bin">',
+                '<object data="absent.pdf"></object>',
+                '<svg><image xlink:href="absent.svg"/></svg>',
+                '<style>@import url("absent.css");</style>',
+                '<style>@import "absent.css";</style>',
+                '<style>@import /*comment*/ "absent.css";</style>',
+                '<div style="background:url(absent.png)"></div>',
+            ):
+                with self.subTest(tag=tag), self.assertRaises(wire.Denied) as error:
+                    self.file.write_text("<title>参考系</title>" + tag)
+                    Catalogue(db).get(9)
+                self.assertEqual(error.exception.code, "resource_withdrawn")
+
+    def test_large_html_checks_references_across_decode_boundary(self):
+        prefix = "<title>参考系</title><!--"
+        prefix += "x" * (262143 - len(prefix.encode()))
+        with Session(self.engine) as db:
+            self.file.write_text(prefix + "物理-->")
+            self.assertEqual(Catalogue(db).get(9)["card"]["animation_id"], 9)
+            self.file.write_text(prefix + '物理--><script src="//cdn.example.org/x.js"></script>')
+            with self.assertRaises(wire.Denied) as error:
+                Catalogue(db).get(9)
+            self.assertEqual(error.exception.code, "resource_withdrawn")
+
+    def test_projection_cache_revalidates_package_and_loose_dependencies(self):
+        package = self.root / "1" / "pkg"
+        nested = package / "nested"
+        nested.mkdir(parents=True)
+        entry = package / "index.html"
+        entry.write_text('<title>参考系</title><script src="nested/main.mjs"></script>')
+        (nested / "main.mjs").write_text('import "../shared.js"')
+        shared = package / "shared.js"
+        self.change(file_path=str(entry))
+        with Session(self.engine) as db:
+            with self.assertRaises(wire.Denied):
+                Catalogue(db).get(9)
+            shared.write_text("let x=1")
+            first = Catalogue(db).get(9)["card"]["version"]
+            original = shared.stat()
+            shared.write_text("let x=2")
+            os.utime(shared, ns=(original.st_atime_ns, original.st_mtime_ns))
+            second = Catalogue(db).get(9)["card"]["version"]
+            self.assertNotEqual(first, second)
+            (nested / "new.css").write_text("div{background:url(../../../bad.png)}")
+            with self.assertRaises(wire.Denied):
+                Catalogue(db).get(9)
+            self.file.write_text('<title>参考系</title><script src="loose.js"></script>')
+            self.change(file_path=str(self.file))
+            loose = self.root / "loose.js"
+            loose.write_text("let x=3")
+            Catalogue(db).get(9)
+            loose.unlink()
+            with self.assertRaises(wire.Denied):
+                Catalogue(db).get(9)
+
+    def test_search_filters_before_files_and_reuses_only_current_projections(self):
+        with Session(self.engine) as db:
+            other, other_code = db.execute(
+                text(
+                    "SELECT node_id,code FROM integration_node_map WHERE node_id<>:id AND status='confirmed' LIMIT 1"
+                ),
+                {"id": self.node},
+            ).one()
+            for aid, node, published in [(10, other, True), (11, self.node, False)]:
+                db.add(
+                    Animation(
+                        id=aid,
+                        subject_id=1,
+                        textbook_node_id=node,
+                        title="参考系",
+                        file_path=str(self.file),
+                        is_published=published,
+                        review_status="approved",
+                        validation_status="passed",
+                    )
+                )
+            db.commit()
+            self.file.write_text("<title>参考系</title>changed")
+            query = sample("Search")
+            with patch.object(resources, "file_bundle", wraps=resources.file_bundle) as load:
+                one = resources.search(db, query, "hsp")
+                self.assertEqual([x["animation_id"] for x in one["animations"]], [9])
+                self.assertEqual(resources.search(db, query, "hsp"), one)
+                self.assertEqual([c.args[0].id for c in load.call_args_list], [9])
+                with self.assertRaises(wire.Denied):
+                    Catalogue(db).get(11)
+                self.assertEqual(load.call_count, 1)
+                with patch.dict(POLICY, excluded_hashes=[wire.sha(self.file.read_bytes())]):
+                    self.assertEqual(resources.search(db, query, "hsp")["animations"], [])
+                db.execute(
+                    text("UPDATE integration_node_map SET status='rejected' WHERE node_id=:n"),
+                    {"n": self.node},
+                )
+                db.commit()
+                self.assertEqual(resources.search(db, {**query, "terms": []}, "hsp")["animations"], [])
+                self.assertNotIn(other_code, query["codes"])
+
+    def test_search_chapter_fallback_and_review_change(self):
+        query = sample("Search")
+        query.update(codes=["K.PEP2019.R1.C01.S02"], terms=["参考系"])
+        with Session(self.engine) as db:
+            cat = Catalogue(db)
+            self.assertEqual(resources.search(db, query, "hsp")["animations"], [self.item["card"]])
+            self.assertEqual(resources.search(db, {**query, "terms": []}, "hsp")["animations"], [])
+            other = {**query, "codes": ["K.PEP2019.R1.C02.S01"]}
+            self.assertEqual(resources.search(db, other, "hsp")["animations"], [])
+            first = cat.get(9)["card"]["version"]
+            db.execute(
+                text("UPDATE integration_node_map SET map_version=2 WHERE node_id=:n"), {"n": self.node}
+            )
+            db.commit()
+            self.assertNotEqual(cat.get(9)["card"]["version"], first)
+            db.execute(
+                text(
+                    "INSERT INTO integration_animation_review(animation_id,category,status) "
+                    "VALUES(9,'physics','pending')"
+                )
+            )
+            db.commit()
+            with self.assertRaises(wire.Denied):
+                cat.get(9)
+            self.assertEqual(resources.search(db, query, "hsp")["animations"], [])
 
     def test_unbound_inactive_and_limited_rollout(self):
         c = self.request()

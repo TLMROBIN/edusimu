@@ -1,16 +1,19 @@
 """Physics catalogue, public projection and persistent change feed."""
 
+import os
 import re
 import unicodedata
-from collections import Counter, defaultdict
+from collections import Counter, OrderedDict, defaultdict
+from copy import deepcopy
 from html import unescape
 from pathlib import Path
+from threading import Lock
 from urllib.parse import unquote
 
-from sqlalchemy import select
-from sqlalchemy.orm import joinedload
+from sqlalchemy import column, select, table
 
 from .database import settings
+from .integration_dependencies import references
 from .integration_protocol import (
     DATA,
     Denied,
@@ -23,7 +26,7 @@ from .integration_protocol import (
     sql,
     validate,
 )
-from .models import Animation, CoursewareQuizAttempt
+from .models import Animation, CoursewareQuizAttempt, Subject, TextbookNode
 
 SEED = validate("NodeSeed", parse((DATA / "physics_node_map.v1.json").read_bytes()))
 if sha(jcs(SEED)) != "d4dbcd6246410e02b3413b8cf6897019bdeb618f241988921fd9a4a3b0ab74f7":
@@ -141,7 +144,54 @@ def seed_nodes(db):
     return dict(counts)
 
 
-def file_bundle(a):
+_PROJECTIONS = OrderedDict()
+_CACHE_LOCK = Lock()
+_NODE_MAP = table("integration_node_map", column("node_id"), column("code"), column("status"))
+_ANIMATIONS = Animation.__table__
+
+
+def _projection_query():
+    # Fetch only public projection inputs, without author, creator or moderation notes.
+    a = _ANIMATIONS.c
+    subjects, nodes = Subject.__table__, TextbookNode.__table__
+    return (
+        select(
+            a.id,
+            a.file_path,
+            a.subject_id,
+            a.textbook_node_id,
+            a.is_published,
+            a.review_status,
+            a.validation_status,
+            a.title,
+            a.description,
+            a.keywords,
+            a.source_type,
+            a.quiz_manifest,
+            subjects.c.name.label("subject_name"),
+            nodes.c.subject_id.label("node_subject_id"),
+        )
+        .select_from(_ANIMATIONS)
+        .outerjoin(subjects, subjects.c.id == a.subject_id)
+        .outerjoin(nodes, nodes.c.id == a.textbook_node_id)
+    )
+
+
+def _stamp(path):
+    try:
+        s = path.lstat()
+    except FileNotFoundError:
+        return None
+    return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns
+
+
+def _current(stamps):
+    return all(_stamp(path) == old for path, old in stamps.items())
+
+
+def file_bundle(a, stamps=None):
+    if stamps is None:
+        stamps = {}
     root = Path(settings.upload_dir).resolve()
     entry = Path(a.file_path)
     if not entry.is_absolute():
@@ -160,8 +210,14 @@ def file_bundle(a):
     files, html = [], []
     # Legacy loose HTML may reference siblings. Follow local links, never scan neighbouring lessons.
     queue = [entry]
+    # Watch directories too, so replacements, additions and missing dependencies invalidate hits.
+    for parent in entry.parents:
+        stamps[parent] = _stamp(parent)
+        if parent == root:
+            break
     if package:
         for f in base.rglob("*"):
+            stamps[f] = _stamp(f)
             require(not f.is_symlink(), "resource_withdrawn")
             if f.is_file():
                 queue.append(f)
@@ -171,29 +227,32 @@ def file_bundle(a):
         if f in seen:
             continue
         seen.add(f)
+        if f not in stamps:
+            stamps[f] = _stamp(f)
         require(f.resolve() == f and f.is_relative_to(base) and f.is_file(), "resource_withdrawn")
         data = f.read_bytes()
-        digest = sha(data)
-        require(digest not in POLICY["excluded_hashes"], "subject_denied")
         name = f.relative_to(base).as_posix()
         require(0 < len(name) <= 512)
-        files.append(dict(path=name, hash=digest))
-        if f.suffix.lower() not in (".html", ".htm", ".js", ".css", ".mjs", ".svg"):
-            continue
-        doc = data.decode("utf8")
-        if f.suffix.lower() in (".html", ".htm"):
-            from .routers.animations import _unpack_isolated_html
-
-            doc = _unpack_isolated_html(doc)
-            html.append(doc)
-        for ref in re.findall(
-            r"""(?:\b(?:src|href|poster)\s*=|url\(|import\s*\(|fetch\()\s*["']?([^"'\s)<>]+)""", doc, re.I
-        ):
-            if ref.startswith(("#", "data:", "blob:")):
+        for ref in references(data, f.suffix.lower(), html):
+            ref = ref.strip()
+            if ref.lower().startswith(("#", "data:", "blob:")):
                 continue
-            ref = unquote(unescape(ref.split("?")[0].split("#")[0]))
-            require(ref and not re.search(r"(^/|\\|:|(?:^|/)\.\.(?:/|$))", ref), "resource_withdrawn")
-            queue.append(f.parent / ref)
+            ref = unquote(ref.split("?")[0].split("#")[0])
+            require(ref and not re.search(r"^/|\\|:|[\x00-\x1f]", ref), "resource_withdrawn")
+            target = f.parent / ref
+            resolved = target.resolve()
+            require(
+                resolved.is_relative_to(base) and resolved == Path(os.path.abspath(target)),
+                "resource_withdrawn",
+            )
+            for parent in resolved.parents:
+                if parent in stamps:
+                    break
+                stamps[parent] = _stamp(parent)
+            queue.append(resolved)
+        digest = sha(data)
+        require(digest not in POLICY["excluded_hashes"], "subject_denied")
+        files.append(dict(path=name, hash=digest))
     require(html and all(s.strip() for s in html), "resource_withdrawn")
     return sorted(files, key=lambda x: x["path"]), "\n".join(html)
 
@@ -214,7 +273,6 @@ def trusted_path(file_path):
 class Catalogue:
     def __init__(self, db):
         self.db = db
-        self._load_catalogue()
 
     def _load_catalogue(self):
         db = self.db
@@ -239,9 +297,22 @@ class Catalogue:
             r.animation_id: r for r in sql(db, "SELECT * FROM integration_animation_review").mappings()
         }
 
+    def _candidates(self, codes=None):
+        mapped = select(_NODE_MAP.c.node_id).where(_NODE_MAP.c.status == "confirmed")
+        if codes is not None:
+            mapped = mapped.where(_NODE_MAP.c.code.in_(codes))
+        a = _ANIMATIONS.c
+        return _projection_query().where(
+            a.is_published.is_(True),
+            a.review_status == "approved",
+            a.validation_status == "passed",
+            a.textbook_node_id.in_(mapped),
+        )
+
     def get(self, id, version=None):
         pg = self.db.get_bind().dialect.name == "postgresql"
-        a = self.db.get(Animation, id, with_for_update={"read": True} if pg else None)
+        query = self._candidates().where(_ANIMATIONS.c.id == id)
+        a = self.db.execute(query.with_for_update(read=True, of=_ANIMATIONS) if pg else query).first()
         if pg and a:
             # Allow parallel readers but serialize updates to the resource and its approvals.
             sql(self.db, "SELECT id FROM subjects WHERE id=:s FOR SHARE", s=a.subject_id)
@@ -261,9 +332,9 @@ class Catalogue:
                 "SELECT animation_id FROM integration_animation_review WHERE animation_id=:id FOR SHARE",
                 id=id,
             )
-            self.db.expire(a)
-            self._load_catalogue()
+            a = self.db.execute(query).first()
         require(a is not None, "resource_withdrawn")
+        self._load_catalogue()
         item = self.project(a)
         require(version is None or item["card"]["version"] == version, "version_changed")
         return item
@@ -277,10 +348,9 @@ class Catalogue:
     def _project(self, a):
         node = a.textbook_node_id
         require(
-            a.subject
-            and a.subject.name == "physics"
+            a.subject_name == "physics"
             and node in self.paths
-            and a.textbook_node.subject_id == a.subject_id
+            and a.node_subject_id == a.subject_id
             and a.id not in POLICY["excluded_ids"],
             "subject_denied",
         )
@@ -294,8 +364,52 @@ class Catalogue:
             mapping and (not review or (review.category == "physics" and review.status == "confirmed")),
             "subject_denied",
         )
+        key = (
+            settings.upload_dir,
+            a.id,
+            a.file_path,
+            a.subject_id,
+            node,
+            self.paths[node],
+            tuple(sorted(mapping.items())),
+            a.title,
+            a.description,
+            a.keywords,
+            a.source_type,
+            a.quiz_manifest,
+            tuple(review.items()) if review else None,
+            sha(jcs(POLICY)),
+        )
+        with _CACHE_LOCK:
+            cached = _PROJECTIONS.get(key)
+            if cached:
+                _PROJECTIONS.move_to_end(key)
+        if cached and _current(cached[0]):
+            _, result, error = cached
+            if error:
+                raise Denied(error)
+            return deepcopy(result)
+
+        stamps = {}
+        try:
+            result = self._render(a, mapping, review, stamps)
+            error = None
+        except Denied as exc:
+            result, error = None, exc.code
+        require(_current(stamps), "resource_withdrawn")
+        if stamps:
+            with _CACHE_LOCK:
+                _PROJECTIONS[key] = (stamps, deepcopy(result), error)
+                if len(_PROJECTIONS) > 1024:
+                    _PROJECTIONS.popitem(last=False)
+        if error:
+            raise Denied(error)
+        return result
+
+    def _render(self, a, mapping, review, stamps):
+        node = a.textbook_node_id
         book, chapter, section = self.paths[node]
-        files, doc = file_bundle(a)
+        files, doc = file_bundle(a, stamps)
         content_hash = sha(
             jcs(
                 dict(
@@ -407,12 +521,11 @@ class Catalogue:
             content_hash=content_hash,
         )
 
-    def all(self, counts=None):
-        for a in self.db.scalars(
-            select(Animation)
-            .options(joinedload(Animation.subject), joinedload(Animation.textbook_node))
-            .order_by(Animation.id)
-        ):
+    def all(self, counts=None, codes=None):
+        query = _projection_query() if codes is None else self._candidates(codes)
+        rows = self.db.execute(query.order_by(_ANIMATIONS.c.id))
+        self._load_catalogue()
+        for a in rows:
             try:
                 yield self.project(a)
             except Denied as e:
@@ -484,22 +597,30 @@ def search(db, v, caller):
                 continue
     else:
         require(not v["candidates"])
-        exact, related = [], []
-        for item in cat.all():
-            card = item["card"]
-            overlap = set(v["codes"]) & set(card["codes"])
-            hits = len(set(v["terms"]) & set(item["terms"]))
-            if not overlap and not (
-                hits
-                and any(
-                    x.rsplit(".", 1)[0] == y.rsplit(".", 1)[0] for x in card["codes"] for y in v["codes"]
-                )
-            ):
-                continue
-            (exact if overlap else related).append(
-                (card["codes"][0] not in v["codes"], -hits, card["animation_id"], card)
-            )
-        result = [r[-1] for r in sorted(exact or related)]
+        codes, terms = set(v["codes"]), set(v["terms"])
+        ranked = []
+        for exact in (True, False):
+            if not exact and (ranked or not terms):
+                break
+            wanted = codes
+            if not exact:
+                chapters = {c.rsplit(".", 1)[0] for c in codes}
+                # A reviewed multi-code card may derive its terms from another primary code.
+                wanted = {
+                    code
+                    for node, mapping in cat.maps.items()
+                    for code in mapping
+                    if code.rsplit(".", 1)[0] in chapters
+                    and (len(mapping) > 1 or terms.intersection(entities(code, cat.paths[node][2])))
+                }
+                if not wanted:
+                    break
+            for item in cat.all(codes=wanted):
+                card = item["card"]
+                hits = len(terms.intersection(item["terms"]))
+                if wanted.intersection(card["codes"]) and (exact or hits):
+                    ranked.append((card["codes"][0] not in codes, -hits, card["animation_id"], card))
+        result = [r[-1] for r in sorted(ranked)]
     return dict(animations=result[:3])
 
 
