@@ -333,7 +333,6 @@ def campus_confirm(
         response = _campus_page(
             "<p>正在进入 EduSimu…</p>"
             f'<script nonce="{nonce}">'
-            'localStorage.removeItem("token");'
             'localStorage.removeItem("edusimu_logout_pending");'
             'localStorage.removeItem("edusimu_sso");'
             'localStorage.removeItem("edusimu_id_token_hint");'

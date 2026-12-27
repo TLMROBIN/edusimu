@@ -15,7 +15,7 @@ import ToolboxLink from './components/ToolboxLink.vue'
 import router from './router'
 import './assets/style.css'
 import { useUserStore } from './stores/user'
-import { isCampusSessionInvalidated, watchSession, reveal } from './utils/integration'
+import { isCampusSessionInvalidated, storedToken, watchSession, reveal } from './utils/integration'
 import { resolveApiBase } from './utils/apiBase'
 
 axios.defaults.baseURL = resolveApiBase()
@@ -44,6 +44,8 @@ axios.interceptors.response.use((response) => {
   const response = error.response
   if (
     response?.config?.sessionGeneration === userStore.generation &&
+    userStore.token && userStore.token === storedToken() &&
+    response.config.headers.get('Authorization') === 'Bearer ' + userStore.token &&
     isCampusSessionInvalidated(response.status, response.data)
   ) userStore.invalidateCampusSession()
   return Promise.reject(error)

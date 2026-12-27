@@ -676,15 +676,17 @@ class Integration(unittest.TestCase):
     def test_gateway_invalidates_old_campus_tokens_across_all_browser_api_paths(self):
         same = "a" * 32 + campus_principal_tag("school1", "ext1")
         switched = "b" * 32 + campus_principal_tag("school1", "ext2")
-        with Session(self.engine) as db:
-            token = auth.verified_token(db.get(User, 1), "campus", scid="school1", external_id="ext1", campus_epoch=same)
-        legacy = self.tokens[0]
         for endpoint in ("/api/auth/me", API + "config", "/api/animations/9"):
-            for candidate, epoch, status in (
-                (token, same, 200), (token, switched, 401), (token, None, 401),
-                (legacy, same, 200), (legacy, None, 200), (legacy, switched, 401),
-                (legacy, wire.opaque(), 200), (legacy, switched.upper(), 200),
+            for bound, epoch, status in (
+                (True, same, 200), (True, switched, 401), (True, None, 401),
+                (False, same, 200), (False, None, 200), (False, switched, 401),
+                (False, wire.opaque(), 200), (False, switched.upper(), 200),
             ):
+                with Session(self.engine) as db:
+                    candidate = auth.verified_token(
+                        db.get(User, 1), "campus", scid="school1", external_id="ext1",
+                        campus_epoch=same if bound else None,
+                    )
                 headers = {"Authorization": "Bearer " + candidate}
                 if epoch:
                     headers["Cookie"] = f"{svc.EPOCH}={epoch}"
@@ -694,7 +696,33 @@ class Integration(unittest.TestCase):
                     if status == 401:
                         self.assertEqual(response.json()["error"], "campus_session_invalidated")
         self.peer = "10.10.20.30"
-        self.assertEqual(self.web("/api/auth/me", extra={"Authorization": "Bearer " + token}).status_code, 200)
+        with Session(self.engine) as db:
+            fresh = auth.verified_token(db.get(User, 1), "campus", scid="school1", external_id="ext1", campus_epoch=same)
+        self.assertEqual(self.web("/api/auth/me", extra={"Authorization": "Bearer " + fresh}).status_code, 200)
+
+    def test_gateway_epoch_mismatch_persists_jti_after_denial_on_each_api_path(self):
+        same = "a" * 32 + campus_principal_tag("school1", "ext1")
+        switched = "b" * 32 + campus_principal_tag("school1", "ext2")
+        for endpoint, epoch in (
+            ("/api/auth/me", None), (API + "config", None),
+            ("/api/auth/me", same), (API + "config", same),
+        ):
+            with self.subTest(endpoint=endpoint), Session(self.engine) as db:
+                token = auth.verified_token(
+                    db.get(User, 1), "campus", scid="school1", external_id="ext1", campus_epoch=epoch,
+                )
+                claims = auth.decode_token(token)
+            headers = {"Authorization": "Bearer " + token}
+            response = self.web(endpoint, extra={**headers, "Cookie": f"{svc.EPOCH}={switched}"})
+            self.assertEqual((response.status_code, response.json()["error"]), (401, "campus_session_invalidated"))
+            with Session(self.engine) as db:
+                expires = db.scalar(text(
+                    "SELECT expires_ms FROM integration_nonce WHERE caller='edusimu' AND nonce=:jti"
+                ), {"jti": claims.jti})
+            self.assertEqual(expires, claims.exp * 1000)
+            replay = headers if epoch is None else {**headers, "Cookie": f"{svc.EPOCH}={same}"}
+            for route in ("/api/auth/me", API + "config"):
+                self.assertEqual(self.web(route, extra=replay).status_code, 401)
 
     def test_new_handoff_rejects_stale_jwt_before_consuming_proof(self):
         self.epoch = "a" * 32 + campus_principal_tag("school1", "ext1")

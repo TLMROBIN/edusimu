@@ -32,6 +32,26 @@ export function storedToken() {
   }
 }
 
+function tokenClaims(token) {
+  if (typeof token !== 'string') return null
+  const parts = token.split('.')
+  if (parts.length !== 3 || parts.some((part) => !/^[A-Za-z0-9_-]+$/.test(part))) return null
+  try {
+    const bytes = Uint8Array.from(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+  } catch {
+    return null
+  }
+}
+
+function sameCampusSession(current, next) {
+  const before = tokenClaims(current)
+  const after = tokenClaims(next)
+  return Number.isSafeInteger(before?.local_user_id) && before.local_user_id > 0 &&
+    before.local_user_id === after?.local_user_id && typeof before.ceh === 'string' &&
+    Boolean(before.ceh.trim()) && before.ceh === after.ceh
+}
+
 function ensure(condition) {
   if (!condition) throw new Error('invalid_link')
 }
@@ -229,7 +249,8 @@ export async function api(endpoint, data, method, token = storedToken()) {
       referrerPolicy: 'no-referrer',
     })
     const body = await res.json()
-    ensure(id === generation && storedToken() === token)
+    const latest = storedToken()
+    ensure(id === generation && (latest === token || (res.ok && sameCampusSession(token, latest))))
     if (isCampusSessionInvalidated(res.status, body)) sessionStore?.invalidateCampusSession()
     if (!res.ok) throw Object.assign(new Error('integration'), { status: res.status, ...body })
     return body
@@ -440,24 +461,30 @@ export function goBack() {
 
 export function watchSession(store) {
   sessionStore = store
-  const reset = () => {
-    if (store.isCampusSso || store.campusSessionInvalidated) {
+  const reconcile = () => {
+    const next = storedToken()
+    if (next === store.token) return true
+    // The JWT payload is only a UI hint. Requests still use server-side verification.
+    if (sameCampusSession(store.token, next)) {
+      store.refreshCampusToken(next)
+      return true
+    }
+    const current = tokenClaims(store.token)
+    if (store.isCampusSso || store.campusSessionInvalidated ||
+        current?.ceh || current?.auth_source === 'campus_sso' || current?.integration_auth === 'campus') {
       store.invalidateCampusSession()
-      return
+      return false
     }
     pending = true
     showMask()
-    if (storedToken()) resetNavigation()
+    if (next) resetNavigation()
     else clearNavigation()
     store.forget()
     location.replace(base + '/login')
+    return false
   }
   window.addEventListener('storage', (e) => {
-    if (
-      (e.key === 'token' || e.key === null || e.key === 'edusimu_logout_pending') &&
-      storedToken() !== store.token
-    )
-      reset()
+    if (e.key === 'token' || e.key === null || e.key === 'edusimu_logout_pending') reconcile()
   })
   window.addEventListener('pagehide', () => {
     generation++
@@ -469,7 +496,7 @@ export function watchSession(store) {
   let lastCheck = -Infinity
   let checking = null
   const checkCampusSession = () => {
-    if (document.hidden || !store.isCampusSso || pending) return
+    if (document.hidden || !reconcile() || !store.isCampusSso || pending) return
     if (!checking && Date.now() - lastCheck >= 1000) {
       lastCheck = Date.now()
       checking = store.fetchUser({ probe: true }).finally(() => { checking = null })
@@ -482,7 +509,7 @@ export function watchSession(store) {
       if (navigation) showMask()
       return
     }
-    if (storedToken() !== store.token) return reset()
+    if (!reconcile()) return
     if (await checkCampusSession() === false) return
     if (!navigation || pending) return
     try {

@@ -77,23 +77,29 @@ def enforce_campus_epoch(db, request, data):
         data.ceh is not None or data.auth_source == "campus_sso" or data.integration_auth == "campus"
     ):
         return
+    if revoked(db, data):
+        raise Denied("campus_session_invalidated")
     if not gateway_peer(request):
         return
     epoch = campus_epoch_cookie(request)
-    if data.ceh is not None:
-        if (
-            not epoch
-            or not data.ceh.isascii()
+    if data.ceh:
+        if not epoch:
+            raise Denied("campus_session_invalidated")
+        mismatch = (
+            not data.ceh.isascii()
             or not hmac.compare_digest(sha(epoch), data.ceh)
             or campus_epoch_revoked(db, data.ceh)
-        ):
-            raise Denied("campus_session_invalidated")
+        )
     else:
         tag = extract_campus_epoch_tag(epoch)
-        if tag and (
+        mismatch = tag and (
             not data.scid or not data.external_id or tag != campus_principal_tag(data.scid, data.external_id)
-        ):
-            raise Denied("campus_session_invalidated")
+        )
+    if mismatch:
+        # This check runs before endpoint writes. Persist the revocation before the request is rolled back.
+        revoke(db, data)
+        db.commit()
+        raise Denied("campus_session_invalidated")
 
 
 def _revoked(db, nonce):

@@ -57,17 +57,22 @@ export const useUserStore = defineStore('user', () => {
   const installCampus = (next) => {
     resetNavigation()
     forget()
-    for (const key of ['token', 'edusimu_id_token_hint', 'edusimu_sso', 'edusimu_campus_sso'])
+    for (const key of ['edusimu_id_token_hint', 'edusimu_sso'])
       localStorage.removeItem(key)
     localStorage.setItem('edusimu_campus_sso', '1')
     localStorage.setItem('token', next)
     if (storedToken() !== next) throw new Error('无法安全保存登录状态')
+    refreshCampusToken(next)
+  }
+
+  const refreshCampusToken = (next) => {
     token.value = next
     axios.defaults.headers.common.Authorization = 'Bearer ' + next
   }
 
   const fetchUser = async ({ probe = false } = {}) => {
     const expected = generation.value
+    const sentToken = token.value
     try {
       const response = await axios.get('/api/auth/me', probe ? { timeout: 5000 } : undefined)
       if (expected === generation.value && token.value === storedToken()) {
@@ -76,7 +81,7 @@ export const useUserStore = defineStore('user', () => {
         return true
       }
     } catch (error) {
-      if (expected === generation.value) {
+      if (expected === generation.value && token.value === sentToken && sentToken === storedToken()) {
         const { status, data } = error.response || {}
         if (isCampusSessionInvalidated(status, data) || (status === 401 && isCampusSso.value)) {
           invalidateCampusSession()
@@ -152,6 +157,7 @@ export const useUserStore = defineStore('user', () => {
     generation,
     forget,
     installCampus,
+    refreshCampusToken,
     finishLogout,
   }
 })

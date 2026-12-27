@@ -286,3 +286,51 @@ test('fetch invalidation and missing binding both stop recovery before OIDC', as
   assert.equal(sessionStorage.getItem(stackKey), null)
   assert.equal(localStorage.getItem('token'), null)
 })
+
+function campusJwt(id, ceh, jti = 'renewed') {
+  const claims = { local_user_id: id, ceh, jti, integration_auth: 'campus' }
+  return 'e30.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.c2ln'
+}
+
+for (const [label, next, renewed] of [
+  ['same user and epoch', campusJwt(1, 'a'), true],
+  ['another user', campusJwt(2, 'a'), false],
+  ['another epoch', campusJwt(1, 'b'), false],
+  ['missing epoch', campusJwt(1), false],
+  ['malformed token', 'bad', false],
+  ['removed token', null, false],
+]) {
+  test('cross-tab campus storage change: ' + label, async () => {
+    browser()
+    const old = campusJwt(1, 'a', 'original')
+    localStorage.setItem('token', old)
+    localStorage.setItem('edusimu_campus_sso', '1')
+    const store = useUserStore(createPinia())
+    store.user = { id: 1 }
+    await beforeLogin({ query: {} }, store)
+    const frame = peer('hsp', from)
+    seed(frame)
+    const listeners = {}
+    window.addEventListener = document.addEventListener = (name, fn) => { listeners[name] = fn }
+    const labels = {}
+    document.getElementById = () => ({ querySelector: (tag) => labels[tag] ??= {} })
+    location.replace = () => assert.fail('Unexpected redirect')
+    watchSession(store)
+    if (next) localStorage.setItem('token', next)
+    else localStorage.removeItem('token')
+    listeners.storage({ key: 'token', oldValue: old, newValue: next })
+    assert.equal(store.campusSessionInvalidated, !renewed)
+    if (renewed) {
+      assert.equal(store.token, next)
+      assert.equal(axios.defaults.headers.common.Authorization, 'Bearer ' + next)
+      assert.equal(store.user.id, 1)
+      assert.equal(store.generation, 0)
+      assert.deepEqual(stack(), [frame])
+      assert.equal(labels.p, undefined)
+    } else {
+      assert.equal(store.token, null)
+      assert.equal(sessionStorage.getItem(stackKey), null)
+      assert.equal(labels.p.textContent, '请从学校中控重新打开')
+    }
+  })
+}

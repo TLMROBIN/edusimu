@@ -4,11 +4,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from backend.app.database import Base
 from backend.app.models import User
+from backend.scripts import sync_campus_bindings
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -121,9 +123,79 @@ def test_partial_roster_cannot_claim_a_student_by_class_and_name_alone(tmp_path)
     try:
         with engine.begin() as conn:
             conn.execute(text("UPDATE users SET class_name='高一1班' WHERE id=1"))
-        status, counts = run_sync(engine, tmp_path, [student("9", name="Student-1")], "--apply")
+        status, counts = run_sync(
+            engine, tmp_path, [student("9", name="Student-1", unique_name_in_class=True)], "--apply",
+        )
         assert status == 1 and counts["高一"]["conflicts"] == 1
         with engine.connect() as conn:
             assert conn.execute(text("SELECT number, external_id FROM campus_accounts")).all() == [("2", None)]
     finally:
         engine.dispose()
+
+
+@pytest.mark.parametrize("grade", ["其他", "未知", "初一"])
+def test_invalid_grade_aborts_entire_batch_even_for_excluded_class(tmp_path, grade):
+    with roster_database(tmp_path).connect() as conn:
+        rows = [student("3"), student("4", grade_level=grade, class_name="排除班")]
+        status, counts = run_sync(conn.engine, tmp_path, rows, "--apply", "--exclude-classes", "排除班")
+        assert status == 1 and counts["unknown"]["conflicts"] == 1
+        assert conn.execute(text("SELECT count(*) FROM users")).scalar() == 2
+        assert conn.execute(text("SELECT external_id FROM campus_accounts")).all() == [(None,)]
+
+
+@pytest.mark.parametrize("number,bound", [("1", False), ("2", False), ("2", True)])
+@pytest.mark.parametrize("field,value", [("class_name", "高一２班"), ("grade_level", "高二")])
+def test_metadata_conflict_aborts_claim_upgrade_and_existing_binding(tmp_path, number, bound, field, value):
+    engine = roster_database(tmp_path)
+    with engine.begin() as conn:
+        conn.execute(text(f"UPDATE users SET {field}=:value WHERE id=:uid"), {"value": value, "uid": int(number)})
+        if bound:
+            conn.execute(text("UPDATE campus_accounts SET external_id='ext-2' WHERE number='2'"))
+    status, counts = run_sync(engine, tmp_path, [student("3"), student(number)], "--apply")
+    assert status == 1 and counts["高一"]["conflicts"] == 1
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT count(*) FROM users")).scalar() == 2
+        assert conn.execute(text("SELECT external_id FROM campus_accounts")).all() == [("ext-2" if bound else None,)]
+
+
+def test_school_guard_and_boolean_field_contract(tmp_path):
+    engine = roster_database(tmp_path)
+    school = ["--expected-school-id", "sandbox-school"]
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE users SET grade_level=' 高一年级 ', class_name='高一年级 １ 班' WHERE id=1"))
+    for bad in (
+        student("4", campus_school_id="wrong-school", class_name="排除班"),
+        student("4", unique_name_in_class="true"),
+        student("4", unknown_field=False),
+    ):
+        status, counts = run_sync(
+            engine, tmp_path, [student("3"), bad], "--apply", *school, "--exclude-classes", "排除班",
+        )
+        assert status == 1 and counts["高一"]["conflicts"] == 1
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT count(*) FROM users")).scalar() == 2
+    status, counts = run_sync(
+        engine, tmp_path, [student("1", class_name="1班", unique_name_in_class=False)], "--apply", *school,
+    )
+    assert status == 0 and counts["高一"]["claimed"] == 1
+
+
+def test_apply_commit_failure_removes_only_new_rollback_file(tmp_path, monkeypatch, capsys):
+    from backend.app import database
+
+    engine = roster_database(tmp_path)
+    src, out = tmp_path / "audited.json", tmp_path / "inverse.json"
+    src.write_text(json.dumps([student("3")]))
+
+    class FailingSession(Session):
+        def commit(self):
+            assert out.exists()
+            raise RuntimeError("synthetic commit failure")
+
+    monkeypatch.setattr(database, "engine", engine)
+    monkeypatch.setattr(database, "SessionLocal", lambda: FailingSession(engine))
+    assert sync_campus_bindings.main(["--input", str(src), "--apply", "--rollback-out", str(out)]) == 2
+    assert json.loads(capsys.readouterr().out)["unknown"]["conflicts"] == 1
+    assert not out.exists()
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT count(*) FROM users")).scalar() == 2

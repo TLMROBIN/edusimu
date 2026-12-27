@@ -12,15 +12,15 @@ import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from unicodedata import normalize
 
 FIELDS = {
     "campus_school_id": 128, "external_id": 128, "number": 64,
     "name": 100, "grade_level": 50, "class_name": 50,
 }
 COUNTS = ("created", "claimed", "upgraded_prebinding", "new_binding", "skipped", "conflicts")
-GRADE = re.compile(
-    r"(?:[1-9]|1[0-2]|(?:高|初)?[0-9]{4}级?|高[一二三]|初[一二三]|[一二三四五六七八九十]{1,3}年级|高中|初中|小学)"
-)
+GRADES = {"高一", "高二", "高三"}
+CLASS_GRADE = re.compile(r"^(高[一二三])(?:年级)?")
 
 
 class SafeParser(argparse.ArgumentParser):
@@ -32,8 +32,18 @@ def new_counts():
     return dict.fromkeys(COUNTS, 0)
 
 
-def grade_bucket(grade):
-    return grade if isinstance(grade, str) and GRADE.fullmatch(grade) else "unknown"
+def compact(value):
+    return "".join(normalize("NFKC", value or "").split())
+
+
+def class_key(value, grade):
+    name = compact(value)
+    prefix = CLASS_GRADE.match(name)
+    if prefix:
+        if prefix[1] != grade:
+            return None
+        name = name[prefix.end():]
+    return name
 
 
 def unique_fields(pairs):
@@ -43,17 +53,26 @@ def unique_fields(pairs):
     return row
 
 
-def read_roster(path, normalize_name, counts):
+def read_roster(path, normalize_name, counts, expected_school_id):
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
     if not isinstance(data, list):
         raise ValueError
     valid = []
     for row in data:
-        grade = grade_bucket(row.get("grade_level")) if isinstance(row, dict) else "unknown"
-        if not isinstance(row, dict) or set(row) != FIELDS.keys() or any(
+        grade = row.get("grade_level") if isinstance(row, dict) else None
+        if not isinstance(grade, str) or grade not in GRADES:
+            counts["unknown"]["conflicts"] += 1
+            continue
+        if not FIELDS.keys() <= row.keys() or row.keys() - FIELDS.keys() - {"unique_name_in_class"} or any(
             not isinstance(row[key], str) or not row[key].strip() or len(row[key]) > limit
             or any(ord(char) < 32 for char in row[key])
             for key, limit in FIELDS.items()
+        ) or (
+            "unique_name_in_class" in row and not isinstance(row["unique_name_in_class"], bool)
+        ) or (
+            expected_school_id is not None and row["campus_school_id"] != expected_school_id
+        ) or (
+            not class_key(row["class_name"], grade)
         ):
             counts[grade]["conflicts"] += 1
             continue
@@ -61,7 +80,7 @@ def read_roster(path, normalize_name, counts):
         if not name or len(name) > FIELDS["name"]:
             counts[grade]["conflicts"] += 1
             continue
-        valid.append({**row, "name": name})
+        valid.append({**{key: row[key] for key in FIELDS}, "name": name})
     return valid
 
 
@@ -87,16 +106,18 @@ def sync(args, counts):
     from backend.app.integration_protocol import begin
     from backend.app.models import User
 
-    roster = read_roster(args.input, normalized_name, counts)
+    roster = read_roster(args.input, normalized_name, counts, args.expected_school_id)
+    if any(totals["conflicts"] for totals in counts.values()):
+        return 1
     if engine.dialect.name == "sqlite" and not engine.url.query.get("uri"):
         if not engine.url.database or not Path(engine.url.database).is_file():
             raise ValueError
-    excluded = {"".join(name.split()) for value in args.exclude_classes for name in value.split(",")}
+    excluded = {compact(name) for value in args.exclude_classes for name in value.split(",")}
     changes = []
     included = []
     for row in roster:
-        if "".join(row["class_name"].split()) in excluded:
-            counts[grade_bucket(row["grade_level"])]["skipped"] += 1
+        if compact(row["class_name"]) in excluded:
+            counts[row["grade_level"]]["skipped"] += 1
         else:
             included.append(row)
     numbers = Counter((r["campus_school_id"], r["number"]) for r in included)
@@ -108,7 +129,8 @@ def sync(args, counts):
         temporary_id = None if args.apply else min(0, db.scalar(select(func.min(User.id))) or 0) - 1
         for row in included:
             school, external, number = (row[key] for key in ("campus_school_id", "external_id", "number"))
-            totals = counts[grade_bucket(row["grade_level"])]
+            grade = row["grade_level"]
+            totals = counts[grade]
             if numbers[school, number] > 1 or external_ids[school, external] > 1:
                 totals["conflicts"] += 1
                 continue
@@ -119,6 +141,15 @@ def sync(args, counts):
                     user, binding, created = resolve_campus_user(db, identity, row, new_user_id=temporary_id)
                     if normalized_name(user.real_name) != identity["name"]:
                         raise CampusLoginError("账号身份冲突")
+                    if not created:
+                        existing_grade = compact(user.grade_level)
+                        if existing_grade and existing_grade.removesuffix("年级") != grade:
+                            raise CampusLoginError("账号年级冲突")
+                        if (
+                            compact(user.class_name)
+                            and class_key(user.class_name, grade) != class_key(row["class_name"], grade)
+                        ):
+                            raise CampusLoginError("账号班级冲突")
                     db.flush()
             except (CampusLoginError, IntegrityError):
                 totals["conflicts"] += 1
@@ -143,7 +174,12 @@ def sync(args, counts):
         if args.apply:
             if args.rollback_out:
                 write_rollback(args.rollback_out, changes)
-            db.commit()
+            try:
+                db.commit()
+            except Exception:
+                if args.rollback_out:
+                    args.rollback_out.unlink(missing_ok=True)
+                raise
         else:
             db.rollback()
         return 0
@@ -153,6 +189,7 @@ def main(argv=None):
     parser = SafeParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True, help="Audited roster JSON array")
     parser.add_argument("--exclude-classes", action="append", default=[], help="Comma-separated class names, repeatable")
+    parser.add_argument("--expected-school-id", help="Reject the entire batch if any row belongs to another campus school")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="Default mode, rolls back the entire batch")
     mode.add_argument("--apply", action="store_true", help="Commit the entire batch if there are no conflicts")
