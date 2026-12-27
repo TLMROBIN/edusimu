@@ -118,17 +118,123 @@ def test_conflict_rolls_back_every_row_and_never_writes_rollback_file(tmp_path):
         engine.dispose()
 
 
-def test_partial_roster_cannot_claim_a_student_by_class_and_name_alone(tmp_path):
+def test_unique_name_in_class_passthrough_claims_active_same_class_and_rejects_false_missing_or_invalid(tmp_path):
     engine = roster_database(tmp_path)
     try:
         with engine.begin() as conn:
-            conn.execute(text("UPDATE users SET class_name='高一1班' WHERE id=1"))
+            conn.execute(text("UPDATE users SET grade_level='高一', class_name='高一1班' WHERE id=1"))
+        for row in (
+            student("9", name="Student-1"),
+            student("9", name="Student-1", unique_name_in_class=False),
+            student("9", name="Student-1", unique_name_in_class="true"),
+            student("9", name="Student-1", unique_name_in_class=1),
+            student("9", name="Student-1", unique_name_in_class=None),
+        ):
+            status, counts = run_sync(engine, tmp_path, [row], "--apply")
+            assert status == 1 and counts["高一"]["conflicts"] == 1
+        with engine.connect() as conn:
+            assert conn.execute(text("SELECT number, external_id FROM campus_accounts")).all() == [("2", None)]
+
         status, counts = run_sync(
             engine, tmp_path, [student("9", name="Student-1", unique_name_in_class=True)], "--apply",
         )
-        assert status == 1 and counts["高一"]["conflicts"] == 1
+        assert status == 0 and counts["高一"] == dict(
+            created=0, claimed=1, upgraded_prebinding=0, new_binding=1, skipped=0, conflicts=0,
+        )
         with engine.connect() as conn:
-            assert conn.execute(text("SELECT number, external_id FROM campus_accounts")).all() == [("2", None)]
+            assert conn.execute(
+                text("SELECT number, external_id, user_id FROM campus_accounts ORDER BY user_id")
+            ).all() == [("9", "ext-9", 1), ("2", None, 2)]
+            assert conn.execute(text("SELECT count(*) FROM users")).scalar() == 2
+    finally:
+        engine.dispose()
+
+
+def test_sync_ignores_unbound_inactive_historical_student_but_blocks_bound_inactive_user(tmp_path):
+    engine = roster_database(tmp_path)
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("""
+                INSERT INTO users (id, username, real_name, role, password_hash, grade_level, class_name, is_active)
+                VALUES (10, 'legacy-2025', '陈同学', 'student', 'synthetic', '高二', '高二1班', 0)
+            """))
+        status, counts = run_sync(
+            engine,
+            tmp_path,
+            [student("2026010", name="陈同学", grade_level="高二", class_name="高二1班")],
+            "--apply",
+        )
+        assert status == 0 and counts["高二"] == dict(
+            created=1, claimed=0, upgraded_prebinding=0, new_binding=1, skipped=0, conflicts=0,
+        )
+        with engine.connect() as conn:
+            old_row = conn.execute(
+                text("SELECT id, username, real_name, grade_level, class_name, is_active FROM users WHERE id=10")
+            ).one()
+            assert tuple(old_row) == (10, "legacy-2025", "陈同学", "高二", "高二1班", 0)
+            new_row = conn.execute(
+                text("SELECT username, is_active FROM users WHERE username='2026010'")
+            ).one()
+            assert tuple(new_row) == ("2026010", 1)
+
+        with engine.begin() as conn:
+            conn.execute(text("UPDATE users SET is_active=0 WHERE id=2"))
+        status, counts = run_sync(engine, tmp_path, [student("2")], "--apply")
+        assert status == 1 and counts["高一"]["conflicts"] == 1
+        with engine.begin() as conn:
+            conn.execute(text("UPDATE campus_accounts SET external_id='ext-2' WHERE user_id=2"))
+        status, counts = run_sync(engine, tmp_path, [student("2")], "--apply")
+        assert status == 1 and counts["高一"]["conflicts"] == 1
+    finally:
+        engine.dispose()
+
+
+def test_sync_cross_grade_same_name_creates_independent_account_and_rejects_same_grade_or_unknown_grade(tmp_path):
+    engine = roster_database(tmp_path)
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("""
+                INSERT INTO users (id, username, real_name, role, password_hash, grade_level, class_name, is_active)
+                VALUES
+                    (20, 'senior-20', '李同学', 'student', 'synthetic', '高三', '高三2班', 1),
+                    (21, 'unknown-21', '周同学', 'student', 'synthetic', NULL, '高三3班', 1),
+                    (22, 'samegrade-22', '吴同学', 'student', 'synthetic', '高一', '高一2班', 1)
+            """))
+
+        for bad_row in (
+            student("901", name="李同学", grade_level="高一", class_name="高一1班", unique_name_in_class=False),
+            student("902", name="周同学", grade_level="高一", class_name="高一1班", unique_name_in_class=True),
+            student("903", name="吴同学", grade_level="高一", class_name="高一1班", unique_name_in_class=True),
+        ):
+            status, counts = run_sync(engine, tmp_path, [bad_row], "--apply")
+            assert status == 1 and counts["高一"]["conflicts"] == 1
+
+        rows = [
+            student("910", name="李同学", grade_level="高一", class_name="高一1班", unique_name_in_class=True),
+            student("911", name="李同学", grade_level="高三", class_name="高三2班", unique_name_in_class=True),
+        ]
+        status, counts = run_sync(engine, tmp_path, rows, "--apply")
+        assert status == 0
+        assert counts["高一"] == dict(
+            created=1, claimed=0, upgraded_prebinding=0, new_binding=1, skipped=0, conflicts=0,
+        )
+        assert counts["高三"] == dict(
+            created=0, claimed=1, upgraded_prebinding=0, new_binding=1, skipped=0, conflicts=0,
+        )
+        with engine.connect() as conn:
+            senior = conn.execute(
+                text("SELECT id, username, grade_level, class_name FROM users WHERE id=20")
+            ).one()
+            assert tuple(senior) == (20, "senior-20", "高三", "高三2班")
+            junior = conn.execute(
+                text("SELECT username, grade_level, class_name FROM users WHERE username='910'")
+            ).one()
+            assert tuple(junior) == ("910", "高一", "高一1班")
+            bindings = conn.execute(
+                text("SELECT number, user_id FROM campus_accounts WHERE number IN ('910', '911') ORDER BY number")
+            ).all()
+            assert bindings[1] == ("911", 20)
+            assert bindings[0][0] == "910" and bindings[0][1] != 20
     finally:
         engine.dispose()
 

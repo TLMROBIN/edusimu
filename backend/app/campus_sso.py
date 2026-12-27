@@ -20,6 +20,7 @@ from .integration_protocol import CAMPUS_REOPEN, begin
 from .models import CampusAccount, CampusLoginAttempt, User
 
 CONFIRM_SECONDS = 120
+GRADES = frozenset({"高一", "高二", "高三"})
 
 
 class CampusLoginError(Exception):
@@ -51,6 +52,13 @@ def load_campus_config() -> dict:
 
 def normalized_name(value: str) -> str:
     return normalize("NFKC", value or "").strip()
+
+
+def normalized_grade(value: str | None) -> str | None:
+    if not isinstance(value, str):
+        return None
+    grade = "".join(normalize("NFKC", value).split()).removesuffix("年级")
+    return grade if grade in GRADES else None
 
 
 def verify_campus_token(token: str, config: dict) -> dict:
@@ -147,15 +155,31 @@ def _existing_account(db: Session, identity: dict, entry: dict, prebound_user_id
     if prebound_user_id is not None:
         return _validated_user(db.get(User, prebound_user_id), identity)
 
-    same_name = db.scalars(select(User).where(User.role == identity["role"], User.real_name == identity["name"])).all()
+    same_name_query = select(User).where(User.role == identity["role"], User.real_name == identity["name"])
+    if identity["role"] == "student":
+        same_name_query = same_name_query.where(User.is_active.is_(True))
+    same_name = db.scalars(same_name_query).all()
     if same_name:
-        class_name = entry.get("class_name")
+        raw_class_name = entry.get("class_name")
+        class_name = "".join(raw_class_name.split()) if isinstance(raw_class_name, str) else ""
         same_class = [
             user for user in same_name
             if class_name and "".join((user.class_name or "").split()) == class_name
         ]
-        if identity["role"] == "student" and entry.get("unique_name_in_class") and len(same_class) == 1:
-            return same_class[0]
+        if identity["role"] == "student" and entry.get("unique_name_in_class") is True:
+            if len(same_class) == 1:
+                return same_class[0]
+            entry_grade = normalized_grade(entry.get("grade_level"))
+            if (
+                not same_class
+                and entry_grade is not None
+                and all(
+                    (existing_grade := normalized_grade(user.grade_level)) is not None
+                    and existing_grade != entry_grade
+                    for user in same_name
+                )
+            ):
+                return None
         raise CampusLoginError("发现同名的 EduSimu 账号，请联系管理员核对")
     return None
 

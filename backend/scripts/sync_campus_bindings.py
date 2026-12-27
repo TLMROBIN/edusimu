@@ -80,7 +80,10 @@ def read_roster(path, normalize_name, counts, expected_school_id):
         if not name or len(name) > FIELDS["name"]:
             counts[grade]["conflicts"] += 1
             continue
-        valid.append({**{key: row[key] for key in FIELDS}, "name": name})
+        entry = {**{key: row[key] for key in FIELDS}, "name": name}
+        if "unique_name_in_class" in row:
+            entry["unique_name_in_class"] = row["unique_name_in_class"]
+        valid.append(entry)
     return valid
 
 
@@ -101,7 +104,7 @@ def sync(args, counts):
     from sqlalchemy import func, select
     from sqlalchemy.exc import IntegrityError
 
-    from backend.app.campus_sso import CampusLoginError, normalized_name, resolve_campus_user
+    from backend.app.campus_sso import CampusLoginError, normalized_grade, normalized_name, resolve_campus_user
     from backend.app.database import SessionLocal, engine
     from backend.app.integration_protocol import begin
     from backend.app.models import User
@@ -143,7 +146,7 @@ def sync(args, counts):
                         raise CampusLoginError("账号身份冲突")
                     if not created:
                         existing_grade = compact(user.grade_level)
-                        if existing_grade and existing_grade.removesuffix("年级") != grade:
+                        if existing_grade and normalized_grade(user.grade_level) != grade:
                             raise CampusLoginError("账号年级冲突")
                         if (
                             compact(user.class_name)
