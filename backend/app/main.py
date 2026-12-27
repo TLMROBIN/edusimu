@@ -2,12 +2,13 @@ import asyncio
 import logging
 import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .database import SessionLocal, settings
 from .init_db import init_database
+from .integration_protocol import Denied
 from .routers import (
     admin,
     animations,
@@ -27,6 +28,11 @@ from .routers import (
 app = FastAPI(
     title="教育动画展示系统", description="支持HTML动画上传、播放、互动和学习记录追踪", version="1.0.0"
 )
+
+
+@app.exception_handler(Denied)
+async def denied_request(_request: Request, exc: Denied):
+    return integration.reply(exc.body(), exc.status)
 
 if settings.cors_origins:
     app.add_middleware(

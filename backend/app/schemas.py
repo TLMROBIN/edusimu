@@ -367,6 +367,8 @@ class Token(BaseModel):
     token_type: str
 
 class TokenData(BaseModel):
+    auth_source: Optional[str] = None
+    ceh: Optional[str] = None
     local_user_id: Optional[int] = None
     integration_auth: Optional[str] = None
     integration_sub: Optional[str] = None

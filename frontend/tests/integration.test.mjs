@@ -10,8 +10,10 @@ import {
   uuid,
   beforeLogin,
   activeFrame,
+  api,
   clearNavigation,
   leave,
+  watchSession,
 } from '../src/utils/integration.js'
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto
@@ -225,4 +227,62 @@ test('full-page login callbacks compare the last verified account across store i
   localStorage.setItem('token', 'another')
   await useUserStore(createPinia()).initAuth()
   assert.equal(sessionStorage.getItem(stackKey), null)
+})
+
+test('focus and visibility share one campus check, then clear the expired JWT and whole stack', async (t) => {
+  browser()
+  localStorage.setItem('edusimu_campus_sso', '1')
+  const store = useUserStore(createPinia())
+  await beforeLogin({ query: {} }, store)
+  seed(peer('hsp', from))
+  const listeners = {}
+  window.addEventListener = document.addEventListener = (name, fn) => { listeners[name] = fn }
+  const labels = {}
+  const node = { querySelector: (tag) => labels[tag] ??= {} }
+  document.getElementById = () => node
+  let requests = 0
+  let reject
+  t.mock.method(axios, 'get', (url) => {
+    assert.equal(url, '/api/auth/me')
+    requests++
+    return new Promise((_resolve, fail) => { reject = fail })
+  })
+  location.replace = () => assert.fail('Unexpected redirect')
+  watchSession(store)
+  const first = listeners.focus()
+  const visible = listeners.visibilitychange()
+  assert.equal(first, listeners.focus())
+  assert.equal(requests, 1)
+  reject({ response: { status: 401, data: { error: 'campus_session_invalidated' } } })
+  await Promise.all([first, visible])
+  assert.equal(store.campusSessionInvalidated, true)
+  assert.equal(store.token, null)
+  assert.equal(localStorage.getItem('token'), null)
+  assert.equal(sessionStorage.getItem(stackKey), null)
+  assert.equal(labels.p.textContent, '请从学校中控重新打开')
+  assert.equal(node.textContent, '统一目录登录')
+})
+
+test('fetch invalidation and missing binding both stop recovery before OIDC', async () => {
+  browser()
+  const store = useUserStore(createPinia())
+  await beforeLogin({ query: {} }, store)
+  const nodes = {}
+  const labels = {}
+  document.getElementById = (id) => nodes[id] ??= { querySelector: (tag) => labels[tag] ??= {} }
+  document.querySelector = () => ({})
+  window.addEventListener = document.addEventListener = () => {}
+  location.replace = () => assert.fail('Unexpected redirect')
+  watchSession(store)
+  let body = { error: 'identity_unbound', resume: id }
+  globalThis.fetch = async () => ({ ok: false, status: body.resume ? 403 : 401, json: async () => body })
+  assert.equal(await beforeLogin(to, store), false)
+  assert.equal(labels.p.textContent, '请先从学校中控打开一次目标应用完成首次确认，之后即可免登互通')
+  seed(peer('hsp', from))
+  body = { error: 'campus_session_invalidated' }
+  await assert.rejects(api('config'), { error: 'campus_session_invalidated' })
+  assert.equal(labels.p.textContent, '请从学校中控重新打开')
+  assert.equal(nodes['integration-login'].hidden, false)
+  assert.equal(sessionStorage.getItem(stackKey), null)
+  assert.equal(localStorage.getItem('token'), null)
 })

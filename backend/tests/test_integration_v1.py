@@ -30,7 +30,7 @@ from backend.app import integration_protocol as wire
 from backend.app import integration_resources as resources
 from backend.app.database import Base, get_db, settings
 from backend.app.init_db import seed_textbook_nodes
-from backend.app.integration_identity import evidence, resolve
+from backend.app.integration_identity import campus_principal_tag, evidence, extract_campus_epoch_tag, resolve
 from backend.app.integration_migration import migrate
 from backend.app.integration_resources import POLICY, SEED, Catalogue, scan
 from backend.app.models import (
@@ -659,20 +659,80 @@ class Integration(unittest.TestCase):
         self.peer = "127.0.0.1"
         config = self.web(API + "config", user=1, extra=browser)
         self.assertEqual(config.status_code, 200, config.text)
-        self.epoch = config.cookies[svc.EPOCH]
+        self.assertNotIn(svc.EPOCH, config.cookies)
+        self.epoch = "a" * 32 + campus_principal_tag("school1", "ext1")
         url, body, proof = self.ticket()
         self.peer = "10.10.20.30"
         self.assertEqual(self.web(url, body, extra={**proof, **spoof}).status_code, 401)
         self.peer = "127.0.0.1"
         result = self.web(url, body, extra={**proof, **browser})
         self.assertEqual(result.status_code, 200, result.text)
-        self.assertEqual(auth.decode_token(result.json()["session"]["token"]).local_user_id, 1)
+        session = auth.decode_token(result.json()["session"]["token"])
+        self.assertEqual(session.local_user_id, 1)
+        self.assertEqual(session.auth_source, "campus_sso")
+        self.assertEqual(session.ceh, wire.sha(self.epoch))
+        self.assertNotIn(svc.EPOCH, result.cookies)
+
+    def test_gateway_invalidates_old_campus_tokens_across_all_browser_api_paths(self):
+        same = "a" * 32 + campus_principal_tag("school1", "ext1")
+        switched = "b" * 32 + campus_principal_tag("school1", "ext2")
+        with Session(self.engine) as db:
+            token = auth.verified_token(db.get(User, 1), "campus", scid="school1", external_id="ext1", campus_epoch=same)
+        legacy = self.tokens[0]
+        for endpoint in ("/api/auth/me", API + "config", "/api/animations/9"):
+            for candidate, epoch, status in (
+                (token, same, 200), (token, switched, 401), (token, None, 401),
+                (legacy, same, 200), (legacy, None, 200), (legacy, switched, 401),
+                (legacy, wire.opaque(), 200), (legacy, switched.upper(), 200),
+            ):
+                headers = {"Authorization": "Bearer " + candidate}
+                if epoch:
+                    headers["Cookie"] = f"{svc.EPOCH}={epoch}"
+                with self.subTest(endpoint=endpoint, status=status):
+                    response = self.web(endpoint, extra=headers)
+                    self.assertEqual(response.status_code, status, response.text)
+                    if status == 401:
+                        self.assertEqual(response.json()["error"], "campus_session_invalidated")
+        self.peer = "10.10.20.30"
+        self.assertEqual(self.web("/api/auth/me", extra={"Authorization": "Bearer " + token}).status_code, 200)
+
+    def test_new_handoff_rejects_stale_jwt_before_consuming_proof(self):
+        self.epoch = "a" * 32 + campus_principal_tag("school1", "ext1")
+        url, body, proof = self.ticket()
+        error = self.web(url, body, user=2, extra=proof)
+        self.assertEqual(error.status_code, 401)
+        self.assertEqual(error.json()["error"], "campus_session_invalidated")
+        self.assertEqual(self.web(url, body, extra=proof).status_code, 200)
+
+    def test_pure_campus_recovery_uses_school_entry_and_first_binding_prompt(self):
+        create = self.request()
+        create["identity"] = evidence("campus", scid="school1", external="ext1")
+        url, body, proof = self.ticket(create)
+        missing = self.web(url, body)
+        self.assertEqual(missing.status_code, 401)
+        self.assertEqual(missing.json(), dict(
+            error="login_required", message="请从学校中控重新打开", resume=None,
+        ))
+        with patch.object(svc, "now", return_value=create["issued_ms"] + 300000):
+            expired = self.web(url, body, extra=proof)
+            self.assertEqual(expired.status_code, 410)
+            self.assertEqual(expired.json()["message"], "请从学校中控重新打开")
+        with Session(self.engine) as db:
+            db.delete(db.get(CampusAccount, ("school1", "ext1")))
+            db.commit()
+        unbound = self.web(url, body, extra=proof)
+        self.assertEqual(unbound.status_code, 403)
+        self.assertEqual(unbound.json(), dict(
+            error="identity_unbound", message="请先从学校中控打开一次目标应用完成首次确认，之后即可免登互通",
+            resume=None,
+        ))
 
     def test_config_preference_open_and_idempotency(self):
         result = self.web("/edusimu" + API + "config", user=1)
         self.assertEqual(result.status_code, 200, result.text)
         self.assertTrue(result.json()["ask"], result.text)
-        self.assertIn(svc.EPOCH, result.cookies)
+        self.assertNotIn(svc.EPOCH, result.cookies)
+        self.client.cookies.set(svc.EPOCH, "a" * 32 + campus_principal_tag("school1", "ext1"))
         self.assertEqual(
             self.web(API + "preference", {"auto_expand": True}, 1, method="PUT").status_code, 200
         )
@@ -828,6 +888,7 @@ class Integration(unittest.TestCase):
         self.assertEqual(params["prompt"], ["login"])
         callback = "/edusimu/api/auth/oidc/callback?state=" + params["state"][0] + "&code=ok"
         claims = dict(sub="s1", iss=ISSUER, nonce=params["nonce"][0])
+        self.client.cookies.set(svc.EPOCH, "a" * 32 + campus_principal_tag("school1", "ext1"))
         with patch(
             "backend.app.routers.auth.exchange_code_for_claims", return_value=(claims, "synthetic")
         ) as exchange:
@@ -835,12 +896,17 @@ class Integration(unittest.TestCase):
             self.assertEqual(success.status_code, 200, success.text)
             self.assertIn(PATH + "?handoff_id=", success.text)
             self.assertNotIn("campus_learning_nav_stack", success.text)
+            self.assertTrue(any(
+                item.startswith(svc.EPOCH + "=") and "Max-Age=0" in item
+                for item in success.headers.get_list("set-cookie")
+            ))
             self.assertEqual(self.client.get(callback).status_code, 400)
             self.assertEqual(exchange.call_count, 1)
 
     def test_campus_confirmation_leaves_stack_for_verified_user_check(self):
         ticket = wire.opaque()
-        with patch("backend.app.routers.auth.confirm_campus_login", return_value=self.tokens[0]):
+        epoch = "a" * 32 + campus_principal_tag("school1", "ext1")
+        with patch("backend.app.routers.auth.confirm_campus_login", return_value=(self.tokens[0], epoch)):
             response = self.client.post(
                 "/api/auth/campus/confirm",
                 headers={"Cookie": "edusimu_campus_confirmation=" + ticket},
@@ -849,6 +915,62 @@ class Integration(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('localStorage.setItem("token"', response.text)
         self.assertNotIn("campus_learning_nav_stack", response.text)
+        self.assertEqual(response.cookies[svc.EPOCH], epoch)
+
+    def test_campus_confirmation_reuses_same_principal_and_rotates_switch(self):
+        from hashlib import sha256
+
+        from backend.app.campus_sso import prepare_campus_login
+
+        def verify(number):
+            return dict(
+                school_id="school1", external_id=f"ext{number}", number=f"n{number}", role="student",
+                name=f"Student{number}",
+            )
+
+        def confirm(identity, previous):
+            with (
+                Session(self.engine) as db,
+                patch("backend.app.campus_sso.verify_campus_token", return_value=identity),
+                patch("backend.app.campus_sso.campus_roster_entry", return_value={"number": identity["number"]}),
+            ):
+                ticket = prepare_campus_login(db, "synthetic")
+                self.client.cookies.clear()
+                proof = svc.PROOF + str(uuid.uuid4())
+                response = TestClient(self.client.app, base_url="https://testserver").post(
+                    "/api/auth/campus/confirm",
+                    headers={"Cookie": (
+                        f"edusimu_campus_confirmation={ticket}; {svc.EPOCH}={previous}; "
+                        f"{proof}=obsolete; {svc.FLOW}={wire.opaque()}"
+                    )},
+                    data={"confirmation": ticket},
+                )
+                self.assertEqual(response.status_code, 200)
+                epoch = response.cookies[svc.EPOCH]
+                cookie = next(c for c in response.headers.get_list("set-cookie") if c.startswith(svc.EPOCH))
+                for attribute in ("HttpOnly", "SameSite=lax", "Path=/", "Secure"):
+                    self.assertIn(attribute, cookie)
+                for name in (proof, svc.FLOW):
+                    cleared = next(c for c in response.headers.get_list("set-cookie") if c.startswith(name))
+                    self.assertIn("Max-Age=0", cleared)
+                raw = re.search(r'localStorage.setItem\("token", ("[^"]+")\)', response.text)[1]
+                session = auth.decode_token(json.loads(raw))
+                self.assertEqual((session.auth_source, session.ceh), ("campus_sso", wire.sha(epoch)))
+                return epoch, json.loads(raw)
+
+        first, _ = confirm(verify(1), "malformed")
+        self.assertRegex(first, r"^[0-9a-f]{48}$")
+        key = "auto:" + sha256(b'["demo","campus","school1","ext1"]').hexdigest()
+        self.assertEqual(extract_campus_epoch_tag(first), sha256(f"campus-epoch-tag-v1:{key}".encode()).hexdigest()[:16])
+        reused, old_token = confirm(verify(1), first)
+        self.assertEqual(reused, first)
+        switched, _ = confirm(verify(2), first)
+        self.assertNotEqual(first, switched)
+        self.assertNotEqual(extract_campus_epoch_tag(first), extract_campus_epoch_tag(switched))
+        response = self.web("/api/auth/me", extra={"Authorization": "Bearer " + old_token, "Cookie": f"{svc.EPOCH}={first}"})
+        self.assertEqual(response.json()["error"], "campus_session_invalidated")
+        for invalid in ("0" * 47, first + "0", "A" * 48, "0" * 48 + "\n", None):
+            self.assertIsNone(extract_campus_epoch_tag(invalid))
 
     def test_identity_conflicts_and_directory_snapshot(self):
         path = self.root / "identities.json"

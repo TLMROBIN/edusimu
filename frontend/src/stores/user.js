@@ -1,4 +1,7 @@
-import { clearNavigation, confirmNavigationUser, resetNavigation, storedToken } from '../utils/integration.js'
+import {
+  clearNavigation, confirmNavigationUser, isCampusSessionInvalidated, resetNavigation,
+  showCampusRecovery, storedToken,
+} from '../utils/integration.js'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import axios from 'axios'
@@ -7,6 +10,7 @@ export const useUserStore = defineStore('user', () => {
   const user = ref(null)
   const token = ref(storedToken())
   const generation = ref(0)
+  const campusSessionInvalidated = ref(false)
 
   const isLoggedIn = computed(() => !!token.value)
   const isCampusSso = computed(() => isLoggedIn.value && localStorage.getItem('edusimu_campus_sso') === '1')
@@ -40,6 +44,16 @@ export const useUserStore = defineStore('user', () => {
     token.value = null
     delete axios.defaults.headers.common.Authorization
   }
+  const invalidateCampusSession = () => {
+    if (token.value && token.value === storedToken()) {
+      for (const key of ['token', 'edusimu_campus_sso', 'edusimu_sso', 'edusimu_id_token_hint'])
+        localStorage.removeItem(key)
+    }
+    clearNavigation()
+    forget()
+    campusSessionInvalidated.value = true
+    showCampusRecovery()
+  }
   const installCampus = (next) => {
     resetNavigation()
     forget()
@@ -52,17 +66,26 @@ export const useUserStore = defineStore('user', () => {
     axios.defaults.headers.common.Authorization = 'Bearer ' + next
   }
 
-  const fetchUser = async () => {
+  const fetchUser = async ({ probe = false } = {}) => {
     const expected = generation.value
     try {
-      const response = await axios.get('/api/auth/me')
+      const response = await axios.get('/api/auth/me', probe ? { timeout: 5000 } : undefined)
       if (expected === generation.value && token.value === storedToken()) {
         confirmNavigationUser(response.data.id)
         user.value = response.data
+        return true
       }
     } catch (error) {
-      if (expected === generation.value) forget()
+      if (expected === generation.value) {
+        const { status, data } = error.response || {}
+        if (isCampusSessionInvalidated(status, data) || (status === 401 && isCampusSso.value)) {
+          invalidateCampusSession()
+        } else if (!probe) {
+          forget()
+        }
+      }
     }
+    return false
   }
 
   const finishLogout = async () => {
@@ -120,6 +143,8 @@ export const useUserStore = defineStore('user', () => {
     token,
     isLoggedIn,
     isCampusSso,
+    campusSessionInvalidated,
+    invalidateCampusSession,
     login,
     fetchUser,
     logout,

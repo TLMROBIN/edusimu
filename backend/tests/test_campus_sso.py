@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
@@ -58,8 +59,26 @@ class CampusSsoTests(unittest.TestCase):
             return campus_sso.prepare_campus_login(self.db, "campus-token")
 
     def confirm(self, ticket):
-        with patch("backend.app.campus_sso.create_access_token", return_value="local-token"):
-            return campus_sso.confirm_campus_login(self.db, ticket)
+        with patch("backend.app.campus_sso.verified_token", return_value="local-token"):
+            token, _ = campus_sso.confirm_campus_login(self.db, ticket)
+            self.db.commit()
+            return token
+
+    def test_roster_and_token_names_normalize_before_comparison(self):
+        config = campus_sso.load_campus_config()
+        roster_name = config["roster"]["student"]["2026001"]
+        roster_name["name"] = "　Ａ同学 "
+        upstream = {"result": 0, "data": {
+            "scid": config["school_id"], "projectID": config["project_id"],
+            "userType": 3, "_id": "external-1", "number": "2026001", "name": " A同学　",
+        }}
+        with patch("backend.app.campus_sso.build_opener") as opener:
+            opener.return_value.open.return_value = BytesIO(json.dumps(upstream).encode())
+            identity = campus_sso.verify_campus_token("synthetic", config)
+        self.assertEqual(identity["name"], "A同学")
+        self.assertEqual(campus_sso.campus_roster_entry(identity, config), roster_name)
+        with self.assertRaises(campus_sso.CampusLoginError):
+            campus_sso.campus_roster_entry(dict(identity, name="B同学"), config)
 
     def test_first_login_binds_existing_roster_account(self):
         roster_user = User(

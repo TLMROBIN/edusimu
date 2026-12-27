@@ -9,7 +9,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from .. import integration_flow as flow
-from ..auth import get_current_active_user, revoke
+from ..auth import CAMPUS_EPOCH, campus_epoch_cookie, get_current_active_user
 from ..campus_sso import (
     CONFIRM_SECONDS,
     CampusLoginError,
@@ -19,8 +19,7 @@ from ..campus_sso import (
 )
 from ..database import get_db, settings
 from ..integration import clear_login
-from ..integration_identity import credentials
-from ..integration_protocol import Denied, env, matches, now, parse, require, sql
+from ..integration_protocol import CAMPUS_REOPEN, Denied, env, matches, now, parse, require, sql
 from ..models import User
 from ..oidc import (
     OidcAuthError,
@@ -229,12 +228,16 @@ location.replace({json.dumps(home_path)});
             "Content-Security-Policy": f"default-src 'none'; script-src 'nonce-{nonce}'; frame-ancestors 'none'"
         },
     )
-    if env("PUBLIC_ORIGIN") and hasattr(request, "scope"):
-        clear_login(db, request, response, login=True)
+    if hasattr(request, "scope"):
+        clear_login(db, request, response)
         db.commit()
     else:
         response.delete_cookie("edusimu_oidc_state", path="/")
         response.delete_cookie("edusimu_oidc_verifier", path="/")
+        response.delete_cookie(
+            CAMPUS_EPOCH, path="/", httponly=True, samesite="lax",
+            secure=settings.oidc_redirect_uri.startswith("https://"),
+        )
     return response
 
 
@@ -298,7 +301,7 @@ def campus_confirmation(request: Request, db: Session = Depends(get_db)) -> HTML
     ticket = request.cookies.get(_CAMPUS_COOKIE, "")
     pending = pending_campus_login(db, ticket) if ticket and not error else None
     if not pending:
-        return _campus_page("<p>身份未匹配或登录已失效，请从校园中台重新打开 EduSimu。</p>", code=401)
+        return _campus_page(f"<p>{CAMPUS_REOPEN}</p>", code=401)
     return _campus_page(
         f"<p>以 <strong>{escape(pending['name'])}</strong> 的身份进入 EduSimu。</p>"
         '<form method="post">'
@@ -318,10 +321,11 @@ def campus_confirm(
         for part in line.split(";")
     )
     if count != 1 or not ticket or not secrets.compare_digest(ticket.encode(), confirmation.encode()):
-        return _campus_page("<p>请从校园中台重新打开 EduSimu。</p>", code=403)
+        return _campus_page(f"<p>{CAMPUS_REOPEN}</p>", code=403)
     try:
-        token = confirm_campus_login(db, ticket)
+        token, epoch = confirm_campus_login(db, ticket, campus_epoch_cookie(request))
     except CampusLoginError as exc:
+        db.rollback()
         response = _campus_page(f"<p>{escape(str(exc))}</p>", code=exc.status)
     else:
         nonce = secrets.token_urlsafe(24)
@@ -338,7 +342,7 @@ def campus_confirm(
             f"location.replace({json.dumps(home)});</script>",
             nonce=nonce,
         )
-        clear_login(db, request, response, login=True)
+        clear_login(db, request, response, epoch)
         db.commit()
     response.delete_cookie(
         _CAMPUS_COOKIE,
@@ -355,7 +359,6 @@ async def logout(request: Request, db: Session = Depends(get_db)):
     if env("PUBLIC_ORIGIN") and request.headers.get("origin") != env("PUBLIC_ORIGIN"):
         return _auth_failure(Denied("origin_denied"))
     response = JSONResponse({"message": "登出成功"})
-    revoke(db, credentials(request))
     clear_login(db, request, response)
     response.delete_cookie(_CAMPUS_COOKIE, path=_campus_confirm_path(), httponly=True, samesite="lax")
     db.commit()

@@ -10,12 +10,13 @@ from urllib.error import URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .auth import create_access_token, verified_claims
+from .auth import verified_token
 from .database import settings
+from .integration_protocol import CAMPUS_REOPEN, begin
 from .models import CampusAccount, CampusLoginAttempt, User
 
 CONFIRM_SECONDS = 120
@@ -53,7 +54,7 @@ def normalized_name(value: str) -> str:
 
 
 def verify_campus_token(token: str, config: dict) -> dict:
-    invalid = "登录凭证无效，请从校园中台重新打开 EduSimu"
+    invalid = CAMPUS_REOPEN
     if not token or len(token) > 4096 or any(character.isspace() for character in token):
         raise CampusLoginError(invalid, 401)
     query = urlencode({"cmd": "API", "mode": "getTokenInfo", "cfg": token})
@@ -82,8 +83,11 @@ def verify_campus_token(token: str, config: dict) -> dict:
         for value, limit in ((external_id, 128), (number, 64), (name, 100))
     ):
         raise CampusLoginError("该身份未获准通过此入口登录")
+    name = normalized_name(name)
+    if not name or len(name) > 100:
+        raise CampusLoginError("该身份未获准通过此入口登录")
     return {"school_id": config["school_id"], "external_id": external_id,
-            "number": number, "role": role, "name": normalized_name(name)}
+            "number": number, "role": role, "name": name}
 
 
 def campus_roster_entry(identity: dict, config: dict) -> dict:
@@ -93,7 +97,11 @@ def campus_roster_entry(identity: dict, config: dict) -> dict:
         entry = roster.get(identity["external_id"])
         if entry and not entry.get("uses_staff_id"):
             entry = None
-    if not entry or entry["name"] != identity["name"]:
+    if (
+        not isinstance(entry, dict)
+        or not isinstance(entry.get("name"), str)
+        or normalized_name(entry["name"]) != normalized_name(identity["name"])
+    ):
         raise CampusLoginError("当前身份未匹配开通名册，请联系管理员")
     return entry
 
@@ -119,8 +127,15 @@ def pending_campus_login(db: Session, ticket: str) -> dict | None:
     return attempt.identity if attempt and attempt.expires_at > int(time()) else None
 
 
-def _existing_account(db: Session, identity: dict, entry: dict) -> User | None:
-    identifiers = {identity["number"], entry["number"]}
+def _campus_username(identity: dict, number: str) -> str:
+    if len(number) <= 50:
+        return number
+    digest = hashlib.sha256(f"{identity['school_id']}:{identity['external_id']}".encode()).hexdigest()[:32]
+    return f"campus-{digest}"
+
+
+def _existing_account(db: Session, identity: dict, entry: dict, prebound_user_id: int | None) -> User | None:
+    identifiers = {identity["number"], entry["number"], _campus_username(identity, entry["number"])}
     if identity["role"] == "teacher" and entry.get("uses_staff_id"):
         identifiers.add(identity["external_id"])
     exact = db.scalars(select(User).where(User.username.in_(identifiers)).limit(2)).all()
@@ -128,6 +143,9 @@ def _existing_account(db: Session, identity: dict, entry: dict) -> User | None:
         if len(exact) == 1 and normalized_name(exact[0].real_name) == identity["name"]:
             return exact[0]
         raise CampusLoginError("EduSimu 原账号需要核对，请联系管理员")
+
+    if prebound_user_id is not None:
+        return _validated_user(db.get(User, prebound_user_id), identity)
 
     same_name = db.scalars(select(User).where(User.role == identity["role"], User.real_name == identity["name"])).all()
     if same_name:
@@ -148,55 +166,86 @@ def _validated_user(user: User | None, identity: dict) -> User:
     return user
 
 
-def _resolve_user(db: Session, identity: dict, entry: dict) -> User:
+def resolve_campus_user(
+    db: Session, identity: dict, entry: dict, *, new_user_id: int | None = None
+) -> tuple[User, str, bool]:
     school, external_id = identity["school_id"], identity["external_id"]
     number = entry["number"]
     binding = db.get(CampusAccount, (school, external_id))
     if binding:
         if binding.number != number:
             raise CampusLoginError("原绑定身份需要核对，请联系管理员")
-        return _validated_user(db.get(User, binding.user_id), identity)
+        return _validated_user(db.get(User, binding.user_id), identity), "unchanged", False
 
-    user = _existing_account(db, identity, entry)
+    prebound_user_id = db.scalar(
+        select(CampusAccount.user_id).where(
+            CampusAccount.school_id == school, CampusAccount.number == number, CampusAccount.external_id.is_(None)
+        )
+    )
+    user = _existing_account(db, identity, entry, prebound_user_id)
     conflict = CampusAccount.number == number
     if user:
         user = _validated_user(user, identity)
         conflict = or_(conflict, CampusAccount.user_id == user.id)
-    if db.scalar(select(CampusAccount.external_id).where(CampusAccount.school_id == school, conflict).limit(1)):
-        raise CampusLoginError("该校园身份或 EduSimu 账号已绑定，请联系管理员")
+    bindings = db.execute(
+        select(CampusAccount.external_id, CampusAccount.number, CampusAccount.user_id)
+        .where(CampusAccount.school_id == school, conflict).limit(2)
+    ).all()
+    if bindings:
+        bound_external, bound_number, bound_id = bindings[0]
+        if (
+            len(bindings) != 1
+            or bound_external is not None
+            or bound_number != number
+            or (user and user.id != bound_id)
+        ):
+            raise CampusLoginError("该校园身份或 EduSimu 账号已绑定，请联系管理员")
+        user = _validated_user(db.get(User, bound_id), identity)
+        if normalized_name(user.real_name) != identity["name"]:
+            raise CampusLoginError("EduSimu 原账号需要核对，请联系管理员")
+        changed = db.execute(
+            update(CampusAccount)
+            .where(
+                CampusAccount.school_id == school, CampusAccount.external_id.is_(None),
+                CampusAccount.number == number, CampusAccount.user_id == user.id,
+            )
+            .values(external_id=external_id)
+        )
+        if changed.rowcount != 1:
+            raise CampusLoginError("账号绑定冲突，请联系管理员")
+        return user, "upgraded_prebinding", False
+    created = user is None
     if user is None:
-        username = entry["number"]
-        if len(username) > 50:
-            digest = hashlib.sha256(f"{school}:{external_id}".encode()).hexdigest()[:32]
-            username = f"campus-{digest}"
         user = User(
-            username=username, role=identity["role"], real_name=identity["name"],
+            id=new_user_id, username=_campus_username(identity, number),
+            role=identity["role"], real_name=identity["name"],
             password_hash="campus-sso-only", grade_level=entry.get("grade_level"),
             class_name=entry.get("class_name"), is_active=True,
         )
         db.add(user)
         db.flush()
     db.add(CampusAccount(school_id=school, external_id=external_id, number=number, user_id=user.id))
-    return user
+    return user, "new_binding", created
 
 
-def confirm_campus_login(db: Session, ticket: str) -> str:
+def confirm_campus_login(db: Session, ticket: str, cookie_epoch: str | None = None) -> tuple[str, str]:
+    from .integration_identity import campus_principal_tag, extract_campus_epoch_tag
+
+    begin(db, "campus-bindings")
     identity = db.execute(delete(CampusLoginAttempt).where(
         CampusLoginAttempt.ticket_hash == _ticket_hash(ticket),
         CampusLoginAttempt.expires_at > int(time()),
     ).returning(CampusLoginAttempt.identity)).scalar_one_or_none()
     if not identity:
-        raise CampusLoginError("登录确认已失效，请从校园中台重新打开", 401)
+        raise CampusLoginError(CAMPUS_REOPEN, 401)
     entry = campus_roster_entry(identity, load_campus_config())
     try:
-        user = _resolve_user(db, identity, entry)
-        db.commit()
+        user, _, _ = resolve_campus_user(db, {**identity, "name": normalized_name(identity["name"])}, entry)
+        db.flush()
     except IntegrityError:
         db.rollback()
-        binding = db.get(CampusAccount, (identity["school_id"], identity["external_id"]))
-        if not binding or binding.number != entry["number"]:
-            raise CampusLoginError("账号绑定冲突，请联系管理员") from None
-        user = _validated_user(db.get(User, binding.user_id), identity)
-        db.execute(delete(CampusLoginAttempt).where(CampusLoginAttempt.ticket_hash == _ticket_hash(ticket)))
-        db.commit()
-    return create_access_token(verified_claims(user, "campus", scid=identity["school_id"], external_id=identity["external_id"]))
+        raise CampusLoginError("账号绑定冲突，请联系管理员") from None
+    school, external_id = identity["school_id"], identity["external_id"]
+    tag = campus_principal_tag(school, external_id)
+    epoch = cookie_epoch if extract_campus_epoch_tag(cookie_epoch) == tag else secrets.token_hex(16) + tag
+    return verified_token(user, "campus", scid=school, external_id=external_id, campus_epoch=epoch), epoch

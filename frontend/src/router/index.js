@@ -99,6 +99,7 @@ router.beforeEach(async (to, from, next) => {
   if (userStore.token && !userStore.user) {
     await userStore.initAuth()
   }
+  if (userStore.campusSessionInvalidated) return next(false)
   
   if (to.meta.requiresAuth && !userStore.isLoggedIn) {
     next('/login')

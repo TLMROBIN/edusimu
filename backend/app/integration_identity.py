@@ -2,6 +2,7 @@
 
 import logging
 import os
+import re
 import stat
 from dataclasses import dataclass
 from threading import RLock
@@ -115,6 +116,17 @@ def evidence(channel, sub=None, issuer=None, scid=None, external=None):
         campus_external_id=external,
     )
     return dict(v, expected_user_key=auto_key(v))
+
+
+def campus_principal_tag(scid, external_id):
+    key = evidence("campus", scid=scid, external=external_id)["expected_user_key"]
+    return sha(f"campus-epoch-tag-v1:{key}")[:16]
+
+
+def extract_campus_epoch_tag(epoch):
+    if isinstance(epoch, str) and re.fullmatch(r"[0-9a-f]{48}", epoch):
+        return epoch[32:48]
+    return None
 
 
 def resolve(db, identity, uid=None, username=None, check_list=True):

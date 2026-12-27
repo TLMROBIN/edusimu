@@ -15,7 +15,7 @@ import ToolboxLink from './components/ToolboxLink.vue'
 import router from './router'
 import './assets/style.css'
 import { useUserStore } from './stores/user'
-import { watchSession, reveal } from './utils/integration'
+import { isCampusSessionInvalidated, watchSession, reveal } from './utils/integration'
 import { resolveApiBase } from './utils/apiBase'
 
 axios.defaults.baseURL = resolveApiBase()
@@ -40,6 +40,13 @@ axios.interceptors.request.use((config) => {
 axios.interceptors.response.use((response) => {
   if (response.config.sessionGeneration !== userStore.generation) throw new Error('账号已切换')
   return response
+}, (error) => {
+  const response = error.response
+  if (
+    response?.config?.sessionGeneration === userStore.generation &&
+    isCampusSessionInvalidated(response.status, response.data)
+  ) userStore.invalidateCampusSession()
+  return Promise.reject(error)
 })
 app.use(router)
 

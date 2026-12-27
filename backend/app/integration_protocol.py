@@ -26,6 +26,7 @@ SCHEMA = json.loads((DATA / "integration_v1.schema.json").read_bytes())
 DEFS = SCHEMA["$defs"]
 APP = "edusimu"
 INTERNAL = "/api/internal/v1/"
+CAMPUS_REOPEN = "请从学校中控重新打开"
 MAX = 2**53 - 1
 STATUS = {
     code: status
@@ -34,7 +35,7 @@ STATUS = {
         413: "too_large",
         415: "unsupported_media",
         422: "invalid_field",
-        401: "login_required sso_expired bad_signature clock_skew nonce_replayed",
+        401: "login_required sso_expired campus_session_invalidated bad_signature clock_skew nonce_replayed",
         403: "forbidden origin_denied identity_unbound subject_denied service_denied",
         404: "not_found disabled",
         409: "identity_mismatch idempotency_conflict invalid_transition version_changed handoff_used",
@@ -50,13 +51,15 @@ STATUS = {
 
 
 class Denied(Exception):
-    def __init__(self, code="invalid_field", resume=None):
+    def __init__(self, code="invalid_field", resume=None, *, message=None):
         self.code, self.status, self.resume = code, STATUS[code], resume
+        self.message = message
         super().__init__(code)
 
     def body(self):
-        message = {
-            "identity_unbound": "请先完成本人账号绑定。",
+        message = self.message or {
+            "identity_unbound": "请先从学校中控打开一次目标应用完成首次确认，之后即可免登互通",
+            "campus_session_invalidated": CAMPUS_REOPEN,
             "identity_mismatch": "请确认本人身份。",
             "login_required": "请登录本人账号。",
             "handoff_expired": "链接已过期，请返回原页重新打开。",

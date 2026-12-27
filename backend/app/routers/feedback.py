@@ -6,11 +6,11 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Dict, List, Literal, Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Session, joinedload
 
-from ..auth import revoked, decode_token, get_current_active_user, require_role
+from ..auth import revoked, decode_token, enforce_campus_epoch, get_current_active_user, require_role
 from ..database import get_db, settings
 from ..models import AgentApiKey, Animation, AnimationFeedback, Subject, User
 from ..schemas import (
@@ -251,6 +251,7 @@ def extract_bearer_or_key(x_agent_api_key: Optional[str], authorization: Optiona
 
 
 async def authenticate_agent(
+    request: Request = None,
     x_agent_api_key: Optional[str] = Header(default=None, alias="X-Agent-Api-Key"),
     authorization: Optional[str] = Header(default=None),
     db: Session = Depends(get_db),
@@ -280,6 +281,8 @@ async def authenticate_agent(
 
     token_data = decode_token(token)
     if token_data and token_data.username:
+        if request is not None:
+            enforce_campus_epoch(db, request, token_data)
         admin_user = (
             db.query(User)
             .filter(

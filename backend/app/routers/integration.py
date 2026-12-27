@@ -10,8 +10,9 @@ from fastapi.responses import Response
 from starlette.concurrency import run_in_threadpool
 
 from .. import integration as service
+from ..auth import enforce_campus_epoch
 from ..database import SessionLocal, get_db
-from ..integration_identity import current, resolve
+from ..integration_identity import credentials, current, resolve
 from ..integration_protocol import (
     INTERNAL,
     Denied,
@@ -70,8 +71,9 @@ def browser(db, request, action, raw):
     response = Response()
     data = None
     try:
+        enforce_campus_epoch(db, request, credentials(request))
         if action == "config":
-            result = validate("Config", service.config(db, request, response))
+            result = validate("Config", service.config(db, request))
         elif action == "navigation":
             nav = request.path_params["nav_id"]
             require(matches("Uuid", nav))

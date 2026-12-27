@@ -1,8 +1,9 @@
+import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -10,11 +11,13 @@ from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
 from .database import get_db, settings
+from .integration_protocol import Denied, sha
 from .models import User
 from .schemas import TokenData
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+CAMPUS_EPOCH = "campus_handoff_epoch"
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -50,31 +53,89 @@ def verified_claims(user, channel, subject=None, scid=None, external_id=None):
     )
 
 
-def verified_token(user, channel, subject=None, scid=None, external_id=None):
-    return create_access_token(verified_claims(user, channel, subject, scid, external_id))
+def verified_token(user, channel, subject=None, scid=None, external_id=None, *, campus_epoch=None):
+    claims = verified_claims(user, channel, subject, scid, external_id)
+    if campus_epoch is not None:
+        claims.update(auth_source="campus_sso", ceh=sha(campus_epoch))
+    return create_access_token(claims)
 
 
-def revoked(db, data):
-    if not data.jti or not inspect(db.connection()).has_table("integration_nonce"):
+def campus_epoch_cookie(request):
+    count = sum(
+        part.strip().partition("=")[0] == CAMPUS_EPOCH
+        for line in request.headers.getlist("cookie")
+        for part in line.split(";")
+    )
+    return request.cookies.get(CAMPUS_EPOCH) if count == 1 else None
+
+
+def enforce_campus_epoch(db, request, data):
+    from .integration import gateway_peer
+    from .integration_identity import campus_principal_tag, extract_campus_epoch_tag
+
+    if not data or not (
+        data.ceh is not None or data.auth_source == "campus_sso" or data.integration_auth == "campus"
+    ):
+        return
+    if not gateway_peer(request):
+        return
+    epoch = campus_epoch_cookie(request)
+    if data.ceh is not None:
+        if (
+            not epoch
+            or not data.ceh.isascii()
+            or not hmac.compare_digest(sha(epoch), data.ceh)
+            or campus_epoch_revoked(db, data.ceh)
+        ):
+            raise Denied("campus_session_invalidated")
+    else:
+        tag = extract_campus_epoch_tag(epoch)
+        if tag and (
+            not data.scid or not data.external_id or tag != campus_principal_tag(data.scid, data.external_id)
+        ):
+            raise Denied("campus_session_invalidated")
+
+
+def _revoked(db, nonce):
+    if not nonce or not inspect(db.connection()).has_table("integration_nonce"):
         return False
     return (
         db.execute(
-            text("SELECT 1 FROM integration_nonce WHERE caller='edusimu' AND nonce=:jti"), {"jti": data.jti}
+            text("SELECT 1 FROM integration_nonce WHERE caller='edusimu' AND nonce=:nonce"), {"nonce": nonce}
         ).first()
         is not None
     )
 
 
-def revoke(db, data):
+def revoked(db, data):
+    return _revoked(db, data.jti)
+
+
+def campus_epoch_revoked(db, digest):
+    return _revoked(db, "epoch:" + digest)
+
+
+def _revoke(db, nonce, expires):
     # edusimu is never an inbound caller. Reserve this namespace for local JWT IDs.
-    if data and data.jti and data.exp and inspect(db.connection()).has_table("integration_nonce"):
+    if nonce and expires and inspect(db.connection()).has_table("integration_nonce"):
         db.execute(
             text(
                 "INSERT INTO integration_nonce(caller,nonce,expires_ms) "
-                "VALUES('edusimu',:jti,:expires) ON CONFLICT DO NOTHING"
+                "VALUES('edusimu',:nonce,:expires) ON CONFLICT DO NOTHING"
             ),
-            {"jti": data.jti, "expires": data.exp * 1000},
+            {"nonce": nonce, "expires": expires * 1000},
         )
+
+
+def revoke(db, data):
+    if data:
+        _revoke(db, data.jti, data.exp)
+
+
+def revoke_campus_epoch(db, epoch):
+    if epoch:
+        expires = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
+        _revoke(db, "epoch:" + sha(epoch), int(expires.timestamp()))
 
 
 def decode_token(token: str) -> Optional[TokenData]:
@@ -88,7 +149,9 @@ def decode_token(token: str) -> Optional[TokenData]:
         return None
 
 
-async def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+async def get_current_user(
+    request: Request, token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
+) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="无法验证凭据",
@@ -97,6 +160,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: Session = De
     token_data = decode_token(token)
     if token_data is None:
         raise credentials_exception
+    enforce_campus_epoch(db, request, token_data)
     user = db.query(User).filter(User.username == token_data.username).first()
     if (
         user is None

@@ -10,6 +10,9 @@ let generation = 0
 let navigation = null
 let resumeScroll = 0
 let pending = false
+let sessionStore = null
+const campusReopen = '请从学校中控重新打开'
+const identityUnbound = '请先从学校中控打开一次目标应用完成首次确认，之后即可免登互通'
 
 export function uuid() {
   const b = crypto.getRandomValues(new Uint8Array(16))
@@ -177,6 +180,19 @@ export function showMask(message = '正在核对登录信息…', retry = false)
   mask.querySelector('#integration-login').hidden = true
 }
 
+export function showCampusRecovery() {
+  pending = true
+  showMask(campusReopen)
+  const login = document.getElementById('integration-login')
+  login.hidden = false
+  login.href = base + '/login'
+  login.textContent = '统一目录登录'
+}
+
+export function isCampusSessionInvalidated(status, body) {
+  return status === 401 && (body?.error || body?.detail?.error) === 'campus_session_invalidated'
+}
+
 export function reveal() {
   if (pending) return
   document.getElementById('integration-mask').hidden = true
@@ -214,6 +230,7 @@ export async function api(endpoint, data, method, token = storedToken()) {
     })
     const body = await res.json()
     ensure(id === generation && storedToken() === token)
+    if (isCampusSessionInvalidated(res.status, body)) sessionStore?.invalidateCampusSession()
     if (!res.ok) throw Object.assign(new Error('integration'), { status: res.status, ...body })
     return body
   } finally {
@@ -236,6 +253,12 @@ async function verifySession(token) {
     mode: 'same-origin',
     redirect: 'error',
   })
+  ensure(expected === generation && token === storedToken())
+  if (r.status === 401) {
+    const body = await r.json()
+    ensure(expected === generation && token === storedToken())
+    throw Object.assign(new Error('integration'), { status: r.status, sessionCheck: true, ...body })
+  }
   ensure(r.ok)
   const user = await r.json()
   ensure(user.role === 'student' && expected === generation && token === storedToken())
@@ -253,6 +276,7 @@ export async function beforeLogin(to, store) {
     base === '/edusimu' &&
     !to.fullPath.includes('?')
   navigation = null
+  if (store.campusSessionInvalidated) return false
   if (!linked && !direct) {
     pending = false
     return true
@@ -260,13 +284,19 @@ export async function beforeLogin(to, store) {
   showMask()
   pending = true
   let link
+  let campus = store.isCampusSso
   try {
+    campus = campus || localStorage.getItem('edusimu_campus_sso') === '1'
     ensure(!localStorage.getItem('edusimu_logout_pending'))
     const path = '/edusimu' + to.fullPath
     ensure(!to.hash && (location.origin + path).length <= 4096)
     link = parseLink(path)
     const { ticket, nav, back, from } = link
     if (direct) {
+      if (campus) {
+        showCampusRecovery()
+        return false
+      }
       const flow = await api('resume', { target_path: link.path, nav_id: null, back_id: null })
       return authenticate(flow.resume)
     }
@@ -297,12 +327,14 @@ export async function beforeLogin(to, store) {
     try {
       record = await api('navigation/' + (back || nav))
     } catch (e) {
+      if (e.error === 'identity_unbound' || isCampusSessionInvalidated(e.status, e)) throw e
       if (!back && [404, 410].includes(e.status)) {
         await verifySession(storedToken())
         pending = false
         return { path: to.path, replace: true }
       }
       if (![401, 409, 403].includes(e.status)) throw e
+      if (campus) throw e
       const flow = await api('resume', { target_path: link.path, nav_id: nav, back_id: back })
       return authenticate(flow.resume)
     }
@@ -323,6 +355,18 @@ export async function beforeLogin(to, store) {
     pending = false
     return true
   } catch (e) {
+    if (isCampusSessionInvalidated(e.status, e) || (e.sessionCheck && store.isCampusSso)) {
+      if (!store.campusSessionInvalidated) store.invalidateCampusSession?.()
+      showCampusRecovery()
+      return false
+    }
+    if (
+      e.message === campusReopen ||
+      (campus && (e.status === 401 || ['identity_mismatch', 'handoff_expired', 'flow_expired'].includes(e.error)))
+    ) {
+      showCampusRecovery()
+      return false
+    }
     if (direct && e.status && e.status < 500) {
       pending = false
       return { path: '/login', replace: true }
@@ -335,11 +379,12 @@ export async function beforeLogin(to, store) {
       return authenticate(e.resume)
     const retry = (!e.status && e.message !== 'invalid_link') || e.status === 429 || e.status >= 500
     if (link?.ticket && !retry) writeStack(readStack().filter((f) => f.nav_id !== link.nav))
+    const message = e.error === 'identity_unbound' ? identityUnbound : e.message
     showMask(
       retry
         ? '连接暂时中断，请重试。'
         : e.status
-          ? e.message
+          ? message
           : '链接无效或无法安全保存登录状态，请从原页面重新打开。',
       retry,
     )
@@ -347,6 +392,7 @@ export async function beforeLogin(to, store) {
       const login = document.getElementById('integration-login')
       login.hidden = false
       login.href = base + '/login'
+      login.textContent = '确认本人身份继续'
     }
     if (link?.from && !retry) {
       const anchor = document.querySelector('#integration-mask a')
@@ -393,7 +439,12 @@ export function goBack() {
 }
 
 export function watchSession(store) {
+  sessionStore = store
   const reset = () => {
+    if (store.isCampusSso || store.campusSessionInvalidated) {
+      store.invalidateCampusSession()
+      return
+    }
     pending = true
     showMask()
     if (storedToken()) resetNavigation()
@@ -415,12 +466,24 @@ export function watchSession(store) {
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) location.reload()
   })
+  let lastCheck = -Infinity
+  let checking = null
+  const checkCampusSession = () => {
+    if (document.hidden || !store.isCampusSso || pending) return
+    if (!checking && Date.now() - lastCheck >= 1000) {
+      lastCheck = Date.now()
+      checking = store.fetchUser({ probe: true }).finally(() => { checking = null })
+    }
+    return checking
+  }
+  window.addEventListener('focus', checkCampusSession)
   document.addEventListener('visibilitychange', async () => {
     if (document.hidden) {
       if (navigation) showMask()
       return
     }
     if (storedToken() !== store.token) return reset()
+    if (await checkCampusSession() === false) return
     if (!navigation || pending) return
     try {
       const current = navigation
@@ -428,7 +491,7 @@ export function watchSession(store) {
       ensure(result.return_to === current.path && navigation === current)
       reveal()
     } catch {
-      location.reload()
+      if (!store.campusSessionInvalidated) location.reload()
     }
   })
 }

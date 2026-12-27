@@ -4,13 +4,22 @@ import hmac
 import uuid
 from urllib.parse import quote, urlsplit
 
-from sqlalchemy import select
+from sqlalchemy import inspect, select
 
-from .auth import revoke, revoked, verified_token
+from .auth import CAMPUS_EPOCH as EPOCH
+from .auth import campus_epoch_cookie, campus_epoch_revoked, revoke, revoke_campus_epoch, revoked, verified_token
 from .database import settings
-from .integration_identity import credentials, current, frozen, resolve
+from .integration_identity import (
+    campus_principal_tag,
+    credentials,
+    current,
+    extract_campus_epoch_tag,
+    frozen,
+    resolve,
+)
 from .integration_protocol import (
     APP,
+    CAMPUS_REOPEN,
     Denied,
     begin,
     enabled,
@@ -35,7 +44,6 @@ from .integration_protocol import (
 from .integration_resources import Catalogue, context
 from .models import Animation, User
 
-EPOCH = "campus_handoff_epoch"
 PROOF = "campus_handoff_proof_"
 FLOW = "campus_flow_edusimu"
 PREFIX = "/edusimu"
@@ -49,7 +57,11 @@ def cookies(request):
             name, sep, value = part.lstrip().partition("=")
             if name.strip() in (EPOCH, FLOW) or name.startswith(PROOF):
                 require(name == name.strip(), "invalid_request")
-                require(sep and name not in result and matches("Opaque", value), "invalid_request")
+                require(
+                    sep and name not in result
+                    and (matches("Opaque", value) or (name == EPOCH and extract_campus_epoch_tag(value))),
+                    "invalid_request",
+                )
                 require(
                     not name.startswith(PROOF) or matches("Uuid", name[len(PROOF) :]), "invalid_request"
                 )
@@ -57,14 +69,14 @@ def cookies(request):
     return result
 
 
-def cookie(response, name, value="", age=0):
+def cookie(response, name, value="", age=0, *, secure=False):
     response.set_cookie(
         name,
         value,
         path=PREFIX if name == FLOW else "/",
         httponly=True,
         samesite="lax",
-        secure=env("PUBLIC_ORIGIN").startswith("https://"),
+        secure=secure or env("PUBLIC_ORIGIN").startswith("https://"),
         max_age=age,
     )
 
@@ -85,25 +97,35 @@ def gateway(request):
     return gateway_peer(request) and request.headers.getlist("origin") == [env("PUBLIC_ORIGIN")]
 
 
-def clear_login(db, request, response, login=False):
-    if not env("PUBLIC_ORIGIN"):
-        return
-    values = cookies(request)
-    for name in values:
-        if name.startswith(PROOF):
-            cookie(response, name)
-    cookie(
-        response,
-        EPOCH,
-        opaque() if login and flag("CAMPUS_BRIDGE") else "",
-        None if login and flag("CAMPUS_BRIDGE") else 0,
-    )
-    cookie(response, FLOW)
-    if FLOW in values:
-        sql(db, "DELETE FROM integration_flow WHERE browser_hash=:b", b=sha(values[FLOW]))
+def clear_login(db, request, response, epoch=None):
+    secure = request.url.scheme == "https"
+    previous = campus_epoch_cookie(request)
+    if epoch is None or previous != epoch:
+        if len(request.headers.getlist("authorization")) == 1:
+            revoke(db, credentials(request))
+        if extract_campus_epoch_tag(previous) or matches("Opaque", previous):
+            revoke_campus_epoch(db, previous)
+    # A stale or malformed Cookie must never block a fresh login or logout.
+    proofs = set()
+    flows = set()
+    for line in request.headers.getlist("cookie"):
+        for part in line.split(";"):
+            name, _, value = part.strip().partition("=")
+            if name.startswith(PROOF) and matches("Uuid", name[len(PROOF) :]):
+                proofs.add(name)
+            elif name == FLOW and matches("Opaque", value):
+                flows.add(value)
+    for name in sorted(proofs):
+        cookie(response, name, secure=secure)
+    cookie(response, EPOCH, epoch or "", None if epoch else 0, secure=secure)
+    cookie(response, FLOW, secure=secure)
+    if flows and inspect(db.connection()).has_table("integration_flow"):
+        for value in flows:
+            sql(db, "DELETE FROM integration_flow WHERE browser_hash=:b", b=sha(value))
     for k in ("edusimu_oidc_state", "edusimu_oidc_verifier", "edusimu_oidc_resume"):
         response.delete_cookie(
-            k, path="/", httponly=True, samesite="lax", secure=env("PUBLIC_ORIGIN").startswith("https://")
+            k, path="/", httponly=True, samesite="lax",
+            secure=secure or env("PUBLIC_ORIGIN").startswith("https://"),
         )
 
 
@@ -147,7 +169,7 @@ def ready(peer):
         return False
 
 
-def config(db, request, response):
+def config(db, request):
     jwt = credentials(request)
     require(jwt and not revoked(db, jwt), "login_required")
     user = db.scalar(select(User).where(User.username == jwt.username, User.is_active.is_(True)))
@@ -169,12 +191,6 @@ def config(db, request, response):
         recommendations=flag("RECOMMENDATIONS") and flag("HANDOFF") and ready("hsp"),
         ask=flag("HANDOFF") and ready("studyagent"),
     )
-    if (
-        p.identity["integration_auth"] == "campus"
-        and gateway_peer(request)
-        and EPOCH not in cookies(request)
-    ):
-        cookie(response, EPOCH, opaque(), None)
     return result
 
 
@@ -440,14 +456,22 @@ def create_ticket(db, source, v, raw):
     return dict(handoff_id=token, expires_at=row.expires_ms)
 
 
-def valid_proof(request, values, row):
+def valid_proof(db, request, values, row):
     if not gateway(request) or not row.proof_hash or row.proof_expires_ms <= now():
         return False
-    if parse(row.identity_json)["integration_auth"] != "campus":
+    epoch = values.get(EPOCH)
+    proof = values.get(PROOF + row.nav_id)
+    if not epoch or not proof:
         return False
-    a = hmac.compare_digest(sha(values.get(PROOF + row.nav_id, "")), row.proof_hash)
-    b = hmac.compare_digest(sha(values.get(EPOCH, "")), row.epoch_hash)
-    return a and b
+    identity = parse(row.identity_json)
+    if identity["integration_auth"] != "campus":
+        return False
+    tag = extract_campus_epoch_tag(epoch)
+    if tag and tag != campus_principal_tag(identity["campus_school_id"], identity["campus_external_id"]):
+        return False
+    a = hmac.compare_digest(sha(proof), row.proof_hash)
+    digest = sha(epoch)
+    return a and hmac.compare_digest(digest, row.epoch_hash) and not campus_epoch_revoked(db, digest)
 
 
 def consume(db, request, response, token, v):
@@ -462,6 +486,10 @@ def consume(db, request, response, token, v):
         key=key,
     )
     require(row, "not_found")
+    identity = parse(row.identity_json)
+    recovery_message = (
+        CAMPUS_REOPEN if identity["integration_auth"] == "campus" and not identity["expected_subject"] else None
+    )
     nav = row.nav_id
     require(v["nav_id"] == nav and v["return_to"] == row.return_path, "handoff_used")
     replay = row.consumed_ms is not None
@@ -475,7 +503,8 @@ def consume(db, request, response, token, v):
         path = result["path"]
         version = None
     else:
-        require(row.expires_ms > now() and row.payload_json, "handoff_expired")
+        if row.expires_ms <= now() or not row.payload_json:
+            raise Denied("handoff_expired", message=recovery_message)
         require(enabled() and flag("HANDOFF"), "disabled")
         target = parse(row.payload_json)["target"]
         path = PLAYER + str(target["animation_id"])
@@ -488,8 +517,7 @@ def consume(db, request, response, token, v):
     except Denied:
         actor = None
     exchange = not actor or actor.key != p.key
-    if exchange and (replay or not valid_proof(request, values, row)):
-        identity = parse(row.identity_json)
+    if exchange and (replay or not valid_proof(db, request, values, row)):
         code = "identity_mismatch" if actor else "login_required"
         if identity["expected_subject"] and settings.oidc_enabled:
             resume = make_flow(
@@ -506,7 +534,7 @@ def consume(db, request, response, token, v):
             )
             db.commit()
             raise Denied(code, resume)
-        raise Denied(code)
+        raise Denied(code, message=recovery_message)
     cookie(response, PROOF + nav)
     if replay:
         db.commit()
@@ -528,9 +556,9 @@ def consume(db, request, response, token, v):
     require(changed.rowcount == 1, "handoff_used")
     if exchange:
         revoke(db, credentials(request))
-        i = parse(row.identity_json)
         jwt = verified_token(
-            p.user, "campus", scid=i["campus_school_id"], external_id=i["campus_external_id"]
+            p.user, "campus", scid=identity["campus_school_id"], external_id=identity["campus_external_id"],
+            campus_epoch=values[EPOCH],
         )
     db.commit()
     if exchange:
