@@ -1,5 +1,5 @@
 <template>
-  <section v-if="back || cards.length || config.ask" class="physics-links" aria-label="物理课件联动">
+  <section v-if="visible" class="physics-links" aria-label="物理课件联动">
     <div class="actions">
       <button v-if="back" class="return" @click="goBack">← {{ back.title }}</button>
       <button v-if="cards.length" :aria-expanded="expanded" @click="expanded = !expanded">
@@ -19,6 +19,10 @@
         </select>
       </label>
     </div>
+    <div class="trial-notice" role="note" aria-label="试行版说明">
+      <span class="trial-badge">{{ INTEGRATION_TRIAL_NOTICE.badge }}</span>
+      <span class="trial-text">{{ INTEGRATION_TRIAL_NOTICE.text }}</span>
+    </div>
     <div v-if="expanded && cards.length" class="exercises">
       <label
         ><input type="checkbox" v-model="config.auto_expand" @change="savePreference" />下次自动展开</label
@@ -36,8 +40,16 @@
   </section>
 </template>
 <script setup>
-import { ref, onMounted } from 'vue'
-import { activeFrame, api, goBack, leave, uuid } from '../utils/integration'
+import { computed, ref, onMounted } from 'vue'
+import {
+  INTEGRATION_TRIAL_NOTICE,
+  activeFrame,
+  api,
+  goBack,
+  hasPhysicsLinksVisible,
+  leave,
+  uuid,
+} from '../utils/integration'
 
 const props = defineProps({
   animation: { type: Object, required: true },
@@ -51,6 +63,9 @@ const withParameters = ref(false)
 const expanded = ref(false)
 const busy = ref(false)
 const error = ref('')
+const visible = computed(() =>
+  hasPhysicsLinksVisible({ back, cards: cards.value, config: config.value }),
+)
 const lesson = { kind: 'animation', animation_id: props.animation.id, quiz_key: null }
 let retry = null
 
@@ -180,5 +195,42 @@ strong {
 p {
   color: #9e2f42;
   margin: 6px 0;
+}
+.trial-notice {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: var(--app-bg, #f7f9fc);
+  border: 1px solid var(--app-border, rgba(16, 35, 63, 0.09));
+  border-radius: 8px;
+  color: var(--app-text-muted, #52647c);
+  font-size: 12px;
+  line-height: 20px;
+}
+.trial-badge {
+  flex-shrink: 0;
+  margin-right: 8px;
+  padding: 0 7px;
+  border: 1px solid #b5cbe4;
+  border-radius: 999px;
+  background: var(--app-bg-strong, #e6f0fb);
+  color: #1555c8;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.trial-text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+@media (max-width: 640px) {
+  .physics-links {
+    padding: 8px 14px;
+  }
+  .trial-notice {
+    padding: 5px 8px;
+  }
 }
 </style>

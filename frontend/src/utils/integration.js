@@ -14,6 +14,15 @@ let sessionStore = null
 const campusReopen = '请从学校中控重新打开'
 const identityUnbound = '请先从学校中控打开一次目标应用完成首次确认，之后即可免登互通'
 
+export const INTEGRATION_TRIAL_NOTICE = Object.freeze({
+  badge: '试行版',
+  text: '新功能刚上线，可能还不稳定，如遇异常可返回原入口或反馈。',
+})
+
+export function hasPhysicsLinksVisible({ back, cards, config } = {}) {
+  return Boolean(back || (Array.isArray(cards) && cards.length > 0) || (config && config.ask))
+}
+
 export function uuid() {
   const b = crypto.getRandomValues(new Uint8Array(16))
   b[6] = (b[6] & 15) | 64
