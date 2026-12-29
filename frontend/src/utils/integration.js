@@ -207,6 +207,7 @@ export function showMask(message = '正在核对登录信息…', retry = false)
   mask.querySelector('a').href = base + '/home'
   mask.querySelector('a').textContent = '返回首页'
   mask.querySelector('#integration-login').hidden = true
+  mask.querySelector('#integration-direct').hidden = true
 }
 
 export function showCampusRecovery() {
@@ -418,6 +419,15 @@ export async function beforeLogin(to, store) {
           : '链接无效或无法安全保存登录状态，请从原页面重新打开。',
       retry,
     )
+    // A student who only wanted to watch a courseware must never be left on a dead end:
+    // offer the plain courseware URL, which still requires the normal session or SSO login.
+    if (to.name === 'AnimationPlayer' && /^\/animations\/[1-9]\d*$/.test(to.path)) {
+      const direct = document.getElementById('integration-direct')
+      if (direct) {
+        direct.href = base + to.path
+        direct.hidden = retry || e.error === 'identity_unbound'
+      }
+    }
     if (link && (e.status === 401 || e.error === 'identity_mismatch')) {
       const login = document.getElementById('integration-login')
       login.hidden = false

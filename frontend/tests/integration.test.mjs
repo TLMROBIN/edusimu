@@ -334,3 +334,99 @@ for (const [label, next, renewed] of [
     }
   })
 }
+
+function deadEnd() {
+  const origin = 'http://127.0.0.1:18080'
+  const nodes = {}
+  const labels = {}
+  globalThis.document = {
+    getElementById: (id) => (nodes[id] ??= { hidden: false, querySelector: (tag) => (labels[tag] ??= {}) }),
+    querySelector: () => ({}),
+  }
+  globalThis.location = { origin, replace() {} }
+  globalThis.window = { scrollY: 0 }
+  globalThis.sessionStorage = storage()
+  globalThis.localStorage = storage()
+  clearNavigation()
+  return { nodes, labels }
+}
+
+const player = (fullPath, query, hash) => ({
+  path: '/animations/9',
+  name: 'AnimationPlayer',
+  fullPath,
+  query,
+  hash,
+})
+
+test('an unusable courseware link still offers the plain courseware URL', async () => {
+  for (const [label, to] of [
+    ['malformed nav_id', player('/animations/9?nav_id=999', { nav_id: '999' })],
+    ['anchor on the link', player('/animations/9?nav_id=' + nav, { nav_id: nav }, '#bad')],
+    ['extra tracking parameter', player('/animations/9?nav_id=' + nav + '&from=x', { nav_id: nav, from: 'x' })],
+  ]) {
+    const { nodes, labels } = deadEnd()
+    assert.equal(await beforeLogin(to, {}), false, label)
+    assert.equal(
+      labels.p.textContent,
+      '链接无效或无法安全保存登录状态，请从原页面重新打开。',
+      label,
+    )
+    const direct = nodes['integration-direct']
+    assert.equal(direct.hidden, false, label)
+    assert.ok(direct.href.endsWith('/animations/9'), label + ': ' + direct.href)
+    assert.equal(direct.href.includes('?') || direct.href.includes('#'), false, label)
+  }
+})
+
+test('an expired navigation record without a session also offers the plain courseware URL', async () => {
+  const { nodes } = deadEnd()
+  globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) })
+  const expired = uuid()
+  assert.equal(await beforeLogin(player('/animations/9?nav_id=' + expired, { nav_id: expired }), {}), false)
+  assert.equal(nodes['integration-direct'].hidden, false)
+  assert.ok(nodes['integration-direct'].href.endsWith('/animations/9'))
+})
+
+test('the plain URL escape stays hidden when it would loop or another recovery exists', async () => {
+  {
+    const { nodes, labels } = deadEnd()
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 403,
+      json: async () => ({ error: 'identity_unbound', resume: id }),
+    })
+    assert.equal(await beforeLogin(to, {}), false)
+    assert.equal(labels.p.textContent, '请先从学校中控打开一次目标应用完成首次确认，之后即可免登互通')
+    assert.equal(nodes['integration-direct'].hidden, true)
+  }
+  {
+    const { nodes } = deadEnd()
+    globalThis.fetch = async () => {
+      throw new Error('network down')
+    }
+    assert.equal(await beforeLogin(to, {}), false)
+    assert.equal(nodes['integration-direct'].hidden, true)
+  }
+  {
+    const { nodes } = deadEnd()
+    assert.equal(
+      await beforeLogin({ path: '/home', name: 'Home', fullPath: '/home?nav_id=999', query: { nav_id: '999' } }, {}),
+      false,
+    )
+    assert.equal(nodes['integration-direct'], undefined)
+  }
+})
+
+test('a refused resume on a courseware link also offers the plain courseware URL', async () => {
+  const { nodes, labels } = deadEnd()
+  globalThis.fetch = async (url) =>
+    url.endsWith('/resume')
+      ? { ok: false, status: 403, json: async () => ({ message: '暂时无法打开，请返回原页。' }) }
+      : { ok: false, status: 403, json: async () => ({}) }
+  const expired = uuid()
+  assert.equal(await beforeLogin(player('/animations/9?nav_id=' + expired, { nav_id: expired }), {}), false)
+  assert.equal(labels.p.textContent, '暂时无法打开，请返回原页。')
+  assert.equal(nodes['integration-direct'].hidden, false)
+  assert.ok(nodes['integration-direct'].href.endsWith('/animations/9'))
+})
